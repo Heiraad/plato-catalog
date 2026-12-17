@@ -362,3 +362,5 @@ button,input,select,.tab,.chip,.check,.pb-star-btn,.pb-starskin-btn{min-height:4
  .pb-banner{aspect-ratio:2.618/1}
  .skeleton{min-height:220px}
 }
+.topbar{position:sticky!important;top:0;z-index:60;background:var(--bg,#0b0e17)}
+.filters,.filterSheet,#filters{background:#111827!important;opacity:1!important}
