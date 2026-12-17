@@ -20,7 +20,7 @@ let cart=[...new Set(arrStore('plato-cart'))];
 const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
-const PB_DEFAULT_AVATAR='assets/default-avatar.svg'; /* neutral portrait so frame preview reads like a real pfp */
+const PB_DEFAULT_AVATAR='assets/default-avatar.jpg'; /* neutral portrait so frame preview reads like a real pfp */
 let profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
 /* One-time defaults migration (v79): existing users with an empty badge
    (the old one-shot flag could leave it empty forever) get Gold Star, and
