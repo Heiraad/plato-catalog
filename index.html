@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/logo.png">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -70,18 +70,68 @@
 
     <section id="view-profile" hidden>
       <div class="resultbar"><strong data-i18n="profile">Profile Builder</strong><span id="profileTotal"></span></div>
-      <div class="profile-card">
-        <div class="pb-banner" id="pbBanner"><span>Banner slot — pick a Banner item</span></div>
-        <div class="pb-row">
-          <div class="pb-frame" id="pbFrame"><div class="pb-avatar">👤</div></div>
-          <div class="pb-id"><strong id="pbName">Heiraad</strong><span id="pbBadgeLine">Badge slot empty</span>
-            <div class="pb-bubble" id="pbBubble">Hey&nbsp;&nbsp;4:24 PM&nbsp; ✓✓</div></div>
+      <div class="pb-layout">
+        <div class="pb-preview-wrap">
+          <div class="profile-card" aria-label="Profile preview">
+            <div class="pb-banner" id="pbBanner"><span>Banner</span></div>
+            <div class="pb-body">
+              <div class="pb-frame" id="pbFrame"><div class="pb-avatar">👤</div></div>
+              <div class="pb-id">
+                <div class="pb-name-row"><strong id="pbName">Heiraad</strong><span id="pbBadgeArt"></span></div>
+                <div class="pb-stars" id="pbStars" aria-label="Stars"></div>
+                <div class="pb-bubble" id="pbBubble"><b>Hey&nbsp;&nbsp;<span>4:24 PM ✓✓</span></b></div>
+              </div>
+            </div>
+          </div>
+          <div class="pb-summary-card"><h3>Your set</h3><div id="pbSummary"></div>
+            <div class="pb-actions"><button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
+            <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button></div>
+            <p class="hint">Live preview. Your set auto-saves on this device and in the share link.</p>
+          </div>
+        </div>
+        <div class="pb-editor">
+          <section class="pb-picker pb-identity"><div class="pb-picker-head"><h3>Identity</h3></div>
+            <label class="pb-label">Username<input id="pbUsername" maxlength="24" placeholder="Username" aria-label="Username"></label>
+            <div class="pb-identity-tools"><label class="ghost filelabel">Upload avatar<input id="pbAvatar" type="file" accept="image/*" hidden></label>
+            <button id="pbAvatarClear" class="ghost small">Remove avatar</button></div>
+            <div class="pb-label">Stars<div class="pb-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div></div>
+            <div class="pb-label">ID color<div class="pb-colors" id="pbColors"></div></div>
+          </section>
+
+        <section class="pb-picker" data-picker="banner">
+          <div class="pb-picker-head"><h3>Banner</h3><span class="pb-selected" id="sel-banner">None</span></div>
+          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="banner" placeholder="Search banners…" aria-label="Search Banner" autocomplete="off">
+          <button class="ghost small pb-shuffle" data-slot="banner" title="Random Banner" aria-label="Random Banner">🎲 Shuffle</button>
+          <button class="ghost small pb-clear-slot" data-slot="banner">None</button></div>
+          <div class="pb-count" id="count-banner"></div>
+          <div class="pb-results" id="results-banner"></div>
+        </section>
+        <section class="pb-picker" data-picker="frame">
+          <div class="pb-picker-head"><h3>Frame</h3><span class="pb-selected" id="sel-frame">None</span></div>
+          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="frame" placeholder="Search frames…" aria-label="Search Frame" autocomplete="off">
+          <button class="ghost small pb-shuffle" data-slot="frame" title="Random Frame" aria-label="Random Frame">🎲 Shuffle</button>
+          <button class="ghost small pb-clear-slot" data-slot="frame">None</button></div>
+          <div class="pb-count" id="count-frame"></div>
+          <div class="pb-results" id="results-frame"></div>
+        </section>
+        <section class="pb-picker" data-picker="bubble">
+          <div class="pb-picker-head"><h3>Chat Bubble</h3><span class="pb-selected" id="sel-bubble">None</span></div>
+          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="bubble" placeholder="Search chat bubbles…" aria-label="Search Chat Bubble" autocomplete="off">
+          <button class="ghost small pb-shuffle" data-slot="bubble" title="Random Chat Bubble" aria-label="Random Chat Bubble">🎲 Shuffle</button>
+          <button class="ghost small pb-clear-slot" data-slot="bubble">None</button></div>
+          <div class="pb-count" id="count-bubble"></div>
+          <div class="pb-results" id="results-bubble"></div>
+        </section>
+        <section class="pb-picker" data-picker="badge">
+          <div class="pb-picker-head"><h3>Badge</h3><span class="pb-selected" id="sel-badge">None</span></div>
+          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="badge" placeholder="Search badges…" aria-label="Search Badge" autocomplete="off">
+          <button class="ghost small pb-shuffle" data-slot="badge" title="Random Badge" aria-label="Random Badge">🎲 Shuffle</button>
+          <button class="ghost small pb-clear-slot" data-slot="badge">None</button></div>
+          <div class="pb-count" id="count-badge"></div>
+          <div class="pb-results" id="results-badge"></div>
+        </section>
         </div>
       </div>
-      <div id="pbSlots" class="pb-slots"></div>
-      <div class="pb-tools"><input id="pbUsername" maxlength="24" placeholder="Username" aria-label="Username"><label class="ghost filelabel">Avatar<input id="pbAvatar" type="file" accept="image/*" hidden></label></div><p class="hint">Open any Banner, Frame, Chat or Badge item and tap “Try on profile”. Your set is saved on this device and in the link.</p>
-      <button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
-      <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
     </section>
   </main>
 </div>
@@ -108,6 +158,6 @@
 </div>
 
 <div id="toast" role="status"></div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

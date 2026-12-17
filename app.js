@@ -12,7 +12,7 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 };
 let owned=new Set(store.get('plato-owned',[])), wish=new Set(store.get('plato-wish',[]));
-let profile=store.get('plato-profile',{banner:'',frame:'',bubble:'',badge:''});
+let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,color:'#f2f0e6'},store.get('plato-profile',{}));
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
@@ -175,38 +175,79 @@ function renderCollection(){
 }
 
 /* ---------- profile builder ---------- */
-function renderProfile(){
-  const slots=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],['badge','Badge']];
-  let c=0,p=0;
-  for(const [key] of slots){const it=byId.get(profile[key]);if(it){it[4]?p+=it[3]:c+=it[3]}}
-  $('#profileTotal').innerHTML=`<img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}`;
-  const banner=byId.get(profile.banner), frame=byId.get(profile.frame), bubble=byId.get(profile.bubble), badge=byId.get(profile.badge);
-  $('#pbBanner').innerHTML=banner?`<img src="${esc(imgUrl(banner))}" alt="${esc(banner[1])}">`:'<span>Banner slot — pick a Banner item</span>';
-  $('#pbFrame').innerHTML=(pbAvatar?`<img class="pb-avatarImg" src="${pbAvatar}" alt="">`:'<div class="pb-avatar">👤</div>')+(frame?`<img class="pb-frameImg" src="${esc(imgUrl(frame))}" alt="${esc(frame[1])}">`:'');
-  $('#pbBubble').innerHTML=(bubble?`<img src="${esc(imgUrl(bubble))}" alt="">`:'')+'<b>Hey&nbsp;&nbsp;4:24 PM&nbsp; ✓✓</b>';
-  $('#pbBadgeLine').innerHTML=badge?`<img class="pb-badgeImg" src="${esc(imgUrl(badge))}" alt=""> ${esc(badge[1])}`:'Badge slot empty';
-  $('#pbName').textContent=pbUser||'Heiraad'; const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
-  $('#pbSlots').innerHTML=slots.map(([key,label])=>{
-    const it=byId.get(profile[key]);
-    return `<div class="pb-slot"><strong>${label}</strong>${it?esc(it[1])+'<br>'+priceLabel(it):'Empty'}<br><button class="ghost small pickSlot" data-slot="${key}">Pick ${label}</button> <button class="ghost small randomSlot" data-slot="${key}">🎲 Random</button></div>`;
-  }).join('');
-  store.set('plato-profile',profile);
-  const q=new URLSearchParams(Object.entries(profile).filter(([,v])=>v)).toString();
-  if(state.view==='profile')history.replaceState(null,'',q?'#profile?'+q:location.pathname);
-  $$('.pickSlot').forEach(b=>b.onclick=()=>pickSlot(b.dataset.slot));
-  $$('.randomSlot').forEach(b=>b.onclick=()=>randomSlot(b.dataset.slot));
-}
+const PB_SLOTS=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],['badge','Badge']];
 const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
+const PB_COLORS=['#f2f0e6','#eed688','#c9a227','#ffcf3f','#ff7a59','#c8102e','#ef6fb0','#b388ff','#7c5cff','#4db2ff','#22b8cf','#1e9e5a','#9acd32','#ffffff','#9aa3c0','#151515'];
+const pbQuery={banner:'',frame:'',bubble:'',badge:''};
+function pbParams(){
+  const o={}; for(const [k] of PB_SLOTS) if(profile[k])o[k]=profile[k];
+  if(pbUser&&pbUser!=='Heiraad')o.user=pbUser;
+  if(profile.stars!==5)o.stars=profile.stars;
+  if(profile.color&&profile.color!=='#f2f0e6')o.color=profile.color;
+  return new URLSearchParams(o).toString();
+}
+function renderPicker(slot){
+  const box=$('#results-'+slot); if(!box||!DATA)return;
+  const typeIdx=DATA.types.indexOf(slotType[slot]);
+  const pool=ITEMS.filter(it=>it[2]===typeIdx);
+  const q=norm(pbQuery[slot]||'');
+  let scored;
+  if(!q){scored=pool.map(it=>[it[5]&1?2:0,it])}
+  else{
+    scored=pool.map(it=>[score(it,q,false),it]).filter(x=>x[0]>=0);
+    if(scored.length<10)scored=pool.map(it=>[score(it,q,true),it]).filter(x=>x[0]>=0);
+  }
+  scored.sort((a,b)=>b[0]-a[0]||a[1][1].localeCompare(b[1][1]));
+  const total=scored.length, show=scored.slice(0,60).map(x=>x[1]);
+  $('#count-'+slot).textContent=q?`${fmt(total)} result${total===1?'':'s'}${total>60?' · showing first 60':''}`:`${fmt(total)} items · showing ${show.length}, search to narrow`;
+  box.innerHTML=show.length?show.map(it=>`<button type="button" class="pb-item ${profile[slot]===it[0]?'selected':''}" data-slot="${slot}" data-id="${esc(it[0])}" title="${esc(it[1])}">
+    <span class="pb-thumb"><img loading="lazy" decoding="async" src="${esc(imgUrl(it))}" alt=""></span>
+    <span class="pb-item-name">${esc(it[1])}${it[5]&1?' <em>NEW</em>':''}</span>
+    <span class="pb-item-price ${it[4]?'pips':''}">${priceLabel(it)}</span></button>`).join('')
+    :'<div class="pb-no-results">No results. Try another spelling.</div>';
+  box.querySelectorAll('.pb-item').forEach(b=>b.onclick=()=>{profile[slot]=b.dataset.id;renderProfile();toast(byId.get(b.dataset.id)[1]+' applied')});
+}
+function renderProfile(){
+  if(!DATA)return;
+  let c=0,p=0;
+  for(const [key] of PB_SLOTS){const it=byId.get(profile[key]);if(it){it[4]?p+=it[3]:c+=it[3]}}
+  $('#profileTotal').innerHTML=`Set value <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}`;
+  const banner=byId.get(profile.banner), frame=byId.get(profile.frame), bubble=byId.get(profile.bubble), badge=byId.get(profile.badge);
+  $('#pbBanner').innerHTML=banner?`<img src="${esc(imgUrl(banner))}" alt="${esc(banner[1])}">`:'<span>Banner</span>';
+  $('#pbFrame').innerHTML=(pbAvatar?`<img class="pb-avatarImg" src="${pbAvatar}" alt="">`:'<div class="pb-avatar">👤</div>')+(frame?`<img class="pb-frameImg" src="${esc(imgUrl(frame))}" alt="${esc(frame[1])}">`:'');
+  $('#pbBubble').innerHTML=(bubble?`<img src="${esc(imgUrl(bubble))}" alt="">`:'')+'<b>Hey&nbsp;&nbsp;<span>4:24 PM ✓✓</span></b>';
+  $('#pbBubble').classList.toggle('has-art',!!bubble);
+  $('#pbBadgeArt').innerHTML=badge?`<img class="pb-badgeImg" src="${esc(imgUrl(badge))}" alt="${esc(badge[1])}" title="${esc(badge[1])}">`:'';
+  const stars=Math.max(0,Math.min(5,+profile.stars||0)); profile.stars=stars;
+  $('#pbStars').innerHTML='★'.repeat(stars)+'<span class="pb-star-off">'+'★'.repeat(5-stars)+'</span>';
+  $('#pbStarPicker').innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}">${n===0?'None':'★'.repeat(n)}</button>`).join('');
+  $$('#pbStarPicker .pb-star-btn').forEach(b=>b.onclick=()=>{profile.stars=+b.dataset.stars;renderProfile()});
+  $('#pbColors').innerHTML=PB_COLORS.map(col=>`<button type="button" class="pb-color ${profile.color===col?'active':''}" data-color="${col}" style="background:${col}" title="${col}" aria-label="ID color ${col}"></button>`).join('');
+  $$('#pbColors .pb-color').forEach(b=>b.onclick=()=>{profile.color=b.dataset.color;renderProfile()});
+  $('#pbName').textContent=pbUser||'Heiraad';
+  $('#pbName').style.color=profile.color||'#f2f0e6';
+  const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
+  for(const [key,label] of PB_SLOTS){
+    const it=byId.get(profile[key]);
+    $('#sel-'+key).textContent=it?it[1]:'None';
+    renderPicker(key);
+  }
+  $('#pbSummary').innerHTML=PB_SLOTS.map(([key,label])=>{
+    const it=byId.get(profile[key]);
+    return `<div class="pb-summary-row"><span>${label}</span><strong>${it?esc(it[1]):'None'}</strong><span class="${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span></div>`;
+  }).join('')+`<div class="pb-summary-row total"><span>Total</span><strong></strong><span><img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}</span></div>`;
+  store.set('plato-profile',profile);
+  if(state.view==='profile'){const q=pbParams();history.replaceState(null,'',q?'#profile?'+q:location.pathname)}
+}
 function pickSlot(slot){
-  state.types=new Set([DATA.types.indexOf(slotType[slot])]); state.search=''; $('#search').value='';
-  $$('#typeList input').forEach(i=>i.checked=state.types.has(+i.value));
-  switchView('catalog'); applyFilters();
-  toast('Pick a '+slotType[slot]+', open it and tap Try on profile');
+  switchView('profile');
+  const input=document.querySelector(`.pb-search[data-slot="${slot}"]`);
+  if(input){input.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>input.focus(),350)}
 }
 function randomSlot(slot){
   const pool=ITEMS.filter(it=>typeName(it)===slotType[slot]);
   const it=pool[Math.floor(Math.random()*pool.length)];
-  profile[slot]=it[0]; renderProfile(); toast(it[1]+' added');
+  profile[slot]=it[0]; renderProfile(); toast(it[1]+' applied');
 }
 function tryOnProfile(it){
   const slot=slotFor(it); if(!slot){toast('Only Banner, Frame, Chat and Badge fit the profile');return}
@@ -285,12 +326,17 @@ function bind(){
     }catch{toast('Import failed: invalid file')}
   });
   $('#shareProfile').addEventListener('click',async()=>{
-    const q=new URLSearchParams(profile).toString();
-    await copy(location.origin+location.pathname+'#profile?'+q);toast('Profile link copied');
+    const q=pbParams();
+    await copy(location.origin+location.pathname+'#profile'+(q?'?'+q:''));toast('Profile link copied');
   });
-  $('#clearProfile').addEventListener('click',()=>{if(!Object.values(profile).some(Boolean)){toast(t('cleared'));return} if(confirm('Clear profile set?')){profile={banner:'',frame:'',bubble:'',badge:''};renderProfile();toast(t('cleared'))}});
-  $('#pbUsername').addEventListener('input',e=>{pbUser=e.target.value;store.set('plato-pb-user',pbUser);$('#pbName').textContent=pbUser||'Heiraad'});
+  $('#clearProfile').addEventListener('click',()=>{if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return} if(confirm('Clear profile set?')){profile={banner:'',frame:'',bubble:'',badge:'',stars:5,color:'#f2f0e6'};renderProfile();toast(t('cleared'))}});
+  $('#pbUsername').addEventListener('input',e=>{pbUser=e.target.value;store.set('plato-pb-user',pbUser);renderProfile()});
   $('#pbAvatar').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pbAvatar=r.result;store.set('plato-pb-avatar',pbAvatar);renderProfile();toast('Avatar updated')};r.readAsDataURL(f)});
+  $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast('Avatar removed')});
+  let pbDeb;
+  $$('.pb-search').forEach(inp=>inp.addEventListener('input',()=>{clearTimeout(pbDeb);pbDeb=setTimeout(()=>{pbQuery[inp.dataset.slot]=inp.value;renderPicker(inp.dataset.slot)},100)}));
+  $$('.pb-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
+  $$('.pb-clear-slot').forEach(b=>b.addEventListener('click',()=>{profile[b.dataset.slot]='';renderProfile();toast('Slot cleared')}));
 }
 async function copy(text){
   try{await navigator.clipboard.writeText(text)}
@@ -307,6 +353,9 @@ async function init(){
     if(hash.startsWith('#profile?')){
       const q=new URLSearchParams(hash.slice(9));
       for(const k of ['banner','frame','bubble','badge']) if(byId.has(q.get(k)))profile[k]=q.get(k);
+      if(q.get('user')){pbUser=q.get('user').slice(0,24);store.set('plato-pb-user',pbUser)}
+      if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+q.get('stars')||0));
+      if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');
       renderProfile(); switchView('profile');
     }
   }catch(err){
