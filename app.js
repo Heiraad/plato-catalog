@@ -13,23 +13,24 @@ const store={
 };
 let owned=new Set(store.get('plato-owned',[])), wish=new Set(store.get('plato-wish',[]));
 let profile=store.get('plato-profile',{banner:'',frame:'',bubble:'',badge:''});
+let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
 const imgUrl=it=>DATA.meta.image_base+it[6];
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
-const priceLabel=it=>it[4]===1?`<img class="curIcon" src="assets/pip.png" alt=""> ${fmt(it[3])} Pips`:`<img class="curIcon" src="assets/coin.png" alt=""> ${fmt(it[3])} Coins`;
+const priceLabel=it=>it[4]===1?`<img class="curIcon" src="assets/pip.png" alt=""> ${fmt(it[3])} ${it[3]===1?'Pip':'Pips'}`:`<img class="curIcon" src="assets/coin.png" alt=""> ${fmt(it[3])} ${it[3]===1?'Coin':'Coins'}`;
 
 /* ---------- i18n EN LTR / FA RTL ---------- */
 const I18N={
- en:{catalog:'Catalog',collection:'Collection',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',myCollection:'My Collection',owned:'Owned',wishlist:'Wishlist',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search 12,320 items…  ( / )',items:'items',loadMore:'Load more'},
- fa:{catalog:'کاتالوگ',collection:'کالکشن',profile:'ساخت پروفایل',filters:'فیلترها',clear:'پاک کردن همه',currency:'ارز',all:'همه',price:'قیمت',type:'نوع',flags:'ویژگی‌ها',animated:'فقط متحرک',color:'رنگ',sort:'مرتب‌سازی',empty:'آیتمی پیدا نشد. یه فیلتر رو پاک کن.',myCollection:'کالکشن من',owned:'دارم',wishlist:'میخوام',copyProfile:'کپی لینک پروفایل',clearSet:'پاک کردن ست',similar:'آیتم‌های مشابه',search:'جستجوی ۱۲٬۳۲۰ آیتم…',items:'آیتم',loadMore:'نمایش بیشتر'}
+ en:{catalog:'Catalog',collection:'Collection',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',myCollection:'My Collection',owned:'Owned',wishlist:'Wishlist',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search 12,320 items…  ( / )',items:'items',item:'item',loadMore:'Load more',coins:'Coins',pips:'Pips',min:'Min',max:'Max',sortRel:'Relevance / New first',sortPriceAsc:'Price: low to high (1 Pip ~ 1,000 Coins)',sortPriceDesc:'Price: high to low (1 Pip ~ 1,000 Coins)',sortName:'Name A-Z',sortNameDesc:'Name Z-A',export:'Export JSON',import:'Import JSON',try:'Try on profile',copyLink:'Copy link',filtersBtn:'Filters',priceWarn:'Min price is higher than Max price',notFound:'Item not found',cleared:'Set cleared'},
+ fa:{catalog:'کاتالوگ',collection:'کالکشن',profile:'ساخت پروفایل',filters:'فیلترها',clear:'پاک کردن همه',currency:'ارز',all:'همه',price:'قیمت',type:'نوع',flags:'ویژگی‌ها',animated:'فقط متحرک',color:'رنگ',sort:'مرتب‌سازی',empty:'آیتمی پیدا نشد. یه فیلتر رو پاک کن.',myCollection:'کالکشن من',owned:'دارم',wishlist:'میخوام',copyProfile:'کپی لینک پروفایل',clearSet:'پاک کردن ست',similar:'آیتم‌های مشابه',search:'جستجوی ۱۲٬۳۲۰ آیتم…',items:'آیتم',item:'آیتم',loadMore:'نمایش بیشتر',coins:'کوین',pips:'پیپس',min:'حداقل',max:'حداکثر',sortRel:'مرتبط و جدیدها اول',sortPriceAsc:'قیمت کم به زیاد',sortPriceDesc:'قیمت زیاد به کم',sortName:'اسم الف تا ی',sortNameDesc:'اسم ی تا الف',export:'خروجی JSON',import:'ورودی JSON',try:'امتحان روی پروفایل',copyLink:'کپی لینک',filtersBtn:'فیلترها',priceWarn:'حداقل قیمت از حداکثر بیشتره',notFound:'آیتم پیدا نشد',cleared:'ست پاک شد'}
 };
 let lang=store.get('plato-lang','en');
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
 function applyLang(){
   document.documentElement.lang=lang==='fa'?'fa':'en';
   document.documentElement.dir=lang==='fa'?'rtl':'ltr';
-  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn'); if(DATA){buildFilters();renderCollection();renderProfile()}
   $('#search').placeholder=t('search');
   $('#langBtn').textContent=lang==='fa'?'English':'فارسی';
   store.set('plato-lang',lang);
@@ -42,7 +43,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 /* ---------- fuzzy search ---------- */
 function norm(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-function score(it,q){
+function score(it,q,allowSub=true){
   if(q && String(it[0])===q.replace(/ /g,''))return 1000;
   if(!q)return (it[5]&1)?2:0;
   const name=norm(it[1]), hay=name+' '+norm(typeName(it))+' '+norm(it[9]||'');
@@ -51,14 +52,17 @@ function score(it,q){
     if(!tok)continue;
     if(name===tok)sc+=100; else if(name.startsWith(tok))sc+=60;
     else if(name.includes(tok))sc+=40; else if(hay.includes(tok))sc+=15;
-    else if(tok.length>=3&&subseq(tok,name.replace(/ /g,'')))sc+=8;
+    else if(allowSub&&tok.length>=3&&subseq(tok,name.replace(/ /g,'')))sc+=8;
     else return -1;
   }
   if(it[5]&1)sc+=3;
   return sc;
 }
+let firstFilter=true;
 function applyFilters(){
   const q=norm(state.q), min=state.min===''?null:+state.min, max=state.max===''?null:+state.max;
+  const warn=$('#priceWarn'); if(warn){const bad=min!==null&&max!==null&&min>max;warn.hidden=!bad;warn.textContent=bad?t('priceWarn'):''}
+  const run=allowSub=>{
   const out=[];
   for(const it of ITEMS){
     if(state.types.size&&!state.types.has(it[2]))continue;
@@ -69,24 +73,34 @@ function applyFilters(){
     if(state.hues.size&&!state.hues.has(it[7]))continue;
     let ok=true; for(const f of state.flags){if(!(it[5]&f)){ok=false;break}}
     if(!ok)continue;
-    const sc=score(it,q); if(sc<0)continue;
+    const sc=score(it,q,allowSub); if(sc<0)continue;
     out.push([sc,it]);
   }
-  const by={ 'price-asc':(a,b)=>a[1][3]-b[1][3]||a[1][1].localeCompare(b[1][1]),
-    'price-desc':(a,b)=>b[1][3]-a[1][3],
+  return out;};
+  let out=run(false); if(q&&out.length<10)out=run(true);
+  const val=it=>it[4]?it[3]*1000:it[3];
+  const rank=it=>{const tn=typeName(it);return (it[5]&1)?0:(it[5]&2)?1:['Banner','Frame','Chat','Badge'].includes(tn)?2:3};
+  const by={ 'price-asc':(a,b)=>val(a[1])-val(b[1])||a[1][1].localeCompare(b[1][1]),
+    'price-desc':(a,b)=>val(b[1])-val(a[1]),
     'name':(a,b)=>a[1][1].localeCompare(b[1][1]),
     'name-desc':(a,b)=>b[1][1].localeCompare(a[1][1]),
-    'relevance':(a,b)=>b[0]-a[0]||a[1][1].localeCompare(b[1][1])};
+    'relevance':(a,b)=>b[0]-a[0]||rank(a[1])-rank(b[1])||a[1][1].localeCompare(b[1][1])};
   out.sort(by[state.sort]||by.relevance);
   filtered=out.map(x=>x[1]); shown=0;
-  $('#resultCount').textContent=`${fmt(filtered.length)} ${t('items')}`;
+  $('#resultCount').textContent=`${fmt(filtered.length)} ${filtered.length===1?t('item'):t('items')}`; updateFacetCounts();
   const bits=[];
   if(state.q)bits.push(`“${state.q}”`);
   if(state.currency!=='')bits.push(state.currency==='1'?'Pips':'Coins');
   if(state.types.size)bits.push([...state.types].map(i=>DATA.types[i]).join(', '));
   $('#activeFilters').textContent=bits.join(' · ');
   $('#grid').innerHTML=''; $('#empty').hidden=filtered.length>0;
+  if(!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
+}
+function updateFacetCounts(){
+  const base=ITEMS.filter(it=>(state.currency===''||it[4]===+state.currency)&&(!state.animated||it[8]));
+  $$('#typeList .check').forEach((el,i)=>{const n=el.querySelector('.n');if(n)n.textContent=fmt(base.filter(it=>it[2]===i).length)});
+  $$('#flagList .check').forEach(el=>{const bit=+el.querySelector('input').dataset.flag;const n=el.querySelector('.n');if(n)n.textContent=fmt(base.filter(it=>it[5]&bit).length)});
 }
 function badges(it){
   let h='';
@@ -135,8 +149,8 @@ function openDrawer(it){
   $('#dAudio').innerHTML=it[10]?`<audio controls preload="none" src="${DATA.meta.audio_base}${esc(it[10])}"></audio>`:'';
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
-  $('#dOwned').textContent=owned.has(it[0])?'✓ Owned (tap to remove)':'✓ Owned';
-  $('#dWish').textContent=wish.has(it[0])?'♥ Wishlisted (tap to remove)':'♥ Wishlist';
+  $('#dOwned').textContent=owned.has(it[0])?'✓ '+t('owned')+' ✓':'+ '+t('owned'); $('#dOwned').classList.toggle('activeBtn',owned.has(it[0]));
+  $('#dWish').textContent=wish.has(it[0])?'♥ '+t('wishlist')+' ✓':'♥ '+t('wishlist'); $('#dWish').classList.toggle('activeBtn',wish.has(it[0]));
   $('#dTry').hidden=!slotFor(it);
   const sim=$('#dSimilar'); sim.innerHTML='';
   similar(it).forEach(x=>sim.appendChild(card(x)));
@@ -150,10 +164,13 @@ function totals(set){let c=0,p=0;for(const id of set){const it=byId.get(id);if(!
 function renderCollection(){
   const set=state.collTab==='owned'?owned:wish;
   const t=totals(owned), w=totals(wish);
-  $('#collTotals').textContent=`Owned value 🪙 ${fmt(t.c)} · ◆ ${fmt(t.p)}   |   Wishlist 🪙 ${fmt(w.c)} · ◆ ${fmt(w.p)}`;
+  $('#collTotals').innerHTML=`${t('owned')}: <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(t.c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(t.p)} | ${t('wishlist')}: <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(w.c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(w.p)}`;
   const grid=$('#collGrid'); grid.innerHTML='';
   const items=[...set].map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>a[1].localeCompare(b[1]));
-  items.slice(0,240).forEach(it=>grid.appendChild(card(it)));
+  items.slice(0,240).forEach(it=>{const wrap=document.createElement('div');wrap.className='collWrap';wrap.appendChild(card(it));
+    const rm=document.createElement('button');rm.className='ghost small removeBtn';rm.textContent='✕ Remove';
+    rm.onclick=()=>{(state.collTab==='owned'?owned:wish).delete(it[0]);saveCollection();applyFilters();toast(it[1]+' removed')};
+    wrap.appendChild(rm);grid.appendChild(wrap)});
   $('#collEmpty').hidden=items.length>0;
 }
 
@@ -162,12 +179,13 @@ function renderProfile(){
   const slots=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],['badge','Badge']];
   let c=0,p=0;
   for(const [key] of slots){const it=byId.get(profile[key]);if(it){it[4]?p+=it[3]:c+=it[3]}}
-  $('#profileTotal').textContent=`Set value 🪙 ${fmt(c)} · ◆ ${fmt(p)}`;
+  $('#profileTotal').innerHTML=`<img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}`;
   const banner=byId.get(profile.banner), frame=byId.get(profile.frame), bubble=byId.get(profile.bubble), badge=byId.get(profile.badge);
   $('#pbBanner').innerHTML=banner?`<img src="${esc(imgUrl(banner))}" alt="${esc(banner[1])}">`:'<span>Banner slot — pick a Banner item</span>';
-  $('#pbFrame').innerHTML='<div class="pb-avatar">👤</div>'+(frame?`<img src="${esc(imgUrl(frame))}" alt="${esc(frame[1])}">`:'');
+  $('#pbFrame').innerHTML=(pbAvatar?`<img class="pb-avatarImg" src="${pbAvatar}" alt="">`:'<div class="pb-avatar">👤</div>')+(frame?`<img class="pb-frameImg" src="${esc(imgUrl(frame))}" alt="${esc(frame[1])}">`:'');
   $('#pbBubble').innerHTML=(bubble?`<img src="${esc(imgUrl(bubble))}" alt="">`:'')+'<b>Hey&nbsp;&nbsp;4:24 PM&nbsp; ✓✓</b>';
-  $('#pbBadgeLine').textContent=badge?`🏅 ${badge[1]}`:'Badge slot empty';
+  $('#pbBadgeLine').innerHTML=badge?`<img class="pb-badgeImg" src="${esc(imgUrl(badge))}" alt=""> ${esc(badge[1])}`:'Badge slot empty';
+  $('#pbName').textContent=pbUser||'Heiraad'; const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
   $('#pbSlots').innerHTML=slots.map(([key,label])=>{
     const it=byId.get(profile[key]);
     return `<div class="pb-slot"><strong>${label}</strong>${it?esc(it[1])+'<br>'+priceLabel(it):'Empty'}<br><button class="ghost small pickSlot" data-slot="${key}">Pick ${label}</button> <button class="ghost small randomSlot" data-slot="${key}">🎲 Random</button></div>`;
@@ -209,11 +227,11 @@ function buildFilters(){
   const typeCounts=new Map(), hueCounts=new Map();
   for(const it of ITEMS){typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);hueCounts.set(it[7],(hueCounts.get(it[7])||0)+1)}
   $('#typeList').innerHTML=DATA.types.map((t,i)=>
-    `<label class="check"><input type="checkbox" data-type="${i}"> ${esc(t)}<span class="n">${fmt(typeCounts.get(i)||0)}</span></label>`).join('');
+    `<label class="check"><input type="checkbox" data-type="${i}" ${state.types.has(i)?'checked':''}> ${esc(t)}<span class="n">${fmt(typeCounts.get(i)||0)}</span></label>`).join('');
   $('#flagList').innerHTML=FLAG_DEFS.map(([bit,label])=>
-    `<label class="check"><input type="checkbox" data-flag="${bit}"> ${label}<span class="n">${fmt(ITEMS.filter(i=>i[5]&bit).length)}</span></label>`).join('');
+    `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${label}<span class="n">${fmt(ITEMS.filter(i=>i[5]&bit).length)}</span></label>`).join('');
   $('#hueList').innerHTML=DATA.hues.map((h,i)=>
-    `<button class="hue" data-hue="${i}" title="${esc(h)} (${fmt(hueCounts.get(i)||0)})" aria-label="${esc(h)}" style="background:${HUE_COLORS[h]||'#888'}"></button>`).join('');
+    `<button class="hue ${state.hues.has(i)?'active':''}" data-hue="${i}" title="${esc(h)} (${fmt(hueCounts.get(i)||0)})" aria-label="${esc(h)}" style="background:${HUE_COLORS[h]||'#888'}"></button>`).join('');
   $('#priceChips').innerHTML=[[0,500,'≤500'],[0,1000,'≤1k'],[0,5000,'≤5k'],[5000,'','5k+'],[10000,'','10k+']]
     .map(([a,b,l])=>`<button class="chip" data-min="${a}" data-max="${b}">${l}</button>`).join('');
   $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
@@ -258,7 +276,7 @@ function bind(){
   $('#dCopy').addEventListener('click',async()=>{if(!current)return;await copy(location.origin+location.pathname+'#item='+current[0]);toast('Item link copied')});
   $('#exportColl').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify({owned:[...owned],wish:[...wish]},null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plato-collection.json';a.click();URL.revokeObjectURL(a.href);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plato-collection.json';a.click();URL.revokeObjectURL(a.href);toast('Collection exported');
   });
   $('#importColl').addEventListener('change',async e=>{
     try{const d=JSON.parse(await e.target.files[0].text());
@@ -270,7 +288,9 @@ function bind(){
     const q=new URLSearchParams(profile).toString();
     await copy(location.origin+location.pathname+'#profile?'+q);toast('Profile link copied');
   });
-  $('#clearProfile').addEventListener('click',()=>{profile={banner:'',frame:'',bubble:'',badge:''};renderProfile()});
+  $('#clearProfile').addEventListener('click',()=>{if(!Object.values(profile).some(Boolean)){toast(t('cleared'));return} if(confirm('Clear profile set?')){profile={banner:'',frame:'',bubble:'',badge:''};renderProfile();toast(t('cleared'))}});
+  $('#pbUsername').addEventListener('input',e=>{pbUser=e.target.value;store.set('plato-pb-user',pbUser);$('#pbName').textContent=pbUser||'Heiraad'});
+  $('#pbAvatar').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pbAvatar=r.result;store.set('plato-pb-avatar',pbAvatar);renderProfile();toast('Avatar updated')};r.readAsDataURL(f)});
 }
 async function copy(text){
   try{await navigator.clipboard.writeText(text)}
@@ -280,10 +300,10 @@ async function init(){
   try{
     const res=await fetch('data/items.json'); if(!res.ok)throw new Error(res.status);
     DATA=await res.json(); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i]));
-    $('#metaLine').textContent=`${fmt(DATA.meta.count)} items · 🪙 ${fmt(DATA.meta.coins)} · ◆ ${fmt(DATA.meta.pips)} · updated ${DATA.meta.site_last_updated||''}`;
+    $('#metaLine').innerHTML=`${fmt(DATA.meta.count)} items · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;
     buildFilters(); bind(); applyLang(); updateCollPill(); renderProfile();
     const hash=location.hash;
-    if(hash.startsWith('#item=')){const it=byId.get(hash.slice(6));if(it)openDrawer(it)}
+    if(hash.startsWith('#item=')){const it=byId.get(hash.slice(6));if(it)openDrawer(it);else toast(t('notFound'))}
     if(hash.startsWith('#profile?')){
       const q=new URLSearchParams(hash.slice(9));
       for(const k of ['banner','frame','bubble','badge']) if(byId.has(q.get(k)))profile[k]=q.get(k);

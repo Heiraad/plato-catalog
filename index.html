@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/logo.png">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <header class="topbar">
@@ -29,20 +29,20 @@
   <aside id="sidebar" aria-label="Filters">
     <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only">✕</button></div>
     <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg">
-      <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> Coins</button><button data-cur="1"><img class="curIcon" src="assets/pip.png" alt=""> Pips</button></div></section>
+      <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button data-cur="1"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
     <section><h3 data-i18n="price">Price</h3>
-      <div class="price-row"><input id="priceMin" type="number" min="0" placeholder="Min"><span>–</span><input id="priceMax" type="number" min="0" placeholder="Max"></div>
+      <div class="price-row"><input id="priceMin" type="number" min="0" placeholder="Min" data-i18n-ph="min"><span>–</span><input id="priceMax" type="number" min="0" placeholder="Max" data-i18n-ph="max"></div>
       <div class="chips" id="priceChips"></div></section>
     <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist"></div>
       <label class="check"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
     <section><h3 data-i18n="sort">Sort</h3><select id="sort">
-      <option value="relevance">Relevance / New first</option>
-      <option value="price-asc">Price: low → high</option>
-      <option value="price-desc">Price: high → low</option>
-      <option value="name">Name A–Z</option>
-      <option value="name-desc">Name Z–A</option>
+      <option value="relevance" data-i18n="sortRel">Relevance / New first</option>
+      <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high (1 Pip ~ 1,000 Coins)</option>
+      <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low (1 Pip ~ 1,000 Coins)</option>
+      <option value="name" data-i18n="sortName">Name A-Z</option>
+      <option value="name-desc" data-i18n="sortNameDesc">Name Z-A</option>
     </select></section>
     <p class="credit">Fan-made showcase by Heiraad.<br>Data via Platopedia. Not affiliated with Plato.</p>
   </aside>
@@ -51,7 +51,7 @@
   <main>
     <section id="view-catalog">
       <div class="resultbar"><strong id="resultCount"></strong><span id="activeFilters"></span></div>
-      <div id="grid" class="grid" aria-live="polite"></div>
+      <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <div id="sentinel"></div>
       <button id="loadMore" class="primary" hidden>Load more</button>
@@ -63,8 +63,8 @@
       <div id="collGrid" class="grid"></div>
       <div id="collEmpty" class="empty" hidden>Nothing here yet. Tap ✓ Owned or ♥ Wishlist on any item.</div>
       <div class="coll-actions">
-        <button id="exportColl" class="ghost">Export JSON</button>
-        <label class="ghost filelabel">Import JSON<input id="importColl" type="file" accept="application/json" hidden></label>
+        <button id="exportColl" class="ghost" data-i18n="export">Export JSON</button>
+        <label class="ghost filelabel"><span data-i18n="import">Import JSON</span><input id="importColl" type="file" accept="application/json" hidden></label>
       </div>
     </section>
 
@@ -74,12 +74,12 @@
         <div class="pb-banner" id="pbBanner"><span>Banner slot — pick a Banner item</span></div>
         <div class="pb-row">
           <div class="pb-frame" id="pbFrame"><div class="pb-avatar">👤</div></div>
-          <div class="pb-id"><strong>Heiraad</strong><span id="pbBadgeLine">Badge slot empty</span>
+          <div class="pb-id"><strong id="pbName">Heiraad</strong><span id="pbBadgeLine">Badge slot empty</span>
             <div class="pb-bubble" id="pbBubble">Hey&nbsp;&nbsp;4:24 PM&nbsp; ✓✓</div></div>
         </div>
       </div>
       <div id="pbSlots" class="pb-slots"></div>
-      <p class="hint">Open any Banner, Frame, Chat or Badge item and tap “Try on profile”. Your set is saved on this device and in the link.</p>
+      <div class="pb-tools"><input id="pbUsername" maxlength="24" placeholder="Username" aria-label="Username"><label class="ghost filelabel">Avatar<input id="pbAvatar" type="file" accept="image/*" hidden></label></div><p class="hint">Open any Banner, Frame, Chat or Badge item and tap “Try on profile”. Your set is saved on this device and in the link.</p>
       <button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
       <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
     </section>
@@ -96,10 +96,10 @@
     <p id="dInfo" class="dinfo"></p><div id="dAudio"></div>
     <div id="dFlags" class="badges"></div>
     <div class="drawer-actions">
-      <button id="dOwned" class="primary">✓ Owned</button>
+      <button id="dOwned" class="ghost">✓ Owned</button>
       <button id="dWish" class="ghost">♥ Wishlist</button>
-      <button id="dTry" class="ghost">Try on profile</button>
-      <button id="dCopy" class="ghost">Copy link</button>
+      <button id="dTry" class="ghost" data-i18n="try">Try on profile</button>
+      <button id="dCopy" class="ghost" data-i18n="copyLink">Copy link</button>
       <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener">Platopedia ↗</a>
     </div>
     <h3 data-i18n="similar">Similar items</h3>
@@ -108,6 +108,6 @@
 </div>
 
 <div id="toast" role="status"></div>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

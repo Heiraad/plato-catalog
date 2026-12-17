@@ -11,7 +11,13 @@ FLAG_BITS = [('new',1),('discounted',2),('rare',4),('tournament',8),('ranked',16
 def main():
     d = json.load(open(SRC)); rows = d['rows']
     types = sorted({r['type'] for r in rows}, key=lambda t: -sum(1 for r in rows if r['type']==t))
-    hues = sorted({(r.get('visual') or {}).get('hue_family') or 'grey' for r in rows})
+    def hue_of(r):
+        v=r.get('visual') or {}
+        for c in v.get('dominant_colors') or []:
+            if c.get('family') and c['family']!='white' and c.get('pct',0)>=3:
+                return c['family']
+        return v.get('hue_family') or 'grey'
+    hues = sorted({hue_of(r) for r in rows})
     ti = {t:i for i,t in enumerate(types)}; hi = {h:i for i,h in enumerate(hues)}
     items = []
     for r in rows:
@@ -19,7 +25,7 @@ def main():
         v = r.get('visual') or {}
         items.append([r['id'], r['name'], ti[r['type']], r['price'],
                       1 if r['currency']=='Pips' else 0, mask,
-                      (r.get('images') or [''])[0], hi[v.get('hue_family') or 'grey'],
+                      (r.get('images') or [''])[0], hi[hue_of(r)],
                       1 if v.get('animated') else 0, (r.get('info') or '')[:120], (r.get('audios') or [[None,'']])[0][1] if r.get('audios') else ''])
     meta = {'count': len(items),
             'coins': sum(1 for i in items if i[4]==0),
