@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
 <header class="topbar">
@@ -34,6 +34,14 @@
 
 <div class="layout">
   <aside id="sidebar" aria-label="Filters">
+    
+    <section><h3 data-i18n="sort">Sort</h3><select id="sort">
+      <option value="relevance" data-i18n="sortRel">Relevance / New first</option>
+      <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high (1 Pip ~ 1,000 Coins)</option>
+      <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low (1 Pip ~ 1,000 Coins)</option>
+      <option value="name" data-i18n="sortName">Name A-Z</option>
+      <option value="name-desc" data-i18n="sortNameDesc">Name Z-A</option>
+    </select></section>
     <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only">✕</button></div>
     <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg">
       <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button data-cur="1"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
@@ -44,13 +52,6 @@
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist"></div>
       <label class="check"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
-    <section><h3 data-i18n="sort">Sort</h3><select id="sort">
-      <option value="relevance" data-i18n="sortRel">Relevance / New first</option>
-      <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high (1 Pip ~ 1,000 Coins)</option>
-      <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low (1 Pip ~ 1,000 Coins)</option>
-      <option value="name" data-i18n="sortName">Name A-Z</option>
-      <option value="name-desc" data-i18n="sortNameDesc">Name Z-A</option>
-    </select></section>
     <p class="credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
   <button id="applyBtn" class="primary mobile-only" style="position:sticky;bottom:0;width:100%;padding:14px;margin-top:16px">Apply</button></aside>
   <div id="scrim" hidden></div>
@@ -185,6 +186,6 @@
 
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=26"></script>
+<script defer src="app.js?v=27"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>
