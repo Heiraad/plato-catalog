@@ -604,7 +604,7 @@ function tryOnProfile(it){
 }
 /* --- PNG export: full in-game card, real assets --- */
 async function downloadProfilePng(){
-  const W=900,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const W=900,H=840,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
   const load=u=>new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
@@ -657,9 +657,6 @@ async function downloadProfilePng(){
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#fff'):'#f2f0e6';
   x.font='700 36px Inter,sans-serif';
   x.fillText(profile.bio||'Hey',W/2,y+bh2/2+13,bw-80);
-  y+=bh2+40;
-  x.fillStyle='#2b9dff';x.beginPath();x.roundRect(70,y,W-140,84,42);x.fill();
-  x.fillStyle='#fff';x.font='900 38px Inter,sans-serif';x.fillText('HYPE',W/2,y+56);
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
   x.fillText('Plato Catalog — Heiraad Edition',W/2,H-36);
   const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();
@@ -833,7 +830,6 @@ function bind(){
     im.onerror=()=>{URL.revokeObjectURL(url);toast(t('downloadFailed'))};
     im.src=url;
   });
-  $('#pbHype').addEventListener('click',()=>toast('HYPE 🔥'));
   $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast(t('avatarRemoved'))});
 }
 async function copy(text){
