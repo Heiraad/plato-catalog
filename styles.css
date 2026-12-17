@@ -487,3 +487,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes slideRtl{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
 .drawer .close{position:sticky;top:10px;z-index:3;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:#171f3de6;margin:2px 2px 12px 12px}
 [dir="rtl"] .drawer .close{margin:2px 12px 12px 2px}
+
+/* premium quick-add: beside price, never over artwork */
+.card .price,.card .badges{padding-inline-end:46px}
+.quick-add{top:auto;bottom:12px;inset-inline-end:12px;width:36px;height:36px;min-width:36px;min-height:36px;aspect-ratio:1;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);color:#d9d6ca;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 16px rgba(0,0,0,.28);backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease}
+.quick-add svg{width:15px;height:15px;display:block}
+.quick-add:hover{border-color:rgba(232,197,106,.65);background:rgba(232,197,106,.10);color:var(--gold2)}
+.quick-add:active{transform:scale(.93)}
+.quick-add:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.quick-add.in-cart{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1a1305;border-color:rgba(255,232,170,.75);font-size:15px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.30)}
+@media(max-width:860px){.quick-add{width:36px;height:36px;min-width:36px;min-height:36px;top:auto;bottom:10px;inset-inline-end:10px}}
+@media(prefers-reduced-motion:reduce){.quick-add{transition:none}}
