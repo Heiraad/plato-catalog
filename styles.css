@@ -1,10 +1,10 @@
 :root{--bg:#070a14;--bg2:#0d1222;--card:#121830;--card2:#171f3d;--line:#26305a;--text:#f2f0e6;--muted:#9aa3c0;--gold:#c9a227;--gold2:#eed688;--accent:#7c5cff;--red:#c8102e;--radius:16px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c2450 0,transparent 60%),radial-gradient(800px 400px at 0 0,#2a1230 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c2450 0,transparent 60%),radial-gradient(800px 400px at 0 0,#2a1230 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 Inter,Vazirmatn,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 .topbar{position:sticky;top:0;z-index:30;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:rgba(7,10,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;gap:10px;align-items:center}.gem{font-size:28px;filter:drop-shadow(0 0 12px #7c5cff88)}
-.brand h1{margin:0;font:700 19px/1.1 Georgia,serif;letter-spacing:.14em;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1{margin:0;font:900 19px/1.1 Inter,Vazirmatn,sans-serif;letter-spacing:.14em;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .searchwrap{flex:1;display:flex;gap:8px;min-width:220px}
 #search{flex:1;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);outline:none}
@@ -92,7 +92,7 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-[dir="rtl"] body{font-family:Tahoma,system-ui,sans-serif}
+[dir="rtl"] body{font-family:Vazirmatn,Inter,system-ui,sans-serif}
 [dir="rtl"] .brand h1{letter-spacing:0}
 [dir="rtl"] .check .n{margin-left:0;margin-inline-start:auto}
 [dir="rtl"] .drawer .close{float:left}
@@ -100,3 +100,8 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 
 .brandLogo{width:44px;height:44px;border-radius:12px;object-fit:cover}
 .curIcon{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px}
+
+::selection{background:#c9a227;color:#111}
+.card .name{font-weight:700;letter-spacing:-.01em}
+button{transition:all .15s}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
