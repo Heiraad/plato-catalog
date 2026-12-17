@@ -384,3 +384,5 @@ aside{padding-top:21px!important}
 .type-sec{font-size:15px;font-weight:800;color:var(--text,#fff);margin:18px 0 8px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:10px}
 .type-sub{font-size:12px;font-weight:700;color:var(--gold2);margin:12px 0 4px;letter-spacing:.08em;text-transform:uppercase}
 .langSel{text-align:center;text-align-last:center;padding-inline:13px}
+.type-sec{margin-inline:0!important}
+#typeList .type-sec:first-child{margin-top:8px}
