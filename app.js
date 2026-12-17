@@ -359,6 +359,7 @@ function loadPbAssets(){
     .catch(e=>{pbAssetsPromise=null;dbg('profile assets fail '+(e&&e.message));return null});
   return pbAssetsPromise;
 }
+const PB_SAMPLE_BIO='Hey! This is my profile, what do you think?';
 const STAR_SKINS=[['','Default',PB_GOLD_STAR],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp'],['og-gold','OG Gold Star Skin','star_skins/iap_badge_oggoldstar_54x54.webp'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp']];
 let PB_COLORS=[['Default White',PB_DEFAULT_COLOR]]; let pbColorQuery='', pbColorsLoaded=false;
 function loadPbColors(){
@@ -417,42 +418,43 @@ function pbParams(){
   if(pbUser&&pbUser!=='Heiraad')o.user=pbUser;
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
+  if(profile.bio)o.bio=profile.bio;
   if(profile.color&&String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR)o.color=profile.color;
 
   return new URLSearchParams(o).toString();
 }
-/* --- 9-slice bubble: crop 1px border, stretch centre column/row --- */
+/* --- 9-slice bubble: corners keep their shape (uniform scale by height),
+   only the centre column/row stretches. Splitting source and dest in half
+   stretched corners into a flat ellipse, that was the bug. --- */
 function drawNineSlice(x,img,dx,dy,dw,dh){
   const sw=img.naturalWidth||img.width, sh=img.naturalHeight||img.height;
   if(!sw||!sh||dw<=0||dh<=0)return;
-  const sx=1,sy=1,sW=sw-2,sH=sh-2;
-  const cx=sx+Math.floor(sW/2), cy=sy+Math.floor(sH/2);
-  const lw=Math.floor(dw/2), rw=dw-lw-1, th=Math.floor(dh/2), bh=dh-th-1;
-  const leftW=cx-sx, rightW=sx+sW-cx-1, topH=cy-sy, botH=sy+sH-cy-1;
-  x.drawImage(img,sx,sy,leftW,topH,dx,dy,lw,th);
-  x.drawImage(img,cx,sy,1,topH,dx+lw,dy,1,th);
-  x.drawImage(img,cx+1,sy,rightW,topH,dx+lw+1,dy,rw,th);
-  x.drawImage(img,sx,cy,leftW,1,dx,dy+th,lw,1);
-  x.drawImage(img,cx,cy,1,1,dx+lw,dy+th,1,1);
-  x.drawImage(img,cx+1,cy,rightW,1,dx+lw+1,dy+th,rw,1);
-  x.drawImage(img,sx,cy+1,leftW,botH,dx,dy+th+1,lw,bh);
-  x.drawImage(img,cx,cy+1,1,botH,dx+lw,dy+th+1,1,bh);
-  x.drawImage(img,cx+1,cy+1,rightW,botH,dx+lw+1,dy+th+1,rw,bh);
+  const ix=Math.min(48,Math.floor(sw*.32)), iy=Math.min(42,Math.floor(sh*.4));
+  const k=dh/sh;
+  const cw=Math.min(ix*k,dw/2-1), ch=Math.min(iy*k,dh/2-1);
+  const sx=[0,ix,sw-ix], swd=[ix,sw-2*ix,ix];
+  const sy=[0,iy,sh-iy], shd=[iy,sh-2*iy,iy];
+  const dxs=[dx,dx+cw,dx+dw-cw], dwd=[cw,dw-2*cw,cw];
+  const dys=[dy,dy+ch,dy+dh-ch], dhd=[ch,dh-2*ch,ch];
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)
+    x.drawImage(img,sx[c],sy[r],swd[c],shd[r],dxs[c],dys[r],dwd[c],dhd[r]);
 }
 let pbBubbleImg=null, pbBubbleSrc='';
 function renderPbBubble(){
   const bubble=byId.get(profile.bubble);
   const box=$('#pbBubble'), cv=$('#pbBubbleCanvas'), txt=$('#pbBioText');
   if(!box||!cv||!txt)return;
-  txt.textContent=profile.bio||'Hey';
+  txt.textContent=profile.bio||PB_SAMPLE_BIO;
   const a=bubble?pbAsset('bubble',bubble[0]):null;
+  const mini=$('#pbMiniBubble'); if(mini)mini.innerHTML=a?`<img class="pb2-mini-bubble" src="${esc(cdn(a[1]||a[0]))}" alt="" title="${esc(bubble[1])}">`:'';
   box.classList.toggle('has-art',!!a);
   txt.style.color=a?(a[2]||'#ffffff'):'';
   if(!a){cv.width=0;cv.height=0;pbBubbleSrc='';pbBubbleImg=null;return}
   const src=cdn(a[0]);
+  let tries=0;
   const paint=()=>{
     if(!pbBubbleImg||pbBubbleSrc!==src)return;
-    const r=box.getBoundingClientRect(); if(r.width<10)return;
+    const r=box.getBoundingClientRect(); if(r.width<10||r.height<10){if(++tries<60)requestAnimationFrame(paint);return}
     const dpr=Math.min(2,window.devicePixelRatio||1);
     cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
     const x=cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height);
@@ -461,7 +463,7 @@ function renderPbBubble(){
   if(pbBubbleSrc===src&&pbBubbleImg){paint();return}
   pbBubbleSrc=src; pbBubbleImg=null;
   const im=new Image(); im.crossOrigin='anonymous';
-  im.onload=()=>{if(pbBubbleSrc===src){pbBubbleImg=im;paint()}};
+  im.onload=()=>{if(pbBubbleSrc===src){pbBubbleImg=im;(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(paint))}};
   im.onerror=()=>{if(pbBubbleSrc===src){box.classList.remove('has-art');txt.style.color=''}};
   im.src=src;
 }
@@ -590,6 +592,7 @@ function renderPbIdentity(){
     skinPicker.innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" aria-checked="${profile.starskin===k}" title="${esc(name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k===''?t('defaultSkin'):esc(name)}</span></button>`).join('');
     skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>b.onclick=()=>{if(b.dataset.starskin===profile.starskin)return;pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()});
   }
+  const bioIn=$('#pbBio'); if(bioIn&&document.activeElement!==bioIn)bioIn.value=profile.bio||'';
   const curColor=String(profile.color||PB_DEFAULT_COLOR).toLowerCase();
   const colorsBox=$('#pbColors');
   if(colorsBox){
@@ -718,13 +721,16 @@ async function downloadProfilePng(){
   x.textAlign='center';
   y+=32;
   const bubbleIm=await load(assetUrl('bubble',profile.bubble));
-  const bw=Math.round(W*0.82),bh2=Math.round(W*0.154),bx=(W-bw)/2;
+  const bw=Math.round(W*0.82),bh2=Math.round(W*0.195),bx=(W-bw)/2;
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';x.beginPath();x.roundRect(bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',profile.bubble);
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#ffffff';
-  x.font='600 41px Inter,sans-serif';
-  x.fillText(profile.bio||'Hey',W/2,y+bh2/2+15,bw-108);
+  x.font='600 38px Inter,sans-serif';
+  const words=(profile.bio||PB_SAMPLE_BIO).split(/\s+/),lines=[];let line='';
+  for(const w of words){if(x.measureText(line?line+' '+w:w).width>bw-140&&line){lines.push(line);line=w}else line=line?line+' '+w:w}
+  if(line)lines.push(line);
+  lines.slice(0,2).forEach((l,i)=>x.fillText(l,W/2,y+bh2/2+(i-(Math.min(lines.length,2)-1)/2)*46+13));
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
   x.fillText('Plato Catalog — Heiraad Edition',W/2,H-36);
   const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();
@@ -884,6 +890,10 @@ function bind(){
     pbUser=e.target.value.slice(0,24);store.set('plato-pb-user',pbUser);
     $('#pbName').textContent=pbUser||'Heiraad';pbLightSave();
   });
+  $('#pbBio')?.addEventListener('input',e=>{
+    profile.bio=e.target.value.slice(0,80);
+    $('#pbBioText').textContent=profile.bio||PB_SAMPLE_BIO;pbLightSave();
+  });
   $('#pbAvatar').addEventListener('change',e=>{
     const f=e.target.files[0]; if(!f)return;
     const url=URL.createObjectURL(f), im=new Image();
@@ -949,6 +959,7 @@ async function init(){
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+q.get('stars')||0));
       if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
       if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');
+      if(q.get('bio'))profile.bio=q.get('bio').slice(0,80);
       switchView('profile');
     }
   }catch(err){
