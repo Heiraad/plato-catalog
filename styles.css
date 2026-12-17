@@ -386,3 +386,5 @@ aside{padding-top:21px!important}
 .langSel{text-align:center;text-align-last:center;padding-inline:13px}
 .type-sec{margin-inline:0!important}
 #typeList .type-sec:first-child{margin-top:8px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aaa' fill='none' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
+[dir="rtl"] select{background-position:left 18px center}
