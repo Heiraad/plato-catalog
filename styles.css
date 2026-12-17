@@ -129,7 +129,7 @@ button{transition:all .15s}
  .searchwrap{order:1;flex:1}
  .tabs{order:2;flex-basis:auto}
  .tab{padding:7px 8px;font-size:13px}
- #langBtn{order:3;padding:7px 8px}
+ .langSel{order:3}
 }
 .skeleton{aspect-ratio:3/4;border-radius:var(--radius);background:linear-gradient(100deg,var(--card) 40%,var(--card2) 50%,var(--card) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
@@ -301,3 +301,64 @@ body[data-view="profile"] .topbar{justify-content:space-between}
 @keyframes shimmer{to{background-position:-200% 0}}
 #compareBar{position:fixed;bottom:14px;inset-inline:14px;z-index:60;background:#17171d;border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 18px 50px #000a}
 #compareBar[hidden]{display:none}
+
+/* ===== UI/UX system v16: golden-ratio scales (see RESEARCH-UIUX.md) =====
+   phi = 1.618. Spacing: 5 8 13 21 34 55 (each ~x1.618).
+   Type: 12 13 16 21 34. Icons: 13 21 34. Radius: 8 13 21. */
+:root{
+ --s1:5px;--s2:8px;--s3:13px;--s4:21px;--s5:34px;--s6:55px;
+ --fs-xs:12px;--fs-sm:13px;--fs-base:16px;--fs-lg:21px;--fs-xl:34px;
+ --icon-sm:13px;--icon:21px;--icon-lg:34px;
+ --r-sm:8px;--r-md:13px;--r-lg:21px;
+ --muted:#a8a8b3; /* 8.0:1 on --bg, AA for small text */
+ --radius:13px;
+}
+body{font-size:var(--fs-base);line-height:1.55}
+[dir="rtl"] body{font-family:"Noto Sans Arabic",Vazirmatn,Inter,system-ui,sans-serif}
+.langSel{min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-weight:600}
+/* hierarchy: one dominant size per region, phi steps */
+.brand h1{font-size:var(--fs-lg)}
+.resultbar strong{font-size:var(--fs-lg)}
+aside h2,.pb-summary-card h3,.pb-picker h3{font-size:var(--fs-base)}
+aside h3{font-size:var(--fs-xs);margin:var(--s4) 0 var(--s2)}
+.card .name{font-size:15px}.card .sub,.credit,.pb-count{font-size:var(--fs-xs)}
+#pbName{font-size:28px}
+/* spacing rhythm */
+.topbar{gap:var(--s3);padding:var(--s3) var(--s4)}
+.layout{gap:var(--s4);padding:var(--s4)}
+aside{padding:var(--s4)}
+.grid{gap:var(--s3)}
+.pb-layout{gap:var(--s5);grid-template-columns:minmax(340px,38.2%) 1fr} /* golden split: preview 38.2 / editor 61.8 */
+.pb-banner{aspect-ratio:2.618/1} /* phi^2 */
+.pb-editor,.pb-preview-wrap{gap:var(--s3)}
+.pb-summary-card,.pb-picker{padding:var(--s4);border-radius:var(--r-lg)}
+.card{border-radius:var(--r-md)}
+.card .body{padding:var(--s3)}
+.resultbar{margin:0 0 var(--s3)}
+/* touch targets: WCAG 2.5.8 / Apple HIG 44px */
+button,input,select,.tab,.chip,.check,.pb-star-btn,.pb-starskin-btn{min-height:44px}
+.seg button{min-height:44px}
+.check{padding:8px}
+.check input{width:21px;height:21px;flex:none}
+.hue,.pb-color{width:44px;height:44px}
+.ghost.small{min-height:44px;padding:8px 13px}
+.pb-color-toggle{min-height:44px}
+/* icon system: one scale, currency icons everywhere same size */
+.curIcon,.card img.curIcon,.price img.curIcon,button img.curIcon{width:var(--icon)!important;height:var(--icon)!important;max-width:var(--icon)!important}
+.brandLogo{width:var(--s6);height:var(--s6);border-radius:var(--r-md)}
+.pb-badgeImg{width:var(--icon-lg);height:var(--icon-lg)}
+.pb-starskin-img{width:28px;height:28px}
+/* skeleton matches card skeleton: thumb 4/3 + 3 text lines */
+.skeleton{aspect-ratio:auto;min-height:260px;border-radius:var(--r-md)}
+/* long ES/FR labels: wrap, never clip controls */
+.tab,.seg button,.ghost,.primary{white-space:normal;text-align:center}
+@media(max-width:1100px){.pb-layout{grid-template-columns:1fr}}
+@media(max-width:860px){
+ .topbar{padding:var(--s2) var(--s3)}
+ .layout{padding:var(--s3)}
+ .grid{gap:var(--s2)}
+ .brandLogo{width:34px;height:34px}
+ .langSel{order:3;min-height:44px;padding:8px}
+ .pb-banner{aspect-ratio:2.618/1}
+ .skeleton{min-height:220px}
+}
