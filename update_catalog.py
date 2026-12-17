@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Refresh ~/workspace/plato-items-catalog.json, then rebuild data/items.json.
+
+Investigation (2026-12-18, see DATA-SOURCE.md): Plato exposes NO public
+item-catalog API. platoapp.com is a marketing/news site; the shop lives in
+the authenticated app backend. platocdn hosts serve media files only
+(profile.platocdn.com images, game-assets-prod.platocdn.com audio,
+game-meta-prod.platocdn.com game art, blob/games/profile -prod/-stage/-dev),
+all 403 on directory roots, no listing, no metadata JSON.
+
+So the metadata source chain is, in order:
+  1. https://platopedia.com/docs/assets/data/items.json   (primary)
+  2. https://raw.githubusercontent.com/Platopedia/platopedia.github.io/main/docs/assets/data/items.json
+     (GitHub mirror of the same file, fallback if platopedia.com is down)
+Media itself is verified directly against Plato's CDN (profile.platocdn.com),
+which is the one genuinely direct-from-Plato check available.
+
+Safety: dry-run by default. --write backs up the old catalog, preserves the
+locally computed `visual` metadata per item id, refuses a suspicious shrink
+(>5% fewer rows) unless --force, and never touches the site files.
+After --write, run:  python3 build_data.py
+
+Usage:
+  python3 update_catalog.py              # dry-run: fetch, validate, diff
+  python3 update_catalog.py --write      # write catalog (with backup)
+  python3 update_catalog.py --check-cdn  # also HEAD-check new items' images on platocdn
+"""
+import argparse, datetime, html, json, os, shutil, sys, urllib.request
+
+SOURCES = [
+    "https://platopedia.com/docs/assets/data/items.json",
+    "https://raw.githubusercontent.com/Platopedia/platopedia.github.io/main/docs/assets/data/items.json",
+]
+CATALOG = os.path.expanduser("~/workspace/plato-items-catalog.json")
+IMAGE_BASE = "https://profile.platocdn.com/"
+UA = {"User-Agent": "plato-catalog-updater (fan-made; +https://github.com/Heiraad/plato-catalog)"}
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def parse_row(r):
+    price = r[3] or {}
+    disp, order = price.get("display", ""), str(price.get("@data-order", ""))
+    price_val = price_pips = None
+    if "." in order:
+        a, b = order.split(".", 1)
+        price_val = int(a) if a.lstrip("-").isdigit() else None
+        price_pips = int(b) if b.isdigit() else None
+    elif order.lstrip("-").isdigit():
+        price_val = int(order)
+    return {
+        "id": r[0], "type": r[1], "name": html.unescape(r[2]),
+        "price": price_val, "price_pips": price_pips,
+        "currency": "Coins" if 'class="c"' in disp else ("Pips" if 'class="p"' in disp else None),
+        "info": html.unescape(r[4] or ""),
+        "flags": {"new": int(r[5]), "discounted": int(r[6]), "rare": int(r[7]),
+                  "tournament": int(r[8]), "ranked": int(r[9]), "event": int(r[10])},
+    }
+
+
+def validate(live):
+    assert isinstance(live, dict) and "rows" in live and "media" in live, "unexpected schema: no rows/media"
+    rows = live["rows"]
+    assert len(rows) > 10000, f"suspiciously few rows: {len(rows)}"
+    ids = [r[0] for r in rows]
+    assert len(set(ids)) == len(ids), "duplicate item ids"
+    for r in rows[:50]:
+        assert len(r) >= 11, f"short row: {r!r}"
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--write", action="store_true", help="write catalog (default: dry-run)")
+    ap.add_argument("--force", action="store_true", help="allow >5%% row shrink")
+    ap.add_argument("--check-cdn", action="store_true", help="HEAD-check new items' images on profile.platocdn.com")
+    ap.add_argument("--out", default=CATALOG, help="output catalog path")
+    args = ap.parse_args()
+
+    live, used = None, None
+    for url in SOURCES:
+        try:
+            live = json.loads(fetch(url)); used = url; break
+        except Exception as e:  # noqa: BLE001 - report and fall through to mirror
+            print(f"source failed: {url} ({e})", file=sys.stderr)
+    if live is None:
+        sys.exit("all catalog sources failed; nothing changed")
+
+    rows_raw = validate(live)
+    media = live["media"]
+    rows = []
+    for r in rows_raw:
+        row = parse_row(r)
+        m = media.get(row["id"], {}).get("med", {})
+        row["images"] = [im["uri"] for im in m.get("images", [])]
+        row["audios"] = [[a["type"], a["uri"]] for a in m.get("audios", [])]
+        rows.append(row)
+
+    old = json.load(open(args.out)) if os.path.exists(args.out) else {"meta": {}, "rows": []}
+    if not old["rows"] and os.path.exists(CATALOG):  # --out elsewhere: still preserve visual from real catalog
+        old = json.load(open(CATALOG))
+    old_by_id = {r["id"]: r for r in old["rows"]}
+    for row in rows:  # preserve locally computed visual metadata
+        if old_by_id.get(row["id"], {}).get("visual") is not None:
+            row["visual"] = old_by_id[row["id"]]["visual"]
+
+    new_ids = [r["id"] for r in rows if r["id"] not in old_by_id]
+    gone_ids = [i for i in old_by_id if i not in {r["id"] for r in rows}]
+    changed = sum(1 for r in rows if r["id"] in old_by_id and
+                  any(r[k] != old_by_id[r["id"]].get(k) for k in ("name", "price", "currency", "flags", "images")))
+    print(f"source: {used}")
+    print(f"rows: {len(old['rows'])} -> {len(rows)}  new={len(new_ids)} removed={len(gone_ids)} changed={changed}")
+    print(f"media entries: {len(media)}  visual preserved: {sum(1 for r in rows if 'visual' in r)}")
+
+    if args.check_cdn and new_ids:
+        by_id = {r["id"]: r for r in rows}
+        bad = 0
+        for i in new_ids[:50]:
+            uri = (by_id[i]["images"] or [""])[0]
+            if not uri:
+                continue
+            try:
+                req = urllib.request.Request(IMAGE_BASE + uri, headers=UA, method="HEAD")
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    ok = resp.status == 200
+            except Exception:
+                ok = False
+            if not ok:
+                bad += 1; print(f"  CDN miss: {i} {uri}")
+        print(f"CDN check: {min(len(new_ids),50)-bad}/{min(len(new_ids),50)} new-item images live on profile.platocdn.com")
+
+    if old["rows"] and len(rows) < 0.95 * len(old["rows"]) and not args.force:
+        sys.exit("refusing: row count shrank >5% (use --force if this is real)")
+    if not args.write:
+        print("dry-run only; re-run with --write to update, then: python3 build_data.py")
+        return
+
+    if os.path.exists(args.out):
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        shutil.copy2(args.out, f"{args.out}.bak-{stamp}")
+    meta = dict(old.get("meta", {}))
+    meta.update({
+        "source": used,
+        "source_mirror": SOURCES[1],
+        "fetched": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3, minutes=30))).isoformat(),
+        "fetcher": "update_catalog.py (platopedia primary, GitHub mirror fallback; see DATA-SOURCE.md)",
+        "rows": len(rows), "media_entries": len(media),
+        "media_only_ids": sorted(set(media) - {r["id"] for r in rows},
+                                 key=lambda x: int(x) if x.isdigit() else 10**9),
+    })
+    with open(args.out, "w") as f:
+        json.dump({"meta": meta, "rows": rows}, f, indent=1, ensure_ascii=False)
+    print(f"wrote {args.out} ({len(rows)} rows). Next: python3 build_data.py")
+
+
+if __name__ == "__main__":
+    main()
