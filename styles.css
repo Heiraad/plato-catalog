@@ -867,3 +867,19 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 
 /* 0 stars: name + badge only, truly centered, no ghost placeholders */
 .pb2-stars:empty,#pbBadgeArt:empty{display:none}
+
+/* v87: full picker lists + identity widths never stretch the layout */
+.pb2-loadmore{display:block;width:100%;margin-top:10px;min-height:48px;font-weight:800}
+.pb2-loadmore[hidden]{display:none}
+.pb2-editor,.pb2-panel,.pb2-picker,.pb2-id-section{min-width:0;max-width:100%;box-sizing:border-box}
+.pb2-panel{overflow:hidden}
+.pb2-id-section .pb2-label,.pb2-id-section input{width:100%;min-width:0;box-sizing:border-box}
+.pb2-identity-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pb2-identity-tools>*{min-width:0;width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb2-star-picker,.pb2-starskin-picker{width:100%;min-width:0;box-sizing:border-box}
+.pb2-star-btn,.pb2-starskin-btn{min-width:0;max-width:100%;box-sizing:border-box}
+.pb2-starskin-btn span:last-child{min-width:0}
+.pb2-color-toggle,.pb2-color-pop{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.pb2-color-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pb2-color{min-width:0}
+@media(min-width:861px){.pb2-color-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
