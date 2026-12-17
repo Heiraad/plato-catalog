@@ -925,3 +925,11 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #pbMiniBubble{margin-inline-start:0.36cqw!important}
 #view-profile .pb2-badgeImg{width:6.7cqw!important;height:6.7cqw!important}
 #view-profile .pb2-mini-bubble{width:6.7cqw!important;height:6.7cqw!important}
+#view-profile .pb2-stars{gap:0.25cqw!important;margin-inline-start:1cqw!important}
+#view-profile .pb2-starskin-img{width:4.75cqw!important;height:4.75cqw!important}
+#pbBadgeArt{margin-inline-start:0.75cqw!important}
+#pbMiniBubble{margin-inline-start:0.75cqw!important}
+#view-profile .pb2-badgeImg{width:4.75cqw!important;height:4.75cqw!important}
+#view-profile .pb2-mini-bubble{width:4.75cqw!important;height:4.75cqw!important}
+#view-profile #pbName{font-size:5.8cqw!important;font-weight:600!important}
+#view-profile .pb2-name-row{justify-content:center!important;align-items:center!important}
