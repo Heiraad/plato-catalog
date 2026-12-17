@@ -1,4 +1,7 @@
 'use strict';
+window.__dbg=[];function dbg(m){window.__dbg.push(new Date().toISOString()+' '+m);const p=document.querySelector('#debugPanel');if(p&&(location.search.includes('debug')||location.hash.includes('debug'))){p.hidden=false;p.textContent=window.__dbg.join('\n')}}
+window.addEventListener('error',e=>dbg('ERROR '+e.message+' @'+e.filename+':'+e.lineno));
+window.addEventListener('unhandledrejection',e=>dbg('REJECT '+(e.reason&&e.reason.message||e.reason)));
 /* Plato Catalog — vanilla JS, no build step.
    Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -366,9 +369,10 @@ async function copy(text){
   catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
 }
 async function init(){
+  dbg('init start');
   try{
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json');if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status);
-    DATA=await res.json(); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i]));
+    DATA=await res.json(); dbg('data loaded '+DATA.items.length); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i]));
     $('#metaLine').innerHTML=`${fmt(DATA.meta.count)} items · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;
     buildFilters(); bind(); applyLang(); updateCollPill(); try{renderProfile()}catch(e){console.error(e)}
     const hash=location.hash;
@@ -385,7 +389,7 @@ async function init(){
   }catch(err){
     $('#metaLine').textContent='Load error: '+(err&&err.message||err);
     $('#resultCount').textContent='Data load failed';
-    console.error(err);
+    console.error(err); dbg('INIT FAIL '+(err&&err.stack||err));
   }
 }
 init();
