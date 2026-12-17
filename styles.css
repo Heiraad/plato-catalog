@@ -119,3 +119,4 @@ button{transition:all .15s}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .card .name{font-size:13px}
 }
+.card img.curIcon,.price img.curIcon,button img.curIcon{width:18px!important;height:18px!important;max-width:18px!important;border-radius:50%;object-fit:cover;vertical-align:-4px;display:inline-block}
