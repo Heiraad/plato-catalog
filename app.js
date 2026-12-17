@@ -151,10 +151,44 @@ function toggleCart(it){
   else{if(cart.length>=CART_MAX){toast(t('cart'));return}cart.push(it[0]);toast(t('cartAdded',{name:it[1]}))}
   saveCart();renderCart();syncCartBtn();syncQuickAdd();
 }
+
+/* Animated WebP: only decode/play near viewport. Offscreen src is dropped
+   (frees the decoder, HTTP cache makes return instant); reduced-motion
+   users get a frozen first frame via canvas (CDN sends CORS *). */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function freezeAnim(img){
+  if(img.dataset.frozen||!img.naturalWidth)return;
+  try{
+    const scale=Math.min(1,480/img.naturalWidth),cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    img.src=cv.toDataURL('image/png');img.dataset.frozen='1';animIO.unobserve(img);
+  }catch{/* tainted/failed: leave animated */}
+}
+const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
+  for(const e of es){
+    const img=e.target;
+    if(e.isIntersecting){
+      if(img.dataset.frozen)continue;
+      if(!img.getAttribute('src')){
+        if(reduceMotion.matches){img.crossOrigin='anonymous';img.addEventListener('load',()=>freezeAnim(img),{once:true})}
+        img.src=img.dataset.animSrc;img.classList.remove('anim-paused');
+      }
+    }else if(img.getAttribute('src')&&!img.dataset.frozen){
+      img.removeAttribute('src');img.classList.add('anim-paused');
+    }
+  }
+},{rootMargin:'300px 0px'}):null;
+function watchAnim(root){
+  if(!animIO){root.querySelectorAll('img[data-anim-src]').forEach(i=>{i.src=i.dataset.animSrc});return}
+  root.querySelectorAll('img[data-anim-src]').forEach(i=>animIO.observe(i));
+}
+reduceMotion.addEventListener?.('change',()=>{$$('img[data-anim-src]').forEach(i=>{if(!i.dataset.frozen&&i.getAttribute('src')){i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}})});
+
 function card(it){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card'; b.type='button';
-  b.innerHTML=`<span class="thumb"><img loading="lazy" decoding="async" alt="" src="${esc(imgUrl(it))}" onerror="this.style.opacity=.15"></span>
+  b.innerHTML=`<span class="thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span>
     <span class="body" style="display:block"><span class="name" style="display:block">${esc(it[1])}</span>
     <span class="sub" style="display:block">${esc(typeNameDisplay(it))} · #${esc(it[0])}</span>
     <span class="price ${it[4]?'pips':''}" style="display:block">${priceLabel(it)}</span>
@@ -162,7 +196,7 @@ function card(it){
   b.addEventListener('click',()=>openDrawer(it));
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
   q.addEventListener('click',e=>{e.stopPropagation();toggleCart(it)});
-  wrap.appendChild(b); wrap.appendChild(q);
+  wrap.appendChild(b); wrap.appendChild(q); if(it[8])watchAnim(wrap);
   const inC=cart.includes(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
   q.setAttribute('aria-pressed',String(inC)); q.setAttribute('aria-label',(inC?t('inCart'):t('addCart'))+': '+it[1]);
   return wrap;
@@ -190,7 +224,9 @@ function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'
 let lastFocus=null;
 function openDrawer(it,keepFocus){
   current=it;
-  $('#dImg').src=imgUrl(it); $('#dImg').alt=it[1];
+  const dImg=$('#dImg'); delete dImg.dataset.frozen;
+  if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
+  dImg.src=imgUrl(it); dImg.alt=it[1];
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · #${esc(it[0])}${it[8]?' · '+t('animatedBadge'):''}`;
   $('#dInfo').textContent=it[9]||'';
@@ -222,10 +258,10 @@ function renderCart(){
   list.innerHTML='';
   for(const it of items){
     const row=document.createElement('div');row.className='cart-row';
-    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img loading="lazy" decoding="async" alt="" src="${esc(imgUrl(it))}" onerror="this.style.opacity=.15"></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · #${esc(it[0])}</small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
+    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · #${esc(it[0])}</small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     row.querySelector('.cart-open').addEventListener('click',()=>{closeCart();openDrawer(it)});
     row.querySelector('.cart-remove').addEventListener('click',()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()});
-    list.appendChild(row);
+    list.appendChild(row); if(it[8])watchAnim(row);
   }
   const tt=totals(new Set(cart));
   const combined=tt.c+tt.p*PIP_IN_COINS;

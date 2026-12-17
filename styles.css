@@ -508,3 +508,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card-wrap{content-visibility:visible;contain-intrinsic-size:none;min-width:0}
 .card-wrap>.card{display:block;height:100%}
 .grid{align-items:stretch}
+
+/* animated smoothness: GPU layers only for animated art, no backdrop blur
+   over moving content (repaints every frame), paint containment per thumb */
+.card .thumb{contain:size layout paint}
+.card img.anim,.cart-thumb img.anim{transform:translateZ(0);backface-visibility:hidden}
+img.anim-paused{visibility:hidden}
+.topbar{background:rgba(7,10,20,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+.quick-add{background:rgba(18,18,22,.86);backdrop-filter:none;-webkit-backdrop-filter:none}
+.drawer-scrim{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(hover:none){.card{transition:border-color .15s}.card:hover{transform:none}}
+
+/* close buttons: perfect circles, global 44px min-height must not oval them */
+.drawer .close,.login-panel .close{width:44px;height:44px;min-width:44px;min-height:44px;aspect-ratio:1;flex:none;padding:0;display:grid;place-items:center;border-radius:50%;line-height:1}
