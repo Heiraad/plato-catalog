@@ -962,7 +962,7 @@ function bind(){
     const pop=$('#pbColorPop'); if(!pop)return;
     pop.hidden=!pop.hidden;
     $('#pbColorToggle').setAttribute('aria-expanded',String(!pop.hidden));
-    if(!pop.hidden)$('#pbColorSearch')?.focus();
+    
   });
   $('#pbColorSearch')?.addEventListener('input',e=>{pbColorQuery=e.target.value.trim().toLowerCase();renderPbIdentity()});
   document.addEventListener('click',e=>{
