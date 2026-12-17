@@ -392,3 +392,4 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 #typeList{padding:0!important}
 .type-sec{padding:13px!important;margin:21px 0 13px!important}
 #typeList .type-sec:first-child{margin-top:13px!important}
+.chip{border-radius:999px!important;padding:8px 13px!important;min-height:36px}
