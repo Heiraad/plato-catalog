@@ -357,11 +357,11 @@ function bind(){
     if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#search').focus()}
     if(document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){if(e.key==='1')switchView('catalog');if(e.key==='2')switchView('collection');if(e.key==='3')switchView('profile');if(e.key==='?')toast(t('keysHint'))}
   });
-  $('#dOwned').addEventListener('click',()=>{if(!current)return;owned.has(current[0])?owned.delete(current[0]):owned.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
+  $('#dOwned')?.addEventListener('click',()=>{if(!current)return;owned.has(current[0])?owned.delete(current[0]):owned.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
   $('#dWish').addEventListener('click',()=>{if(!current)return;wish.has(current[0])?wish.delete(current[0]):wish.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
-  $('#dTry').addEventListener('click',()=>current&&tryOnProfile(current));
+  $('#dTry')?.addEventListener('click',()=>current&&tryOnProfile(current));
   let compare=[];
-  $('#dCompare').addEventListener('click',()=>{if(!current)return;compare=compare.filter(x=>x[0]!==current[0]);compare.push(current);compare=compare.slice(-2);const bar=$('#compareBar');bar.hidden=false;bar.innerHTML=compare.map(it=>`<span><strong>${esc(it[1])}</strong><br>${esc(typeNameDisplay(it))} · ${priceLabel(it)}</span>`).join('<span>vs</span>')+'<button class="ghost small" id="compareClear">✕</button>';$('#compareClear').onclick=()=>{compare=[];bar.hidden=true};toast(compare.length<2?t('pickCompare'):t('comparing'))});
+  $('#dCompare')?.addEventListener('click',()=>{if(!current)return;compare=compare.filter(x=>x[0]!==current[0]);compare.push(current);compare=compare.slice(-2);const bar=$('#compareBar');bar.hidden=false;bar.innerHTML=compare.map(it=>`<span><strong>${esc(it[1])}</strong><br>${esc(typeNameDisplay(it))} · ${priceLabel(it)}</span>`).join('<span>vs</span>')+'<button class="ghost small" id="compareClear">✕</button>';$('#compareClear').onclick=()=>{compare=[];bar.hidden=true};toast(compare.length<2?t('pickCompare'):t('comparing'))});
   $('#dCopy').addEventListener('click',async()=>{if(!current)return;await copy(location.origin+location.pathname+'#item='+current[0]);toast(t('itemLinkCopied'))});
   $('#exportColl').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify({owned:[...owned],wish:[...wish]},null,2)],{type:'application/json'});
