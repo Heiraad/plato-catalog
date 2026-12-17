@@ -130,8 +130,9 @@ function openDrawer(it){
   current=it;
   $('#dImg').src=imgUrl(it); $('#dImg').alt=it[1];
   $('#dName').textContent=it[1];
-  $('#dMeta').innerHTML=`${esc(typeName(it))} · ${priceLabel(it)} · #${esc(it[0])} · ${esc(hueName(it))}${it[8]?' · Animated':''}`;
+  $('#dMeta').innerHTML=`${esc(typeName(it))} · ${priceLabel(it)} · #${esc(it[0])}${it[8]?' · Animated':''}`;
   $('#dInfo').textContent=it[9]||'';
+  $('#dAudio').innerHTML=it[10]?`<audio controls preload="none" src="${DATA.meta.audio_base}${esc(it[10])}"></audio>`:'';
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
   $('#dOwned').textContent=owned.has(it[0])?'✓ Owned (tap to remove)':'✓ Owned';

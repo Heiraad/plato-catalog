@@ -20,13 +20,13 @@ def main():
         items.append([r['id'], r['name'], ti[r['type']], r['price'],
                       1 if r['currency']=='Pips' else 0, mask,
                       (r.get('images') or [''])[0], hi[v.get('hue_family') or 'grey'],
-                      1 if v.get('animated') else 0, (r.get('info') or '')[:120]])
+                      1 if v.get('animated') else 0, (r.get('info') or '')[:120], (r.get('audios') or [[None,'']])[0][1] if r.get('audios') else ''])
     meta = {'count': len(items),
             'coins': sum(1 for i in items if i[4]==0),
             'pips': sum(1 for i in items if i[4]==1),
             'dataset_version': d.get('meta',{}).get('dataset_version'),
             'site_last_updated': d.get('meta',{}).get('site_last_updated'),
-            'image_base': 'https://profile.platocdn.com/'}
+            'image_base': 'https://profile.platocdn.com/', 'audio_base': 'https://game-assets-prod.platocdn.com/'}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT,'w') as f:
         json.dump({'meta':meta,'types':types,'hues':hues,'items':items}, f, separators=(',',':'), ensure_ascii=False)
