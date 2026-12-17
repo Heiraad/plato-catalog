@@ -378,3 +378,5 @@ aside{padding-top:21px!important}
 @media(max-width:860px){.topbar{padding:8px 10px!important;gap:8px!important}.brand{display:none!important}.tabs{order:2!important;flex:1!important}.langSel{order:3!important;flex:1!important}.searchwrap{order:1!important;flex-basis:100%!important}}
 .topbar{transition:transform .25s}
 .topbar.hide{transform:translateY(-110%)}
+.side-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.side-head h2{flex:1}
