@@ -380,3 +380,4 @@ aside{padding-top:21px!important}
 .topbar.hide{transform:translateY(-110%)}
 .side-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .side-head h2{flex:1}
+.side-head{margin-bottom:21px!important;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.08)}
