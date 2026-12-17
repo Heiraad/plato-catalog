@@ -97,3 +97,6 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 [dir="rtl"] .check .n{margin-left:0;margin-inline-start:auto}
 [dir="rtl"] .drawer .close{float:left}
 [dir="rtl"] .price,[dir="rtl"] .dmeta{direction:ltr;unicode-bidi:embed;text-align:start}
+
+.brandLogo{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.curIcon{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px}

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/logo.png">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
 <link rel="stylesheet" href="styles.css">
@@ -10,7 +11,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="gem">💎</span><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
+  <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <div class="searchwrap">
     <input id="search" type="search" placeholder="Search 12,320 items…  ( / )" autocomplete="off" spellcheck="false">
     <button id="filterBtn" class="ghost mobile-only" aria-label="Filters">Filters</button>
@@ -27,7 +28,7 @@
   <aside id="sidebar" aria-label="Filters">
     <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only">✕</button></div>
     <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg">
-      <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0">🪙 Coins</button><button data-cur="1">◆ Pips</button></div></section>
+      <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> Coins</button><button data-cur="1"><img class="curIcon" src="assets/pip.jpg" alt=""> Pips</button></div></section>
     <section><h3 data-i18n="price">Price</h3>
       <div class="price-row"><input id="priceMin" type="number" min="0" placeholder="Min"><span>–</span><input id="priceMax" type="number" min="0" placeholder="Max"></div>
       <div class="chips" id="priceChips"></div></section>
