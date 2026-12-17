@@ -874,3 +874,5 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  #view-profile .pb2-preview-wrap{top:8px;width:min(420px,100%)}
  #view-profile .pb2-results{max-height:none}
 }
+
+#view-profile .pb2-preview-wrap{width:min(520px,100%)}
