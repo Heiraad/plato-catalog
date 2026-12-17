@@ -761,3 +761,16 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  #view-profile .pb2-starskin-img{width:29px;height:29px}
  #view-profile .pb2-bubble b{font-size:19px}
 }
+
+
+/* v83 in-game proportions: banner ~40% of card, large avatar */
+.pb2-card{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pb2-banner{aspect-ratio:750/385}
+.pb2-frame{width:218px;height:218px;margin-top:-86px}
+#pbName{font-weight:700;letter-spacing:-.01em}
+.pb2-bubble{min-height:96px}
+@media(max-width:1100px){
+ #view-profile .pb2-banner{aspect-ratio:750/390}
+ #view-profile .pb2-frame{width:min(56vw,224px);margin-top:-88px}
+ #view-profile .pb2-bubble{min-height:98px}
+}

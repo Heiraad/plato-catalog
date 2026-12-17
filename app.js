@@ -37,6 +37,7 @@ if(!store.get('plato-pb-defaults-v82',false)){
   if(profile.badge==='450')profile.badge='';
   store.set('plato-profile',profile);store.set('plato-pb-defaults-v82',true);
 }
+if(!store.get('plato-pb-defaults-v83',false)){profile.color=PB_DEFAULT_COLOR;store.set('plato-profile',profile);store.set('plato-pb-defaults-v83',true)}
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
