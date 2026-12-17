@@ -314,7 +314,7 @@ body[data-view="profile"] .topbar{justify-content:space-between}
  --radius:13px;
 }
 body{font-size:var(--fs-base);line-height:1.55}
-[dir="rtl"] body{font-family:"Noto Sans Arabic",Vazirmatn,Inter,system-ui,sans-serif}
+[dir="rtl"] body{font-family:Vazirmatn,"Noto Sans Arabic",Inter,system-ui,sans-serif}
 .langSel{min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-weight:600}
 /* hierarchy: one dominant size per region, phi steps */
 .brand h1{font-size:var(--fs-lg)}
@@ -471,3 +471,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .cart-actions{margin-top:16px}
 .cart-actions .primary{flex:1}
 @media(max-width:860px){#cartFab{bottom:calc(14px + env(safe-area-inset-bottom));inset-inline-end:14px}.cart-thumb{width:56px;height:48px}}
+
+/* ---------- QA + perf pass ---------- */
+[hidden]{display:none!important}
+#toast{pointer-events:none;bottom:calc(24px + env(safe-area-inset-bottom))}
+.drawer-panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#cartFab{z-index:84}
+.card-wrap{position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px}
+.card-wrap>.card{height:100%}
+.quick-add{position:absolute;top:8px;inset-inline-end:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff2e;background:#0a0f20cc;color:#f2f0e6;display:grid;place-items:center;cursor:pointer;padding:0;font-weight:800;backdrop-filter:blur(4px)}
+.quick-add:hover{border-color:var(--gold);color:var(--gold2)}
+.quick-add.in-cart{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171106;border-color:var(--gold)}
+@media(max-width:860px){.quick-add{width:32px;height:32px;top:6px;inset-inline-end:6px}}
+[dir="rtl"] .drawer-panel{animation-name:slideRtl}
+@keyframes slideRtl{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.drawer .close{position:sticky;top:10px;z-index:3;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:#171f3de6;margin:2px 2px 12px 12px}
+[dir="rtl"] .drawer .close{margin:2px 12px 12px 2px}

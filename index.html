@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var l=JSON.parse(localStorage.getItem('plato-lang'));if(['en','fa','es','fr','ar'].includes(l)){document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr'}}catch(e){}</script>
+<link rel="preconnect" href="https://profile.platocdn.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/logo.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=60">
+<link rel="stylesheet" href="styles.css?v=62">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -176,7 +177,7 @@
   </main>
 </div>
 
-<div id="drawer" class="drawer" hidden role="dialog" aria-modal="true">
+<div id="drawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dName">
   <div class="drawer-scrim" data-close></div>
   <article class="drawer-panel">
     <button class="ghost close" data-close aria-label="Close">✕</button>
@@ -217,11 +218,11 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
   <span id="cartFabCount" class="cart-count"></span>
 </button>
-<div id="cartDrawer" class="drawer" hidden role="dialog" aria-modal="true">
+<div id="cartDrawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="cartTitle">
   <div class="drawer-scrim" data-cart-close></div>
   <article class="drawer-panel cart-panel">
     <button class="ghost close" data-cart-close aria-label="Close">✕</button>
-    <h2 data-i18n="cart">Cart</h2>
+    <h2 id="cartTitle" data-i18n="cart">Cart</h2>
     <p id="cartEmpty" class="dinfo" data-i18n="cartEmpty">Your cart is empty.</p>
     <div id="cartList" class="cart-list"></div>
     <div id="cartTotals" class="cart-totals"></div>
@@ -233,6 +234,6 @@
 </div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=60"></script>
+<script defer src="app.js?v=62"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

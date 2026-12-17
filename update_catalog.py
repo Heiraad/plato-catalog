@@ -68,8 +68,14 @@ def validate(live):
     assert len(rows) > 10000, f"suspiciously few rows: {len(rows)}"
     ids = [r[0] for r in rows]
     assert len(set(ids)) == len(ids), "duplicate item ids"
-    for r in rows[:50]:
+    for r in rows:
         assert len(r) >= 11, f"short row: {r!r}"
+        assert isinstance(r[0], str) and r[0].isdigit(), f"bad id: {r[0]!r}"
+        assert r[1] and r[2], f"missing type/name: {r[0]}"
+        parsed = parse_row(r)
+        assert isinstance(parsed["price"], int) and parsed["price"] >= 0, f"bad price: {r[0]}"
+        assert parsed["currency"] in ("Coins", "Pips"), f"bad currency: {r[0]}"
+        assert all(int(r[i]) in (0, 1) for i in range(5, 11)), f"bad flags: {r[0]}"
     return rows
 
 
@@ -81,16 +87,16 @@ def main():
     ap.add_argument("--out", default=CATALOG, help="output catalog path")
     args = ap.parse_args()
 
-    live, used = None, None
+    live, used, rows_raw = None, None, None
     for url in SOURCES:
         try:
-            live = json.loads(fetch(url)); used = url; break
+            candidate = json.loads(fetch(url))
+            rows_raw = validate(candidate)
+            live, used = candidate, url; break
         except Exception as e:  # noqa: BLE001 - report and fall through to mirror
             print(f"source failed: {url} ({e})", file=sys.stderr)
     if live is None:
         sys.exit("all catalog sources failed; nothing changed")
-
-    rows_raw = validate(live)
     media = live["media"]
     rows = []
     for r in rows_raw:
@@ -109,12 +115,19 @@ def main():
             row["visual"] = old_by_id[row["id"]]["visual"]
 
     new_ids = [r["id"] for r in rows if r["id"] not in old_by_id]
-    gone_ids = [i for i in old_by_id if i not in {r["id"] for r in rows}]
+    new_id_set = {r["id"] for r in rows}
+    gone_ids = [i for i in old_by_id if i not in new_id_set]
     changed = sum(1 for r in rows if r["id"] in old_by_id and
-                  any(r[k] != old_by_id[r["id"]].get(k) for k in ("name", "price", "currency", "flags", "images")))
+                  any(r[k] != old_by_id[r["id"]].get(k) for k in ("name", "type", "price", "price_pips", "currency", "flags", "images", "info", "audios")))
     print(f"source: {used}")
     print(f"rows: {len(old['rows'])} -> {len(rows)}  new={len(new_ids)} removed={len(gone_ids)} changed={changed}")
     print(f"media entries: {len(media)}  visual preserved: {sum(1 for r in rows if 'visual' in r)}")
+    no_visual = sum(1 for r in rows if 'visual' not in r)
+    dual = sum(1 for r in rows if r.get("price_pips") is not None)
+    no_image = sum(1 for r in rows if not r["images"])
+    if no_visual: print(f"WARNING: {no_visual} items without visual metadata (hue/animated unknown until enrichment)")
+    if dual: print(f"WARNING: {dual} dual-currency items; build_data.py will refuse until UI supports price_pips")
+    if no_image: print(f"WARNING: {no_image} items without images")
 
     if args.check_cdn and new_ids:
         by_id = {r["id"]: r for r in rows}
@@ -143,6 +156,8 @@ def main():
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         shutil.copy2(args.out, f"{args.out}.bak-{stamp}")
     meta = dict(old.get("meta", {}))
+    meta["dataset_version"] = None
+    meta["site_last_updated"] = None
     meta.update({
         "source": used,
         "source_mirror": SOURCES[1],
@@ -152,8 +167,11 @@ def main():
         "media_only_ids": sorted(set(media) - {r["id"] for r in rows},
                                  key=lambda x: int(x) if x.isdigit() else 10**9),
     })
-    with open(args.out, "w") as f:
+    tmp = args.out + ".tmp"
+    with open(tmp, "w") as f:
         json.dump({"meta": meta, "rows": rows}, f, indent=1, ensure_ascii=False)
+    json.load(open(tmp))  # validate before replacing
+    os.replace(tmp, args.out)
     print(f"wrote {args.out} ({len(rows)} rows). Next: python3 build_data.py")
 
 
