@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/logo.png">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -92,11 +92,12 @@
             <div class="pb-identity-tools"><label class="ghost filelabel">Upload avatar<input id="pbAvatar" type="file" accept="image/*" hidden></label>
             <button id="pbAvatarClear" class="ghost small">Remove avatar</button></div>
             <div class="pb-label">Stars<div class="pb-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div></div>
-            <div class="pb-label">ID color (210 Plato palettes)<input id="pbColorSearch" type="search" placeholder="Search color name…" aria-label="Search ID color"><div class="pb-colors" id="pbColors"></div><div id="pbColorName" class="pb-count"></div></div>
+            <div class="pb-label">Star Skin<div class="pb-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin"></div></div>
+            <div class="pb-label">ID color<button type="button" id="pbColorToggle" class="pb-color-toggle" aria-expanded="false"><span id="pbColorSwatch"></span><span id="pbColorName">Default</span><span aria-hidden="true">▾</span></button><div id="pbColorPop" class="pb-color-pop" hidden><input id="pbColorSearch" type="search" placeholder="Search 210 Plato colors…" aria-label="Search ID color"><div class="pb-colors" id="pbColors"></div></div></div>
           </section>
 
         <section class="pb-picker" data-picker="banner">
-          <div class="pb-picker-head"><h3>Banner</h3><span class="pb-selected" id="sel-banner">None</span></div>
+          <button type="button" class="pb-picker-head pb-acc-head" data-acc="banner" aria-expanded="true"><h3>Banner</h3><span class="pb-selected" id="sel-banner">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
           <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="banner" placeholder="Search banners…" aria-label="Search Banner" autocomplete="off">
           <button class="ghost small pb-shuffle" data-slot="banner" title="Random Banner" aria-label="Random Banner">🎲 Shuffle</button>
           <button class="ghost small pb-clear-slot" data-slot="banner">None</button></div>
@@ -104,7 +105,7 @@
           <div class="pb-results" id="results-banner"></div>
         </section>
         <section class="pb-picker" data-picker="frame">
-          <div class="pb-picker-head"><h3>Frame</h3><span class="pb-selected" id="sel-frame">None</span></div>
+          <button type="button" class="pb-picker-head pb-acc-head" data-acc="frame" aria-expanded="false"><h3>Frame</h3><span class="pb-selected" id="sel-frame">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
           <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="frame" placeholder="Search frames…" aria-label="Search Frame" autocomplete="off">
           <button class="ghost small pb-shuffle" data-slot="frame" title="Random Frame" aria-label="Random Frame">🎲 Shuffle</button>
           <button class="ghost small pb-clear-slot" data-slot="frame">None</button></div>
@@ -112,7 +113,7 @@
           <div class="pb-results" id="results-frame"></div>
         </section>
         <section class="pb-picker" data-picker="bubble">
-          <div class="pb-picker-head"><h3>Chat Bubble</h3><span class="pb-selected" id="sel-bubble">None</span></div>
+          <button type="button" class="pb-picker-head pb-acc-head" data-acc="bubble" aria-expanded="false"><h3>Chat Bubble</h3><span class="pb-selected" id="sel-bubble">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
           <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="bubble" placeholder="Search chat bubbles…" aria-label="Search Chat Bubble" autocomplete="off">
           <button class="ghost small pb-shuffle" data-slot="bubble" title="Random Chat Bubble" aria-label="Random Chat Bubble">🎲 Shuffle</button>
           <button class="ghost small pb-clear-slot" data-slot="bubble">None</button></div>
@@ -120,7 +121,7 @@
           <div class="pb-results" id="results-bubble"></div>
         </section>
         <section class="pb-picker" data-picker="badge">
-          <div class="pb-picker-head"><h3>Badge</h3><span class="pb-selected" id="sel-badge">None</span></div>
+          <button type="button" class="pb-picker-head pb-acc-head" data-acc="badge" aria-expanded="false"><h3>Badge</h3><span class="pb-selected" id="sel-badge">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
           <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="badge" placeholder="Search badges…" aria-label="Search Badge" autocomplete="off">
           <button class="ghost small pb-shuffle" data-slot="badge" title="Random Badge" aria-label="Random Badge">🎲 Shuffle</button>
           <button class="ghost small pb-clear-slot" data-slot="badge">None</button></div>
@@ -155,6 +156,6 @@
 </div>
 
 <div id="toast" role="status"></div>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
