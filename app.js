@@ -168,9 +168,23 @@ function renderProfile(){
   $('#pbBadgeLine').textContent=badge?`🏅 ${badge[1]}`:'Badge slot empty';
   $('#pbSlots').innerHTML=slots.map(([key,label])=>{
     const it=byId.get(profile[key]);
-    return `<div class="pb-slot"><strong>${label}</strong>${it?esc(it[1])+'<br>'+priceLabel(it):'Empty — open an item and tap Try on profile'}</div>`;
+    return `<div class="pb-slot"><strong>${label}</strong>${it?esc(it[1])+'<br>'+priceLabel(it):'Empty'}<br><button class="ghost small pickSlot" data-slot="${key}">Pick ${label}</button> <button class="ghost small randomSlot" data-slot="${key}">🎲 Random</button></div>`;
   }).join('');
   store.set('plato-profile',profile);
+  $$('.pickSlot').forEach(b=>b.onclick=()=>pickSlot(b.dataset.slot));
+  $$('.randomSlot').forEach(b=>b.onclick=()=>randomSlot(b.dataset.slot));
+}
+const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
+function pickSlot(slot){
+  state.types=new Set([slotType[slot]]); state.search=''; $('#search').value='';
+  $$('#typeList input').forEach(i=>i.checked=state.types.has(i.value));
+  switchView('catalog'); applyFilters();
+  toast('Pick a '+slotType[slot]+', open it and tap Try on profile');
+}
+function randomSlot(slot){
+  const pool=items.filter(it=>typeName(it)===slotType[slot]);
+  const it=pool[Math.floor(Math.random()*pool.length)];
+  profile[slot]=it[0]; renderProfile(); toast(it[1]+' added');
 }
 function tryOnProfile(it){
   const slot=slotFor(it); if(!slot){toast('Only Banner, Frame, Chat and Badge fit the profile');return}
