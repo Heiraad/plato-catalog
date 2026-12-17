@@ -17,10 +17,21 @@ const store={
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 let owned=new Set(arrStore('plato-owned')), wish=new Set(arrStore('plato-wish'));
 let cart=[...new Set(arrStore('plato-cart'))];
-let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
 const PB_DEFAULT_BADGE='450'; /* Gold Star */
+const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
 const PB_DEFAULT_AVATAR='https://platopedia.com/docs/assets/images/profilebuilder/picture/plato_user_avatar_stub.png'; /* Plato dice/default avatar stub */
-if(!store.get('plato-pb-badge-default',false)){if(!profile.badge)profile.badge=PB_DEFAULT_BADGE;store.set('plato-pb-badge-default',true)}
+let profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
+/* One-time defaults migration (v79): existing users with an empty badge
+   (the old one-shot flag could leave it empty forever) get Gold Star, and
+   the old off-white ID default becomes white. Custom badge/colour choices
+   are untouched, and clearing the badge afterwards still sticks. */
+if(!store.get('plato-pb-defaults-v79',false)){
+  if(!profile.badge)profile.badge=PB_DEFAULT_BADGE;
+  if(!profile.color||String(profile.color).toLowerCase()==='#f2f0e6')profile.color=PB_DEFAULT_COLOR;
+  store.set('plato-profile',profile);
+  store.set('plato-pb-badge-default',true);
+  store.set('plato-pb-defaults-v79',true);
+}
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
@@ -386,7 +397,7 @@ function pbParams(){
   if(pbUser&&pbUser!=='Heiraad')o.user=pbUser;
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
-  if(profile.color&&profile.color!=='#f2f0e6')o.color=profile.color;
+  if(profile.color&&String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR)o.color=profile.color;
 
   return new URLSearchParams(o).toString();
 }
@@ -539,7 +550,7 @@ function renderPbIdentity(){
     ?Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img ${i<stars?'':'off'}" src="${cdn(skin[2])}" alt="" title="${esc(skin[1])}">`).join('')
     :'★'.repeat(stars)+'<span class="pb2-star-off">'+'★'.repeat(5-stars)+'</span>';
   $('#pbName').textContent=pbUser||'Heiraad';
-  $('#pbName').style.color=profile.color||'#f2f0e6';
+  $('#pbName').style.color=profile.color||PB_DEFAULT_COLOR;
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
 }
 function renderProfile(){
@@ -632,7 +643,7 @@ async function downloadProfilePng(){
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   let y=fy+frameSize+64;
   x.textAlign='center';
-  x.fillStyle=profile.color||'#f2f0e6';x.font='800 52px Inter,sans-serif';
+  x.fillStyle=profile.color||PB_DEFAULT_COLOR;x.font='800 52px Inter,sans-serif';
   const name=pbUser||'Heiraad';
   x.fillText(name,W/2,y);
   const nameW=x.measureText(name).width;
@@ -654,7 +665,7 @@ async function downloadProfilePng(){
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';x.beginPath();x.roundRect(bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',profile.bubble);
-  x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#fff'):'#f2f0e6';
+  x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#ffffff';
   x.font='700 36px Inter,sans-serif';
   x.fillText(profile.bio||'Hey',W/2,y+bh2/2+13,bw-80);
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
@@ -806,7 +817,7 @@ function bind(){
     if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return}
     if(confirm(t('clearConfirm'))){
       pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:'#f2f0e6',bio:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,bio:''};
       renderProfile();toast(t('cleared'));
     }
   });
