@@ -177,7 +177,8 @@ function renderCollection(){
 /* ---------- profile builder ---------- */
 const PB_SLOTS=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],['badge','Badge']];
 const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
-const PB_COLORS=['#f2f0e6','#eed688','#c9a227','#ffcf3f','#ff7a59','#c8102e','#ef6fb0','#b388ff','#7c5cff','#4db2ff','#22b8cf','#1e9e5a','#9acd32','#ffffff','#9aa3c0','#151515'];
+let PB_COLORS=[['Default','#f2f0e6']]; let pbColorQuery='';
+fetch('data/id-colors.json').then(r=>r.json()).then(c=>{PB_COLORS=c;renderProfile()}).catch(()=>{});
 const pbQuery={banner:'',frame:'',bubble:'',badge:''};
 function pbParams(){
   const o={}; for(const [k] of PB_SLOTS) if(profile[k])o[k]=profile[k];
@@ -222,8 +223,11 @@ function renderProfile(){
   $('#pbStars').innerHTML='★'.repeat(stars)+'<span class="pb-star-off">'+'★'.repeat(5-stars)+'</span>';
   $('#pbStarPicker').innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}">${n===0?'None':'★'.repeat(n)}</button>`).join('');
   $$('#pbStarPicker .pb-star-btn').forEach(b=>b.onclick=()=>{profile.stars=+b.dataset.stars;renderProfile()});
-  $('#pbColors').innerHTML=PB_COLORS.map(col=>`<button type="button" class="pb-color ${profile.color===col?'active':''}" data-color="${col}" style="background:${col}" title="${col}" aria-label="ID color ${col}"></button>`).join('');
-  $$('#pbColors .pb-color').forEach(b=>b.onclick=()=>{profile.color=b.dataset.color;renderProfile()});
+  const cols=PB_COLORS.filter(([n])=>!pbColorQuery||n.toLowerCase().includes(pbColorQuery));
+  $('#pbColors').innerHTML=cols.map(([name,col])=>`<button type="button" class="pb-color ${profile.color===col?'active':''}" data-color="${col}" data-name="${esc(name)}" style="background:${col}" title="${esc(name)} ${col}" aria-label="ID color ${esc(name)}"></button>`).join('');
+  const cur=PB_COLORS.find(([,c])=>c===profile.color); $('#pbColorName').textContent=cur?cur[0]+' '+cur[1]:profile.color;
+  $$('#pbColors .pb-color').forEach(b=>b.onclick=()=>{profile.color=b.dataset.color;renderProfile();toast(b.dataset.name)});
+  const cs=$('#pbColorSearch'); if(cs&&!cs.dataset.bound){cs.dataset.bound=1;cs.addEventListener('input',()=>{pbColorQuery=cs.value.toLowerCase();renderProfile();const n=$('#pbColorSearch');n.focus();n.setSelectionRange(n.value.length,n.value.length)})}
   $('#pbName').textContent=pbUser||'Heiraad';
   $('#pbName').style.color=profile.color||'#f2f0e6';
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
