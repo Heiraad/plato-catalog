@@ -903,3 +903,5 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-bubble,#view-profile:not(.pb2-expanded) .pb2-bubble{width:92%;min-height:22cqw;margin-top:4cqw;padding:5cqw 7cqw;border-radius:6cqw}
 #view-profile .pb2-bubble b,#view-profile:not(.pb2-expanded) .pb2-bubble b{font-size:5.5cqw;white-space:normal;overflow:visible;text-overflow:clip}
 @media(min-width:1101px){#view-profile .pb2-card{width:min(100%,520px)}}
+#view-profile .pb2-bubble{width:86%;min-height:16cqw;padding:3.5cqw 6cqw;border-radius:4cqw;background:#232329}
+#view-profile .pb2-bubble.has-art{background:transparent}
