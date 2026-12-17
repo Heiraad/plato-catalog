@@ -1,5 +1,5 @@
-const C='plato-catalog-v66';
-const CORE=['index.html','styles.css?v=66','app.js?v=66','data/items.json','data/details.json','assets/logo.png','assets/logo-white.png','assets/coin.png','assets/pip.png','manifest.webmanifest'];
+const C='plato-catalog-v67';
+const CORE=['index.html','styles.css?v=67','app.js?v=67','data/items.json','data/details.json','assets/logo.png','assets/logo-white.png','assets/coin.png','assets/pip.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('plato-catalog-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

@@ -503,3 +503,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #toast{pointer-events:none!important;opacity:0;visibility:hidden;max-width:min(92vw,420px);padding:9px 15px;font-size:13px;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.38);transition:transform .25s ease,opacity .25s ease,visibility .25s ease}
 #toast.show{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){#toast{transition:opacity .15s ease,visibility .15s ease}}
+
+/* grid overlap fix: no skipped-content height guessing */
+.card-wrap{content-visibility:visible;contain-intrinsic-size:none;min-width:0}
+.card-wrap>.card{display:block;height:100%}
+.grid{align-items:stretch}
