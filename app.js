@@ -17,9 +17,7 @@ const store={
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 let owned=new Set(arrStore('plato-owned')), wish=new Set(arrStore('plato-wish'));
 let cart=[...new Set(arrStore('plato-cart'))];
-let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
-const PB_DEFAULTS={wins:'22.3k',age:'1541 d',aura:'260,145',views:'507,051'}; /* fixed for everyone, no stats editing */
-const pbVal=k=>PB_DEFAULTS[k]||profile[k]||'';
+let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
 const PB_DEFAULT_BADGE='450'; /* Gold Star */
 const PB_DEFAULT_AVATAR='https://platopedia.com/docs/assets/images/profilebuilder/picture/plato_user_avatar_stub.png'; /* Plato dice/default avatar stub */
 if(!store.get('plato-pb-badge-default',false)){if(!profile.badge)profile.badge=PB_DEFAULT_BADGE;store.set('plato-pb-badge-default',true)}
@@ -543,11 +541,6 @@ function renderPbIdentity(){
   $('#pbName').textContent=pbUser||'Heiraad';
   $('#pbName').style.color=profile.color||'#f2f0e6';
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
-  for(const [key,el] of [['wins','#pbWins'],['age','#pbAge'],['aura','#pbAura']]){
-    const n=$(el); if(n)n.textContent=pbVal(key);
-  }
-  const views=$('#pbViews');
-  if(views){views.hidden=false;views.textContent='👁 '+fmt(parsePrice(pbVal('views'))||0)+' VIEWS'}
 }
 function renderProfile(){
   if(!DATA)return;
@@ -611,7 +604,7 @@ function tryOnProfile(it){
 }
 /* --- PNG export: full in-game card, real assets --- */
 async function downloadProfilePng(){
-  const W=900,H=1180,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const W=900,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
   const load=u=>new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
@@ -664,14 +657,7 @@ async function downloadProfilePng(){
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#fff'):'#f2f0e6';
   x.font='700 36px Inter,sans-serif';
   x.fillText(profile.bio||'Hey',W/2,y+bh2/2+13,bw-80);
-  y+=bh2+84;
-  const stats=[['WINS',pbVal('wins')],['PLATO AGE',pbVal('age')],['AURA',pbVal('aura')]];
-  stats.forEach(([label,val],i)=>{
-    const cx=W/2+(i-1)*260;
-    x.fillStyle='#9a9aa3';x.font='800 22px Inter,sans-serif';x.fillText(label,cx,y-42);
-    x.fillStyle='#fff';x.font='800 44px Inter,sans-serif';x.fillText(val||'—',cx,y);
-  });
-  y+=64;
+  y+=bh2+40;
   x.fillStyle='#2b9dff';x.beginPath();x.roundRect(70,y,W-140,84,42);x.fill();
   x.fillStyle='#fff';x.font='900 38px Inter,sans-serif';x.fillText('HYPE',W/2,y+56);
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
@@ -823,7 +809,7 @@ function bind(){
     if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return}
     if(confirm(t('clearConfirm'))){
       pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:'#f2f0e6',bio:''};
       renderProfile();toast(t('cleared'));
     }
   });

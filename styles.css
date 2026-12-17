@@ -539,7 +539,6 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 .pb2-card{position:relative;width:100%;max-width:520px;margin:0 auto;background:#000;border:1px solid #1c1c22;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px #0009}
 .pb2-banner{aspect-ratio:750/290;background:linear-gradient(135deg,#1c2450,#3a1230);display:grid;place-items:center;color:#9a9aa3;overflow:hidden}
 .pb2-banner img{width:100%;height:100%;object-fit:cover;display:block}
-.pb2-views{position:absolute;top:0;inset-inline-start:0;background:#000a;color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;padding:8px 16px;border-end-end-radius:18px;z-index:4}
 .pb2-body{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px 28px;background:#000}
 .pb2-frame{position:relative;width:168px;height:168px;margin-top:-62px;z-index:2;flex:none}
 .pb2-avatar,.pb2-avatarImg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%;height:70%;border-radius:50%;object-fit:cover}
@@ -559,11 +558,6 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 .pb2-bubble.has-art{background:transparent}
 .pb2-bubble canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pb2-bubble b{position:relative;z-index:1;font-size:19px;font-weight:700;overflow-wrap:anywhere;text-align:center}
-.pb2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(86%,440px);margin-top:22px}
-.pb2-stats div{display:grid;gap:3px}
-.pb2-stats div+div{border-inline-start:1px solid #2a2a30}
-.pb2-stats span{font-size:10px;letter-spacing:.14em;color:#9a9aa3;font-weight:800}
-.pb2-stats strong{font-size:21px}
 .pb2-currency-row{display:flex;gap:34px;justify-content:center;margin-top:18px;font-size:17px}
 .pb2-currency-row span{display:flex;align-items:center;gap:7px}
 .pb2-hype{margin-top:20px;width:min(92%,460px);background:#2b9dff;color:#fff;border:0;border-radius:999px;padding:14px 44px;font-weight:900;letter-spacing:.14em;cursor:pointer;box-shadow:0 10px 24px #2b9dff44;min-height:52px}
@@ -663,10 +657,7 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
  #view-profile:not(.pb2-expanded) .pb2-bubble{width:min(92%,380px);min-height:38px;margin-top:6px;padding:7px 16px;border-radius:16px}
  #view-profile:not(.pb2-expanded) .pb2-bubble b{font-size:15px}
  #view-profile:not(.pb2-expanded) .pb2-change-color,
- #view-profile:not(.pb2-expanded) .pb2-stats,
- #view-profile:not(.pb2-expanded) .pb2-currency-row,
- #view-profile:not(.pb2-expanded) .pb2-hype{display:none}
- #view-profile.pb2-expanded .pb2-preview-wrap{position:static}
+ #view-profile:not(.pb2-expanded)  #view-profile.pb2-expanded .pb2-preview-wrap{position:static}
  #view-profile.pb2-expanded .pb2-tabs{top:6px}
  .pb2-expand{display:grid;place-items:center;position:absolute;top:8px;inset-inline-end:8px;z-index:6;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid #ffffff33;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
  .pb2-preview-wrap{position:sticky}
