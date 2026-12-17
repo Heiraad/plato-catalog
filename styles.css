@@ -215,3 +215,30 @@ aside{scrollbar-width:thin}
  .pb-results{grid-template-columns:repeat(3,minmax(0,1fr));max-height:380px}
  .pb-summary-row{grid-template-columns:76px 1fr auto}
 }
+
+/* Profile Builder v3: Platopedia-style centered card */
+.pb-layout{grid-template-columns:minmax(420px,640px) minmax(0,1fr)}
+.profile-card{background:#000;border-color:#1c1c22;border-radius:18px}
+.pb-banner{aspect-ratio:2.45/1;width:100%}
+.pb-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:0 22px 30px;margin-top:0;background:#000}
+.pb-frame{width:190px;height:190px;margin-top:-72px;z-index:2;position:relative;overflow:visible}
+.pb-avatar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:55%;height:55%;inset:auto;font-size:52px;border-color:#000;background:radial-gradient(circle at 35% 30%,#2b3358,#0b0e1c)}
+.pb-avatarImg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:55%;height:55%;inset:auto;border-color:#000}
+.pb-name-row{justify-content:center;flex-wrap:wrap;gap:7px;margin-top:8px;min-height:40px;max-width:100%}
+#pbName{font-size:30px}
+.pb-stars{font-size:25px;letter-spacing:1px}
+.pb-badgeImg{width:36px;height:36px}
+.pb-bubble{width:min(86%,520px);min-height:64px;margin:18px auto 0;justify-content:center;border-radius:16px;padding:16px 24px}
+.pb-bubble b{font-size:19px}
+.pb-bubble img{object-fit:fill}
+@media(max-width:1100px){.pb-layout{grid-template-columns:1fr}.pb-preview-wrap{position:static}}
+@media(max-width:860px){
+ .pb-banner{aspect-ratio:2.35/1}
+ .pb-body{padding:0 14px 26px}
+ .pb-frame{width:132px;height:132px;margin-top:-50px}
+ #pbName{font-size:25px}.pb-stars{font-size:21px}.pb-badgeImg{width:31px;height:31px}
+ .pb-bubble{width:92%;min-height:58px;padding:14px 18px}
+}
+
+.pb-frameImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none}
+@media(max-width:860px){.pb-frame{width:168px;height:168px;margin-top:-62px}}
