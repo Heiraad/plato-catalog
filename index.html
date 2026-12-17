@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=73">
+<link rel="stylesheet" href="styles.css?v=74">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -97,46 +97,40 @@
         <div class="pb2-preview-wrap">
           <div class="pb2-card" id="pbCard" aria-label="Profile preview">
             <div class="pb2-banner" id="pbBanner"><span data-i18n="banner">Banner</span></div>
-            <div class="pb2-views" id="pbViews" hidden></div>
+            <div class="pb2-views" id="pbViews">👁 96,400 VIEWS</div>
             <div class="pb2-body">
               <div class="pb2-frame" id="pbFrame"></div>
               <div class="pb2-name-row"><strong id="pbName">Heiraad</strong><span class="pb2-stars" id="pbStars" aria-label="Stars"></span><span id="pbBadgeArt"></span></div>
               <button type="button" id="pbChangeColor" class="pb2-change-color" data-i18n="changeColor">CHANGE COLOR</button>
               <div class="pb2-bubble" id="pbBubble"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText">Hey</b></div>
               <div class="pb2-stats">
-                <div><span>WINS</span><strong id="pbWins">—</strong></div>
-                <div><span>PLATO AGE</span><strong id="pbAge">—</strong></div>
-                <div><span>AURA</span><strong id="pbAura">—</strong></div>
-              </div>
-              <div class="pb2-currency-row">
-                <span><img class="curIcon" src="assets/coin.png" alt="Coins"> <strong id="pbCoins">—</strong></span>
-                <span><img class="curIcon" src="assets/pip.png" alt="Pips"> <strong id="pbPips">—</strong></span>
+                <div><span>WINS</span><strong id="pbWins">12,480</strong></div>
+                <div><span>PLATO AGE</span><strong id="pbAge">2y 147d</strong></div>
+                <div><span>AURA</span><strong id="pbAura">18,240</strong></div>
               </div>
               <button type="button" id="pbHype" class="pb2-hype">HYPE</button>
             </div>
           </div>
-          <div class="pb2-summary-card"><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
-            <div class="pb2-actions">
-              <button id="pbUndo" class="ghost" data-i18n="undo" disabled>Undo</button>
-              <button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
-              <button id="downloadProfile" class="ghost" data-i18n="downloadPng">Download PNG</button>
-              <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
-            </div>
-            <p class="hint" data-i18n="liveHint">Live preview. Your set auto-saves on this device and in the share link.</p>
-          </div>
+          <button type="button" id="pbExpand" class="pb2-expand" aria-expanded="false" aria-label="Expand profile preview" title="Expand profile preview">⤢</button>
         </div>
         <div class="pb2-editor">
-          <section class="pb2-picker">
+          <nav class="pb2-tabs" role="tablist" aria-label="Profile builder sections">
+            <button type="button" role="tab" data-pb-tab="identity" aria-selected="false" data-i18n="identity">Identity</button>
+            <button type="button" role="tab" data-pb-tab="banner" aria-selected="true" class="active" data-i18n="banner">Banner</button>
+            <button type="button" role="tab" data-pb-tab="frame" aria-selected="false" data-i18n="frame">Frame</button>
+            <button type="button" role="tab" data-pb-tab="bubble" aria-selected="false" data-i18n="chatBubble">Chat Bubble</button>
+            <button type="button" role="tab" data-pb-tab="badge" aria-selected="false" data-i18n="badge">Badge</button>
+            <button type="button" role="tab" data-pb-tab="set" aria-selected="false" data-i18n="yourSet">Your set</button>
+          </nav>
+          <section class="pb2-picker pb2-panel" data-pb-panel="identity" hidden>
             <div class="pb2-picker-head"><h3 data-i18n="identity">Identity</h3></div>
             <label class="pb2-label"><span data-i18n="username">Username</span><input id="pbUsername" maxlength="24" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
             <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" placeholder="Hey" aria-label="Bio text"></label>
             <div class="pb2-field-grid">
-              <label class="pb2-label"><span data-i18n="wins">Wins</span><input id="pbWinsInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb2-label"><span data-i18n="platoAge">Plato Age</span><input id="pbAgeInput" placeholder="0d"></label>
-              <label class="pb2-label"><span data-i18n="aura">Aura</span><input id="pbAuraInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb2-label"><span data-i18n="coins">Coins</span><input id="pbCoinsInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb2-label"><span data-i18n="pips">Pips</span><input id="pbPipsInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb2-label"><span data-i18n="views">Views</span><input id="pbViewsInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb2-label"><span data-i18n="wins">Wins</span><input id="pbWinsInput" inputmode="numeric" value="12,480"></label>
+              <label class="pb2-label"><span data-i18n="platoAge">Plato Age</span><input id="pbAgeInput" value="2y 147d"></label>
+              <label class="pb2-label"><span data-i18n="aura">Aura</span><input id="pbAuraInput" inputmode="numeric" value="18,240"></label>
+              <label class="pb2-label"><span data-i18n="views">Views</span><input id="pbViewsInput" inputmode="numeric" value="96,400"></label>
             </div>
             <div class="pb2-identity-tools">
               <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/*" hidden></label>
@@ -150,6 +144,15 @@
             </div>
           </section>
           <div id="pbPickers"></div>
+          <section class="pb2-summary-card pb2-panel" data-pb-panel="set" hidden><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
+            <div class="pb2-actions">
+              <button id="pbUndo" class="ghost" data-i18n="undo" disabled>Undo</button>
+              <button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
+              <button id="downloadProfile" class="ghost" data-i18n="downloadPng">Download PNG</button>
+              <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
+            </div>
+            <p class="hint" data-i18n="liveHint">Live preview. Your set auto-saves on this device and in the share link.</p>
+          </section>
         </div>
       </div>
     </section>
@@ -213,6 +216,6 @@
 </div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=73"></script>
+<script defer src="app.js?v=74"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

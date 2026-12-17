@@ -17,7 +17,10 @@ const store={
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 let owned=new Set(arrStore('plato-owned')), wish=new Set(arrStore('plato-wish'));
 let cart=[...new Set(arrStore('plato-cart'))];
-let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',coins:'',pips:'',views:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
+let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
+const PB_DEFAULTS={wins:'12,480',age:'2y 147d',aura:'18,240',views:'96,400'};
+const pbVal=k=>profile[k]||PB_DEFAULTS[k]||'';
+const PB_DEFAULT_AVATAR='https://platopedia.com/docs/assets/images/profilebuilder/picture/plato_user_avatar_stub.png'; /* Plato dice/default avatar stub */
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
@@ -343,6 +346,7 @@ function loadPbAssets(){
 const STAR_SKINS=[['','Default',''],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp'],['og-gold','OG Gold Star Skin','star_skins/iap_badge_oggoldstar_54x54.webp'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp']];
 const pbQuery={banner:'',frame:'',bubble:'',badge:''};
 let pbOpenSlot='banner';
+let pbActiveTab='banner';
 const pbPools={};
 function pbPool(slot){
   if(!pbPools[slot]){
@@ -386,7 +390,7 @@ function pbParams(){
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.color&&profile.color!=='#f2f0e6')o.color=profile.color;
-  for(const k of ['bio','wins','age','aura','coins','pips','views']) if(profile[k])o[k]=profile[k];
+  for(const k of ['bio','wins','age','aura','views']) if(profile[k]&&profile[k]!==PB_DEFAULTS[k])o[k]=profile[k];
   return new URLSearchParams(o).toString();
 }
 /* --- 9-slice bubble: crop 1px border, stretch centre column/row --- */
@@ -440,19 +444,33 @@ function watchPbBubble(){
   pbBubbleRO=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(renderPbBubble)});
   pbBubbleRO.observe(box);
 }
+/* --- slot tabs: one panel at a time, preview stays in view --- */
+function setPbTab(tab){
+  pbActiveTab=tab;
+  if(PB_SLOTS.some(([k])=>k===tab))pbOpenSlot=tab;
+  syncPbTabs();
+}
+function syncPbTabs(){
+  $$('[data-pb-tab]').forEach(b=>{
+    const on=b.dataset.pbTab===pbActiveTab;
+    b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on));
+  });
+  $$('[data-pb-panel]').forEach(sec=>{sec.hidden=sec.dataset.pbPanel!==pbActiveTab});
+  syncPbPickers();
+}
 /* --- pickers (only the open slot renders; 48 tiles max) --- */
 function buildPbPickers(){
-  const host=$('#pbPickers'); if(!host||host.dataset.built)return;
-  host.dataset.built=1;
+  const host=$('#pbPickers'); if(!host||(host.dataset.built&&host.dataset.lang===lang))return;
+  host.dataset.built=1; host.dataset.lang=lang;
   host.innerHTML=PB_SLOTS.map(([slot,label])=>`
-    <section class="pb2-picker" data-picker="${slot}">
+    <section class="pb2-picker pb2-panel" data-picker="${slot}" data-pb-panel="${slot}" ${slot===pbActiveTab?'':'hidden'}>
       <button type="button" class="pb2-picker-head" data-acc="${slot}" aria-expanded="${slot===pbOpenSlot}">
         <h3>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[slot])}</h3>
         <span class="pb2-selected" id="sel-${slot}"></span><span class="pb2-chevron" aria-hidden="true">▾</span>
       </button>
       <div class="pb2-picker-body" ${slot===pbOpenSlot?'':'hidden'}>
         <div class="pb2-picker-tools">
-          <input type="search" class="pb2-search" data-slot="${slot}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
+          <input type="search" class="pb2-search" data-slot="${slot}" value="${esc(pbQuery[slot]||'')}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
           <button type="button" class="ghost small pb2-shuffle" data-slot="${slot}" aria-label="${esc(t('shuffle'))} ${esc(label)}">${t('shuffle')}</button>
           <button type="button" class="ghost small pb2-clear-slot" data-slot="${slot}">${t('none')}</button>
         </div>
@@ -460,11 +478,7 @@ function buildPbPickers(){
         <div class="pb2-results" id="results-${slot}"></div>
       </div>
     </section>`).join('');
-  host.querySelectorAll('.pb2-picker-head').forEach(head=>head.addEventListener('click',()=>{
-    const slot=head.dataset.acc;
-    pbOpenSlot=pbOpenSlot===slot?'':slot;
-    syncPbPickers();
-  }));
+  host.querySelectorAll('.pb2-picker-head').forEach(head=>head.addEventListener('click',()=>setPbTab(head.dataset.acc)));
   let deb;
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('input',()=>{
     clearTimeout(deb);
@@ -472,6 +486,25 @@ function buildPbPickers(){
   }));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
   host.querySelectorAll('.pb2-clear-slot').forEach(b=>b.addEventListener('click',()=>{pbSetSlot(b.dataset.slot,'',false);toast(t('slotCleared'))}));
+  if(document.body.dataset.pbTabsBound){syncPbTabs();return}
+  document.body.dataset.pbTabsBound=1;
+  $$('[data-pb-tab]').forEach(b=>b.addEventListener('click',()=>setPbTab(b.dataset.pbTab)));
+  const tabs=$$('[data-pb-tab]');
+  tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    e.preventDefault();
+    const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+    setPbTab(next.dataset.pbTab); next.focus();
+  }));
+  const exp=$('#pbExpand');
+  if(exp)exp.addEventListener('click',()=>{
+    const view=$('#view-profile'), on=view.classList.toggle('pb2-expanded');
+    exp.setAttribute('aria-expanded',String(on));
+    exp.textContent=on?'⤡':'⤢';
+    exp.setAttribute('aria-label',on?'Collapse profile preview':'Expand profile preview');
+    renderPbBubble();
+  });
+  syncPbTabs();
 }
 function syncPbPickers(){
   $$('#pbPickers .pb2-picker').forEach(sec=>{
@@ -526,13 +559,13 @@ function renderPbIdentity(){
   $('#pbName').textContent=pbUser||'Heiraad';
   $('#pbName').style.color=profile.color||'#f2f0e6';
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
-  for(const [key,el] of [['wins','#pbWins'],['age','#pbAge'],['aura','#pbAura'],['coins','#pbCoins'],['pips','#pbPips']]){
-    const n=$(el); if(n)n.textContent=profile[key]||'—';
+  for(const [key,el] of [['wins','#pbWins'],['age','#pbAge'],['aura','#pbAura']]){
+    const n=$(el); if(n)n.textContent=pbVal(key);
   }
   const views=$('#pbViews');
-  if(views){views.hidden=!profile.views;views.textContent=profile.views?('👁 '+fmt(parsePrice(profile.views)||0)+' VIEWS'):''}
-  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['coins','#pbCoinsInput'],['pips','#pbPipsInput'],['views','#pbViewsInput']]){
-    const n=$(id); if(n&&document.activeElement!==n)n.value=profile[key]||'';
+  if(views){views.hidden=false;views.textContent='👁 '+fmt(parsePrice(pbVal('views'))||0)+' VIEWS'}
+  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['views','#pbViewsInput']]){
+    const n=$(id); if(n&&document.activeElement!==n)n.value=key==='bio'?(profile[key]||''):pbVal(key);
   }
 }
 function renderProfile(){
@@ -548,9 +581,7 @@ function renderProfile(){
     :`<span>${t('banner')}</span>`;
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
-  const avatarHtml=pbAvatar
-    ?`<img class="pb2-avatarImg" src="${pbAvatar}" alt="">`
-    :'<div class="pb2-avatar"><img src="assets/logo-white.png" alt=""></div>';
+  const avatarHtml=`<img class="pb2-avatarImg" src="${pbAvatar||PB_DEFAULT_AVATAR}" alt="">`;
   const frameHtml=frame?`<img class="pb2-frameImg" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="${esc(frame[1])}">`:'';
   $('#pbFrame').innerHTML=layer==='under'?frameHtml+avatarHtml:avatarHtml+frameHtml;
   const badgeAsset=badge?pbAsset('badge',badge[0]):null;
@@ -562,7 +593,7 @@ function renderProfile(){
     const it=byId.get(profile[key]);
     const sel=$('#sel-'+key); if(sel)sel.textContent=it?it[1]:t('none');
   }
-  if(pbOpenSlot)renderPicker(pbOpenSlot);
+  syncPbTabs();
   $('#pbSummary').innerHTML=PB_SLOTS.map(([key])=>{
     const it=byId.get(profile[key]);
     return `<div class="pb2-summary-row"><span>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[key])}</span><strong>${it?esc(it[1]):t('none')}</strong><span class="${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span></div>`;
@@ -580,11 +611,10 @@ function openProfile(){
   if(!PB_ASSETS)loadPbAssets().then(d=>{if(d&&state.view==='profile')renderProfile()});
 }
 function pickSlot(slot){
-  pbOpenSlot=slot;
   switchView('profile');
-  syncPbPickers();
+  setPbTab(slot);
   const input=document.querySelector(`.pb2-search[data-slot="${slot}"]`);
-  if(input){input.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>input.focus(),350)}
+  if(input&&matchMedia('(min-width:1101px)').matches)setTimeout(()=>input.focus({preventScroll:true}),350);
 }
 function randomSlot(slot){
   const pool=pbPool(slot); if(!pool.length)return;
@@ -594,7 +624,7 @@ function randomSlot(slot){
 }
 function tryOnProfile(it){
   const slot=slotFor(it); if(!slot){toast(t('onlyProfile'));return}
-  pbOpenSlot=slot;
+  pbActiveTab=slot; pbOpenSlot=slot;
   pbSetSlot(slot,it[0],false);
   closeDrawer(); switchView('profile');
   toast(t('addedProfile',{name:it[1]}));
@@ -618,7 +648,7 @@ async function downloadProfilePng(){
   const frameAsset=pbAsset('frame',profile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
   const drawAvatar=async()=>{
-    const im=await load(pbAvatar);
+    const im=await load(pbAvatar||PB_DEFAULT_AVATAR);
     x.save();x.beginPath();x.arc(W/2,ay+avatarSize/2,avatarSize/2,0,Math.PI*2);x.clip();
     if(im)x.drawImage(im,ax,ay,avatarSize,avatarSize);
     else{x.fillStyle='#141b38';x.fillRect(ax,ay,avatarSize,avatarSize)}
@@ -658,16 +688,13 @@ async function downloadProfilePng(){
   x.font='700 36px Inter,sans-serif';
   x.fillText(profile.bio||'Hey',W/2,y+bh2/2+13,bw-80);
   y+=bh2+84;
-  const stats=[['WINS',profile.wins],['PLATO AGE',profile.age],['AURA',profile.aura]];
+  const stats=[['WINS',pbVal('wins')],['PLATO AGE',pbVal('age')],['AURA',pbVal('aura')]];
   stats.forEach(([label,val],i)=>{
     const cx=W/2+(i-1)*260;
     x.fillStyle='#9a9aa3';x.font='800 22px Inter,sans-serif';x.fillText(label,cx,y-42);
     x.fillStyle='#fff';x.font='800 44px Inter,sans-serif';x.fillText(val||'—',cx,y);
   });
-  y+=76;
-  x.fillStyle='#fff';x.font='700 36px Inter,sans-serif';
-  x.fillText(`🪙 ${profile.coins||'—'}    💠 ${profile.pips||'—'}`,W/2,y);
-  y+=44;
+  y+=64;
   x.fillStyle='#2b9dff';x.beginPath();x.roundRect(70,y,W-140,84,42);x.fill();
   x.fillStyle='#fff';x.font='900 38px Inter,sans-serif';x.fillText('HYPE',W/2,y+56);
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
@@ -819,7 +846,7 @@ function bind(){
     if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return}
     if(confirm(t('clearConfirm'))){
       pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',coins:'',pips:'',views:''};
+      profile={banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''};
       renderProfile();toast(t('cleared'));
     }
   });
@@ -843,7 +870,7 @@ function bind(){
     im.onerror=()=>{URL.revokeObjectURL(url);toast(t('downloadFailed'))};
     im.src=url;
   });
-  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['coins','#pbCoinsInput'],['pips','#pbPipsInput'],['views','#pbViewsInput']]){
+  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['views','#pbViewsInput']]){
     const n=$(id); if(n)n.addEventListener('input',e=>{
       profile[key]=e.target.value.slice(0,80);
       if(key==='bio')renderPbBubble(); else renderPbIdentity();
@@ -853,9 +880,10 @@ function bind(){
   $('#pbHype').addEventListener('click',()=>toast('HYPE 🔥'));
   $('#pbChangeColor').addEventListener('click',()=>{
     loadPbColors();
+    setPbTab('identity');
     const pop=$('#pbColorPop');pop.hidden=false;
     $('#pbColorToggle').setAttribute('aria-expanded','true');
-    pop.scrollIntoView({behavior:'smooth',block:'center'});
+    if(matchMedia('(min-width:1101px)').matches)pop.scrollIntoView({behavior:'smooth',block:'center'});
     setTimeout(()=>$('#pbColorSearch').focus(),350);
   });
   $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast(t('avatarRemoved'))});
@@ -903,7 +931,7 @@ async function init(){
     if(hash==='#profile'||hash.startsWith('#profile?')){
       const q=new URLSearchParams(hash.slice(9));
       for(const k of ['banner','frame','bubble','badge']){const it=byId.get(q.get(k));if(it&&slotType[k]===typeName(it))profile[k]=q.get(k)}
-      for(const k of ['bio','wins','age','aura','coins','pips','views']) if(q.get(k))profile[k]=q.get(k).slice(0,80);
+      for(const k of ['bio','wins','age','aura','views']) if(q.get(k))profile[k]=q.get(k).slice(0,80);
       if(q.get('user')){pbUser=q.get('user').slice(0,24);store.set('plato-pb-user',pbUser)}
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+q.get('stars')||0));
       if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
