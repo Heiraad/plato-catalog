@@ -368,3 +368,7 @@ button,input,select,.tab,.chip,.check,.pb-star-btn,.pb-starskin-btn{min-height:4
 html,body{overflow-x:clip!important}
 .topbar{position:sticky!important;top:0!important;z-index:80!important}
 aside{background:#0d1222!important}
+/* Liquid Glass */
+.topbar,aside,.card,.drawer-panel,.pb-picker,.pb-summary-card{background:rgba(255,255,255,.06)!important;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 32px rgba(0,0,0,.35)}
+body{background:radial-gradient(900px 600px at 20% 0%,#1d2a6b,transparent),radial-gradient(800px 600px at 90% 20%,#5b1d6b,transparent),#07090f!important}
+button,input,select{backdrop-filter:blur(12px) saturate(160%)}
