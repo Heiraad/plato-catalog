@@ -105,3 +105,17 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 .card .name{font-weight:700;letter-spacing:-.01em}
 button{transition:all .15s}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+@media(max-width:860px){
+ html,body{overflow-x:hidden}
+ .topbar{padding:10px 12px;gap:8px}
+ .brand h1{font-size:15px}.brandLogo{width:36px;height:36px}
+ .searchwrap{order:2;flex-basis:100%}
+ .tabs{order:3;flex-basis:100%;display:flex;overflow-x:auto;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{flex:1 0 auto;padding:9px 10px;font-size:14px;white-space:nowrap}
+ .layout{display:block;padding:12px}
+ aside{width:auto;margin:0}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card .name{font-size:13px}
+}
