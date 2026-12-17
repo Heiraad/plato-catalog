@@ -328,7 +328,7 @@ function bind(){
   $$('#collSeg button').forEach(b=>b.addEventListener('click',()=>{$$('#collSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.collTab=b.dataset.coll;renderCollection()}));
   const side=$('#sidebar'), scrim=$('#scrim');
   const setSide=open=>{side.classList.toggle('open',open);scrim.hidden=!open};
-  $('#filterBtn').addEventListener('click',()=>setSide(true));
+  $('#filterBtn').addEventListener('click',()=>setSide(!side.classList.contains('open')));
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
   $$('#drawer [data-close]').forEach(el=>el.addEventListener('click',closeDrawer));
