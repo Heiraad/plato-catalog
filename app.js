@@ -423,21 +423,37 @@ function pbParams(){
 
   return new URLSearchParams(o).toString();
 }
-/* --- 9-slice bubble: corners keep their shape (uniform scale by height),
-   only the centre column/row stretches. Splitting source and dest in half
-   stretched corners into a flat ellipse, that was the bug. --- */
+/* --- Platopedia exact bubble algorithm (tool-profilebuilder.js
+   Tool_Profilebuilder_canvaschat, repeat_x 900, repeat_y 100):
+   trim 1px border, stretch centre column by 900 then centre row by 100
+   on a natural-size canvas (width+900 x height+100), smoothing off.
+   CSS then scales it down to height 60 on their 390 card. Their
+   right/bottom source offsets are asymmetric; kept exactly. --- */
+function makeBubbleCanvas(img){
+  const width=(img.naturalWidth||img.width)-2, height=(img.naturalHeight||img.height)-2;
+  if(width<2||height<2)return null;
+  const repeat_x=900, repeat_y=100;
+  const left=Math.floor(width/2), right=width-left+1;
+  const top=Math.floor(height/2), bottom=height-top;
+  const horizontal=document.createElement('canvas');
+  horizontal.width=width+repeat_x; horizontal.height=height;
+  let context=horizontal.getContext('2d');
+  context.imageSmoothingEnabled=false;
+  context.drawImage(img,1,1,left,height,0,0,left,height);
+  context.drawImage(img,right,1,1,height,left,0,repeat_x,height);
+  context.drawImage(img,right,1,left,height,left+repeat_x,0,left,height);
+  const canvas=document.createElement('canvas');
+  canvas.width=horizontal.width; canvas.height=height+repeat_y;
+  context=canvas.getContext('2d');
+  context.imageSmoothingEnabled=false;
+  context.drawImage(horizontal,0,0,canvas.width,top,0,0,canvas.width,top);
+  context.drawImage(horizontal,0,bottom,canvas.width,1,0,top,canvas.width,repeat_y);
+  context.drawImage(horizontal,0,bottom,canvas.width,top,0,top+repeat_y,canvas.width,top);
+  return canvas;
+}
 function drawNineSlice(x,img,dx,dy,dw,dh){
-  const sw=img.naturalWidth||img.width, sh=img.naturalHeight||img.height;
-  if(!sw||!sh||dw<=0||dh<=0)return;
-  const ix=Math.min(48,Math.floor(sw*.32)), iy=Math.min(42,Math.floor(sh*.4));
-  const k=dh/sh;
-  const cw=Math.min(ix*k,dw/2-1), ch=Math.min(iy*k,dh/2-1);
-  const sx=[0,ix,sw-ix], swd=[ix,sw-2*ix,ix];
-  const sy=[0,iy,sh-iy], shd=[iy,sh-2*iy,iy];
-  const dxs=[dx,dx+cw,dx+dw-cw], dwd=[cw,dw-2*cw,cw];
-  const dys=[dy,dy+ch,dy+dh-ch], dhd=[ch,dh-2*ch,ch];
-  for(let r=0;r<3;r++)for(let c=0;c<3;c++)
-    x.drawImage(img,sx[c],sy[r],swd[c],shd[r],dxs[c],dys[r],dwd[c],dhd[r]);
+  const c=makeBubbleCanvas(img); if(!c)return;
+  x.drawImage(c,dx,dy,dw,dh);
 }
 let pbBubbleImg=null, pbBubbleSrc='';
 function renderPbBubble(){
@@ -454,11 +470,11 @@ function renderPbBubble(){
   let tries=0;
   const paint=()=>{
     if(!pbBubbleImg||pbBubbleSrc!==src)return;
-    const r=box.getBoundingClientRect(); if(r.width<10||r.height<10){if(++tries<60)requestAnimationFrame(paint);return}
-    const dpr=Math.min(2,window.devicePixelRatio||1);
-    cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
-    const x=cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height);
-    drawNineSlice(x,pbBubbleImg,0,0,cv.width,cv.height);
+    const c=makeBubbleCanvas(pbBubbleImg); if(!c)return;
+    cv.width=c.width; cv.height=c.height;
+    const x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
+    x.clearRect(0,0,cv.width,cv.height);
+    x.drawImage(c,0,0);
   };
   if(pbBubbleSrc===src&&pbBubbleImg){paint();return}
   pbBubbleSrc=src; pbBubbleImg=null;
@@ -721,7 +737,7 @@ async function downloadProfilePng(){
   x.textAlign='center';
   y+=32;
   const bubbleIm=await load(assetUrl('bubble',profile.bubble));
-  const bw=Math.round(W*0.82),bh2=Math.round(W*0.195),bx=(W-bw)/2;
+  const bw=Math.round(W*0.795),bh2=Math.round(W*0.154),bx=(W-bw)/2;
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';x.beginPath();x.roundRect(bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',profile.bubble);
