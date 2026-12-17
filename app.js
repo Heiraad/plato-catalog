@@ -330,6 +330,7 @@ function bind(){
   const setSide=open=>{side.classList.toggle('open',open);scrim.hidden=!open};
   $('#filterBtn').addEventListener('click',()=>setSide(!side.classList.contains('open')));
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
+  const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
   $$('#drawer [data-close]').forEach(el=>el.addEventListener('click',closeDrawer));
   document.addEventListener('keydown',e=>{
