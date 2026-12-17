@@ -725,3 +725,39 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-colors{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px;justify-content:start;max-height:264px}
 @media(min-width:861px){.pb2-starskin-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){.pb2-star-btn{font-size:11px}.pb2-starskin-btn{font-size:11px;padding:5px 7px 5px 4px}}
+
+
+/* ===== Profile Builder v5: Gold Star 450 star row + bigger full card =====
+   Owner: the 5 stars ARE item 450 repeated, not emoji stars + badge.
+   Card was too small/compact: taller banner, bigger avatar/frame,
+   larger name/stars/bubble and breathing room, in-game proportions. */
+.pb2-card{max-width:560px}
+.pb2-banner{aspect-ratio:750/340}
+.pb2-frame{width:196px;height:196px;margin-top:-74px}
+.pb2-body{padding:0 26px 38px}
+.pb2-name-row{margin-top:16px;min-height:48px;gap:8px}
+#pbName{font-size:32px}
+.pb2-stars{gap:3px}
+.pb2-starskin-img{width:34px;height:34px}
+.pb2-badgeImg{width:40px;height:40px}
+.pb2-bubble{width:min(90%,470px);min-height:82px;margin-top:24px;padding:20px 30px;border-radius:26px}
+.pb2-bubble b{font-size:22px}
+@media(min-width:1101px){.pb2-layout{grid-template-columns:minmax(380px,560px) minmax(0,1fr)}.pb2-card{width:min(100%,560px)}}
+@media(max-width:1100px){
+ #view-profile .pb2-card{width:100%;max-width:520px}
+ #view-profile .pb2-banner{aspect-ratio:750/350}
+ #view-profile .pb2-frame{width:min(52vw,208px);margin-top:-78px}
+ #view-profile .pb2-body{padding:0 20px 38px}
+ #view-profile .pb2-name-row{margin-top:16px;min-height:48px}
+ #view-profile #pbName{font-size:31px}
+ #view-profile .pb2-starskin-img{width:33px;height:33px}
+ #view-profile .pb2-badgeImg{width:39px;height:39px}
+ #view-profile .pb2-bubble{width:min(92%,450px);min-height:84px;margin-top:24px;padding:20px 26px}
+ #view-profile .pb2-bubble b{font-size:21px}
+}
+@media(max-width:380px){
+ #view-profile .pb2-frame{width:min(54vw,190px);margin-top:-70px}
+ #view-profile #pbName{font-size:27px}
+ #view-profile .pb2-starskin-img{width:29px;height:29px}
+ #view-profile .pb2-bubble b{font-size:19px}
+}

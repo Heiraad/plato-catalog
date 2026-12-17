@@ -17,7 +17,8 @@ const store={
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 let owned=new Set(arrStore('plato-owned')), wish=new Set(arrStore('plato-wish'));
 let cart=[...new Set(arrStore('plato-cart'))];
-const PB_DEFAULT_BADGE='450'; /* Gold Star */
+const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
+const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
 const PB_DEFAULT_AVATAR='assets/logo.png'; /* Plato dice logo: the platopedia stub is a generic person icon, not the dice */
 let profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
@@ -26,11 +27,15 @@ let profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,s
    the old off-white ID default becomes white. Custom badge/colour choices
    are untouched, and clearing the badge afterwards still sticks. */
 if(!store.get('plato-pb-defaults-v79',false)){
-  if(!profile.badge)profile.badge=PB_DEFAULT_BADGE;
   if(!profile.color||String(profile.color).toLowerCase()==='#f2f0e6')profile.color=PB_DEFAULT_COLOR;
   store.set('plato-profile',profile);
   store.set('plato-pb-badge-default',true);
   store.set('plato-pb-defaults-v79',true);
+}
+/* v82: Gold Star 450 moved from badge slot to the 5-star row itself. */
+if(!store.get('plato-pb-defaults-v82',false)){
+  if(profile.badge==='450')profile.badge='';
+  store.set('plato-profile',profile);store.set('plato-pb-defaults-v82',true);
 }
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -351,7 +356,7 @@ function loadPbAssets(){
     .catch(e=>{pbAssetsPromise=null;dbg('profile assets fail '+(e&&e.message));return null});
   return pbAssetsPromise;
 }
-const STAR_SKINS=[['','Default',''],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp'],['og-gold','OG Gold Star Skin','star_skins/iap_badge_oggoldstar_54x54.webp'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp']];
+const STAR_SKINS=[['','Default',PB_GOLD_STAR],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp'],['og-gold','OG Gold Star Skin','star_skins/iap_badge_oggoldstar_54x54.webp'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp']];
 let PB_COLORS=[['Default White',PB_DEFAULT_COLOR]]; let pbColorQuery='', pbColorsLoaded=false;
 function loadPbColors(){
   if(pbColorsLoaded)return; pbColorsLoaded=true;
@@ -548,9 +553,8 @@ function renderPicker(slot){
 function renderPbIdentity(){
   const stars=Math.max(0,Math.min(5,+profile.stars||0)); profile.stars=stars;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
-  $('#pbStars').innerHTML=skin&&skin[2]
-    ?Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img ${i<stars?'':'off'}" src="${cdn(skin[2])}" alt="" title="${esc(skin[1])}">`).join('')
-    :'★'.repeat(stars)+'<span class="pb2-star-off">'+'★'.repeat(5-stars)+'</span>';
+  const starUri=(skin&&skin[2])||PB_GOLD_STAR;
+  $('#pbStars').innerHTML=Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img ${i<stars?'':'off'}" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
   const starPicker=$('#pbStarPicker');
   if(starPicker){
     starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}">${n===0?t('none'):'★'.repeat(n)}</button>`).join('');
@@ -680,13 +684,8 @@ async function downloadProfilePng(){
   const stars=Math.max(0,Math.min(5,+profile.stars||0));
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   let sx=W/2+nameW/2+16;
-  if(skin&&skin[2]){
-    const sim=await load(cdn(skin[2]));
-    if(sim)for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-42,44,44);sx+=46}
-  }else if(stars){
-    x.fillStyle='#ffcf3f';x.font='44px sans-serif';x.textAlign='left';
-    x.fillText('★'.repeat(stars),sx,y);sx+=x.measureText('★'.repeat(stars)).width+8;x.textAlign='center';
-  }
+  const sim=await load(cdn((skin&&skin[2])||PB_GOLD_STAR));
+  if(sim)for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-42,44,44);sx+=46}
   const badgeIm=await load(assetUrl('badge',profile.badge));
   if(badgeIm)x.drawImage(badgeIm,sx,y-48,56,56);
   y+=46;
