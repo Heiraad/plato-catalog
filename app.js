@@ -161,9 +161,7 @@ function openDrawer(it){
   $('#dAudio').innerHTML=it[10]?`<audio controls preload="none" src="${DATA.meta.audio_base}${esc(it[10])}"></audio>`:'';
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
-  $('#dOwned').textContent=owned.has(it[0])?'✓ '+t('owned')+' ✓':'+ '+t('owned'); $('#dOwned').classList.toggle('activeBtn',owned.has(it[0]));
   $('#dWish').textContent=wish.has(it[0])?'♥ '+t('wishlist')+' ✓':'♥ '+t('wishlist'); $('#dWish').classList.toggle('activeBtn',wish.has(it[0]));
-  $('#dTry').hidden=!slotFor(it);
   const sim=$('#dSimilar'); sim.innerHTML='';
   similar(it).forEach(x=>sim.appendChild(card(x)));
   $('#drawer').hidden=false; document.body.style.overflow='hidden';
