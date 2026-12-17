@@ -907,3 +907,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-starskin-img{margin:0!important}
 #pbBadgeArt{margin-inline-start:0.4cqw!important}
 #pbMiniBubble{margin-inline-start:0.3cqw!important}
+#view-profile .pb2-name-row{align-items:center!important}
+#view-profile .pb2-stars{align-items:center!important}
+#pbBadgeArt,#pbMiniBubble{display:inline-flex;align-items:center}
