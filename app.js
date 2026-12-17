@@ -56,8 +56,8 @@ function applyLang(){
   if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;buildFilters();if(state.view==='collection')renderCollection();if(state.view==='profile')renderProfile();applyFilters(true);if(state.view==='people')renderPeople();renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
-const toastQ=[];let toastBusy=false;
-function toast(msg){if(toastQ.length>2)toastQ.splice(0,toastQ.length-2);toastQ.push(msg);if(toastBusy)return;toastBusy=true;const next=()=>{const m=toastQ.shift();if(m===undefined){toastBusy=false;$('#toast').classList.remove('show');return}const el=$('#toast');el.textContent=m;el.classList.add('show');setTimeout(next,2200)};next()}
+let toastTimer=0,toastClearTimer=0;
+function toast(msg){const el=$('#toast');if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.textContent=msg;el.classList.add('show');toastTimer=setTimeout(()=>{el.classList.remove('show');toastClearTimer=setTimeout(()=>{el.textContent=''},300)},1800)}
 
 /* ---------- fuzzy search ---------- */
 function norm(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
