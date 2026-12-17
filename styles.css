@@ -405,3 +405,30 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .topbar.hide{visibility:hidden}
 .pb-label input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 #search{min-width:0}
+
+/* EXPERIMENT people prototype */
+body[data-view="people"] #sidebar,body[data-view="people"] .searchwrap{display:none}
+body[data-view="people"] .layout{grid-template-columns:1fr;max-width:1100px}
+.exp-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed var(--gold);border-radius:12px;padding:10px 13px;margin-bottom:16px;color:var(--muted)}
+.exp-banner strong{color:var(--gold2);letter-spacing:.12em}
+#peopleSearch{width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);outline:none;margin-bottom:16px}
+#peopleSearch:focus{border-color:var(--gold)}
+.people-list{display:grid;gap:10px}
+.person-card{display:flex;gap:13px;align-items:center;text-align:start;width:100%;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}
+.person-card:hover{border-color:var(--gold)}
+.person-avatar{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:21px;color:#111}
+.person-avatar.big{width:84px;height:84px;font-size:34px}
+.person-main{display:grid;gap:2px;min-width:0}
+.person-main small{color:var(--muted)}
+.verify{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+.verify.verified{background:#14532d;color:#86efac}.verify.pending{background:#713f12;color:#fde68a}
+.verify.unverified{background:#3a3a40;color:#d8d8de}.verify.sample{background:transparent;border:1px dashed var(--gold);color:var(--gold2)}
+.person-hero{display:flex;gap:18px;align-items:center;margin:18px 0;flex-wrap:wrap}
+.person-hero h2{margin:0}.person-hero p{color:var(--muted);margin:6px 0}
+.expiry{font-weight:700}.expiry.expired{color:#f87171}
+.login-panel{position:absolute;inset-inline:0;top:8dvh;margin:auto;width:min(420px,calc(100vw - 24px));background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:20px}
+.login-panel .close{float:right}
+.login-wide{width:100%;padding:13px;margin-top:10px}
+#loginEmail{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none}
+.login-or{text-align:center;color:var(--muted);margin:14px 0 4px}
+button:disabled{opacity:.45;cursor:not-allowed}
