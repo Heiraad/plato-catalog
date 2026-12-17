@@ -854,3 +854,23 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-bubble b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 8cqw;font-size:3.6cqw;line-height:1.25}
 #view-profile .pb2-preview-wrap{width:min(460px,100%,calc((100dvh - 120px)/.876))}
 @media(max-width:1100px){#view-profile .pb2-preview-wrap{width:min(420px,100%,max(240px,calc(46dvh/.876)))}}
+
+/* ===== v96 smooth sticky + no scroll trap =====
+   Root causes of sticking/jank while scrolling the builder:
+   1) .pb2-results was its own overflow:auto box with
+      overscroll-behavior:contain, so a finger starting on the picker
+      grid scrolled the inner box and the page (and sticky card) felt
+      stuck until the inner box hit its end.
+   2) Sticky card width used 100dvh; mobile browser chrome hiding/
+      showing during scroll changes dvh, so the card resized and
+      reflowed mid-scroll.
+   Fix: one page scroll (grid flows, load-more sentinel appends),
+   stable card width with no dvh, lighter shadow while sticky. */
+#view-profile .pb2-preview-wrap{width:min(460px,100%);will-change:transform}
+#view-profile .pb2-card{box-shadow:0 10px 28px #000a}
+#view-profile .pb2-results{max-height:none;overflow:visible;overscroll-behavior:auto;touch-action:pan-y}
+#view-profile .pb2-item{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+@media(max-width:1100px){
+ #view-profile .pb2-preview-wrap{top:8px;width:min(420px,100%)}
+ #view-profile .pb2-results{max-height:none}
+}

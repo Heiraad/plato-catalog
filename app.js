@@ -20,7 +20,7 @@ let cart=[...new Set(arrStore('plato-cart'))];
 const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
-const PB_DEFAULT_AVATAR='assets/logo.png'; /* Plato dice logo: the platopedia stub is a generic person icon, not the dice */
+const PB_DEFAULT_AVATAR='assets/default-avatar.svg'; /* neutral portrait so frame preview reads like a real pfp */
 let profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
 /* One-time defaults migration (v79): existing users with an empty badge
    (the old one-shot flag could leave it empty forever) get Gold Star, and
@@ -534,6 +534,12 @@ function buildPbPickers(){
   host.querySelectorAll('.pb2-clear-slot').forEach(b=>b.addEventListener('click',()=>{pbSetSlot(b.dataset.slot,'',false);toast(t('slotCleared'))}));
   host.querySelectorAll('.pb2-loadmore').forEach(b=>b.addEventListener('click',()=>appendPicker(b.id.slice(5))));
   host.querySelectorAll('.pb2-results').forEach(box=>box.addEventListener('scroll',()=>{if(box.scrollTop+box.clientHeight>box.scrollHeight-700)appendPicker(box.id.slice(8))},{passive:true}));
+  /* page-flow infinite: picker grid no longer traps scroll on mobile,
+     so append when the load-more button nears the viewport instead */
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{for(const en of es){if(en.isIntersecting&&!en.target.hidden)appendPicker(en.target.id.slice(5))}},{rootMargin:'700px'});
+    host.querySelectorAll('.pb2-loadmore').forEach(b=>io.observe(b));
+  }
   if(document.body.dataset.pbTabsBound){syncPbTabs();return}
   document.body.dataset.pbTabsBound=1;
   $$('[data-pb-tab]').forEach(b=>b.addEventListener('click',()=>setPbTab(b.dataset.pbTab)));
@@ -576,20 +582,31 @@ function pbUpdateCount(slot){
   const more=$('#more-'+slot);
   if(more){more.hidden=shown>=total;more.textContent=t('loadMore')+' ('+fmt(total-shown)+')'}
 }
+function pbPickerSig(slot){return (pbQuery[slot]||'')+'|'+pbShown[slot]+'|'+lang+'|'+(PB_ASSETS?1:0)}
 function renderPicker(slot){
   const box=$('#results-'+slot); if(!box||!DATA||slot!==pbOpenSlot)return;
-  const scrollTop=box.scrollTop;
   const list=pbPickerList(slot); pbLists[slot]=list;
+  const sig=pbPickerSig(slot);
+  if(box.dataset.sig===sig&&box.children.length){
+    /* same tiles: only move the selected ring. Rebuilding innerHTML on
+       every pick reloaded every thumbnail and made scroll jump/stick. */
+    box.querySelectorAll('.pb2-item').forEach(b=>{
+      const on=profile[slot]===b.dataset.id;
+      b.classList.toggle('selected',on); b.setAttribute('aria-pressed',String(on));
+    });
+    pbUpdateCount(slot); return;
+  }
+  box.dataset.sig=sig;
   const show=list.slice(0,pbShown[slot]);
   box.innerHTML=show.length?show.map(it=>pbTile(slot,it)).join(''):`<div class="pb2-no-results">${t('noResults')}</div>`;
   pbBindTiles(box); pbUpdateCount(slot);
-  box.scrollTop=scrollTop;
 }
 function appendPicker(slot){
   const box=$('#results-'+slot), list=pbLists[slot];
   if(!box||!list||slot!==pbOpenSlot||pbShown[slot]>=list.length)return;
   const from=pbShown[slot]; pbShown[slot]=Math.min(list.length,from+PB_PAGE);
   box.insertAdjacentHTML('beforeend',list.slice(from,pbShown[slot]).map(it=>pbTile(slot,it)).join(''));
+  box.dataset.sig=pbPickerSig(slot);
   pbBindTiles(box); pbUpdateCount(slot);
 }
 function renderPbIdentity(){
@@ -613,14 +630,29 @@ function renderPbIdentity(){
   const colorsBox=$('#pbColors');
   if(colorsBox){
     const cols=PB_COLORS.filter(([n])=>!pbColorQuery||n.toLowerCase().includes(pbColorQuery));
+    const sig=pbColorQuery+'|'+PB_COLORS.length+'|'+lang;
+    if(colorsBox.dataset.sig===sig&&colorsBox.children.length){
+      /* same list: update selection in place. Rebuilding innerHTML here
+         detached the clicked button, so the document outside-click handler
+         saw e.target outside #pbColorPop and closed the palette, and the
+         palette scroll position reset on every pick. */
+      colorsBox.querySelectorAll('.pb2-color').forEach(b=>{
+        const on=String(b.dataset.color).toLowerCase()===curColor;
+        b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on));
+      });
+    }else{
+    colorsBox.dataset.sig=sig;
     const groups=new Map();
     for(const entry of cols){const g=entry[0].includes(' - ')?entry[0].split(' - ')[0]:'Default';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(entry)}
     colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h5>${esc(group)}</h5><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;return `<button type="button" class="pb2-color ${curColor===String(col).toLowerCase()?'active':''}" data-color="${col}" data-name="${esc(name)}" title="${esc(name)} ${col}" aria-label="${t('idColor')} ${esc(name)}" aria-pressed="${curColor===String(col).toLowerCase()}"><span class="pb2-color-dot" style="background:${col}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
       :`<div class="pb2-no-results">${t('noResults')}</div>`;
-    colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=()=>{
-      if(String(b.dataset.color).toLowerCase()!==curColor){pbPushHistory();profile.color=b.dataset.color}
-      renderProfile(); toast(b.dataset.name); /* stay open: live preview, close on outside/Esc/toggle */
+    colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const cur=String(profile.color||PB_DEFAULT_COLOR).toLowerCase();
+      if(String(b.dataset.color).toLowerCase()!==cur){pbPushHistory();profile.color=b.dataset.color}
+      renderProfile(); /* stay open: live preview, close on outside/Esc/toggle */
     });
+    }
   }
   const cur=PB_COLORS.find(([,c])=>String(c).toLowerCase()===curColor);
   const colorName=$('#pbColorName'); if(colorName)colorName.textContent=cur?cur[0]:(profile.color||PB_DEFAULT_COLOR);
@@ -925,7 +957,7 @@ function bind(){
     im.src=url;
   });
   $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast(t('avatarRemoved'))});
-  $('#pbColorToggle')?.addEventListener('click',()=>{
+  $('#pbColorToggle')?.addEventListener('click',e=>{e.stopPropagation();
     loadPbColors();
     const pop=$('#pbColorPop'); if(!pop)return;
     pop.hidden=!pop.hidden;
@@ -935,7 +967,10 @@ function bind(){
   $('#pbColorSearch')?.addEventListener('input',e=>{pbColorQuery=e.target.value.trim().toLowerCase();renderPbIdentity()});
   document.addEventListener('click',e=>{
     const pop=$('#pbColorPop');
-    if(pop&&!pop.hidden&&!e.target.closest('#pbColorPop')&&!e.target.closest('#pbColorToggle')){
+    if(!pop||pop.hidden)return;
+    const path=e.composedPath?e.composedPath():[e.target];
+    const inside=path.some(n=>n===pop||n.id==='pbColorToggle')||!document.contains(e.target);
+    if(!inside){
       pop.hidden=true;$('#pbColorToggle')?.setAttribute('aria-expanded','false');
     }
   });
