@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=72">
+<link rel="stylesheet" href="styles.css?v=73">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -32,7 +32,7 @@
     <option value="fa">FA · فارسی</option><option value="en" selected>EN · English</option><option value="ar">AR · العربية</option><option value="es">ES · Español</option><option value="fr">FR · Français</option>
   </select>
   <nav class="tabs" role="tablist">
-    <button data-view="catalog" class="tab active" data-i18n="catalog">Catalog</button><button data-view="people" class="tab" data-i18n="people" hidden>People</button><button id="loginBtn" class="tab" data-i18n="login" hidden>Log in</button>
+    <button data-view="catalog" class="tab active" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" data-i18n="profile">Profile Builder</button><button data-view="people" class="tab" data-i18n="people" hidden>People</button><button id="loginBtn" class="tab" data-i18n="login" hidden>Log in</button>
   </nav>
 </header>
 
@@ -93,84 +93,63 @@
 
     <section id="view-profile" hidden>
       <div class="resultbar"><strong data-i18n="profile">Profile Builder</strong><span id="profileTotal"></span></div>
-      <div class="pb-layout">
-        <div class="pb-preview-wrap">
-          <div class="profile-card" aria-label="Profile preview">
-            <div class="pb-banner" id="pbBanner"><span>Banner</span></div>
-            <div class="pb-body">
-              <div class="pb-frame" id="pbFrame"><div class="pb-avatar">👤</div></div>
-              <div class="pb-name-row"><strong id="pbName">Heiraad</strong><span class="pb-stars" id="pbStars" aria-label="Stars"></span><span id="pbBadgeArt"></span></div>
-              <button type="button" id="pbChangeColor" class="pb-change-color" data-i18n="changeColor">CHANGE COLOR</button>
-              <div class="pb-bubble" id="pbBubble"><b id="pbBioText">Hey</b></div>
-              <div class="pb-stats">
-                <div><strong id="pbWins">—</strong><span>WINS</span></div>
-                <div><strong id="pbAge">—</strong><span>PLATO AGE</span></div>
-                <div><strong id="pbAura">—</strong><span>AURA</span></div>
+      <div class="pb2-layout">
+        <div class="pb2-preview-wrap">
+          <div class="pb2-card" id="pbCard" aria-label="Profile preview">
+            <div class="pb2-banner" id="pbBanner"><span data-i18n="banner">Banner</span></div>
+            <div class="pb2-views" id="pbViews" hidden></div>
+            <div class="pb2-body">
+              <div class="pb2-frame" id="pbFrame"></div>
+              <div class="pb2-name-row"><strong id="pbName">Heiraad</strong><span class="pb2-stars" id="pbStars" aria-label="Stars"></span><span id="pbBadgeArt"></span></div>
+              <button type="button" id="pbChangeColor" class="pb2-change-color" data-i18n="changeColor">CHANGE COLOR</button>
+              <div class="pb2-bubble" id="pbBubble"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText">Hey</b></div>
+              <div class="pb2-stats">
+                <div><span>WINS</span><strong id="pbWins">—</strong></div>
+                <div><span>PLATO AGE</span><strong id="pbAge">—</strong></div>
+                <div><span>AURA</span><strong id="pbAura">—</strong></div>
               </div>
-              <div class="pb-currency-row">
+              <div class="pb2-currency-row">
                 <span><img class="curIcon" src="assets/coin.png" alt="Coins"> <strong id="pbCoins">—</strong></span>
                 <span><img class="curIcon" src="assets/pip.png" alt="Pips"> <strong id="pbPips">—</strong></span>
               </div>
-              <button type="button" id="pbHype" class="pb-hype">HYPE</button>
+              <button type="button" id="pbHype" class="pb2-hype">HYPE</button>
             </div>
           </div>
-          <div class="pb-summary-card"><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
-            <div class="pb-actions"><button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
-            <button id="downloadProfile" class="ghost" data-i18n="downloadPng">Download PNG</button>
-            <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button></div>
+          <div class="pb2-summary-card"><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
+            <div class="pb2-actions">
+              <button id="pbUndo" class="ghost" data-i18n="undo" disabled>Undo</button>
+              <button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
+              <button id="downloadProfile" class="ghost" data-i18n="downloadPng">Download PNG</button>
+              <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
+            </div>
             <p class="hint" data-i18n="liveHint">Live preview. Your set auto-saves on this device and in the share link.</p>
           </div>
         </div>
-        <div class="pb-editor">
-          <section class="pb-picker pb-identity"><div class="pb-picker-head"><h3 data-i18n="identity">Identity</h3></div>
-            <label class="pb-label"><span data-i18n="username">Username</span><input id="pbUsername" maxlength="24" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
-            <label class="pb-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" placeholder="Hey" aria-label="Bio text"></label>
-            <div class="pb-field-grid">
-              <label class="pb-label"><span data-i18n="wins">Wins</span><input id="pbWinsInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb-label"><span data-i18n="platoAge">Plato Age</span><input id="pbAgeInput" placeholder="0d"></label>
-              <label class="pb-label"><span data-i18n="aura">Aura</span><input id="pbAuraInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb-label"><span data-i18n="coins">Coins</span><input id="pbCoinsInput" inputmode="numeric" placeholder="0"></label>
-              <label class="pb-label"><span data-i18n="pips">Pips</span><input id="pbPipsInput" inputmode="numeric" placeholder="0"></label>
+        <div class="pb2-editor">
+          <section class="pb2-picker">
+            <div class="pb2-picker-head"><h3 data-i18n="identity">Identity</h3></div>
+            <label class="pb2-label"><span data-i18n="username">Username</span><input id="pbUsername" maxlength="24" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
+            <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" placeholder="Hey" aria-label="Bio text"></label>
+            <div class="pb2-field-grid">
+              <label class="pb2-label"><span data-i18n="wins">Wins</span><input id="pbWinsInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb2-label"><span data-i18n="platoAge">Plato Age</span><input id="pbAgeInput" placeholder="0d"></label>
+              <label class="pb2-label"><span data-i18n="aura">Aura</span><input id="pbAuraInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb2-label"><span data-i18n="coins">Coins</span><input id="pbCoinsInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb2-label"><span data-i18n="pips">Pips</span><input id="pbPipsInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb2-label"><span data-i18n="views">Views</span><input id="pbViewsInput" inputmode="numeric" placeholder="0"></label>
             </div>
-            <div class="pb-identity-tools"><label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/*" hidden></label>
-            <button id="pbAvatarClear" class="ghost small" data-i18n="removeAvatar">Remove avatar</button></div>
-            <div class="pb-label"><span data-i18n="stars">Stars</span><div class="pb-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div></div>
-            <div class="pb-label"><span data-i18n="starSkin">Star Skin</span><div class="pb-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin"></div></div>
-            <div class="pb-label"><span data-i18n="idColor">ID color</span><button type="button" id="pbColorToggle" class="pb-color-toggle" aria-expanded="false"><span id="pbColorSwatch"></span><span id="pbColorName">Default</span><span aria-hidden="true">▾</span></button><div id="pbColorPop" class="pb-color-pop" hidden><input id="pbColorSearch" type="search" placeholder="Search 210 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color"><div class="pb-colors" id="pbColors"></div></div></div>
+            <div class="pb2-identity-tools">
+              <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/*" hidden></label>
+              <button id="pbAvatarClear" class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
+            </div>
+            <div class="pb2-label"><span data-i18n="stars">Stars</span><div class="pb2-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div></div>
+            <div class="pb2-label"><span data-i18n="starSkin">Star Skin</span><div class="pb2-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin"></div></div>
+            <div class="pb2-label"><span data-i18n="idColor">ID color</span>
+              <button type="button" id="pbColorToggle" class="pb2-color-toggle" aria-expanded="false"><span id="pbColorSwatch"></span><span id="pbColorName">Default</span><span aria-hidden="true">▾</span></button>
+              <div id="pbColorPop" class="pb2-color-pop" hidden><input id="pbColorSearch" type="search" placeholder="Search 210 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color"><div class="pb2-colors" id="pbColors"></div></div>
+            </div>
           </section>
-
-        <section class="pb-picker" data-picker="banner">
-          <button type="button" class="pb-picker-head pb-acc-head" data-acc="banner" aria-expanded="true"><h3 data-i18n="banner">Banner</h3><span class="pb-selected" id="sel-banner">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
-          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="banner" placeholder="Search banners…" data-i18n-ph="searchBanner" aria-label="Search Banner" autocomplete="off">
-          <button class="ghost small pb-shuffle" data-slot="banner" title="Random Banner" aria-label="Random Banner"><span data-i18n="shuffle">Shuffle</span></button>
-          <button class="ghost small pb-clear-slot" data-slot="banner" data-i18n="none">None</button></div>
-          <div class="pb-count" id="count-banner"></div>
-          <div class="pb-results" id="results-banner"></div>
-        </section>
-        <section class="pb-picker" data-picker="frame">
-          <button type="button" class="pb-picker-head pb-acc-head" data-acc="frame" aria-expanded="false"><h3 data-i18n="frame">Frame</h3><span class="pb-selected" id="sel-frame">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
-          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="frame" placeholder="Search frames…" data-i18n-ph="searchFrame" aria-label="Search Frame" autocomplete="off">
-          <button class="ghost small pb-shuffle" data-slot="frame" title="Random Frame" aria-label="Random Frame"><span data-i18n="shuffle">Shuffle</span></button>
-          <button class="ghost small pb-clear-slot" data-slot="frame" data-i18n="none">None</button></div>
-          <div class="pb-count" id="count-frame"></div>
-          <div class="pb-results" id="results-frame"></div>
-        </section>
-        <section class="pb-picker" data-picker="bubble">
-          <button type="button" class="pb-picker-head pb-acc-head" data-acc="bubble" aria-expanded="false"><h3 data-i18n="chatBubble">Chat Bubble</h3><span class="pb-selected" id="sel-bubble">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
-          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="bubble" placeholder="Search chat bubbles…" data-i18n-ph="searchBubble" aria-label="Search Chat Bubble" autocomplete="off">
-          <button class="ghost small pb-shuffle" data-slot="bubble" title="Random Chat Bubble" aria-label="Random Chat Bubble"><span data-i18n="shuffle">Shuffle</span></button>
-          <button class="ghost small pb-clear-slot" data-slot="bubble" data-i18n="none">None</button></div>
-          <div class="pb-count" id="count-bubble"></div>
-          <div class="pb-results" id="results-bubble"></div>
-        </section>
-        <section class="pb-picker" data-picker="badge">
-          <button type="button" class="pb-picker-head pb-acc-head" data-acc="badge" aria-expanded="false"><h3 data-i18n="badge">Badge</h3><span class="pb-selected" id="sel-badge">None</span><span class="pb-chevron" aria-hidden="true">▾</span></button>
-          <div class="pb-picker-tools"><input type="search" class="pb-search" data-slot="badge" placeholder="Search badges…" data-i18n-ph="searchBadge" aria-label="Search Badge" autocomplete="off">
-          <button class="ghost small pb-shuffle" data-slot="badge" title="Random Badge" aria-label="Random Badge"><span data-i18n="shuffle">Shuffle</span></button>
-          <button class="ghost small pb-clear-slot" data-slot="badge" data-i18n="none">None</button></div>
-          <div class="pb-count" id="count-badge"></div>
-          <div class="pb-results" id="results-badge"></div>
-        </section>
+          <div id="pbPickers"></div>
         </div>
       </div>
     </section>
@@ -234,6 +213,6 @@
 </div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=72"></script>
+<script defer src="app.js?v=73"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

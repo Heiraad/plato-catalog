@@ -18,7 +18,8 @@ no backend, no cost. Vanilla JS for reliability.
   filters type/currency/price/flags/color/animated, sort price/name,
   item drawer with similar items, collection owned/wishlist in
   localStorage with coin/pip totals + export/import, profile builder
-  (banner/frame/bubble/badge) with share link, EN LTR / FA RTL toggle
+  (real in-game banner/frame/bubble/badge assets, undo, autosave,
+  share link, PNG export, set price total), EN LTR / FA RTL toggle
   with `dir` switching and Persian UI strings.
 - Rendering paginated 120 at a time + IntersectionObserver infinite scroll.
 
@@ -34,7 +35,10 @@ always use a local server.
 ## Weekly auto-update
 1. Existing cron `plato-intel-refresh-14d` (Thu ~20:11 Asia/Tehran) refreshes
    `~/workspace/plato-items-catalog.json` and diffs the dataset.
-2. After it: `python3 build_data.py` in this folder.
+2. After it: `python3 build_data.py && python3 build_profile_assets.py` in this folder.
+   The second joins Platopedia `profile-options.json` (transparent frames,
+   9-slice bubbles, badges, light banner previews) to catalog ids for the
+   profile builder; it is lazy-loaded only when that tab opens.
 3. Verify counts in its output (total / coins / pips), then commit + push
    `data/items.json` (and any code changes). GitHub Pages redeploys.
 4. Price history / first-seen dates: append weekly diffs going forward

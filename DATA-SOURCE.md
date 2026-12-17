@@ -35,6 +35,9 @@ depending on Platopedia?
 5. Optional `--check-cdn`: HEAD-verify new items' images directly on
    Plato's own `profile.platocdn.com` (the one direct-from-Plato check).
 6. Then `python3 build_data.py` rebuilds `data/items.json` for the site.
+7. `python3 build_profile_assets.py` rebuilds `data/profile-assets.json`
+   from `profile-options.json` (same primary/mirror chain), joined to
+   catalog ids by exact type+name for the profile builder.
 
 Dry-run by default; `--write` to apply. Verified 2026-12-18:
 12,320 rows, 0 new / 0 removed / 0 changed vs current catalog,
