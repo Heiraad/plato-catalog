@@ -38,6 +38,8 @@ if(!store.get('plato-pb-defaults-v82',false)){
   store.set('plato-profile',profile);store.set('plato-pb-defaults-v82',true);
 }
 if(!store.get('plato-pb-defaults-v83',false)){profile.color=PB_DEFAULT_COLOR;store.set('plato-profile',profile);store.set('plato-pb-defaults-v83',true)}
+/* v88 owner reset: default identity is white name + 5 Gold Stars. */
+if(!store.get('plato-pb-defaults-v88',false)){profile.color=PB_DEFAULT_COLOR;profile.stars=5;profile.starskin='';store.set('plato-profile',profile);store.set('plato-pb-defaults-v88',true)}
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
@@ -573,7 +575,8 @@ function appendPicker(slot){
   pbBindTiles(box); pbUpdateCount(slot);
 }
 function renderPbIdentity(){
-  const stars=Math.max(0,Math.min(5,+profile.stars||0)); profile.stars=stars;
+  const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,+profile.stars)):5; profile.stars=stars;
+  if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const starUri=(skin&&skin[2])||PB_GOLD_STAR;
   $('#pbStars').innerHTML=Array.from({length:stars},()=>`<img class="pb2-starskin-img" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');

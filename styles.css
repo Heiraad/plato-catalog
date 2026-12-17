@@ -883,3 +883,23 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-color-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pb2-color{min-width:0}
 @media(min-width:861px){.pb2-color-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
+
+/* v88: kill compact-card specificity trap. Old rules used
+   #view-profile:not(.pb2-expanded) ... which outranked every later
+   #view-profile override, so the card stayed 196px compact on mobile.
+   These selectors match/beat that specificity and scale by card width:
+   height ~1.18x width (w/h ~0.85), banner 40% of card, avatar 28%. */
+#view-profile .pb2-preview-wrap{container-type:inline-size;width:100%;max-width:520px;margin:0 auto}
+#view-profile .pb2-card{width:100%;max-width:520px;height:auto;min-height:118cqw;border-radius:28px}
+#view-profile:not(.pb2-expanded) .pb2-card{width:100%;max-width:520px;height:auto;min-height:118cqw}
+#view-profile .pb2-banner,#view-profile:not(.pb2-expanded) .pb2-banner{height:47cqw;aspect-ratio:auto}
+#view-profile .pb2-body,#view-profile:not(.pb2-expanded) .pb2-body{padding:0 5cqw 6cqw}
+#view-profile .pb2-frame,#view-profile:not(.pb2-expanded) .pb2-frame{width:40cqw;height:40cqw;margin-top:-15cqw}
+#view-profile .pb2-name-row,#view-profile:not(.pb2-expanded) .pb2-name-row{margin-top:3cqw;min-height:11cqw;gap:1.5cqw;flex-wrap:wrap}
+#view-profile #pbName,#view-profile:not(.pb2-expanded) #pbName{font-size:8cqw;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip}
+#view-profile .pb2-stars,#view-profile:not(.pb2-expanded) .pb2-stars{gap:.5cqw}
+#view-profile .pb2-starskin-img,#view-profile:not(.pb2-expanded) .pb2-starskin-img{width:8cqw;height:8cqw}
+#view-profile .pb2-badgeImg,#view-profile:not(.pb2-expanded) .pb2-badgeImg{width:9cqw;height:9cqw}
+#view-profile .pb2-bubble,#view-profile:not(.pb2-expanded) .pb2-bubble{width:92%;min-height:22cqw;margin-top:4cqw;padding:5cqw 7cqw;border-radius:6cqw}
+#view-profile .pb2-bubble b,#view-profile:not(.pb2-expanded) .pb2-bubble b{font-size:5.5cqw;white-space:normal;overflow:visible;text-overflow:clip}
+@media(min-width:1101px){#view-profile .pb2-card{width:min(100%,520px)}}
