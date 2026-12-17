@@ -315,7 +315,7 @@ function buildFilters(){
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(ITEMS.filter(i=>i[5]&bit).length)}</span></label>`).join('');
   $('#hueList').innerHTML=DATA.hues.map((h,i)=>
     `<button class="hue ${state.hues.has(i)?'active':''}" data-hue="${i}" title="${esc(hueLabel(h))} (${fmt(hueCounts.get(i)||0)})" aria-label="${esc(hueLabel(h))}" style="background:${HUE_COLORS[h]||'#888'}"></button>`).join('');
-  $('#priceChips').innerHTML=(lang==='fa'?[[0,500,'تا ۵۰۰'],[0,1000,'تا ۱ هزار'],[0,5000,'تا ۵ هزار'],[5000,'','۵ هزار به بالا'],[10000,'','۱۰ هزار به بالا']]:[[0,500,'<500'],[0,1000,'<1k'],[0,5000,'<5k'],[5000,'','5,000+'],[10000,'','10,000+']])
+  $('#priceChips').innerHTML=(lang==='fa'?[[0,500,'تا ۵۰۰'],[0,1000,'تا ۱ هزار'],[0,5000,'تا ۵ هزار'],[5000,'','۵ هزار به بالا'],[10000,'','۱۰ هزار به بالا']]:[[0,500,'<500'],[0,1000,'<1K'],[0,5000,'<5K'],[5000,'','5K+'],[10000,'','10K+']])
     .map(([a,b,l])=>`<button class="chip" data-min="${a}" data-max="${b}">${l}</button>`).join('');
   $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
   $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);applyFilters()}));
