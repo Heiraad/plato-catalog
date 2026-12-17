@@ -367,3 +367,4 @@ button,input,select,.tab,.chip,.check,.pb-star-btn,.pb-starskin-btn{min-height:4
 @media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.card{font-size:12px}}
 html,body{overflow-x:clip!important}
 .topbar{position:sticky!important;top:0!important;z-index:80!important}
+aside{background:#0d1222!important}
