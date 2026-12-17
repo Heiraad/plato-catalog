@@ -17,7 +17,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=n=>Number(n).toLocaleString('en-US');
 const imgUrl=it=>DATA.meta.image_base+it[6];
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
-const priceLabel=it=>it[4]===1?`<img class="curIcon" src="assets/pip.jpg" alt=""> ${fmt(it[3])} Pips`:`<img class="curIcon" src="assets/coin.png" alt=""> ${fmt(it[3])} Coins`;
+const priceLabel=it=>it[4]===1?`<img class="curIcon" src="assets/pip.png" alt=""> ${fmt(it[3])} Pips`:`<img class="curIcon" src="assets/coin.png" alt=""> ${fmt(it[3])} Coins`;
 
 /* ---------- i18n EN LTR / FA RTL ---------- */
 const I18N={

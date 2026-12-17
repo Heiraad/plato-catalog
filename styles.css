@@ -121,3 +121,4 @@ button{transition:all .15s}
 }
 .card img.curIcon,.price img.curIcon,button img.curIcon{width:18px!important;height:18px!important;max-width:18px!important;border-radius:50%;object-fit:cover;vertical-align:-4px;display:inline-block}
 .card img.curIcon,.price img.curIcon,button img.curIcon{width:22px!important;height:22px!important;max-width:22px!important;padding:0!important;margin-inline-end:5px}
+.price.pips{color:#4db2ff!important}
