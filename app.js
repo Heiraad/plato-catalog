@@ -19,7 +19,7 @@ let owned=new Set(arrStore('plato-owned')), wish=new Set(arrStore('plato-wish'))
 let cart=[...new Set(arrStore('plato-cart'))];
 const PB_DEFAULT_BADGE='450'; /* Gold Star */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
-const PB_DEFAULT_AVATAR='https://platopedia.com/docs/assets/images/profilebuilder/picture/plato_user_avatar_stub.png'; /* Plato dice/default avatar stub */
+const PB_DEFAULT_AVATAR='assets/logo.png'; /* Plato dice logo: the platopedia stub is a generic person icon, not the dice */
 let profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,bio:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
 /* One-time defaults migration (v79): existing users with an empty badge
    (the old one-shot flag could leave it empty forever) get Gold Star, and
@@ -504,14 +504,6 @@ function buildPbPickers(){
     const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
     setPbTab(next.dataset.pbTab); next.focus();
   }));
-  const exp=$('#pbExpand');
-  if(exp)exp.addEventListener('click',()=>{
-    const view=$('#view-profile'), on=view.classList.toggle('pb2-expanded');
-    exp.setAttribute('aria-expanded',String(on));
-    exp.textContent=on?'⤡':'⤢';
-    exp.setAttribute('aria-label',on?'Collapse profile preview':'Expand profile preview');
-    renderPbBubble();
-  });
   syncPbTabs();
 }
 function syncPbPickers(){

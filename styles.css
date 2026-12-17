@@ -670,3 +670,40 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
  #view-profile:not(.pb2-expanded) #pbName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  #view-profile:not(.pb2-expanded) .pb2-bubble b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
+
+/* ===== Profile Builder v4: full in-game card by default, no compact mode =====
+   Owner rejected the short wide compact card and the unnoticed expand
+   button. The card is always full height with in-game proportions; on
+   mobile it sits static above a sticky 3x2 slot-tab grid (nothing cut
+   off horizontally), and the topbar no longer slides away in this view. */
+.pb2-expand{display:none!important}
+body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
+@media(max-width:1100px){
+ .pb2-layout{grid-template-columns:minmax(0,1fr);gap:13px}
+ .pb2-preview-wrap{position:static;top:auto;z-index:auto;background:none;padding-bottom:0;min-width:0}
+ #view-profile .pb2-card{width:min(100%,440px);height:auto;border-radius:28px}
+ #view-profile .pb2-banner{height:auto;aspect-ratio:750/290}
+ #view-profile .pb2-body{padding:0 18px 28px}
+ #view-profile .pb2-frame{width:min(42vw,168px);height:auto;aspect-ratio:1;margin-top:-58px}
+ #view-profile .pb2-name-row{flex-wrap:wrap;margin-top:12px;min-height:40px;gap:7px}
+ #view-profile #pbName{font-size:27px;white-space:normal;overflow:visible;text-overflow:clip;min-width:0}
+ #view-profile .pb2-stars{font-size:23px}
+ #view-profile .pb2-starskin-img{width:27px;height:27px}
+ #view-profile .pb2-badgeImg{width:35px;height:35px}
+ #view-profile .pb2-bubble{width:min(88%,400px);min-height:66px;margin-top:18px;padding:16px 24px;border-radius:22px}
+ #view-profile .pb2-bubble b{font-size:19px;white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}
+ .pb2-editor{min-width:0}
+ .pb2-tabs{position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px}
+ .pb2-tabs button{flex:none;min-width:0;padding:9px 6px;font-size:14px;white-space:normal;text-align:center;line-height:1.25}
+ .pb2-results{max-height:max(240px,calc(100dvh - 230px))}
+ .pb2-editor .pb2-panel{scroll-margin-top:130px}
+ /* top main tabs + language: share the row without cutting */
+ body[data-view="profile"] .tabs{flex:1 1 0!important;min-width:0;overflow:visible}
+ body[data-view="profile"] .tab{flex:1 1 0;min-width:0;padding:8px 6px;font-size:13px;white-space:normal;text-align:center;line-height:1.25}
+ body[data-view="profile"] .langSel{flex:1 1 0!important;min-width:0;padding-left:30px!important;padding-right:30px!important}
+}
+@media(max-width:380px){
+ .pb2-tabs button{font-size:13px;padding:8px 4px}
+ #view-profile #pbName{font-size:24px}
+ #view-profile .pb2-bubble b{font-size:17px}
+}
