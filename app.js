@@ -298,7 +298,7 @@ function buildFilters(){
   const sub=(game,names)=>`<div class="type-sub">${esc(typeLabel(game))}</div>`+names.map(row).join('');
   const grouped=[
     sec('secProfile',['Banner','Frame','Chat','Badge','Star Skins'].map(row)),
-    sec('secCollection',['Bundle','Game - Card','Hype'].map(row)),
+    sec('secCollection',['Bundle','Hype'].map(row)),
     sec('secGames',[
       sub('Pool',['Game - Pool (Cue)','Game - Pool (Table)','Game - Pool (Effect)']),
       sub('Table Soccer',['Game - Table Soccer (Team)','Game - Table Soccer (Stadium)']),
@@ -306,10 +306,10 @@ function buildFilters(){
       sub('Dominoes',['Game - Dominoes (Tile)','Game - Dominoes (Mat)']),
       sub('Skeeball',['Game - Skeeball (Ball)','Game - Skeeball (Theme)']),
       sub('4 in a Row',['Game - 4 in a Row (Token)','Game - 4 in a Row (Theme)']),
-      `<div class="type-sub">${t('secMoreGames')}</div>`+['Game - Ocho','Game - Bowling','Game - Ludo','Game - Match Monsters','Game - Cup Pong','Game - Dice Party','Game - Basketball','Game - Bingo','Game - Brawlbots','Game - Legions','Game - Archery','Game - Werewolf'].map(row).join('')
+      `<div class="type-sub">${t('secMoreGames')}</div>`+['Game - Ocho','Game - Bowling','Game - Ludo','Game - Match Monsters','Game - Cup Pong','Game - Dice Party','Game - Basketball','Game - Bingo','Game - Card','Game - Brawlbots','Game - Legions','Game - Archery','Game - Werewolf'].map(row).join('')
     ])
   ];
-  const placed=new Set(['Banner','Frame','Chat','Badge','Star Skins','Bundle','Game - Card','Hype','Game - Pool (Cue)','Game - Pool (Table)','Game - Pool (Effect)','Game - Table Soccer (Team)','Game - Table Soccer (Stadium)','Game - Carrom (Striker)','Game - Carrom (Table)','Game - Dominoes (Tile)','Game - Dominoes (Mat)','Game - Skeeball (Ball)','Game - Skeeball (Theme)','Game - 4 in a Row (Token)','Game - 4 in a Row (Theme)','Game - Ocho','Game - Bowling','Game - Ludo','Game - Match Monsters','Game - Cup Pong','Game - Dice Party','Game - Basketball','Game - Bingo','Game - Brawlbots','Game - Legions','Game - Archery','Game - Werewolf']);
+  const placed=new Set(['Banner','Frame','Chat','Badge','Star Skins','Bundle','Game - Card','Hype','Game - Pool (Cue)','Game - Pool (Table)','Game - Pool (Effect)','Game - Table Soccer (Team)','Game - Table Soccer (Stadium)','Game - Carrom (Striker)','Game - Carrom (Table)','Game - Dominoes (Tile)','Game - Dominoes (Mat)','Game - Skeeball (Ball)','Game - Skeeball (Theme)','Game - 4 in a Row (Token)','Game - 4 in a Row (Theme)','Game - Ocho','Game - Bowling','Game - Ludo','Game - Match Monsters','Game - Cup Pong','Game - Dice Party','Game - Basketball','Game - Bingo','Game - Card','Game - Brawlbots','Game - Legions','Game - Archery','Game - Werewolf']);
   const leftovers=DATA.types.filter(name=>!placed.has(name));
   if(leftovers.length)grouped.push(sec('secMoreGames',leftovers.map(row)));
   $('#typeList').innerHTML=grouped.join('');
