@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plato Catalog — Heiraad Edition</title>
+<meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="gem">💎</span><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
+  <div class="searchwrap">
+    <input id="search" type="search" placeholder="Search 12,320 items…  ( / )" autocomplete="off" spellcheck="false">
+    <button id="filterBtn" class="ghost mobile-only" aria-label="Filters">Filters</button>
+  </div>
+  <button id="langBtn" class="ghost" aria-label="Language">فارسی</button>
+  <nav class="tabs" role="tablist">
+    <button data-view="catalog" class="tab active" data-i18n="catalog">Catalog</button>
+    <button data-view="collection" class="tab"><span data-i18n="collection">Collection</span> <span id="collCount" class="pill"></span></button>
+    <button data-view="profile" class="tab" data-i18n="profile">Profile Builder</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside id="sidebar" aria-label="Filters">
+    <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only">✕</button></div>
+    <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg">
+      <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0">🪙 Coins</button><button data-cur="1">◆ Pips</button></div></section>
+    <section><h3 data-i18n="price">Price</h3>
+      <div class="price-row"><input id="priceMin" type="number" min="0" placeholder="Min"><span>–</span><input id="priceMax" type="number" min="0" placeholder="Max"></div>
+      <div class="chips" id="priceChips"></div></section>
+    <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist"></div></section>
+    <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist"></div>
+      <label class="check"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span></label></section>
+    <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
+    <section><h3 data-i18n="sort">Sort</h3><select id="sort">
+      <option value="relevance">Relevance / New first</option>
+      <option value="price-asc">Price: low → high</option>
+      <option value="price-desc">Price: high → low</option>
+      <option value="name">Name A–Z</option>
+      <option value="name-desc">Name Z–A</option>
+    </select></section>
+    <p class="credit">Fan-made showcase by Heiraad.<br>Data via Platopedia. Not affiliated with Plato.</p>
+  </aside>
+  <div id="scrim" hidden></div>
+
+  <main>
+    <section id="view-catalog">
+      <div class="resultbar"><strong id="resultCount"></strong><span id="activeFilters"></span></div>
+      <div id="grid" class="grid" aria-live="polite"></div>
+      <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
+      <div id="sentinel"></div>
+      <button id="loadMore" class="primary" hidden>Load more</button>
+    </section>
+
+    <section id="view-collection" hidden>
+      <div class="resultbar"><strong data-i18n="myCollection">My Collection</strong><span id="collTotals"></span></div>
+      <div class="seg" id="collSeg"><button data-coll="owned" class="active" data-i18n="owned">Owned</button><button data-coll="wish" data-i18n="wishlist">Wishlist</button></div>
+      <div id="collGrid" class="grid"></div>
+      <div id="collEmpty" class="empty" hidden>Nothing here yet. Tap ✓ Owned or ♥ Wishlist on any item.</div>
+      <div class="coll-actions">
+        <button id="exportColl" class="ghost">Export JSON</button>
+        <label class="ghost filelabel">Import JSON<input id="importColl" type="file" accept="application/json" hidden></label>
+      </div>
+    </section>
+
+    <section id="view-profile" hidden>
+      <div class="resultbar"><strong data-i18n="profile">Profile Builder</strong><span id="profileTotal"></span></div>
+      <div class="profile-card">
+        <div class="pb-banner" id="pbBanner"><span>Banner slot — pick a Banner item</span></div>
+        <div class="pb-row">
+          <div class="pb-frame" id="pbFrame"><div class="pb-avatar">👤</div></div>
+          <div class="pb-id"><strong>Heiraad</strong><span id="pbBadgeLine">Badge slot empty</span>
+            <div class="pb-bubble" id="pbBubble">Hey&nbsp;&nbsp;4:24 PM&nbsp; ✓✓</div></div>
+        </div>
+      </div>
+      <div id="pbSlots" class="pb-slots"></div>
+      <p class="hint">Open any Banner, Frame, Chat or Badge item and tap “Try on profile”. Your set is saved on this device and in the link.</p>
+      <button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
+      <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="drawer" hidden role="dialog" aria-modal="true">
+  <div class="drawer-scrim" data-close></div>
+  <article class="drawer-panel">
+    <button class="ghost close" data-close aria-label="Close">✕</button>
+    <div class="drawer-img"><img id="dImg" alt=""></div>
+    <h2 id="dName"></h2>
+    <p id="dMeta" class="dmeta"></p>
+    <p id="dInfo" class="dinfo"></p>
+    <div id="dFlags" class="badges"></div>
+    <div class="drawer-actions">
+      <button id="dOwned" class="primary">✓ Owned</button>
+      <button id="dWish" class="ghost">♥ Wishlist</button>
+      <button id="dTry" class="ghost">Try on profile</button>
+      <button id="dCopy" class="ghost">Copy link</button>
+      <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener">Platopedia ↗</a>
+    </div>
+    <h3 data-i18n="similar">Similar items</h3>
+    <div id="dSimilar" class="similar"></div>
+  </article>
+</div>
+
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

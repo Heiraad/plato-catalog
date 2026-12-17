@@ -1,0 +1,280 @@
+'use strict';
+/* Plato Catalog — vanilla JS, no build step.
+   Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PAGE=120;
+const FLAG_DEFS=[[1,'New'],[2,'Discounted'],[4,'Rare'],[8,'Tournament'],[16,'Ranked'],[32,'Event']];
+const HUE_COLORS={white:'#f5f5f5',black:'#151515',grey:'#8a8a8a',red:'#c8102e',orange:'#e07b24',yellow:'#e8c832','yellow-green':'#9acD32',green:'#1e9e5a',cyan:'#22b8cf',blue:'#2b5cff',purple:'#7c5cff',pink:'#ef6fb0'};
+let DATA=null, ITEMS=[], byId=new Map(), filtered=[], shown=0, current=null;
+const state={q:'',types:new Set(),currency:'',min:'',max:'',flags:new Set(),hues:new Set(),animated:false,sort:'relevance',view:'catalog',collTab:'owned'};
+const store={
+  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+let owned=new Set(store.get('plato-owned',[])), wish=new Set(store.get('plato-wish',[]));
+let profile=store.get('plato-profile',{banner:'',frame:'',bubble:'',badge:''});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const imgUrl=it=>DATA.meta.image_base+it[6];
+const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
+const priceLabel=it=>it[4]===1?`◆ ${fmt(it[3])} Pips`:`🪙 ${fmt(it[3])} Coins`;
+
+/* ---------- i18n EN LTR / FA RTL ---------- */
+const I18N={
+ en:{catalog:'Catalog',collection:'Collection',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',myCollection:'My Collection',owned:'Owned',wishlist:'Wishlist',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search 12,320 items…  ( / )',items:'items',loadMore:'Load more'},
+ fa:{catalog:'کاتالوگ',collection:'کالکشن',profile:'ساخت پروفایل',filters:'فیلترها',clear:'پاک کردن همه',currency:'ارز',all:'همه',price:'قیمت',type:'نوع',flags:'ویژگی‌ها',animated:'فقط متحرک',color:'رنگ',sort:'مرتب‌سازی',empty:'آیتمی پیدا نشد. یه فیلتر رو پاک کن.',myCollection:'کالکشن من',owned:'دارم',wishlist:'میخوام',copyProfile:'کپی لینک پروفایل',clearSet:'پاک کردن ست',similar:'آیتم‌های مشابه',search:'جستجوی ۱۲٬۳۲۰ آیتم…',items:'آیتم',loadMore:'نمایش بیشتر'}
+};
+let lang=store.get('plato-lang','en');
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+function applyLang(){
+  document.documentElement.lang=lang==='fa'?'fa':'en';
+  document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  $('#search').placeholder=t('search');
+  $('#langBtn').textContent=lang==='fa'?'English':'فارسی';
+  store.set('plato-lang',lang);
+  if(DATA)applyFilters();
+}
+
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---------- fuzzy search ---------- */
+function norm(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
+function score(it,q){
+  if(!q)return (it[5]&1)?2:0;
+  const name=norm(it[1]), hay=name+' '+norm(typeName(it))+' '+norm(it[9]||'');
+  let sc=0;
+  for(const tok of q.split(' ')){
+    if(!tok)continue;
+    if(name===tok)sc+=100; else if(name.startsWith(tok))sc+=60;
+    else if(name.includes(tok))sc+=40; else if(hay.includes(tok))sc+=15;
+    else if(tok.length>=3&&subseq(tok,name.replace(/ /g,'')))sc+=8;
+    else return -1;
+  }
+  if(it[5]&1)sc+=3;
+  return sc;
+}
+function applyFilters(){
+  const q=norm(state.q), min=state.min===''?null:+state.min, max=state.max===''?null:+state.max;
+  const out=[];
+  for(const it of ITEMS){
+    if(state.types.size&&!state.types.has(it[2]))continue;
+    if(state.currency!==''&&it[4]!==+state.currency)continue;
+    if(min!==null&&it[3]<min)continue;
+    if(max!==null&&it[3]>max)continue;
+    if(state.animated&&!it[8])continue;
+    if(state.hues.size&&!state.hues.has(it[7]))continue;
+    let ok=true; for(const f of state.flags){if(!(it[5]&f)){ok=false;break}}
+    if(!ok)continue;
+    const sc=score(it,q); if(sc<0)continue;
+    out.push([sc,it]);
+  }
+  const by={ 'price-asc':(a,b)=>a[1][3]-b[1][3]||a[1][1].localeCompare(b[1][1]),
+    'price-desc':(a,b)=>b[1][3]-a[1][3],
+    'name':(a,b)=>a[1][1].localeCompare(b[1][1]),
+    'name-desc':(a,b)=>b[1][1].localeCompare(a[1][1]),
+    'relevance':(a,b)=>b[0]-a[0]||a[1][1].localeCompare(b[1][1])};
+  out.sort(by[state.sort]||by.relevance);
+  filtered=out.map(x=>x[1]); shown=0;
+  $('#resultCount').textContent=`${fmt(filtered.length)} ${t('items')}`;
+  const bits=[];
+  if(state.q)bits.push(`“${state.q}”`);
+  if(state.currency!=='')bits.push(state.currency==='1'?'Pips':'Coins');
+  if(state.types.size)bits.push([...state.types].map(i=>DATA.types[i]).join(', '));
+  $('#activeFilters').textContent=bits.join(' · ');
+  $('#grid').innerHTML=''; $('#empty').hidden=filtered.length>0;
+  renderMore();
+}
+function badges(it){
+  let h='';
+  for(const [bit,label] of FLAG_DEFS) if(it[5]&bit) h+=`<span class="badge ${label.toLowerCase()}">${label}</span>`;
+  if(it[8])h+='<span class="badge">Animated</span>';
+  if(owned.has(it[0]))h+='<span class="badge owned">Owned</span>';
+  if(wish.has(it[0]))h+='<span class="badge wish">Wishlist</span>';
+  return h;
+}
+function card(it){
+  const b=document.createElement('button'); b.className='card'; b.type='button';
+  b.innerHTML=`<span class="thumb"><img loading="lazy" decoding="async" alt="${esc(it[1])}" src="${esc(imgUrl(it))}" onerror="this.style.opacity=.15"></span>
+    <span class="body" style="display:block"><span class="name" style="display:block">${esc(it[1])}</span>
+    <span class="sub" style="display:block">${esc(typeName(it))} · #${esc(it[0])}</span>
+    <span class="price ${it[4]?'pips':''}" style="display:block">${priceLabel(it)}</span>
+    <span class="badges">${badges(it)}</span></span>`;
+  b.addEventListener('click',()=>openDrawer(it));
+  return b;
+}
+function renderMore(){
+  const grid=$('#grid'), frag=document.createDocumentFragment();
+  const end=Math.min(shown+PAGE,filtered.length);
+  for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i]));
+  grid.appendChild(frag); shown=end;
+  $('#loadMore').hidden=shown>=filtered.length;
+  if(shown<filtered.length)$('#loadMore').textContent=`${t('loadMore')} (${fmt(filtered.length-shown)})`;
+}
+
+/* ---------- drawer ---------- */
+function similar(it){
+  const toks=new Set(norm(it[1]).split(' ').filter(t=>t.length>2));
+  return ITEMS.filter(x=>x[0]!==it[0]).map(x=>{
+    let s=0; if(x[2]===it[2])s+=3; if(x[7]===it[7])s+=2; if(x[4]===it[4])s+=1;
+    for(const t of norm(x[1]).split(' ')) if(toks.has(t))s+=4;
+    if(Math.abs(Math.log10(x[3]+1)-Math.log10(it[3]+1))<0.4)s+=1;
+    return [s,x];
+  }).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
+}
+function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge'}[typeName(it)]||null}
+function openDrawer(it){
+  current=it;
+  $('#dImg').src=imgUrl(it); $('#dImg').alt=it[1];
+  $('#dName').textContent=it[1];
+  $('#dMeta').textContent=`${typeName(it)} · ${priceLabel(it)} · #${it[0]} · ${hueName(it)}${it[8]?' · Animated':''}`;
+  $('#dInfo').textContent=it[9]||'';
+  $('#dFlags').innerHTML=badges(it);
+  $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
+  $('#dOwned').textContent=owned.has(it[0])?'✓ Owned (tap to remove)':'✓ Owned';
+  $('#dWish').textContent=wish.has(it[0])?'♥ Wishlisted (tap to remove)':'♥ Wishlist';
+  $('#dTry').hidden=!slotFor(it);
+  const sim=$('#dSimilar'); sim.innerHTML='';
+  similar(it).forEach(x=>sim.appendChild(card(x)));
+  $('#drawer').hidden=false; document.body.style.overflow='hidden';
+  history.replaceState(null,'','#item='+it[0]);
+}
+function closeDrawer(){$('#drawer').hidden=true;document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)}
+function saveCollection(){store.set('plato-owned',[...owned]);store.set('plato-wish',[...wish]);renderCollection();updateCollPill()}
+function updateCollPill(){$('#collCount').textContent=owned.size+wish.size||''}
+function totals(set){let c=0,p=0;for(const id of set){const it=byId.get(id);if(!it)continue;it[4]?p+=it[3]:c+=it[3]}return{c,p}}
+function renderCollection(){
+  const set=state.collTab==='owned'?owned:wish;
+  const t=totals(owned), w=totals(wish);
+  $('#collTotals').textContent=`Owned value 🪙 ${fmt(t.c)} · ◆ ${fmt(t.p)}   |   Wishlist 🪙 ${fmt(w.c)} · ◆ ${fmt(w.p)}`;
+  const grid=$('#collGrid'); grid.innerHTML='';
+  const items=[...set].map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>a[1].localeCompare(b[1]));
+  items.slice(0,240).forEach(it=>grid.appendChild(card(it)));
+  $('#collEmpty').hidden=items.length>0;
+}
+
+/* ---------- profile builder ---------- */
+function renderProfile(){
+  const slots=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],['badge','Badge']];
+  let c=0,p=0;
+  for(const [key] of slots){const it=byId.get(profile[key]);if(it){it[4]?p+=it[3]:c+=it[3]}}
+  $('#profileTotal').textContent=`Set value 🪙 ${fmt(c)} · ◆ ${fmt(p)}`;
+  const banner=byId.get(profile.banner), frame=byId.get(profile.frame), bubble=byId.get(profile.bubble), badge=byId.get(profile.badge);
+  $('#pbBanner').innerHTML=banner?`<img src="${esc(imgUrl(banner))}" alt="${esc(banner[1])}">`:'<span>Banner slot — pick a Banner item</span>';
+  $('#pbFrame').innerHTML='<div class="pb-avatar">👤</div>'+(frame?`<img src="${esc(imgUrl(frame))}" alt="${esc(frame[1])}">`:'');
+  $('#pbBubble').innerHTML=(bubble?`<img src="${esc(imgUrl(bubble))}" alt="">`:'')+'<b>Hey&nbsp;&nbsp;4:24 PM&nbsp; ✓✓</b>';
+  $('#pbBadgeLine').textContent=badge?`🏅 ${badge[1]}`:'Badge slot empty';
+  $('#pbSlots').innerHTML=slots.map(([key,label])=>{
+    const it=byId.get(profile[key]);
+    return `<div class="pb-slot"><strong>${label}</strong>${it?esc(it[1])+'<br>'+priceLabel(it):'Empty — open an item and tap Try on profile'}</div>`;
+  }).join('');
+  store.set('plato-profile',profile);
+}
+function tryOnProfile(it){
+  const slot=slotFor(it); if(!slot){toast('Only Banner, Frame, Chat and Badge fit the profile');return}
+  profile[slot]=it[0]; renderProfile(); closeDrawer(); switchView('profile');
+  toast(`${it[1]} added to your profile`);
+}
+function switchView(v){
+  state.view=v;
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  for(const name of ['catalog','collection','profile']) $('#view-'+name).hidden=name!==v;
+  if(v==='collection')renderCollection();
+  if(v==='profile')renderProfile();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- filters UI ---------- */
+function buildFilters(){
+  const typeCounts=new Map(), hueCounts=new Map();
+  for(const it of ITEMS){typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);hueCounts.set(it[7],(hueCounts.get(it[7])||0)+1)}
+  $('#typeList').innerHTML=DATA.types.map((t,i)=>
+    `<label class="check"><input type="checkbox" data-type="${i}"> ${esc(t)}<span class="n">${fmt(typeCounts.get(i)||0)}</span></label>`).join('');
+  $('#flagList').innerHTML=FLAG_DEFS.map(([bit,label])=>
+    `<label class="check"><input type="checkbox" data-flag="${bit}"> ${label}<span class="n">${fmt(ITEMS.filter(i=>i[5]&bit).length)}</span></label>`).join('');
+  $('#hueList').innerHTML=DATA.hues.map((h,i)=>
+    `<button class="hue" data-hue="${i}" title="${esc(h)} (${fmt(hueCounts.get(i)||0)})" aria-label="${esc(h)}" style="background:${HUE_COLORS[h]||'#888'}"></button>`).join('');
+  $('#priceChips').innerHTML=[[0,500,'≤500'],[0,1000,'≤1k'],[0,5000,'≤5k'],[5000,'','5k+'],[10000,'','10k+']]
+    .map(([a,b,l])=>`<button class="chip" data-min="${a}" data-max="${b}">${l}</button>`).join('');
+  $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
+  $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);applyFilters()}));
+  $$('#hueList .hue').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.hue;state.hues.has(i)?state.hues.delete(i):state.hues.add(i);el.classList.toggle('active');applyFilters()}));
+  $$('#priceChips .chip').forEach(el=>el.addEventListener('click',()=>{state.min=el.dataset.min;state.max=el.dataset.max;$('#priceMin').value=state.min;$('#priceMax').value=state.max;applyFilters()}));
+}
+function bind(){
+  let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{state.q=e.target.value;if(state.view!=='catalog')switchView('catalog');applyFilters()},120)});
+  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.currency=b.dataset.cur;applyFilters()}));
+  for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
+    $(id).addEventListener('input',e=>{state[key]=e.target.value;applyFilters()});
+  $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;applyFilters()});
+  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;applyFilters()});
+  $('#clearFilters').addEventListener('click',()=>{
+    Object.assign(state,{q:'',currency:'',min:'',max:'',animated:false,sort:'relevance'});
+    state.types.clear();state.flags.clear();state.hues.clear();
+    $('#search').value='';$('#priceMin').value='';$('#priceMax').value='';$('#animatedOnly').checked=false;$('#sort').value='relevance';
+    $$('#sidebar input[type=checkbox]').forEach(el=>el.checked=false);
+    $$('#hueList .hue').forEach(el=>el.classList.remove('active'));
+    $$('#currencySeg button').forEach((x,i)=>x.classList.toggle('active',i===0));
+    applyFilters(); toast('Filters cleared');
+  });
+  $('#loadMore').addEventListener('click',renderMore);
+  $('#langBtn').addEventListener('click',()=>{lang=lang==='fa'?'en':'fa';applyLang();toast(lang==='fa'?'فارسی، راست به چپ':'English, left to right')});
+  new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<filtered.length)renderMore()},{rootMargin:'800px'}).observe($('#sentinel'));
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
+  $$('#collSeg button').forEach(b=>b.addEventListener('click',()=>{$$('#collSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.collTab=b.dataset.coll;renderCollection()}));
+  const side=$('#sidebar'), scrim=$('#scrim');
+  const setSide=open=>{side.classList.toggle('open',open);scrim.hidden=!open};
+  $('#filterBtn').addEventListener('click',()=>setSide(true));
+  $('#closeSidebar').addEventListener('click',()=>setSide(false));
+  scrim.addEventListener('click',()=>setSide(false));
+  $$('#drawer [data-close]').forEach(el=>el.addEventListener('click',closeDrawer));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeDrawer();setSide(false)}
+    if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#search').focus()}
+  });
+  $('#dOwned').addEventListener('click',()=>{if(!current)return;owned.has(current[0])?owned.delete(current[0]):owned.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
+  $('#dWish').addEventListener('click',()=>{if(!current)return;wish.has(current[0])?wish.delete(current[0]):wish.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
+  $('#dTry').addEventListener('click',()=>current&&tryOnProfile(current));
+  $('#dCopy').addEventListener('click',async()=>{if(!current)return;await copy(location.origin+location.pathname+'#item='+current[0]);toast('Item link copied')});
+  $('#exportColl').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify({owned:[...owned],wish:[...wish]},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plato-collection.json';a.click();URL.revokeObjectURL(a.href);
+  });
+  $('#importColl').addEventListener('change',async e=>{
+    try{const d=JSON.parse(await e.target.files[0].text());
+      owned=new Set((d.owned||[]).filter(id=>byId.has(id)));wish=new Set((d.wish||[]).filter(id=>byId.has(id)));
+      saveCollection();toast('Collection imported');
+    }catch{toast('Import failed: invalid file')}
+  });
+  $('#shareProfile').addEventListener('click',async()=>{
+    const q=new URLSearchParams(profile).toString();
+    await copy(location.origin+location.pathname+'#profile?'+q);toast('Profile link copied');
+  });
+  $('#clearProfile').addEventListener('click',()=>{profile={banner:'',frame:'',bubble:'',badge:''};renderProfile()});
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text)}
+  catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+}
+async function init(){
+  try{
+    const res=await fetch('data/items.json'); if(!res.ok)throw new Error(res.status);
+    DATA=await res.json(); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i]));
+    $('#metaLine').textContent=`${fmt(DATA.meta.count)} items · 🪙 ${fmt(DATA.meta.coins)} · ◆ ${fmt(DATA.meta.pips)} · updated ${DATA.meta.site_last_updated||''}`;
+    buildFilters(); bind(); applyLang(); updateCollPill(); renderProfile();
+    const hash=location.hash;
+    if(hash.startsWith('#item=')){const it=byId.get(hash.slice(6));if(it)openDrawer(it)}
+    if(hash.startsWith('#profile?')){
+      const q=new URLSearchParams(hash.slice(9));
+      for(const k of ['banner','frame','bubble','badge']) if(byId.has(q.get(k)))profile[k]=q.get(k);
+      renderProfile(); switchView('profile');
+    }
+  }catch(err){
+    $('#metaLine').textContent='Failed to load data/items.json — run a local server (see README).';
+    $('#resultCount').textContent='Data load failed';
+    console.error(err);
+  }
+}
+init();
