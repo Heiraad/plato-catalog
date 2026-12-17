@@ -582,7 +582,7 @@ function renderPbIdentity(){
   $('#pbStars').innerHTML=Array.from({length:stars},()=>`<img class="pb2-starskin-img" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
   const starPicker=$('#pbStarPicker');
   if(starPicker){
-    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}">${n===0?t('none'):n+' ★'}</button>`).join('');
+    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}"><span class="pb2-star-preview">${n===0?`<span class="pb2-star-none">${t('none')}</span>`:Array.from({length:n},()=>`<img src="${cdn(starUri)}" alt="">`).join('')}</span><span class="pb2-star-count">${n}</span></button>`).join('');
     starPicker.querySelectorAll('.pb2-star-btn').forEach(b=>b.onclick=()=>{const n=+b.dataset.stars;if(n===profile.stars)return;pbPushHistory();profile.stars=n;renderProfile()});
   }
   const skinPicker=$('#pbStarSkinPicker');

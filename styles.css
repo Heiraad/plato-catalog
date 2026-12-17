@@ -819,3 +819,12 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  #view-profile .pb2-preview-wrap{top:8px;width:min(460px,100%,max(240px,calc((100dvh - 365px)/.876)))}
  #view-profile .pb2-editor{margin-top:13px}
 }
+
+/* v92 star count picker: preview each count in the selected skin, live */
+#view-profile .pb2-star-picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view-profile .pb2-star-btn{display:grid;justify-items:center;align-content:center;gap:3px;height:58px;padding:6px 4px}
+.pb2-star-preview{display:flex;align-items:center;justify-content:center;gap:1px;min-height:20px;max-width:100%}
+.pb2-star-preview img{width:17px;height:17px;object-fit:contain;flex:none}
+.pb2-star-none{color:#9a9aa3;font-size:13px;font-weight:700}
+.pb2-star-count{font-size:11px;font-weight:800;color:#9a9aa3;line-height:1}
+.pb2-star-btn.active .pb2-star-count{color:#ffe58a}
