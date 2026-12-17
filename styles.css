@@ -375,3 +375,4 @@ aside{padding-top:21px!important}
 #applyBtn{position:sticky;bottom:8px;z-index:5}
 @media(max-width:860px){aside{z-index:90!important;max-height:92dvh!important}#scrim{z-index:85!important}}
 .drawer{z-index:100!important}
+@media(max-width:860px){.topbar{padding:8px 10px!important;gap:8px!important}.brand{display:none!important}.tabs{order:2!important;flex:1!important}.langSel{order:3!important;flex:1!important}.searchwrap{order:1!important;flex-basis:100%!important}}
