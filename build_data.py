@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert ~/workspace/plato-items-catalog.json -> data/items.json (compact).
 Run weekly after intel refresh: python3 build_data.py
-Item tuple: [id, name, typeIdx, price, currency(0=Coins,1=Pips), flagsMask, imageUri, hueIdx, animated, info]
+Item tuple: [id, name, typeIdx, price, currency(0=Coins,1=Pips), flagsMask, imageUri, hueIdx, animated, info, audioHash]
 flagsMask bits: 1 new, 2 discounted, 4 rare, 8 tournament, 16 ranked, 32 event
 """
 import json, collections, os, sys
@@ -10,7 +10,8 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'items.js
 FLAG_BITS = [('new',1),('discounted',2),('rare',4),('tournament',8),('ranked',16),('event',32)]
 def main():
     d = json.load(open(SRC)); rows = d['rows']
-    types = sorted({r['type'] for r in rows}, key=lambda t: -sum(1 for r in rows if r['type']==t))
+    counts = collections.Counter(r['type'] for r in rows)
+    types = sorted(counts, key=lambda t: (-counts[t], t))
     def hue_of(r):
         v=r.get('visual') or {}
         for c in v.get('dominant_colors') or []:

@@ -11,18 +11,21 @@
 <meta property="og:title" content="Plato Catalog — Heiraad Edition">
 <meta property="og:description" content="12,320 Plato items. Search, filter, collection and in-game profile builder.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/logo.png">
+<meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/logo.png">
+<meta name="color-scheme" content="dark">
+<link rel="apple-touch-icon" href="assets/logo.png">
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
 </head>
-<body>
+<body data-view="catalog">
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <div class="searchwrap">
     <input id="search" type="search" aria-label="Search items" placeholder="Search 12,320 items…" autocomplete="off" spellcheck="false">
-    <button id="filterBtn" class="ghost mobile-only" aria-label="Filters">Filters</button>
+    <button id="filterBtn" class="ghost mobile-only" aria-label="Filters" aria-expanded="false" aria-controls="sidebar">Filters</button>
   </div>
   <select id="langSel" class="langSel" aria-label="Language / زبان / Idioma / Langue / اللغة">
     <option value="fa">FA · فارسی</option><option value="en" selected>EN · English</option><option value="ar">AR · العربية</option><option value="es">ES · Español</option><option value="fr">FR · Français</option>
@@ -34,7 +37,7 @@
 
 <div class="layout">
   <aside id="sidebar" aria-label="Filters">
-    <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only">✕</button></div>
+    <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only" aria-label="Close">✕</button></div>
     
     <section><h3 data-i18n="sort">Sort</h3><div class="sort-row"><select id="sort">
       <option value="relevance" data-i18n="sortRel">Relevance / New first</option>
@@ -53,13 +56,13 @@
       <label class="check"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
     <p class="credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
-  <button id="applyBtn" class="primary mobile-only" style="position:sticky;bottom:0;width:100%;padding:14px;margin-top:16px">Apply</button></aside>
+  <button id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></aside>
   <div id="scrim" hidden></div>
 
   <main>
     <section id="view-catalog">
-      <div class="resultbar"><strong id="resultCount"></strong><span id="activeFilters"></span></div>
-      <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span></div>
+      <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <div id="sentinel"></div>
       <button id="loadMore" class="primary" hidden>Load more</button>
@@ -183,6 +186,6 @@
 
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=54"></script>
+<script defer src="app.js?v=55"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

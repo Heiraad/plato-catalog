@@ -57,3 +57,13 @@ python3 build_data.py
 python3 -m http.server 8000 & curl -sI localhost:8000/ localhost:8000/app.js localhost:8000/styles.css localhost:8000/data/items.json
 ```
 Data credit: Platopedia. Fan-made, not affiliated with Plato.
+
+## Open source
+
+This project is open source under the [MIT License](LICENSE).
+Copyright (c) 2026 Heiraad. Fork it, learn from it, build on it.
+
+The MIT license covers this project's source code only. Plato item names,
+images, audio, and other game assets belong to Plato, and catalog data is
+credited to Platopedia. This is a fan-made project and is not affiliated
+with, endorsed by, or sponsored by Plato or Platopedia.
