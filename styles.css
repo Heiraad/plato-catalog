@@ -781,3 +781,86 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-color-pop input{width:100%;box-sizing:border-box;min-width:0}
 .pb2-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;padding:3px}
 .pb2-color{width:100%;max-width:48px;height:auto;aspect-ratio:1;justify-self:center;box-sizing:border-box}
+
+/* ===== Profile Builder v85 mobile polish ===== */
+/* header: title and set value share one calm row, value is a quiet pill */
+#view-profile>.resultbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;margin:2px 0 14px}
+#view-profile>.resultbar strong{font-size:22px;line-height:1.15;min-width:0}
+#profileTotal{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:1px solid #232329;border-radius:999px;background:#111114;color:#c9c9d1;font-size:13px;font-weight:700;white-space:nowrap}
+#profileTotal .curIcon{width:17px!important;height:17px!important;max-width:17px!important;margin:0!important}
+/* card: no dead space, bubble reads as a bubble not a button, stars in scale */
+.pb2-card{max-width:500px;border-radius:26px}
+.pb2-banner{aspect-ratio:750/330}
+.pb2-frame{width:198px;height:198px;margin-top:-76px}
+.pb2-body{padding:0 22px 26px}
+.pb2-name-row{margin-top:10px;min-height:42px;gap:6px}
+#pbName{font-size:29px}
+.pb2-stars{gap:1px}
+.pb2-starskin-img{width:27px;height:27px}
+.pb2-badgeImg{width:34px;height:34px}
+.pb2-bubble{width:min(90%,440px);min-height:68px;margin-top:16px;padding:15px 26px;border-radius:20px;background:#232329;box-shadow:none}
+.pb2-bubble b{font-size:20px;font-weight:600}
+/* sticky slot tabs: fully opaque, equal geometry, no bleed-through */
+.pb2-tabs{background:#0b0b0e;box-shadow:0 10px 28px #000c,0 0 0 8px var(--bg)}
+.pb2-tabs button{height:48px;min-height:48px;display:grid;place-items:center;line-height:1.2}
+/* star count picker: number + one star, never clipped */
+.pb2-star-btn{display:grid;place-items:center;height:48px;padding:4px 2px;font-size:14px;font-weight:800;white-space:nowrap;overflow:visible}
+/* star skin tiles: uniform size and alignment */
+.pb2-starskin-btn{height:56px;min-height:56px;border-radius:16px;padding:8px 12px;gap:9px;font-size:13px;font-weight:650}
+.pb2-starskin-btn img{width:30px;height:30px;flex:none}
+.pb2-starskin-picker .pb2-starskin-btn:last-child{grid-column:1/-1;justify-content:center}
+/* colors: grouped, named, page scrolls instead of a nested trap */
+.pb2-colors{display:block;max-height:none;overflow:visible;padding:0}
+.pb2-color-group{margin-top:16px}
+.pb2-color-group:first-child{margin-top:2px}
+.pb2-color-group h5{margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9a9aa3}
+.pb2-color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.pb2-color{width:auto;max-width:none;height:auto;min-height:74px;aspect-ratio:auto;justify-self:stretch;display:grid;justify-items:center;align-content:start;gap:7px;padding:10px 5px 8px;border:1px solid #232329;border-radius:14px;background:#111114;cursor:pointer}
+.pb2-color-dot{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff2e;box-sizing:border-box}
+.pb2-color-name{font-size:10.5px;line-height:1.25;color:#c9c9d1;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pb2-color.active{outline:none;border-color:var(--gold2);box-shadow:0 0 0 2px #c9a22766}
+.pb2-color.active .pb2-color-name{color:#fff;font-weight:700}
+/* picker thumbnails keep each slot's real shape; nothing cropped */
+.pb2-thumb{position:relative}
+.pb2-thumb-frame,.pb2-thumb-badge{aspect-ratio:1}
+.pb2-thumb-frame img{padding:7px}
+.pb2-thumb-badge img{width:72%;height:72%;padding:0}
+.pb2-thumb-bubble{aspect-ratio:10/7}
+.pb2-thumb-bubble img{width:82%;height:82%;padding:0}
+.pb2-thumb-banner{aspect-ratio:750/330}
+.pb2-thumb-banner img{object-fit:cover;padding:0}
+.pb2-video{position:absolute;top:6px;inset-inline-start:6px;z-index:2;padding:2px 7px;border-radius:999px;background:#000c;border:1px solid #ffffff40;color:#fff;font-size:9px;font-weight:900;font-style:normal;letter-spacing:.09em;line-height:1.5;pointer-events:none}
+@media(min-width:1101px){
+ .pb2-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}
+ .pb2-tabs button{min-width:0;padding:8px 6px;white-space:normal;text-align:center}
+}
+@media(max-width:1100px){
+ /* top nav: one row, nothing wraps or gets cut */
+ body[data-view="profile"] .topbar{flex-wrap:nowrap!important;gap:8px!important;padding:8px 10px!important}
+ body[data-view="profile"] .tabs{flex:1.45 1 0!important;min-width:0;display:flex;gap:4px;overflow:visible}
+ body[data-view="profile"] .tab{flex:1 1 0;min-width:0;height:48px;padding:6px 4px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.2}
+ body[data-view="profile"] .langSel{flex:1 1 0!important;min-width:0;height:48px;padding-left:12px!important;padding-right:26px!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #view-profile .pb2-card{width:100%;max-width:480px}
+ #view-profile .pb2-banner{aspect-ratio:750/335}
+ #view-profile .pb2-frame{width:min(50vw,198px);margin-top:-74px}
+ #view-profile .pb2-body{padding:0 18px 26px}
+ #view-profile .pb2-name-row{margin-top:10px;min-height:42px;gap:6px}
+ #view-profile #pbName{font-size:28px}
+ #view-profile .pb2-starskin-img{width:26px;height:26px}
+ #view-profile .pb2-badgeImg{width:33px;height:33px}
+ #view-profile .pb2-bubble{width:min(92%,430px);min-height:68px;margin-top:16px;padding:15px 24px;border-radius:20px}
+ #view-profile .pb2-bubble b{font-size:19px}
+ .pb2-tabs{top:8px}
+ .pb2-results{grid-template-columns:repeat(3,minmax(0,1fr))}
+ /* wide banners get two larger tiles per row on mobile */
+ .pb2-picker[data-picker="banner"] .pb2-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ #view-profile>.resultbar strong{font-size:19px}
+ #profileTotal{font-size:12px;padding:6px 10px}
+ body[data-view="profile"] .tab{font-size:12.5px}
+ body[data-view="profile"] .langSel{font-size:12.5px}
+ .pb2-color-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pb2-color{min-height:70px;padding:9px 3px 7px}
+ .pb2-color-dot{width:30px;height:30px}
+}

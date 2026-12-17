@@ -545,7 +545,7 @@ function renderPicker(slot){
   const count=$('#count-'+slot);
   if(count)count.textContent=q?t('results',{n:fmt(total)})+(total>PB_PAGE?' · '+t('showingFirst',{n:PB_PAGE}):''):t('itemsShowing',{total:fmt(total),show:show.length});
   box.innerHTML=show.length?show.map(it=>`<button type="button" class="pb2-item ${profile[slot]===it[0]?'selected':''}" data-slot="${slot}" data-id="${esc(it[0])}" title="${esc(it[1])}" aria-pressed="${profile[slot]===it[0]}">
-    <span class="pb2-thumb pb2-thumb-${slot}"><img loading="lazy" decoding="async" src="${esc(pbThumb(slot,it))}" alt="" onerror="this.style.opacity=.15"></span>
+    <span class="pb2-thumb pb2-thumb-${slot}"><img loading="lazy" decoding="async" src="${esc(pbThumb(slot,it))}" alt="" onerror="this.style.opacity=.15">${it[8]?'<em class="pb2-video">VIDEO</em>':''}</span>
     <span class="pb2-item-name">${esc(it[1])}${it[5]&1?' <em>'+t('flagNew')+'</em>':''}</span>
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it)}</span></button>`).join('')
     :`<div class="pb2-no-results">${t('noResults')}</div>`;
@@ -558,7 +558,7 @@ function renderPbIdentity(){
   $('#pbStars').innerHTML=Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img ${i<stars?'':'off'}" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
   const starPicker=$('#pbStarPicker');
   if(starPicker){
-    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}">${n===0?t('none'):'★'.repeat(n)}</button>`).join('');
+    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}">${n===0?t('none'):n+' ★'}</button>`).join('');
     starPicker.querySelectorAll('.pb2-star-btn').forEach(b=>b.onclick=()=>{const n=+b.dataset.stars;if(n===profile.stars)return;pbPushHistory();profile.stars=n;renderProfile()});
   }
   const skinPicker=$('#pbStarSkinPicker');
@@ -570,7 +570,9 @@ function renderPbIdentity(){
   const colorsBox=$('#pbColors');
   if(colorsBox){
     const cols=PB_COLORS.filter(([n])=>!pbColorQuery||n.toLowerCase().includes(pbColorQuery));
-    colorsBox.innerHTML=cols.length?cols.map(([name,col])=>`<button type="button" class="pb2-color ${curColor===String(col).toLowerCase()?'active':''}" data-color="${col}" data-name="${esc(name)}" style="background:${col}" title="${esc(name)} ${col}" aria-label="${t('idColor')} ${esc(name)}" aria-pressed="${curColor===String(col).toLowerCase()}"></button>`).join('')
+    const groups=new Map();
+    for(const entry of cols){const g=entry[0].includes(' - ')?entry[0].split(' - ')[0]:'Default';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(entry)}
+    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h5>${esc(group)}</h5><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;return `<button type="button" class="pb2-color ${curColor===String(col).toLowerCase()?'active':''}" data-color="${col}" data-name="${esc(name)}" title="${esc(name)} ${col}" aria-label="${t('idColor')} ${esc(name)}" aria-pressed="${curColor===String(col).toLowerCase()}"><span class="pb2-color-dot" style="background:${col}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
       :`<div class="pb2-no-results">${t('noResults')}</div>`;
     colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=()=>{
       if(String(b.dataset.color).toLowerCase()!==curColor){pbPushHistory();profile.color=b.dataset.color}
