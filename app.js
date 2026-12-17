@@ -19,6 +19,8 @@ let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starski
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
+const parsePrice=v=>{const d=String(v??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');return d};
+const formatPrice=v=>{const d=parsePrice(v);return d===''?'':fmt(Number(d))};
 const imgUrl=it=>DATA.meta.image_base+it[6];
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره چهار در ردیف','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم چهار در ردیف','Game - Skeeball (Theme)':'تم اسکی بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'وولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی بال','4 in a Row':'چهار در ردیف','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
@@ -46,6 +48,7 @@ function applyLang(){
   $('#search').placeholder=t('search');
   const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')}
   const sel=$('#langSel'); if(sel)sel.value=lang;
+  const pMin=$('#priceMin'),pMax=$('#priceMax'); if(pMin)pMin.value=formatPrice(state.min); if(pMax)pMax.value=formatPrice(state.max);
   store.set('plato-lang',lang);
   if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;buildFilters();renderCollection();renderProfile();applyFilters()}
 }
@@ -73,7 +76,7 @@ function score(it,q,allowSub=true){
 }
 let firstFilter=true;
 function applyFilters(){
-  const q=norm(state.q), min=state.min===''?null:+state.min, max=state.max===''?null:+state.max;
+  const q=norm(state.q), minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
   const warn=$('#priceWarn'); if(warn){const bad=min!==null&&max!==null&&min>max;warn.hidden=!bad;warn.textContent=bad?t('priceWarn'):''}
   const run=allowSub=>{
   const out=[];
@@ -317,18 +320,24 @@ function buildFilters(){
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(ITEMS.filter(i=>i[5]&bit).length)}</span></label>`).join('');
   $('#hueList').innerHTML=DATA.hues.map((h,i)=>
     `<button class="hue ${state.hues.has(i)?'active':''}" data-hue="${i}" title="${esc(hueLabel(h))} (${fmt(hueCounts.get(i)||0)})" aria-label="${esc(hueLabel(h))}" style="background:${HUE_COLORS[h]||'#888'}"></button>`).join('');
-  $('#priceChips').innerHTML=(lang==='fa'?[[0,500,'تا ۵۰۰'],[0,1000,'تا ۱ هزار'],[0,5000,'تا ۵ هزار'],[5000,'','۵ هزار به بالا'],[10000,'','۱۰ هزار به بالا']]:[[0,500,'<500'],[0,1000,'<1K'],[0,5000,'<5K'],[5000,'','5K+'],[10000,'','10K+']])
-    .map(([a,b,l])=>`<button class="chip" data-min="${a}" data-max="${b}">${l}</button>`).join('');
   $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
   $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);applyFilters()}));
   $$('#hueList .hue').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.hue;state.hues.has(i)?state.hues.delete(i):state.hues.add(i);el.classList.toggle('active');applyFilters()}));
-  $$('#priceChips .chip').forEach(el=>el.addEventListener('click',()=>{state.min=el.dataset.min;state.max=el.dataset.max;$('#priceMin').value=state.min;$('#priceMax').value=state.max;applyFilters()}));
 }
 function bind(){
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{state.q=e.target.value;if(state.view!=='catalog')switchView('catalog');applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.currency=b.dataset.cur;applyFilters()}));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
-    $(id).addEventListener('input',e=>{state[key]=e.target.value;applyFilters()});
+    $(id).addEventListener('input',e=>{
+      const el=e.target, caret=el.selectionStart??el.value.length;
+      const digitsBefore=parsePrice(el.value.slice(0,caret)).length;
+      state[key]=parsePrice(el.value);
+      el.value=formatPrice(state[key]);
+      let pos=0,seen=0;
+      while(pos<el.value.length&&seen<digitsBefore){if(/\d|[۰-۹]|[٠-٩]/.test(el.value[pos]))seen++;pos++}
+      try{el.setSelectionRange(pos,pos)}catch{}
+      applyFilters();
+    });
   $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;applyFilters()});
   const syncReverseBtn=()=>{const rb=$('#reverseSort');if(rb)rb.setAttribute('aria-pressed',String(state.sort==='relevance'&&state.sortRev))};
   $('#sort').addEventListener('change',e=>{state.sort=e.target.value;syncReverseBtn();applyFilters()});
