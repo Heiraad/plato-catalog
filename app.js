@@ -40,8 +40,8 @@ function applyLang(){
   if(DATA)applyFilters();
 }
 
-let toastTimer;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+const toastQ=[];let toastBusy=false;
+function toast(msg){toastQ.push(msg);if(toastBusy)return;toastBusy=true;const next=()=>{const m=toastQ.shift();if(m===undefined){toastBusy=false;$('#toast').classList.remove('show');return}const el=$('#toast');el.textContent=m;el.classList.add('show');setTimeout(next,2200)};next()}
 
 /* ---------- fuzzy search ---------- */
 function norm(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -166,8 +166,9 @@ function updateCollPill(){$('#collCount').textContent=new Set([...owned,...wish]
 function totals(set){let c=0,p=0;for(const id of set){const it=byId.get(id);if(!it)continue;it[4]?p+=it[3]:c+=it[3]}return{c,p}}
 function renderCollection(){
   const set=state.collTab==='owned'?owned:wish;
-  const t=totals(owned), w=totals(wish);
-  $('#collTotals').innerHTML=`${t('owned')}: <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(t.c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(t.p)} | ${t('wishlist')}: <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(w.c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(w.p)}`;
+  const ot=totals(owned), w=totals(wish);
+  const pct=DATA?Math.round(owned.size/DATA.meta.count*1000)/10:0;
+  $('#collTotals').innerHTML=`${fmt(owned.size)}/${fmt(DATA?DATA.meta.count:0)} (${pct}%) · `+`${t('owned')}: <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(ot.c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(ot.p)} | ${t('wishlist')}: <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(w.c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(w.p)}`;
   const grid=$('#collGrid'); grid.innerHTML='';
   const items=[...set].map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>a[1].localeCompare(b[1]));
   items.slice(0,240).forEach(it=>{const wrap=document.createElement('div');wrap.className='collWrap';wrap.appendChild(card(it));
@@ -324,11 +325,14 @@ function bind(){
   $$('#drawer [data-close]').forEach(el=>el.addEventListener('click',closeDrawer));
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){closeDrawer();setSide(false)}
-    if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#search').focus()}
+    if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#search').focus()}
+    if(document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){if(e.key==='1')switchView('catalog');if(e.key==='2')switchView('collection');if(e.key==='3')switchView('profile');if(e.key==='?')toast('Keys: / search · 1 catalog · 2 collection · 3 profile · Esc close')}
   });
   $('#dOwned').addEventListener('click',()=>{if(!current)return;owned.has(current[0])?owned.delete(current[0]):owned.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
   $('#dWish').addEventListener('click',()=>{if(!current)return;wish.has(current[0])?wish.delete(current[0]):wish.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
   $('#dTry').addEventListener('click',()=>current&&tryOnProfile(current));
+  let compare=[];
+  $('#dCompare').addEventListener('click',()=>{if(!current)return;compare=compare.filter(x=>x[0]!==current[0]);compare.push(current);compare=compare.slice(-2);const bar=$('#compareBar');bar.hidden=false;bar.innerHTML=compare.map(it=>`<span><strong>${esc(it[1])}</strong><br>${esc(typeName(it))} · ${priceLabel(it)}</span>`).join('<span>vs</span>')+'<button class="ghost small" id="compareClear">✕</button>';$('#compareClear').onclick=()=>{compare=[];bar.hidden=true};toast(compare.length<2?'Pick one more item to compare':'Comparing')});
   $('#dCopy').addEventListener('click',async()=>{if(!current)return;await copy(location.origin+location.pathname+'#item='+current[0]);toast('Item link copied')});
   $('#exportColl').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify({owned:[...owned],wish:[...wish]},null,2)],{type:'application/json'});
@@ -344,6 +348,7 @@ function bind(){
     const q=pbParams();
     await copy(location.origin+location.pathname+'#profile'+(q?'?'+q:''));toast('Profile link copied');
   });
+  $('#downloadProfile').addEventListener('click',async()=>{try{const cv=document.createElement('canvas');cv.width=900;cv.height=1100;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,900,1100);const load=u=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});const banner=byId.get(profile.banner);if(banner){const im=await load(imgUrl(banner));if(im)x.drawImage(im,0,0,900,370)}x.fillStyle=profile.color||'#fff';x.font='bold 54px Inter,sans-serif';x.textAlign='center';x.fillText(pbUser||'Heiraad',450,560);x.fillStyle='#ffcf3f';x.font='44px sans-serif';x.fillText('★'.repeat(profile.stars||0),450,625);x.fillStyle='#ececec';x.font='34px Inter,sans-serif';x.fillText(profile.bio||'Hey',450,730);x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';x.fillText('Plato Catalog — Heiraad Edition',450,1030);const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();toast('Profile PNG downloaded')}catch(e){toast('Download failed')}});
   $('#clearProfile').addEventListener('click',()=>{if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return} if(confirm('Clear profile set?')){profile={banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',coins:'',pips:''};renderProfile();toast(t('cleared'))}});
   $('#pbUsername').addEventListener('input',e=>{pbUser=e.target.value;store.set('plato-pb-user',pbUser);renderProfile()});
   $('#pbAvatar').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pbAvatar=r.result;store.set('plato-pb-avatar',pbAvatar);renderProfile();toast('Avatar updated')};r.readAsDataURL(f)});
@@ -392,4 +397,5 @@ async function init(){
     console.error(err); dbg('INIT FAIL '+(err&&err.stack||err));
   }
 }
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();

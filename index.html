@@ -6,15 +6,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="Plato Catalog — Heiraad Edition">
+<meta property="og:description" content="12,320 Plato items. Search, filter, collection and in-game profile builder.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/logo.png">
+<meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <div class="searchwrap">
-    <input id="search" type="search" placeholder="Search 12,320 items…  ( / )" autocomplete="off" spellcheck="false">
+    <input id="search" type="search" aria-label="Search items" placeholder="Search 12,320 items…  ( / )" autocomplete="off" spellcheck="false">
     <button id="filterBtn" class="ghost mobile-only" aria-label="Filters">Filters</button>
   </div>
   <button id="langBtn" class="ghost" aria-label="Language">فارسی</button>
@@ -93,6 +100,7 @@
           </div>
           <div class="pb-summary-card"><h3>Your set</h3><div id="pbSummary"></div>
             <div class="pb-actions"><button id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
+            <button id="downloadProfile" class="ghost">Download PNG</button>
             <button id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button></div>
             <p class="hint">Live preview. Your set auto-saves on this device and in the share link.</p>
           </div>
@@ -166,6 +174,7 @@
       <button id="dOwned" class="ghost">✓ Owned</button>
       <button id="dWish" class="ghost">♥ Wishlist</button>
       <button id="dTry" class="ghost" data-i18n="try">Try on profile</button>
+      <button id="dCompare" class="ghost">Compare</button>
       <button id="dCopy" class="ghost" data-i18n="copyLink">Copy link</button>
       <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener">Platopedia ↗</a>
     </div>
@@ -174,7 +183,8 @@
   </article>
 </div>
 
-<div id="toast" role="status"></div>
-<script src="app.js?v=14"></script>
+<div id="compareBar" hidden></div>
+<div id="toast" aria-live="polite" role="status"></div>
+<script defer src="app.js?v=15"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>
