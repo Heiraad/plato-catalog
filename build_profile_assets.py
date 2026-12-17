@@ -79,6 +79,11 @@ def main():
         assert rate > 0.98, f"{slot} match rate too low: {rate:.1%}"
         out[slot] = joined
 
+    # Gold Star (450) is missing from profile-options; its transparent
+    # in-game asset follows the standard badge naming on the Plato CDN.
+    out["badge"]["450"] = ["badges/iap_badge_goldstarsparkle.webp",
+                           "badges/iap_badge_goldstarsparkle_54x54.webp"]
+
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)

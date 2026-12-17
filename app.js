@@ -20,7 +20,9 @@ let cart=[...new Set(arrStore('plato-cart'))];
 let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
 const PB_DEFAULTS={wins:'12,480',age:'2y 147d',aura:'18,240',views:'96,400'};
 const pbVal=k=>profile[k]||PB_DEFAULTS[k]||'';
+const PB_DEFAULT_BADGE='450'; /* Gold Star */
 const PB_DEFAULT_AVATAR='https://platopedia.com/docs/assets/images/profilebuilder/picture/plato_user_avatar_stub.png'; /* Plato dice/default avatar stub */
+if(!store.get('plato-pb-badge-default',false)){if(!profile.badge)profile.badge=PB_DEFAULT_BADGE;store.set('plato-pb-badge-default',true)}
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
@@ -385,7 +387,7 @@ function pbSetSlot(slot,id,announce=true){
   if(announce&&id&&byId.get(id))toast(t('applied',{name:byId.get(id)[1]}));
 }
 function pbParams(){
-  const o={}; for(const [k] of PB_SLOTS) if(profile[k])o[k]=profile[k];
+  const o={}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
   if(pbUser&&pbUser!=='Heiraad')o.user=pbUser;
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
@@ -846,7 +848,7 @@ function bind(){
     if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return}
     if(confirm(t('clearConfirm'))){
       pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''};
       renderProfile();toast(t('cleared'));
     }
   });
