@@ -274,11 +274,12 @@ function renderCart(){
   const tt=totals(new Set(cart));
   const combined=tt.c+tt.p*PIP_IN_COINS;
   $('#cartTotals').hidden=items.length===0;
+  const both=tt.c>0&&tt.p>0;
   $('#cartTotals').innerHTML=items.length?`
-    <div class="cart-total-row"><span><img class="curIcon" src="assets/coin.png" alt=""> ${t('coins')}</span><strong>${fmt(tt.c)}</strong></div>
-    <div class="cart-total-row"><span><img class="curIcon" src="assets/pip.png" alt=""> ${t('pips')}</span><strong>${fmt(tt.p)}</strong></div>
-    <div class="cart-total-row combined"><span>${t('combinedApprox')}</span><strong>≈ <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(combined)} ${t('coins')}</strong></div>
-    <p class="cart-note">${t('approxNote')} · ${fmt(items.length)} ${items.length===1?t('item'):t('items')}</p>`:'';
+    ${tt.c>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/coin.png" alt=""> ${t('coins')}</span><strong>${fmt(tt.c)}</strong></div>`:''}
+    ${tt.p>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/pip.png" alt=""> ${t('pips')}</span><strong>${fmt(tt.p)}</strong></div>`:''}
+    ${both?`<div class="cart-total-row combined"><span>${t('combinedApprox')}</span><strong>≈ <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(combined)} ${t('coins')}</strong></div>`:''}
+    <p class="cart-note">${both?t('approxNote')+' · ':''}${fmt(items.length)} ${items.length===1?t('item'):t('items')}</p>`:'';
   $('#cartShare').disabled=items.length===0;
   $('#cartClear').disabled=items.length===0;
 }
