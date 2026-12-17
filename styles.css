@@ -634,31 +634,13 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 /* desktop: preview pinned left, sized to the viewport so it never scrolls away */
 @media(min-width:1101px){
  .pb2-layout{grid-template-columns:minmax(340px,460px) minmax(0,1fr)}
- .pb2-preview-wrap{top:84px}
- .pb2-card{width:min(100%,520px,56dvh)}
  .pb2-results{max-height:max(260px,calc(100dvh - 370px))}
 }
 /* tablet/mobile: compact preview pinned on top, tabs pinned under it, picker below */
 @media(max-width:1100px){
  .pb2-layout{grid-template-columns:1fr;gap:10px}
- .pb2-preview-wrap{position:sticky;top:6px;z-index:25;background:var(--bg);padding-bottom:6px}
  .pb2-tabs{top:214px}
  .pb2-results{max-height:max(220px,calc(100dvh - 470px))}
- #view-profile:not(.pb2-expanded) .pb2-card{width:min(100%,430px);height:196px;border-radius:20px}
- #view-profile:not(.pb2-expanded) .pb2-banner{height:64px;aspect-ratio:auto}
- #view-profile:not(.pb2-expanded) .pb2-body{padding:0 14px 8px}
- #view-profile:not(.pb2-expanded) .pb2-frame{width:76px;height:76px;margin-top:-26px}
- #view-profile:not(.pb2-expanded) .pb2-name-row{margin-top:4px;min-height:26px;gap:5px}
- #view-profile:not(.pb2-expanded) #pbName{font-size:19px}
- #view-profile:not(.pb2-expanded) .pb2-stars{font-size:16px}
- #view-profile:not(.pb2-expanded) .pb2-starskin-img{width:19px;height:19px}
- #view-profile:not(.pb2-expanded) .pb2-badgeImg{width:24px;height:24px}
- #view-profile:not(.pb2-expanded) .pb2-bubble{width:min(92%,380px);min-height:38px;margin-top:6px;padding:7px 16px;border-radius:16px}
- #view-profile:not(.pb2-expanded) .pb2-bubble b{font-size:15px}
- #view-profile.pb2-expanded .pb2-preview-wrap{position:static}
- #view-profile.pb2-expanded .pb2-tabs{top:6px}
- .pb2-expand{display:grid;place-items:center;position:absolute;top:8px;inset-inline-end:8px;z-index:6;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid #ffffff33;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
- .pb2-preview-wrap{position:sticky}
 }
 @media(max-width:860px){
  .pb2-results{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -666,9 +648,6 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 }
 @media(max-width:1100px){
  body[data-view="profile"] .topbar{position:static!important}
- #view-profile:not(.pb2-expanded) .pb2-name-row{flex-wrap:nowrap}
- #view-profile:not(.pb2-expanded) #pbName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- #view-profile:not(.pb2-expanded) .pb2-bubble b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
 
 /* ===== Profile Builder v4: full in-game card by default, no compact mode =====
@@ -676,22 +655,9 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
    button. The card is always full height with in-game proportions; on
    mobile it sits static above a sticky 3x2 slot-tab grid (nothing cut
    off horizontally), and the topbar no longer slides away in this view. */
-.pb2-expand{display:none!important}
 body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 @media(max-width:1100px){
  .pb2-layout{grid-template-columns:minmax(0,1fr);gap:13px}
- .pb2-preview-wrap{position:static;top:auto;z-index:auto;background:none;padding-bottom:0;min-width:0}
- #view-profile .pb2-card{width:min(100%,440px);height:auto;border-radius:28px}
- #view-profile .pb2-banner{height:auto;aspect-ratio:750/290}
- #view-profile .pb2-body{padding:0 18px 28px}
- #view-profile .pb2-frame{width:min(42vw,168px);height:auto;aspect-ratio:1;margin-top:-58px}
- #view-profile .pb2-name-row{flex-wrap:wrap;margin-top:12px;min-height:40px;gap:7px}
- #view-profile #pbName{font-size:27px;white-space:normal;overflow:visible;text-overflow:clip;min-width:0}
- #view-profile .pb2-stars{font-size:23px}
- #view-profile .pb2-starskin-img{width:27px;height:27px}
- #view-profile .pb2-badgeImg{width:35px;height:35px}
- #view-profile .pb2-bubble{width:min(88%,400px);min-height:66px;margin-top:18px;padding:16px 24px;border-radius:22px}
- #view-profile .pb2-bubble b{font-size:19px;white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}
  .pb2-editor{min-width:0}
  .pb2-tabs{position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px}
  .pb2-tabs button{flex:none;min-width:0;padding:9px 6px;font-size:14px;white-space:normal;text-align:center;line-height:1.25}
@@ -704,8 +670,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 }
 @media(max-width:380px){
  .pb2-tabs button{font-size:13px;padding:8px 4px}
- #view-profile #pbName{font-size:24px}
- #view-profile .pb2-bubble b{font-size:17px}
 }
 
 /* ===== Identity sections: username/avatar, stars, ID color ===== */
@@ -715,66 +679,24 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-id-section .pb2-label{margin-top:12px}
 .pb2-star-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .pb2-star-btn{padding:7px 2px;font-size:12px;letter-spacing:0;white-space:nowrap;overflow:hidden}
-.pb2-starskin-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.pb2-starskin-btn{justify-content:flex-start;min-width:0}
-.pb2-starskin-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pb2-color-toggle{width:100%;box-sizing:border-box}
 #pbColorName{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pb2-color-hex{margin-inline-start:auto;color:#9a9aa3;font-size:12px;font-variant-numeric:tabular-nums}
 .pb2-color-pop{margin-top:10px}
 .pb2-colors{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px;justify-content:start;max-height:264px}
-@media(min-width:861px){.pb2-starskin-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:380px){.pb2-star-btn{font-size:11px}.pb2-starskin-btn{font-size:11px;padding:5px 7px 5px 4px}}
-
 
 /* ===== Profile Builder v5: Gold Star 450 star row + bigger full card =====
    Owner: the 5 stars ARE item 450 repeated, not emoji stars + badge.
    Card was too small/compact: taller banner, bigger avatar/frame,
    larger name/stars/bubble and breathing room, in-game proportions. */
-.pb2-card{max-width:560px}
-.pb2-banner{aspect-ratio:750/340}
-.pb2-frame{width:196px;height:196px;margin-top:-74px}
-.pb2-body{padding:0 26px 38px}
-.pb2-name-row{margin-top:16px;min-height:48px;gap:8px}
-#pbName{font-size:32px}
-.pb2-stars{gap:3px}
-.pb2-starskin-img{width:34px;height:34px}
-.pb2-badgeImg{width:40px;height:40px}
-.pb2-bubble{width:min(90%,470px);min-height:82px;margin-top:24px;padding:20px 30px;border-radius:26px}
-.pb2-bubble b{font-size:22px}
-@media(min-width:1101px){.pb2-layout{grid-template-columns:minmax(380px,560px) minmax(0,1fr)}.pb2-card{width:min(100%,560px)}}
 @media(max-width:1100px){
- #view-profile .pb2-card{width:100%;max-width:520px}
- #view-profile .pb2-banner{aspect-ratio:750/350}
- #view-profile .pb2-frame{width:min(52vw,208px);margin-top:-78px}
- #view-profile .pb2-body{padding:0 20px 38px}
- #view-profile .pb2-name-row{margin-top:16px;min-height:48px}
- #view-profile #pbName{font-size:31px}
- #view-profile .pb2-starskin-img{width:33px;height:33px}
- #view-profile .pb2-badgeImg{width:39px;height:39px}
- #view-profile .pb2-bubble{width:min(92%,450px);min-height:84px;margin-top:24px;padding:20px 26px}
- #view-profile .pb2-bubble b{font-size:21px}
 }
 @media(max-width:380px){
- #view-profile .pb2-frame{width:min(54vw,190px);margin-top:-70px}
- #view-profile #pbName{font-size:27px}
- #view-profile .pb2-starskin-img{width:29px;height:29px}
- #view-profile .pb2-bubble b{font-size:19px}
 }
-
 
 /* v83 in-game proportions: banner ~40% of card, large avatar */
-.pb2-card{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.pb2-banner{aspect-ratio:750/385}
-.pb2-frame{width:218px;height:218px;margin-top:-86px}
-#pbName{font-weight:700;letter-spacing:-.01em}
-.pb2-bubble{min-height:96px}
 @media(max-width:1100px){
- #view-profile .pb2-banner{aspect-ratio:750/390}
- #view-profile .pb2-frame{width:min(56vw,224px);margin-top:-88px}
- #view-profile .pb2-bubble{min-height:98px}
 }
-
 
 /* v84 color popover: grid fits panel width, never cut off */
 .pb2-color-pop{width:100%;box-sizing:border-box;overflow:hidden}
@@ -789,26 +711,12 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #profileTotal{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:1px solid #232329;border-radius:999px;background:#111114;color:#c9c9d1;font-size:13px;font-weight:700;white-space:nowrap}
 #profileTotal .curIcon{width:17px!important;height:17px!important;max-width:17px!important;margin:0!important}
 /* card: no dead space, bubble reads as a bubble not a button, stars in scale */
-.pb2-card{max-width:500px;border-radius:26px}
-.pb2-banner{aspect-ratio:750/330}
-.pb2-frame{width:198px;height:198px;margin-top:-76px}
-.pb2-body{padding:0 22px 26px}
-.pb2-name-row{margin-top:10px;min-height:42px;gap:6px}
-#pbName{font-size:29px}
-.pb2-stars{gap:1px}
-.pb2-starskin-img{width:27px;height:27px}
-.pb2-badgeImg{width:34px;height:34px}
-.pb2-bubble{width:min(90%,440px);min-height:68px;margin-top:16px;padding:15px 26px;border-radius:20px;background:#232329;box-shadow:none}
-.pb2-bubble b{font-size:20px;font-weight:600}
 /* sticky slot tabs: fully opaque, equal geometry, no bleed-through */
 .pb2-tabs{background:#0b0b0e;box-shadow:0 10px 28px #000c,0 0 0 8px var(--bg)}
 .pb2-tabs button{height:48px;min-height:48px;display:grid;place-items:center;line-height:1.2}
 /* star count picker: number + one star, never clipped */
 .pb2-star-btn{display:grid;place-items:center;height:48px;padding:4px 2px;font-size:14px;font-weight:800;white-space:nowrap;overflow:visible}
 /* star skin tiles: uniform size and alignment */
-.pb2-starskin-btn{height:56px;min-height:56px;border-radius:16px;padding:8px 12px;gap:9px;font-size:13px;font-weight:650}
-.pb2-starskin-btn img{width:30px;height:30px;flex:none}
-.pb2-starskin-picker .pb2-starskin-btn:last-child{grid-column:1/-1;justify-content:center}
 /* colors: grouped, named, page scrolls instead of a nested trap */
 .pb2-colors{display:block;max-height:none;overflow:visible;padding:0}
 .pb2-color-group{margin-top:16px}
@@ -840,16 +748,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  body[data-view="profile"] .tabs{flex:1.45 1 0!important;min-width:0;display:flex;gap:4px;overflow:visible}
  body[data-view="profile"] .tab{flex:1 1 0;min-width:0;height:48px;padding:6px 4px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.2}
  body[data-view="profile"] .langSel{flex:1 1 0!important;min-width:0;height:48px;padding-left:12px!important;padding-right:26px!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #view-profile .pb2-card{width:100%;max-width:480px}
- #view-profile .pb2-banner{aspect-ratio:750/335}
- #view-profile .pb2-frame{width:min(50vw,198px);margin-top:-74px}
- #view-profile .pb2-body{padding:0 18px 26px}
- #view-profile .pb2-name-row{margin-top:10px;min-height:42px;gap:6px}
- #view-profile #pbName{font-size:28px}
- #view-profile .pb2-starskin-img{width:26px;height:26px}
- #view-profile .pb2-badgeImg{width:33px;height:33px}
- #view-profile .pb2-bubble{width:min(92%,430px);min-height:68px;margin-top:16px;padding:15px 24px;border-radius:20px}
- #view-profile .pb2-bubble b{font-size:19px}
  .pb2-tabs{top:8px}
  .pb2-results{grid-template-columns:repeat(3,minmax(0,1fr))}
  /* wide banners get two larger tiles per row on mobile */
@@ -866,7 +764,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 }
 
 /* 0 stars: name + badge only, truly centered, no ghost placeholders */
-.pb2-stars:empty,#pbBadgeArt:empty{display:none}
 
 /* v87: full picker lists + identity widths never stretch the layout */
 .pb2-loadmore{display:block;width:100%;margin-top:10px;min-height:48px;font-weight:800}
@@ -876,9 +773,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-id-section .pb2-label,.pb2-id-section input{width:100%;min-width:0;box-sizing:border-box}
 .pb2-identity-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pb2-identity-tools>*{min-width:0;width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pb2-star-picker,.pb2-starskin-picker{width:100%;min-width:0;box-sizing:border-box}
-.pb2-star-btn,.pb2-starskin-btn{min-width:0;max-width:100%;box-sizing:border-box}
-.pb2-starskin-btn span:last-child{min-width:0}
 .pb2-color-toggle,.pb2-color-pop{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .pb2-color-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pb2-color{min-width:0}
@@ -889,19 +783,24 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
    #view-profile override, so the card stayed 196px compact on mobile.
    These selectors match/beat that specificity and scale by card width:
    height ~1.18x width (w/h ~0.85), banner 40% of card, avatar 28%. */
-#view-profile .pb2-preview-wrap{container-type:inline-size;width:100%;max-width:520px;margin:0 auto}
-#view-profile .pb2-card{width:100%;max-width:520px;height:auto;min-height:118cqw;border-radius:28px}
-#view-profile:not(.pb2-expanded) .pb2-card{width:100%;max-width:520px;height:auto;min-height:118cqw}
-#view-profile .pb2-banner,#view-profile:not(.pb2-expanded) .pb2-banner{height:47cqw;aspect-ratio:auto}
-#view-profile .pb2-body,#view-profile:not(.pb2-expanded) .pb2-body{padding:0 5cqw 6cqw}
-#view-profile .pb2-frame,#view-profile:not(.pb2-expanded) .pb2-frame{width:40cqw;height:40cqw;margin-top:-15cqw}
-#view-profile .pb2-name-row,#view-profile:not(.pb2-expanded) .pb2-name-row{margin-top:3cqw;min-height:11cqw;gap:1.5cqw;flex-wrap:wrap}
-#view-profile #pbName,#view-profile:not(.pb2-expanded) #pbName{font-size:8cqw;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip}
-#view-profile .pb2-stars,#view-profile:not(.pb2-expanded) .pb2-stars{gap:.5cqw}
-#view-profile .pb2-starskin-img,#view-profile:not(.pb2-expanded) .pb2-starskin-img{width:8cqw;height:8cqw}
-#view-profile .pb2-badgeImg,#view-profile:not(.pb2-expanded) .pb2-badgeImg{width:9cqw;height:9cqw}
-#view-profile .pb2-bubble,#view-profile:not(.pb2-expanded) .pb2-bubble{width:92%;min-height:22cqw;margin-top:4cqw;padding:5cqw 7cqw;border-radius:6cqw}
-#view-profile .pb2-bubble b,#view-profile:not(.pb2-expanded) .pb2-bubble b{font-size:5.5cqw;white-space:normal;overflow:visible;text-overflow:clip}
-@media(min-width:1101px){#view-profile .pb2-card{width:min(100%,520px)}}
-#view-profile .pb2-bubble{width:86%;min-height:16cqw;padding:3.5cqw 6cqw;border-radius:4cqw;background:#232329}
+
+/* ===== v90 measured profile proportions (single source of truth) =====
+   Reference: Platopedia card 390x300 (banner 150, frame 112, avatar 78,
+   bubble 60) cross-checked with in-game screenshots (banner 37-39% of
+   card width, avatar ~26% incl. frame art, star ~5%, bubble 74-80% wide).
+   All sizes in cqw = % of card width, so ratios hold at any size. */
+#view-profile .pb2-preview-wrap{container-type:inline-size;width:100%;max-width:460px;margin:0 auto}
+#view-profile .pb2-card{width:100%;max-width:460px;height:auto;min-height:0;border-radius:7cqw;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#view-profile .pb2-banner{height:38.5cqw;aspect-ratio:auto}
+#view-profile .pb2-body{padding:0 4cqw 5cqw}
+#view-profile .pb2-frame{width:28.7cqw;height:28.7cqw;margin-top:-12cqw}
+#view-profile .pb2-avatar,#view-profile .pb2-avatarImg{width:70%;height:70%}
+#view-profile .pb2-name-row{margin-top:2cqw;min-height:6.5cqw;gap:1.8cqw;flex-wrap:wrap}
+#view-profile #pbName{font-size:5.6cqw;font-weight:700;line-height:1.15;letter-spacing:-.01em;white-space:normal;overflow:visible;text-overflow:clip}
+#view-profile .pb2-stars{gap:.3cqw}
+#view-profile .pb2-starskin-img{width:5cqw;height:5cqw}
+#view-profile .pb2-badgeImg{width:6.2cqw;height:6.2cqw}
+#view-profile .pb2-bubble{width:82%;min-height:15.4cqw;margin-top:3.5cqw;padding:3cqw 6cqw;border-radius:4.5cqw;background:#232329}
 #view-profile .pb2-bubble.has-art{background:transparent}
+#view-profile .pb2-bubble b{font-size:4.6cqw;font-weight:600;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
+.pb2-expand{display:none!important}

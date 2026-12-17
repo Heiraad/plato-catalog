@@ -674,18 +674,18 @@ function tryOnProfile(it){
 }
 /* --- PNG export: full in-game card, real assets --- */
 async function downloadProfilePng(){
-  const W=900,H=840,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const W=900,H=800,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
   const load=u=>new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   x.fillStyle='#000';x.fillRect(0,0,W,H);
   const bannerIm=await load(assetUrl('banner',profile.banner));
   if(bannerIm){
-    const bh=Math.round(W*290/750);
+    const bh=Math.round(W*0.385); /* Platopedia banner 150/390 */
     x.save();x.beginPath();x.roundRect(0,0,W,bh,[28,28,0,0]);x.clip();
     x.drawImage(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=300,fx=(W-frameSize)/2,fy=210;
+  const frameSize=Math.round(W*0.287),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.12);
   const avatarSize=Math.round(frameSize*0.70),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await load(assetUrl('frame',profile.frame));
   const frameAsset=pbAsset('frame',profile.frame);
@@ -700,31 +700,31 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+64;
+  let y=fy+frameSize+Math.round(W*0.075);
   x.textAlign='center';
-  x.fillStyle=profile.color||PB_DEFAULT_COLOR;x.font='800 52px Inter,sans-serif';
+  x.fillStyle=profile.color||PB_DEFAULT_COLOR;x.font='700 50px Inter,sans-serif';
   const name=pbUser||'Heiraad';
   const nameW=x.measureText(name).width;
   const stars=Math.max(0,Math.min(5,+profile.stars||0));
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const sim=stars?await load(cdn((skin&&skin[2])||PB_GOLD_STAR)):null;
   const badgeIm=await load(assetUrl('badge',profile.badge));
-  const starsW=sim&&stars?stars*46-2:0, badgeW=badgeIm?56:0;
+  const starsW=sim&&stars?stars*48-3:0, badgeW=badgeIm?56:0;
   const groupW=nameW+(starsW?16+starsW:0)+(badgeW?16+badgeW:0);
   let sx=(W-groupW)/2;
   x.textAlign='left'; x.fillText(name,sx,y); sx+=nameW;
-  if(starsW){sx+=16;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-42,44,44);sx+=46}sx-=2}
+  if(starsW){sx+=16;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40,45,45);sx+=48}sx-=2}
   if(badgeIm){sx+=16;x.drawImage(badgeIm,sx,y-48,56,56)}
   x.textAlign='center';
-  y+=46;
+  y+=32;
   const bubbleIm=await load(assetUrl('bubble',profile.bubble));
-  const bw=700,bh2=110,bx=(W-bw)/2;
+  const bw=Math.round(W*0.82),bh2=Math.round(W*0.154),bx=(W-bw)/2;
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';x.beginPath();x.roundRect(bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',profile.bubble);
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#ffffff';
-  x.font='700 36px Inter,sans-serif';
-  x.fillText(profile.bio||'Hey',W/2,y+bh2/2+13,bw-80);
+  x.font='600 41px Inter,sans-serif';
+  x.fillText(profile.bio||'Hey',W/2,y+bh2/2+15,bw-108);
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
   x.fillText('Plato Catalog — Heiraad Edition',W/2,H-36);
   const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();
