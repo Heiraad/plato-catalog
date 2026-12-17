@@ -18,8 +18,8 @@ const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>t
 let owned=new Set(arrStore('plato-owned')), wish=new Set(arrStore('plato-wish'));
 let cart=[...new Set(arrStore('plato-cart'))];
 let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',views:''},(()=>{const v=store.get('plato-profile',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}})());
-const PB_DEFAULTS={wins:'12,480',age:'2y 147d',aura:'18,240',views:'96,400'};
-const pbVal=k=>profile[k]||PB_DEFAULTS[k]||'';
+const PB_DEFAULTS={wins:'22.3k',age:'1541 d',aura:'260,145',views:'507,051'}; /* fixed for everyone, no stats editing */
+const pbVal=k=>PB_DEFAULTS[k]||profile[k]||'';
 const PB_DEFAULT_BADGE='450'; /* Gold Star */
 const PB_DEFAULT_AVATAR='https://platopedia.com/docs/assets/images/profilebuilder/picture/plato_user_avatar_stub.png'; /* Plato dice/default avatar stub */
 if(!store.get('plato-pb-badge-default',false)){if(!profile.badge)profile.badge=PB_DEFAULT_BADGE;store.set('plato-pb-badge-default',true)}
@@ -334,9 +334,6 @@ const PB_SLOTS=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],[
 const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
 const PB_PAGE=48;
 let PB_ASSETS=null, pbAssetsPromise=null;
-let PB_COLORS=[['Default','#f2f0e6']]; let pbColorQuery='';
-let pbColorsLoaded=false;
-function loadPbColors(){if(pbColorsLoaded)return;pbColorsLoaded=true;fetch('data/id-colors.json').then(r=>r.json()).then(c=>{PB_COLORS=c;if(state.view==='profile')renderPbIdentity()}).catch(()=>{pbColorsLoaded=false})}
 function loadPbAssets(){
   if(PB_ASSETS)return Promise.resolve(PB_ASSETS);
   if(!pbAssetsPromise)pbAssetsPromise=fetch('data/profile-assets.json')
@@ -392,7 +389,7 @@ function pbParams(){
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.color&&profile.color!=='#f2f0e6')o.color=profile.color;
-  for(const k of ['bio','wins','age','aura','views']) if(profile[k]&&profile[k]!==PB_DEFAULTS[k])o[k]=profile[k];
+
   return new URLSearchParams(o).toString();
 }
 /* --- 9-slice bubble: crop 1px border, stretch centre column/row --- */
@@ -543,21 +540,6 @@ function renderPbIdentity(){
   $('#pbStars').innerHTML=skin&&skin[2]
     ?Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img ${i<stars?'':'off'}" src="${cdn(skin[2])}" alt="" title="${esc(skin[1])}">`).join('')
     :'★'.repeat(stars)+'<span class="pb2-star-off">'+'★'.repeat(5-stars)+'</span>';
-  $('#pbStarSkinPicker').innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" aria-checked="${profile.starskin===k}" title="${esc(name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k==='' ? t('defaultSkin') : esc(name)}</span></button>`).join('');
-  $$('#pbStarSkinPicker .pb2-starskin-btn').forEach(b=>b.onclick=()=>{pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()});
-  $('#pbStarPicker').innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n}">${n===0?t('none'):'★'.repeat(n)}</button>`).join('');
-  $$('#pbStarPicker .pb2-star-btn').forEach(b=>b.onclick=()=>{pbPushHistory();profile.stars=+b.dataset.stars;renderProfile()});
-  const cols=PB_COLORS.filter(([n])=>!pbColorQuery||n.toLowerCase().includes(pbColorQuery));
-  $('#pbColors').innerHTML=cols.map(([name,col])=>`<button type="button" class="pb2-color ${profile.color===col?'active':''}" data-color="${col}" data-name="${esc(name)}" style="background:${col}" title="${esc(name)} ${col}" aria-label="ID color ${esc(name)}"></button>`).join('');
-  const cur=PB_COLORS.find(([,c])=>c===profile.color);
-  $('#pbColorName').textContent=cur?cur[0]:profile.color;
-  const sw=$('#pbColorSwatch'); if(sw)sw.style.background=profile.color||'#f2f0e6';
-  $$('#pbColors .pb2-color').forEach(b=>b.onclick=()=>{
-    pbPushHistory(); profile.color=b.dataset.color;
-    const pop=$('#pbColorPop'); if(pop)pop.hidden=true;
-    const tg=$('#pbColorToggle'); if(tg)tg.setAttribute('aria-expanded','false');
-    renderProfile(); toast(b.dataset.name);
-  });
   $('#pbName').textContent=pbUser||'Heiraad';
   $('#pbName').style.color=profile.color||'#f2f0e6';
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
@@ -566,9 +548,6 @@ function renderPbIdentity(){
   }
   const views=$('#pbViews');
   if(views){views.hidden=false;views.textContent='👁 '+fmt(parsePrice(pbVal('views'))||0)+' VIEWS'}
-  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['views','#pbViewsInput']]){
-    const n=$(id); if(n&&document.activeElement!==n)n.value=key==='bio'?(profile[key]||''):pbVal(key);
-  }
 }
 function renderProfile(){
   if(!DATA)return;
@@ -607,7 +586,6 @@ function renderProfile(){
   }
 }
 function openProfile(){
-  loadPbColors();
   watchPbBubble();
   renderProfile();
   if(!PB_ASSETS)loadPbAssets().then(d=>{if(d&&state.view==='profile')renderProfile()});
@@ -677,9 +655,6 @@ async function downloadProfilePng(){
   }
   const badgeIm=await load(assetUrl('badge',profile.badge));
   if(badgeIm)x.drawImage(badgeIm,sx,y-48,56,56);
-  y+=58;
-  x.fillStyle='#26262c';x.beginPath();x.roundRect(W/2-150,y-38,300,52,26);x.fill();
-  x.fillStyle='#7db4ff';x.font='800 24px Inter,sans-serif';x.fillText('CHANGE COLOR',W/2,y-4);
   y+=46;
   const bubbleIm=await load(assetUrl('bubble',profile.bubble));
   const bw=700,bh2=110,bx=(W-bw)/2;
@@ -808,7 +783,7 @@ function bind(){
   });
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();pbUndo()}
-    if(e.key==='Escape'){const pop=$('#pbColorPop');if(pop&&!pop.hidden){pop.hidden=true;$('#pbColorToggle')?.setAttribute('aria-expanded','false')}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}
+    if(e.key==='Escape'){if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}
     if(e.key==='Tab'){const dlg=!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):null);if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#search').focus()}
     if(document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){if(e.key==='1'&&!e.ctrlKey&&!e.metaKey)switchView('catalog');if(e.key==='2'&&!e.ctrlKey&&!e.metaKey)switchView('profile');if(e.key==='?')toast(t('keysHint'))}
@@ -872,36 +847,8 @@ function bind(){
     im.onerror=()=>{URL.revokeObjectURL(url);toast(t('downloadFailed'))};
     im.src=url;
   });
-  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['views','#pbViewsInput']]){
-    const n=$(id); if(n)n.addEventListener('input',e=>{
-      profile[key]=e.target.value.slice(0,80);
-      if(key==='bio')renderPbBubble(); else renderPbIdentity();
-      pbLightSave();
-    });
-  }
   $('#pbHype').addEventListener('click',()=>toast('HYPE 🔥'));
-  $('#pbChangeColor').addEventListener('click',()=>{
-    loadPbColors();
-    setPbTab('identity');
-    const pop=$('#pbColorPop');pop.hidden=false;
-    $('#pbColorToggle').setAttribute('aria-expanded','true');
-    if(matchMedia('(min-width:1101px)').matches)pop.scrollIntoView({behavior:'smooth',block:'center'});
-    setTimeout(()=>$('#pbColorSearch').focus(),350);
-  });
   $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast(t('avatarRemoved'))});
-  $('#pbColorToggle').addEventListener('click',()=>{
-    loadPbColors();
-    const pop=$('#pbColorPop');pop.hidden=!pop.hidden;
-    $('#pbColorToggle').setAttribute('aria-expanded',String(!pop.hidden));
-    if(!pop.hidden)$('#pbColorSearch').focus();
-  });
-  $('#pbColorSearch').addEventListener('input',e=>{pbColorQuery=e.target.value.toLowerCase();renderPbIdentity()});
-  document.addEventListener('click',e=>{
-    const pop=$('#pbColorPop');
-    if(pop&&!pop.hidden&&!e.target.closest('.pb2-label')&&!e.target.closest('#pbChangeColor')){
-      pop.hidden=true;$('#pbColorToggle').setAttribute('aria-expanded','false');
-    }
-  });
 }
 async function copy(text){
   try{await navigator.clipboard.writeText(text);return true}
@@ -933,7 +880,7 @@ async function init(){
     if(hash==='#profile'||hash.startsWith('#profile?')){
       const q=new URLSearchParams(hash.slice(9));
       for(const k of ['banner','frame','bubble','badge']){const it=byId.get(q.get(k));if(it&&slotType[k]===typeName(it))profile[k]=q.get(k)}
-      for(const k of ['bio','wins','age','aura','views']) if(q.get(k))profile[k]=q.get(k).slice(0,80);
+
       if(q.get('user')){pbUser=q.get('user').slice(0,24);store.set('plato-pb-user',pbUser)}
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+q.get('stars')||0));
       if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
