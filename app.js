@@ -428,3 +428,4 @@ async function init(){
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();
+(()=>{let last=scrollY;addEventListener('scroll',()=>{const y=scrollY;const bar=document.querySelector('.topbar');if(bar){if(y>140&&y>last+4)bar.classList.add('hide');else if(y<last-4||y<140)bar.classList.remove('hide')}last=y},{passive:true})})();
