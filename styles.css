@@ -876,3 +876,15 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 }
 
 #view-profile .pb2-preview-wrap{width:min(520px,100%)}
+
+/* v98 FRYDON spacing: name, tight stars, badge, mini bubble */
+#view-profile .pb2-name-row{gap:0}
+#view-profile .pb2-stars{gap:.15cqw;margin-inline-start:1.2cqw}
+#view-profile .pb2-stars:empty{display:none}
+#view-profile #pbBadgeArt{margin-inline-start:2.2cqw;line-height:0}
+#view-profile .pb2-stars:empty+#pbBadgeArt{margin-inline-start:1.2cqw}
+#view-profile #pbBadgeArt:empty{display:none}
+#view-profile #pbMiniBubble{margin-inline-start:1cqw;line-height:0}
+#view-profile #pbBadgeArt:empty+#pbMiniBubble{margin-inline-start:2.2cqw}
+#view-profile .pb2-stars:empty+#pbBadgeArt:empty+#pbMiniBubble{margin-inline-start:1.2cqw}
+#view-profile #pbMiniBubble:empty{display:none}
