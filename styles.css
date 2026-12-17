@@ -834,3 +834,12 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-mini-bubble{width:6.2cqw;height:6.2cqw;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 3px 8px #000a)}
 #view-profile .pb2-preview-wrap{width:min(460px,100%,max(260px,calc((100dvh - 225px)/.917)))}
 @media(max-width:1100px){#view-profile .pb2-preview-wrap{width:min(460px,100%,max(240px,calc((100dvh - 365px)/.917)))}}
+
+/* v94 sticky only card; tabs scroll away, picker visible below */
+#view-profile .pb2-preview-wrap{position:sticky;top:88px;z-index:35;width:min(460px,100%,calc((100dvh - 120px)/.917))}
+#view-profile .pb2-editor .pb2-tabs{position:static;top:auto;z-index:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px;background:#0b0b0e;box-shadow:none}
+#view-profile .pb2-editor .pb2-tabs button{min-width:0;padding:8px 6px;white-space:normal;text-align:center}
+@media(max-width:1100px){
+ #view-profile .pb2-preview-wrap{top:8px;width:min(420px,100%,max(240px,calc(46dvh/.917)))}
+ #view-profile .pb2-editor{margin-top:13px}
+}
