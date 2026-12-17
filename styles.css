@@ -364,4 +364,4 @@ button,input,select,.tab,.chip,.check,.pb-star-btn,.pb-starskin-btn{min-height:4
 }
 .topbar{position:sticky!important;top:0;z-index:60;background:var(--bg,#0b0e17)}
 .filters,.filterSheet,#filters{background:#111827!important;opacity:1!important}
-@media(max-width:860px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}.card{font-size:12px}}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.card{font-size:12px}}
