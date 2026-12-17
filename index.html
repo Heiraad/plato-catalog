@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=80">
+<link rel="stylesheet" href="styles.css?v=81">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -115,10 +115,30 @@
           </nav>
           <section class="pb2-picker pb2-panel" data-pb-panel="identity" hidden>
             <div class="pb2-picker-head"><h3 data-i18n="identity">Identity</h3></div>
-            <label class="pb2-label"><span data-i18n="username">Username</span><input id="pbUsername" maxlength="24" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
-            <div class="pb2-identity-tools">
-              <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/*" hidden></label>
-              <button id="pbAvatarClear" class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
+            <div class="pb2-id-section">
+              <h4 data-i18n="username">Username</h4>
+              <label class="pb2-label"><input id="pbUsername" maxlength="24" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
+              <div class="pb2-identity-tools">
+                <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/*" hidden></label>
+                <button id="pbAvatarClear" class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
+              </div>
+            </div>
+            <div class="pb2-id-section">
+              <h4 data-i18n="stars">Stars</h4>
+              <div class="pb2-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div>
+              <div class="pb2-label"><span data-i18n="starSkin">Star Skin</span>
+                <div class="pb2-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin"></div>
+              </div>
+            </div>
+            <div class="pb2-id-section">
+              <h4 data-i18n="idColor">ID color</h4>
+              <button type="button" id="pbColorToggle" class="pb2-color-toggle" aria-expanded="false" aria-haspopup="true">
+                <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><span aria-hidden="true">▾</span>
+              </button>
+              <div id="pbColorPop" class="pb2-color-pop" hidden>
+                <input id="pbColorSearch" type="search" placeholder="Search 211 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color" autocomplete="off">
+                <div class="pb2-colors" id="pbColors"></div>
+              </div>
             </div>
           </section>
           <div id="pbPickers"></div>
@@ -194,6 +214,6 @@
 </div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=80"></script>
+<script defer src="app.js?v=81"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

@@ -707,3 +707,21 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  #view-profile #pbName{font-size:24px}
  #view-profile .pb2-bubble b{font-size:17px}
 }
+
+/* ===== Identity sections: username/avatar, stars, ID color ===== */
+.pb2-id-section{padding:16px 0 4px;border-top:1px solid #232329;margin-top:14px}
+.pb2-id-section:first-of-type{border-top:0;margin-top:6px;padding-top:8px}
+.pb2-id-section h4{margin:0 0 10px;font-size:14px;font-weight:800;color:#f2f0e6}
+.pb2-id-section .pb2-label{margin-top:12px}
+.pb2-star-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pb2-star-btn{padding:7px 2px;font-size:12px;letter-spacing:0;white-space:nowrap;overflow:hidden}
+.pb2-starskin-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pb2-starskin-btn{justify-content:flex-start;min-width:0}
+.pb2-starskin-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb2-color-toggle{width:100%;box-sizing:border-box}
+#pbColorName{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb2-color-hex{margin-inline-start:auto;color:#9a9aa3;font-size:12px;font-variant-numeric:tabular-nums}
+.pb2-color-pop{margin-top:10px}
+.pb2-colors{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px;justify-content:start;max-height:264px}
+@media(min-width:861px){.pb2-starskin-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.pb2-star-btn{font-size:11px}.pb2-starskin-btn{font-size:11px;padding:5px 7px 5px 4px}}
