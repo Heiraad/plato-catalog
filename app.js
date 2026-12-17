@@ -555,7 +555,7 @@ function renderPbIdentity(){
   const stars=Math.max(0,Math.min(5,+profile.stars||0)); profile.stars=stars;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const starUri=(skin&&skin[2])||PB_GOLD_STAR;
-  $('#pbStars').innerHTML=Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img ${i<stars?'':'off'}" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
+  $('#pbStars').innerHTML=Array.from({length:stars},()=>`<img class="pb2-starskin-img" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
   const starPicker=$('#pbStarPicker');
   if(starPicker){
     starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}">${n===0?t('none'):n+' ★'}</button>`).join('');
@@ -680,15 +680,18 @@ async function downloadProfilePng(){
   x.textAlign='center';
   x.fillStyle=profile.color||PB_DEFAULT_COLOR;x.font='800 52px Inter,sans-serif';
   const name=pbUser||'Heiraad';
-  x.fillText(name,W/2,y);
   const nameW=x.measureText(name).width;
   const stars=Math.max(0,Math.min(5,+profile.stars||0));
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
-  let sx=W/2+nameW/2+16;
-  const sim=await load(cdn((skin&&skin[2])||PB_GOLD_STAR));
-  if(sim)for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-42,44,44);sx+=46}
+  const sim=stars?await load(cdn((skin&&skin[2])||PB_GOLD_STAR)):null;
   const badgeIm=await load(assetUrl('badge',profile.badge));
-  if(badgeIm)x.drawImage(badgeIm,sx,y-48,56,56);
+  const starsW=sim&&stars?stars*46-2:0, badgeW=badgeIm?56:0;
+  const groupW=nameW+(starsW?16+starsW:0)+(badgeW?16+badgeW:0);
+  let sx=(W-groupW)/2;
+  x.textAlign='left'; x.fillText(name,sx,y); sx+=nameW;
+  if(starsW){sx+=16;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-42,44,44);sx+=46}sx-=2}
+  if(badgeIm){sx+=16;x.drawImage(badgeIm,sx,y-48,56,56)}
+  x.textAlign='center';
   y+=46;
   const bubbleIm=await load(assetUrl('bubble',profile.bubble));
   const bw=700,bh2=110,bx=(W-bw)/2;
