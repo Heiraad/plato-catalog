@@ -348,7 +348,7 @@ async function copy(text){
 }
 async function init(){
   try{
-    const res=await fetch('data/items.json'); if(!res.ok)throw new Error(res.status);
+    let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json');if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status);
     DATA=await res.json(); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i]));
     $('#metaLine').innerHTML=`${fmt(DATA.meta.count)} items · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;
     buildFilters(); bind(); applyLang(); updateCollPill(); renderProfile();
