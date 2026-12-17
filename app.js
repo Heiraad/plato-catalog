@@ -370,7 +370,7 @@ async function init(){
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json');if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status);
     DATA=await res.json(); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i]));
     $('#metaLine').innerHTML=`${fmt(DATA.meta.count)} items · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;
-    buildFilters(); bind(); applyLang(); updateCollPill(); renderProfile();
+    buildFilters(); bind(); applyLang(); updateCollPill(); try{renderProfile()}catch(e){console.error(e)}
     const hash=location.hash;
     if(hash.startsWith('#item=')){const it=byId.get(hash.slice(6));if(it)openDrawer(it);else toast(t('notFound'))}
     if(hash.startsWith('#profile?')){
@@ -383,7 +383,7 @@ async function init(){
       renderProfile(); switchView('profile');
     }
   }catch(err){
-    $('#metaLine').textContent='Failed to load data/items.json — run a local server (see README).';
+    $('#metaLine').textContent='Load error: '+(err&&err.message||err);
     $('#resultCount').textContent='Data load failed';
     console.error(err);
   }
