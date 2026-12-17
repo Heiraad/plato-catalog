@@ -12,7 +12,7 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 };
 let owned=new Set(store.get('plato-owned',[])), wish=new Set(store.get('plato-wish',[]));
-let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6'},store.get('plato-profile',{}));
+let profile=Object.assign({banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',coins:'',pips:''},store.get('plato-profile',{}));
 let pbUser=store.get('plato-pb-user','Heiraad'), pbAvatar=store.get('plato-pb-avatar','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
@@ -218,7 +218,7 @@ function renderProfile(){
   const banner=byId.get(profile.banner), frame=byId.get(profile.frame), bubble=byId.get(profile.bubble), badge=byId.get(profile.badge);
   $('#pbBanner').innerHTML=banner?`<img src="${esc(imgUrl(banner))}" alt="${esc(banner[1])}">`:'<span>Banner</span>';
   $('#pbFrame').innerHTML=(pbAvatar?`<img class="pb-avatarImg" src="${pbAvatar}" alt="">`:'<div class="pb-avatar">👤</div>')+(frame?`<img class="pb-frameImg" src="${esc(imgUrl(frame))}" alt="${esc(frame[1])}">`:'');
-  $('#pbBubble').innerHTML=(bubble?`<img src="${esc(imgUrl(bubble))}" alt="">`:'')+'<b>Hey&nbsp;&nbsp;<span>4:24 PM ✓✓</span></b>';
+  $('#pbBubble').innerHTML=(bubble?`<img src="${esc(imgUrl(bubble))}" alt="">`:'')+`<b id="pbBioText">${esc(profile.bio||'Hey')}</b>`;
   $('#pbBubble').classList.toggle('has-art',!!bubble);
   $('#pbBadgeArt').innerHTML=badge?`<img class="pb-badgeImg" src="${esc(imgUrl(badge))}" alt="${esc(badge[1])}" title="${esc(badge[1])}">`:'';
   const stars=Math.max(0,Math.min(5,+profile.stars||0)); profile.stars=stars;
@@ -236,6 +236,8 @@ function renderProfile(){
   $('#pbName').textContent=pbUser||'Heiraad';
   $('#pbName').style.color=profile.color||'#f2f0e6';
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
+  for(const [key,el] of [['wins','#pbWins'],['age','#pbAge'],['aura','#pbAura'],['coins','#pbCoins'],['pips','#pbPips']]){const n=$(el);if(n)n.textContent=profile[key]||'—'}
+  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['coins','#pbCoinsInput'],['pips','#pbPipsInput']]){const n=$(id);if(n&&document.activeElement!==n)n.value=profile[key]||''}
   for(const [key,label] of PB_SLOTS){
     const it=byId.get(profile[key]);
     $('#sel-'+key).textContent=it?it[1]:'None';
@@ -339,9 +341,12 @@ function bind(){
     const q=pbParams();
     await copy(location.origin+location.pathname+'#profile'+(q?'?'+q:''));toast('Profile link copied');
   });
-  $('#clearProfile').addEventListener('click',()=>{if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return} if(confirm('Clear profile set?')){profile={banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6'};renderProfile();toast(t('cleared'))}});
+  $('#clearProfile').addEventListener('click',()=>{if(!PB_SLOTS.some(([k])=>profile[k])){toast(t('cleared'));return} if(confirm('Clear profile set?')){profile={banner:'',frame:'',bubble:'',badge:'',stars:5,starskin:'',color:'#f2f0e6',bio:'',wins:'',age:'',aura:'',coins:'',pips:''};renderProfile();toast(t('cleared'))}});
   $('#pbUsername').addEventListener('input',e=>{pbUser=e.target.value;store.set('plato-pb-user',pbUser);renderProfile()});
   $('#pbAvatar').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pbAvatar=r.result;store.set('plato-pb-avatar',pbAvatar);renderProfile();toast('Avatar updated')};r.readAsDataURL(f)});
+  for(const [key,id] of [['bio','#pbBio'],['wins','#pbWinsInput'],['age','#pbAgeInput'],['aura','#pbAuraInput'],['coins','#pbCoinsInput'],['pips','#pbPipsInput']]){const n=$(id);if(n)n.addEventListener('input',e=>{profile[key]=e.target.value.slice(0,80);renderProfile()})}
+  $('#pbHype').addEventListener('click',()=>toast('HYPE 🔥'));
+  $('#pbChangeColor').addEventListener('click',()=>{const pop=$('#pbColorPop');pop.hidden=false;$('#pbColorToggle').setAttribute('aria-expanded','true');pop.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#pbColorSearch').focus(),350)});
   $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast('Avatar removed')});
   $$('.pb-acc-head').forEach(head=>head.addEventListener('click',()=>{
     const sec=head.closest('.pb-picker'), was=sec.classList.contains('open');

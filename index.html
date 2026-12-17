@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/logo.png">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <header class="topbar">
@@ -77,7 +77,18 @@
             <div class="pb-body">
               <div class="pb-frame" id="pbFrame"><div class="pb-avatar">👤</div></div>
               <div class="pb-name-row"><strong id="pbName">Heiraad</strong><span class="pb-stars" id="pbStars" aria-label="Stars"></span><span id="pbBadgeArt"></span></div>
-              <div class="pb-bubble" id="pbBubble"><b>Hey&nbsp;&nbsp;<span>4:24 PM ✓✓</span></b></div>
+              <button type="button" id="pbChangeColor" class="pb-change-color">CHANGE COLOR</button>
+              <div class="pb-bubble" id="pbBubble"><b id="pbBioText">Hey</b></div>
+              <div class="pb-stats">
+                <div><strong id="pbWins">—</strong><span>WINS</span></div>
+                <div><strong id="pbAge">—</strong><span>PLATO AGE</span></div>
+                <div><strong id="pbAura">—</strong><span>AURA</span></div>
+              </div>
+              <div class="pb-currency-row">
+                <span><img class="curIcon" src="assets/coin.png" alt="Coins"> <strong id="pbCoins">—</strong></span>
+                <span><img class="curIcon" src="assets/pip.png" alt="Pips"> <strong id="pbPips">—</strong></span>
+              </div>
+              <button type="button" id="pbHype" class="pb-hype">HYPE</button>
             </div>
           </div>
           <div class="pb-summary-card"><h3>Your set</h3><div id="pbSummary"></div>
@@ -89,6 +100,14 @@
         <div class="pb-editor">
           <section class="pb-picker pb-identity"><div class="pb-picker-head"><h3>Identity</h3></div>
             <label class="pb-label">Username<input id="pbUsername" maxlength="24" placeholder="Username" aria-label="Username"></label>
+            <label class="pb-label">Bio / bubble text<input id="pbBio" maxlength="80" placeholder="Hey" aria-label="Bio text"></label>
+            <div class="pb-field-grid">
+              <label class="pb-label">Wins<input id="pbWinsInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb-label">Plato Age<input id="pbAgeInput" placeholder="0d"></label>
+              <label class="pb-label">Aura<input id="pbAuraInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb-label">Coins<input id="pbCoinsInput" inputmode="numeric" placeholder="0"></label>
+              <label class="pb-label">Pips<input id="pbPipsInput" inputmode="numeric" placeholder="0"></label>
+            </div>
             <div class="pb-identity-tools"><label class="ghost filelabel">Upload avatar<input id="pbAvatar" type="file" accept="image/*" hidden></label>
             <button id="pbAvatarClear" class="ghost small">Remove avatar</button></div>
             <div class="pb-label">Stars<div class="pb-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div></div>
@@ -156,6 +175,6 @@
 </div>
 
 <div id="toast" role="status"></div>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
