@@ -166,7 +166,7 @@ function openDrawer(it){
 }
 function closeDrawer(){$('#drawer').hidden=true;document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)}
 function saveCollection(){store.set('plato-owned',[...owned]);store.set('plato-wish',[...wish]);renderCollection();updateCollPill()}
-function updateCollPill(){$('#collCount').textContent=new Set([...owned,...wish]).size||''}
+function updateCollPill(){const el=$('#collCount');if(el)el.textContent=new Set([...owned,...wish]).size||''}
 function totals(set){let c=0,p=0;for(const id of set){const it=byId.get(id);if(!it)continue;it[4]?p+=it[3]:c+=it[3]}return{c,p}}
 function renderCollection(){
   const set=state.collTab==='owned'?owned:wish;
