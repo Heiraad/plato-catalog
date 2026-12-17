@@ -888,3 +888,11 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile #pbBadgeArt:empty+#pbMiniBubble{margin-inline-start:2.2cqw}
 #view-profile .pb2-stars:empty+#pbBadgeArt:empty+#pbMiniBubble{margin-inline-start:1.2cqw}
 #view-profile #pbMiniBubble:empty{display:none}
+
+/* v101 PFP fills frame, no border/margin gap; bigger card+avatar.
+   Platopedia/Plato avatar sits flush inside frame opening: no ring,
+   no padding. Default avatar asset cropped to its circle edge. */
+#view-profile .pb2-preview-wrap{width:min(560px,100%)}
+#view-profile .pb2-card{max-width:560px}
+#view-profile .pb2-frame{width:33cqw;height:33cqw;margin-top:-13.5cqw}
+#view-profile .pb2-avatar,#view-profile .pb2-avatarImg{width:84%;height:84%;border:0;padding:0;margin:0;box-sizing:border-box;object-fit:cover;border-radius:50%}

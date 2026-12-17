@@ -736,8 +736,8 @@ async function downloadProfilePng(){
     x.save();x.beginPath();x.roundRect(0,0,W,bh,[28,28,0,0]);x.clip();
     x.drawImage(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=Math.round(W*0.287),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.12);
-  const avatarSize=Math.round(frameSize*0.70),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
+  const frameSize=Math.round(W*0.33),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.135);
+  const avatarSize=Math.round(frameSize*0.84),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await load(assetUrl('frame',profile.frame));
   const frameAsset=pbAsset('frame',profile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
