@@ -774,3 +774,10 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  #view-profile .pb2-frame{width:min(56vw,224px);margin-top:-88px}
  #view-profile .pb2-bubble{min-height:98px}
 }
+
+
+/* v84 color popover: grid fits panel width, never cut off */
+.pb2-color-pop{width:100%;box-sizing:border-box;overflow:hidden}
+.pb2-color-pop input{width:100%;box-sizing:border-box;min-width:0}
+.pb2-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;padding:3px}
+.pb2-color{width:100%;max-width:48px;height:auto;aspect-ratio:1;justify-self:center;box-sizing:border-box}

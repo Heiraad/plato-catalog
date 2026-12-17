@@ -574,9 +574,7 @@ function renderPbIdentity(){
       :`<div class="pb2-no-results">${t('noResults')}</div>`;
     colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=()=>{
       if(String(b.dataset.color).toLowerCase()!==curColor){pbPushHistory();profile.color=b.dataset.color}
-      const pop=$('#pbColorPop'); if(pop)pop.hidden=true;
-      const tg=$('#pbColorToggle'); if(tg)tg.setAttribute('aria-expanded','false');
-      renderProfile(); toast(b.dataset.name);
+      renderProfile(); toast(b.dataset.name); /* stay open: live preview, close on outside/Esc/toggle */
     });
   }
   const cur=PB_COLORS.find(([,c])=>String(c).toLowerCase()===curColor);
