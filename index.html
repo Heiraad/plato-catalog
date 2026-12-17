@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=59">
+<link rel="stylesheet" href="styles.css?v=60">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -187,6 +187,7 @@
     <div id="dFlags" class="badges"></div>
     <div class="drawer-actions">
       <button id="dWish" class="ghost" hidden>♥ Wishlist</button>
+      <button id="dCart" class="primary" data-i18n="addCart">Add to cart</button>
       <button id="dCopy" class="ghost" data-i18n="copyLink">Copy link</button>
       <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener">Platopedia ↗</a>
     </div>
@@ -211,8 +212,27 @@
     <p class="hint" data-i18n="loginMock">Mock login for the prototype. Nothing is sent or stored.</p>
   </article>
 </div>
+
+<button id="cartFab" type="button" hidden aria-haspopup="dialog">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+  <span id="cartFabCount" class="cart-count"></span>
+</button>
+<div id="cartDrawer" class="drawer" hidden role="dialog" aria-modal="true">
+  <div class="drawer-scrim" data-cart-close></div>
+  <article class="drawer-panel cart-panel">
+    <button class="ghost close" data-cart-close aria-label="Close">✕</button>
+    <h2 data-i18n="cart">Cart</h2>
+    <p id="cartEmpty" class="dinfo" data-i18n="cartEmpty">Your cart is empty.</p>
+    <div id="cartList" class="cart-list"></div>
+    <div id="cartTotals" class="cart-totals"></div>
+    <div class="drawer-actions cart-actions">
+      <button id="cartShare" class="primary" data-i18n="copyCartLink">Copy cart link</button>
+      <button id="cartClear" class="ghost" data-i18n="clearCart">Clear cart</button>
+    </div>
+  </article>
+</div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=59"></script>
+<script defer src="app.js?v=60"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

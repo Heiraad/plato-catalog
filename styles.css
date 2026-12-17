@@ -446,3 +446,28 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .lb-rank{min-width:22px;text-align:center;color:var(--gold2)}
 .pending-gifts{display:grid;gap:8px;margin-bottom:14px}
 .pending-gift{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+
+/* ---------- cart ---------- */
+#dCart.in-cart{background:var(--card2);color:var(--gold2);border:1px solid var(--gold)}
+#cartFab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:18px;z-index:90;width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171106;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px #000a}
+#cartFab[hidden]{display:none}
+#cartFab:hover{transform:translateY(-2px)}
+.cart-count{position:absolute;top:-4px;inset-inline-end:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
+.cart-panel h2{margin:4px 0 14px}
+.cart-list{display:grid;gap:8px}
+.cart-row{display:flex;gap:8px;align-items:stretch}
+.cart-open{flex:1;display:flex;gap:12px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;color:inherit;min-width:0}
+.cart-open:hover{border-color:var(--gold)}
+.cart-thumb{flex:none;width:64px;height:52px;border-radius:10px;background:radial-gradient(120px 70px at 50% 30%,#232c55,#0a0f20);display:grid;place-items:center;overflow:hidden}
+.cart-thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
+.cart-main{display:grid;gap:1px;min-width:0}
+.cart-main strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-main small{color:var(--muted)}
+.cart-remove{align-self:center;min-width:44px}
+.cart-totals{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cart-total-row.combined{font-size:17px;color:var(--gold2)}
+.cart-note{color:var(--muted);font-size:12px;margin:0}
+.cart-actions{margin-top:16px}
+.cart-actions .primary{flex:1}
+@media(max-width:860px){#cartFab{bottom:calc(14px + env(safe-area-inset-bottom));inset-inline-end:14px}.cart-thumb{width:56px;height:48px}}
