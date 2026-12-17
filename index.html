@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="styles.css?v=50">
 </head>
 <body>
 <header class="topbar">
@@ -36,13 +36,13 @@
   <aside id="sidebar" aria-label="Filters">
     <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only">✕</button></div>
     
-    <section><h3 data-i18n="sort">Sort</h3><select id="sort">
+    <section><h3 data-i18n="sort">Sort</h3><div class="sort-row"><select id="sort">
       <option value="relevance" data-i18n="sortRel">Relevance / New first</option>
-      <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high (1 Pip ~ 1,000 Coins)</option>
-      <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low (1 Pip ~ 1,000 Coins)</option>
+      <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high</option>
+      <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low</option>
       <option value="name" data-i18n="sortName">Name A-Z</option>
       <option value="name-desc" data-i18n="sortNameDesc">Name Z-A</option>
-    </select></section>
+    </select><button id="reverseSort" class="ghost sort-rev" type="button" aria-label="Reverse sort" aria-pressed="false" title="Reverse sort"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13"/><path d="m4 14 3 3 3-3"/><path d="M17 20V7"/><path d="m14 10 3-3 3 3"/></svg></button></div></section>
     
     <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg">
       <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button data-cur="1"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
@@ -184,6 +184,6 @@
 
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=49"></script>
+<script defer src="app.js?v=50"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

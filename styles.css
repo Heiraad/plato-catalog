@@ -393,3 +393,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .type-sec{padding:13px!important;margin:21px 0 13px!important}
 #typeList .type-sec:first-child{margin-top:13px!important}
 .chip{border-radius:999px!important;padding:8px 13px!important;min-height:36px}
+
+.sort-row{display:flex;gap:8px;align-items:stretch}
+.sort-row select{flex:1;min-width:0}
+.sort-rev{flex:none;width:48px;padding:0;display:grid;place-items:center;border-radius:10px}
+.sort-rev[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
