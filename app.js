@@ -266,7 +266,7 @@ function renderCart(){
   for(const it of items){
     const row=document.createElement('div');row.className='cart-row';
     row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · #${esc(it[0])}</small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
-    row.querySelector('.cart-open').addEventListener('click',()=>{closeCart();openDrawer(it)});
+    row.querySelector('.cart-open').addEventListener('click',()=>{closeCartUI();openDrawer(it)});
     row.querySelector('.cart-remove').addEventListener('click',()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()});
     list.appendChild(row); if(it[8])watchAnim(row);
   }
@@ -279,8 +279,18 @@ function renderCart(){
   $('#cartShare').disabled=items.length===0;
   $('#cartClear').disabled=items.length===0;
 }
-function openCart(){renderCart();const wasHidden=$('#cartDrawer').hidden;$('#cartDrawer').hidden=false;document.body.style.overflow='hidden';if(wasHidden){lastFocus=document.activeElement;$('#cartDrawer .close')?.focus()}}
-function closeCart(){if($('#cartDrawer').hidden)return;$('#cartDrawer').hidden=true;if($('#drawer').hidden)document.body.style.overflow='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+function openCart(fromHistory){
+  renderCart();const wasHidden=$('#cartDrawer').hidden;$('#cartDrawer').hidden=false;document.body.style.overflow='hidden';
+  if(wasHidden&&!fromHistory)lastFocus=document.activeElement;
+  if(wasHidden)$('#cartDrawer .close')?.focus();
+  if(!fromHistory&&!(history.state&&history.state.cart))history.pushState({cart:1},'','#cart');
+}
+function closeCartUI(){$('#cartDrawer').hidden=true;if($('#drawer').hidden)document.body.style.overflow=''}
+function closeCart(){
+  if($('#cartDrawer').hidden)return;
+  if(history.state&&history.state.cart){history.back()} /* popstate closes cart */
+  else{closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+}
 function loadCartFromHash(){
   if(!location.hash.startsWith('#cart='))return false;
   let raw=''; try{raw=decodeURIComponent(location.hash.slice(6))}catch{return false}
@@ -494,8 +504,15 @@ function bind(){
     const id=e.state&&e.state.drawer;
     if(id&&byId.has(id)){
       const idx=drawerStack.lastIndexOf(id); if(idx>=0)drawerStack.length=idx+1;
-      openDrawer(byId.get(id),true,true);
-    }else if(!$('#drawer').hidden){drawerStack=[];closeDrawerUI()}
+      closeCartUI();openDrawer(byId.get(id),true,true);
+    }else if(e.state&&e.state.cart){
+      drawerStack=[];if(!$('#drawer').hidden)closeDrawerUI();
+      openCart(true);
+    }else{
+      drawerStack=[];
+      if(!$('#drawer').hidden)closeDrawerUI();
+      if(!$('#cartDrawer').hidden){closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+    }
   });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}
@@ -506,7 +523,7 @@ function bind(){
   $('#dOwned')?.addEventListener('click',()=>{if(!current)return;owned.has(current[0])?owned.delete(current[0]):owned.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
   $('#dWish').addEventListener('click',()=>{if(!current)return;wish.has(current[0])?wish.delete(current[0]):wish.add(current[0]);saveCollection();openDrawer(current);applyFilters()});
   $('#dCart')?.addEventListener('click',()=>{if(!current)return;if(cart.includes(current[0])){cart=cart.filter(id=>id!==current[0]);toast(t('cartRemoved',{name:current[1]}))}else{cart.push(current[0]);toast(t('cartAdded',{name:current[1]}))}saveCart();renderCart();syncCartBtn()});
-  $('#cartFab')?.addEventListener('click',openCart);
+  $('#cartFab')?.addEventListener('click',()=>openCart());
   $$('#cartDrawer [data-cart-close]').forEach(el=>el.addEventListener('click',closeCart));
   $('#cartClear')?.addEventListener('click',()=>{cart=[];saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartCleared'));$('#cartDrawer .close')?.focus()});
   $('#cartShare')?.addEventListener('click',async()=>{if(!cart.length)return;const ok=await copy(location.origin+location.pathname+'#cart='+cart.join(','));toast(ok?t('cartLinkCopied'):t('copyFailed'))});

@@ -526,3 +526,7 @@ img.anim-paused{visibility:hidden}
 #dBack{float:left;margin:2px 12px 12px 2px}
 [dir="rtl"] #dBack{float:right;margin:2px 2px 12px 12px}
 [dir="rtl"] #dBack svg{transform:scaleX(-1)}
+
+/* drawer back: right side like the old X, arrow points back to that edge */
+#dBack{float:right;margin:2px 2px 12px 12px}
+[dir="rtl"] #dBack{float:left;margin:2px 12px 12px 2px}
