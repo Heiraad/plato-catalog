@@ -373,3 +373,4 @@ aside{background:#0d1222!important}
 .type-sub{margin:10px 0 2px;font-weight:700;font-size:12px;color:var(--muted)}
 aside{padding-top:21px!important}
 #applyBtn{position:sticky;bottom:8px;z-index:5}
+@media(max-width:860px){aside{z-index:90!important;max-height:92dvh!important}#scrim{z-index:85!important}}
