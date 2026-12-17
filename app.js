@@ -43,6 +43,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 function norm(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
 function score(it,q){
+  if(q && String(it[0])===q.replace(/ /g,''))return 1000;
   if(!q)return (it[5]&1)?2:0;
   const name=norm(it[1]), hay=name+' '+norm(typeName(it))+' '+norm(it[9]||'');
   let sc=0;
@@ -110,7 +111,7 @@ function renderMore(){
   const end=Math.min(shown+PAGE,filtered.length);
   for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i]));
   grid.appendChild(frag); shown=end;
-  $('#loadMore').hidden=shown>=filtered.length;
+  $('#loadMore').hidden=filtered.length<=PAGE||shown>=filtered.length;
   if(shown<filtered.length)$('#loadMore').textContent=`${t('loadMore')} (${fmt(filtered.length-shown)})`;
 }
 
@@ -129,7 +130,7 @@ function openDrawer(it){
   current=it;
   $('#dImg').src=imgUrl(it); $('#dImg').alt=it[1];
   $('#dName').textContent=it[1];
-  $('#dMeta').textContent=`${typeName(it)} · ${priceLabel(it)} · #${it[0]} · ${hueName(it)}${it[8]?' · Animated':''}`;
+  $('#dMeta').innerHTML=`${esc(typeName(it))} · ${priceLabel(it)} · #${esc(it[0])} · ${esc(hueName(it))}${it[8]?' · Animated':''}`;
   $('#dInfo').textContent=it[9]||'';
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
@@ -143,7 +144,7 @@ function openDrawer(it){
 }
 function closeDrawer(){$('#drawer').hidden=true;document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)}
 function saveCollection(){store.set('plato-owned',[...owned]);store.set('plato-wish',[...wish]);renderCollection();updateCollPill()}
-function updateCollPill(){$('#collCount').textContent=owned.size+wish.size||''}
+function updateCollPill(){$('#collCount').textContent=new Set([...owned,...wish]).size||''}
 function totals(set){let c=0,p=0;for(const id of set){const it=byId.get(id);if(!it)continue;it[4]?p+=it[3]:c+=it[3]}return{c,p}}
 function renderCollection(){
   const set=state.collTab==='owned'?owned:wish;
@@ -171,18 +172,20 @@ function renderProfile(){
     return `<div class="pb-slot"><strong>${label}</strong>${it?esc(it[1])+'<br>'+priceLabel(it):'Empty'}<br><button class="ghost small pickSlot" data-slot="${key}">Pick ${label}</button> <button class="ghost small randomSlot" data-slot="${key}">🎲 Random</button></div>`;
   }).join('');
   store.set('plato-profile',profile);
+  const q=new URLSearchParams(Object.entries(profile).filter(([,v])=>v)).toString();
+  if(state.view==='profile')history.replaceState(null,'',q?'#profile?'+q:location.pathname);
   $$('.pickSlot').forEach(b=>b.onclick=()=>pickSlot(b.dataset.slot));
   $$('.randomSlot').forEach(b=>b.onclick=()=>randomSlot(b.dataset.slot));
 }
 const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
 function pickSlot(slot){
-  state.types=new Set([slotType[slot]]); state.search=''; $('#search').value='';
-  $$('#typeList input').forEach(i=>i.checked=state.types.has(i.value));
+  state.types=new Set([DATA.types.indexOf(slotType[slot])]); state.search=''; $('#search').value='';
+  $$('#typeList input').forEach(i=>i.checked=state.types.has(+i.value));
   switchView('catalog'); applyFilters();
   toast('Pick a '+slotType[slot]+', open it and tap Try on profile');
 }
 function randomSlot(slot){
-  const pool=items.filter(it=>typeName(it)===slotType[slot]);
+  const pool=ITEMS.filter(it=>typeName(it)===slotType[slot]);
   const it=pool[Math.floor(Math.random()*pool.length)];
   profile[slot]=it[0]; renderProfile(); toast(it[1]+' added');
 }
