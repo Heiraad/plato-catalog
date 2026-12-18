@@ -23,6 +23,9 @@ Usage:
 """
 import argparse, json, os, sys, urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog_common import atomic_write_json
+
 SOURCES = [
     "https://platopedia.com/docs/assets/data/profile-options.json",
     "https://raw.githubusercontent.com/Platopedia/platopedia.github.io/main/docs/assets/data/profile-options.json",
@@ -35,50 +38,58 @@ SLOTS = [("banner", "banner", "Banner"), ("frame", "frame", "Frame"),
          ("bubble", "chat", "Chat"), ("badge", "badge", "Badge")]
 
 
+class BuildError(ValueError):
+    pass
+
+
 def fetch(url):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--src", help="local profile-options.json instead of fetching")
-    args = ap.parse_args()
-
-    if args.src:
-        with open(args.src, encoding='utf-8') as f: po = json.load(f)
-    else:
-        po = None
-        for url in SOURCES:
-            try:
-                po = json.loads(fetch(url))
-                print(f"source: {url}")
-                break
-            except Exception as e:  # noqa: BLE001
-                print(f"source failed: {url} ({e})", file=sys.stderr)
-        if po is None:
-            sys.exit("all profile-options sources failed; nothing changed")
-
-    with open(ITEMS, encoding='utf-8') as f: data = json.load(f)
+def build(po, data):
+    """Validate + join one profile-options payload. Raises BuildError
+    on any schema/shrink problem so the caller can try the mirror."""
+    if not isinstance(po, dict):
+        raise BuildError(f"profile-options is {type(po).__name__}, not an object")
     types = data["types"]
     by_name = {}
+    type_counts = {}
     for it in data["items"]:
-        by_name[(types[it[2]], it[1].strip())] = it
+        key = (types[it[2]], it[1].strip())
+        type_counts[key[0]] = type_counts.get(key[0], 0) + 1
+        if key in by_name and key[0] in ("Banner", "Frame", "Chat", "Badge"):
+            # Ambiguous join target: never silently last-win.
+            by_name[key] = None
+        else:
+            by_name.setdefault(key, it)
 
     out = {}
     for slot, src_key, type_name in SLOTS:
-        rows = po.get(src_key) or []
-        assert len(rows) > 100, f"suspiciously few {src_key} rows: {len(rows)}"
+        rows = po.get(src_key)
+        if not isinstance(rows, list):
+            raise BuildError(f"{src_key} rows missing/not a list")
+        catalog_n = type_counts.get(type_name, 0)
+        # Shrink guard: source must cover essentially the whole catalog
+        # type, not merely >100 rows (badges collapsing 4176 -> 101
+        # used to pass).
+        if len(rows) < max(100, int(catalog_n * 0.95)):
+            raise BuildError(
+                f"suspiciously few {src_key} rows: {len(rows)} "
+                f"(catalog {type_name} has {catalog_n})")
         joined = {}
         matched = 0
         for r in rows:
-            assert len(r) >= 6 and r[0] and r[1], f"bad {src_key} row: {r!r}"
+            if not (isinstance(r, list) and len(r) >= 6
+                    and isinstance(r[0], str) and r[0]
+                    and isinstance(r[1], str) and r[1]):
+                raise BuildError(f"bad {src_key} row: {r!r}")
             it = by_name.get((type_name, r[0].strip()))
             if not it:
                 continue
             matched += 1
-            preview = r[3] if r[3] and r[3] != r[1] else ""
+            preview = r[3] if isinstance(r[3], str) and r[3] and r[3] != r[1] else ""
             if slot == "banner":
                 if r[1] == it[6]:
                     continue  # identical to catalog image; app.js falls back
@@ -90,21 +101,55 @@ def main():
                 entry = [r[1], preview, colour]
             else:  # badge: full asset only, drop the 54x54 preview
                 entry = r[1]
+            if it[0] in joined and joined[it[0]] != entry:
+                raise BuildError(f"duplicate {src_key} join for id {it[0]}")
             joined[it[0]] = entry
-        rate = matched / len(rows)
+        rate = matched / len(rows) if rows else 0
         print(f"{slot}: {matched}/{len(rows)} matched ({rate:.1%}), {len(joined)} stored")
-        assert rate > 0.98, f"{slot} match rate too low: {rate:.1%}"
+        if rate <= 0.98:
+            raise BuildError(f"{slot} match rate too low: {rate:.1%}")
+        if matched < catalog_n * 0.98:
+            raise BuildError(
+                f"{slot} covers {matched} of {catalog_n} catalog items")
         out[slot] = joined
 
     # Gold Star (450) is missing from profile-options; its transparent
     # in-game asset follows the standard badge naming on the Plato CDN.
-    out["badge"]["450"] = "badges/iap_badge_goldstarsparkle.webp"
+    if any(it[0] == "450" for it in data["items"]):
+        out["badge"].setdefault("450", "badges/iap_badge_goldstarsparkle.webp")
+    return out
 
-    tmp = OUT + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-    with open(tmp, encoding='utf-8') as f: json.load(f)
-    os.replace(tmp, OUT)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", help="local profile-options.json instead of fetching")
+    args = ap.parse_args()
+
+    with open(ITEMS, encoding='utf-8') as f:
+        data = json.load(f)
+
+    if args.src:
+        with open(args.src, encoding='utf-8') as f:
+            po = json.load(f)
+        try:
+            out = build(po, data)
+        except BuildError as e:
+            sys.exit(f"profile-assets build failed, nothing changed: {e}")
+    else:
+        out = None
+        for url in SOURCES:
+            try:
+                po = json.loads(fetch(url))
+                out = build(po, data)  # validation inside the failover loop
+                print(f"source: {url}")
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"source failed: {url} ({type(e).__name__}: {e})",
+                      file=sys.stderr)
+        if out is None:
+            sys.exit("all profile-options sources failed; nothing changed")
+
+    atomic_write_json(OUT, out)
     print(f"wrote {OUT} size={os.path.getsize(OUT)} bytes")
 
 

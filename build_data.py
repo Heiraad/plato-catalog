@@ -164,6 +164,9 @@ def merge_sidecar(existing, rows, source_meta):
     entry; rows with `visual` refresh theirs (new fingerprint included).
     """
     items = dict((existing or {}).get("items", {}))
+    current_ids = {row["id"] for row in rows if isinstance(row, dict)}
+    pruned = len(items) - len(current_ids & set(items))
+    items = {k: v for k, v in items.items() if k in current_ids}
     added = updated = kept = 0
     for row in rows:
         entry = visual_entry_from_row(row)
@@ -193,7 +196,7 @@ def merge_sidecar(existing, rows, source_meta):
                "generated_from": generated_from, "items": items}
     validate_sidecar(sidecar)
     return sidecar, {"added": added, "updated": updated, "kept": kept,
-                     "entries": len(items)}
+                     "pruned": pruned, "entries": len(items)}
 
 
 def resolve_visual(row, sidecar):
@@ -226,6 +229,8 @@ def build(rows, source_meta, sidecar, min_items=10000,
             f"refusing tiny build: "
             f"{len(rows) if isinstance(rows, list) else 'non-list'} rows "
             f"< min_items={min_items}")
+    if any(not isinstance(r, dict) for r in rows):
+        raise BuildError("source rows must all be objects")
     ids = [r.get("id") for r in rows]
     if len(set(ids)) != len(ids):
         dup = [i for i, n in collections.Counter(ids).items() if n > 1]
@@ -254,6 +259,9 @@ def build(rows, source_meta, sidecar, min_items=10000,
             else:
                 dual_ids.append(rid)
         images = r.get("images") or []
+        if not isinstance(images, list):
+            errors.append(f"images not a list: {rid}")
+            images = []
         if not images or not images[0]:
             missing_image_ids.append(rid)
         elif not isinstance(images[0], str):
@@ -333,7 +341,8 @@ def build(rows, source_meta, sidecar, min_items=10000,
         "source_fetched": source_meta.get("fetched"),
         "source_fingerprint": source_meta.get("source_fingerprint"),
         "catalog_fingerprint": fingerprint_of(
-            {"items": items, "details": details}),
+            {"items": items, "details": details,
+             "types": types, "hues": hues}),
         "image_base": IMAGE_BASE,
         "audio_base": AUDIO_BASE,
     }

@@ -395,7 +395,7 @@ def load_old_catalog(out_path, local_catalog=None, items_path=ITEMS_OUT,
         if not path:
             continue
         data = read_json(path, default=None)
-        if data and data.get("rows"):
+        if isinstance(data, dict) and data.get("rows"):
             old, label = data, _baseline_label(path)
             break
         if os.path.exists(path):
@@ -711,12 +711,13 @@ def check_cdn(new_rows, limit=DEFAULT_CDN_LIMIT, head=None):
     limit, or no image uri to check). Nothing is silently capped.
     """
     head = head or _head_ok
+    if limit is None or limit < 0:
+        raise ValueError(f"cdn limit must be >= 0, got {limit!r}")
     checked = failed = 0
     misses = []
-    for row in new_rows[:limit]:
+    with_image = [r for r in new_rows if (r.get("images") or [""])[0]]
+    for row in with_image[:limit]:
         uri = (row.get("images") or [""])[0]
-        if not uri:
-            continue
         checked += 1
         if not head(uri):
             failed += 1
@@ -756,6 +757,12 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
     fetcher = fetcher or fetch
     sleeper = sleeper or time.sleep
     expected = expected or {}
+    if not expected.get("catalog_fingerprint") or not expected.get("count"):
+        # Never pass vacuously: without a concrete expectation there is
+        # nothing to verify against.
+        return {"ok": False, "attempts": 0,
+                "mismatches": ["expected catalog_fingerprint/count missing; "
+                               "refusing to verify against nothing"]}
     base = base_url.rstrip("/") + "/"
     mismatches = []
     for attempt in range(1, attempts + 1):
@@ -836,7 +843,7 @@ def check_stale(health, events_data, items_meta=None, now=None,
         now = now.replace(tzinfo=datetime.timezone.utc)
     problems = []
     health = health or {}
-    for section in ("catalog", "events", "build"):
+    for section in ("catalog", "events", "build", "seo"):
         status = (health.get(section) or {}).get("status")
         if status and status != "ok":
             problems.append(f"health.{section} status={status}")
@@ -856,8 +863,9 @@ def check_stale(health, events_data, items_meta=None, now=None,
     if not events:
         problems.append("events: no events data")
     elif next_future_event(events, now=now) is None:
+        last = max(events, key=lambda e: str(e.get("date") or ""))
         problems.append("events stale: no future event "
-                        f"(last: {events[-1]['date']} {events[-1]['title']})")
+                        f"(last: {last.get('date')} {last.get('title')})")
     events_fetched = _parse_time((events_data or {}).get("fetched_at")
                                  or (events_data or {}).get("updated"))
     if events_fetched is not None and \

@@ -78,19 +78,27 @@ def slugify(type_name):
     return slug or "category"
 
 
+def is_placeholder(item):
+    """99999/999999 Coins and 999 Pips mean not-for-sale in the app."""
+    return item[3] in (99999, 999999) or (item[4] == 1 and item[3] == 999)
+
+
 def price_label(item):
+    if is_placeholder(item):
+        return "Not for sale"
     amount = f"{item[3]:,}"
     if item[4] == 1:
         return f"{amount} Pips"
     if len(item) > 9:
-        return f"{amount} Coins + {item[9]:,} Pips"
+        # Alternatives, matching the app ("X Coins / Y Pips"), not a sum.
+        return f"{amount} Coins / {item[9]:,} Pips"
     return f"{amount} Coins"
 
 
 def _sort_value(item):
+    if is_placeholder(item):
+        return -1  # never "top" by fake price
     coins = item[3] if item[4] == 0 else item[3] * PIP_IN_COINS
-    if len(item) > 9:
-        coins += item[9] * PIP_IN_COINS
     return coins
 
 
@@ -104,11 +112,12 @@ def top_items(items, limit=TOP_ITEMS):
 
 
 def category_stats(items):
-    coins = [i[3] for i in items if i[4] == 0]
-    pips = [i[3] for i in items if i[4] == 1]
+    coins = [i[3] for i in items if i[4] == 0 and not is_placeholder(i)]
+    pips = [i[3] for i in items if i[4] == 1 and not is_placeholder(i)]
     return {
         "count": len(items),
-        "coins": len(coins), "pips": len(pips),
+        "coins": sum(1 for i in items if i[4] == 0),
+        "pips": sum(1 for i in items if i[4] == 1),
         "dual": sum(1 for i in items if len(i) > 9),
         "animated": sum(i[8] for i in items),
         "new": sum(1 for i in items if i[5] & 1),
@@ -122,7 +131,7 @@ def category_stats(items):
 
 def _json_ld(obj):
     text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
-    return text.replace("</", "<\\/")  # never break out of the script tag
+    return text.replace("<", "\\u003c")  # no </script>, no <!-- double-escape
 
 
 def render_category(type_name, items, all_types, image_base, total_count):
@@ -250,6 +259,24 @@ def render_sitemap(slugs, lastmod):
             f"{body}\n</urlset>\n")
 
 
+def sync_hardcoded_counts(out_dir, count):
+    """Keep the marketing count in index.html/manifest in step with data,
+    so the weekly refresh never leaves a stale item count behind."""
+    pretty = f"{count:,}"
+    for name in ("index.html", "manifest.webmanifest"):
+        path = os.path.join(out_dir, name)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        new = re.sub(r"(Browse )[\d,]+( Plato items)",
+                     rf"\g<1>{pretty}\g<2>", text)
+        new = re.sub(r"(Search )[\d,]+( items)",
+                     rf"\g<1>{pretty}\g<2>", new)
+        if new != text:
+            atomic_write_many([(path, new, None)])
+
+
 def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
     with open(items_path, encoding="utf-8") as f:
         data = json.load(f)
@@ -308,6 +335,7 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
         if backup and os.path.isdir(backup):
             shutil.rmtree(backup, ignore_errors=True)
 
+    sync_hardcoded_counts(out_dir, meta["count"])
     if health_path:
         update_health("seo", {
             "status": "ok", "built_at": iso_now(),

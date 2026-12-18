@@ -3,3 +3,5 @@ __pycache__/
 .categories-*/
 .categories-old-*/
 *.bak-*
+.env*
+_site/

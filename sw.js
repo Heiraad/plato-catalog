@@ -1,4 +1,4 @@
-/* Plato Catalog service worker v156.
+/* Plato Catalog service worker v157.
    F28: required core is atomic (cache.addAll) - if any required file fails,
    install fails, this worker never activates and the old cache keeps serving.
    Old core caches are deleted only in activate, after the new core is
@@ -15,15 +15,15 @@
    runtime caches, because Cache Storage matches by URL, not request mode,
    and an opaque response must never answer a CORS request (drawer
    freeze-frame canvas, profile PNG download). */
-const VERSION='v156';
+const VERSION='v157';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const CORS_IMG_CACHE='plato-catalog-runtime-images-cors-v1';
 const FONT_CACHE='plato-catalog-runtime-fonts-v1';
 const KEEP=new Set([C,IMG_CACHE,CORS_IMG_CACHE,FONT_CACHE]);
 const IMG_CAP=250, CORS_IMG_CAP=250, FONT_CAP=40;
-const REQUIRED=['index.html','styles.css?v=156','app.js?v=156','data/items.json','data/events.json','assets/logo.png','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest'];
-const OPTIONAL=['data/details.json','data/profile-assets.json','data/id-colors.json','assets/social-preview.png'];
+const REQUIRED=['index.html','styles.css?v=157','app.js?v=157','data/items.json','data/events.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const OPTIONAL=['data/details.json','data/profile-assets.json','data/id-colors.json','assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
    domain. Home is exactly that root, the root without its trailing slash,
@@ -112,11 +112,22 @@ async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
   const hit=await cache.match(e.request);
   if(hit)return hit;
   try{
-    const r=await fetch(e.request);
-    /* A CORS entry is only ever a readable, ok, type-cors response: an
-       opaque or error response stored here would poison later canvas/PNG
-       requests that need real pixels. */
-    const keep=corsOnly?(r.ok&&r.type==='cors'):cacheable(r);
+    let r;
+    if(corsOnly){
+      r=await fetch(e.request);
+    }else{
+      /* Verify with a CORS-readable fetch before caching: an opaque 404
+         must never be stored and replayed as if it were the image/font.
+         If CORS is unavailable, serve the original response uncached. */
+      try{
+        r=await fetch(e.request.url,{mode:'cors',credentials:'omit'});
+        if(!r.ok)throw new Error(r.status);
+      }catch(err){
+        r=await fetch(e.request);
+        return r;
+      }
+    }
+    const keep=r.ok&&r.type==='cors';
     if(keep){
       const cl=r.clone();
       e.waitUntil(cache.put(e.request,cl).then(()=>trim(cacheName,cap)).catch(()=>{}));
@@ -181,11 +192,13 @@ async function navigation(e,url){
 }
 
 async function data(e){
-  /* stale-while-revalidate, with a JSON 503 when offline and uncached */
+  /* stale-while-revalidate, with a JSON 503 when offline and uncached.
+     Query variants share one entry: cache-bust params cannot pile up. */
   const cache=await caches.open(C);
-  const hit=await cache.match(e.request);
+  const key=new URL(e.request.url); key.search='';
+  const hit=await cache.match(key.href);
   const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{
-    if(r.ok)await cache.put(e.request,r.clone()).catch(()=>{});
+    if(r.ok)await cache.put(key.href,r.clone()).catch(()=>{});
     return r;
   });
   if(hit){e.waitUntil(net.catch(()=>{}));return hit;}
@@ -232,7 +245,7 @@ self.addEventListener('fetch',e=>{
       const r=await fetch(e.request);
       if(r.ok&&r.status===200){
         const cl=r.clone();
-        e.waitUntil(cache.put(e.request,cl).catch(()=>{}));
+        e.waitUntil(cache.put(e.request,cl).then(()=>trim(C,140)).catch(()=>{}));
       }
       return r;
     }catch(err){

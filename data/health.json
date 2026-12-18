@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-18T11:12:32+03:30",
+ "updated_at": "2026-12-18T11:55:36+03:30",
  "build": {
   "status": "ok",
   "built_at": "2026-12-18T11:12:31+03:30",
@@ -14,17 +14,17 @@
   "images_missing": 0,
   "audios": 4429,
   "dataset_version": "ee920c851d52",
-  "catalog_fingerprint": "46ea2baa3e643693",
+  "catalog_fingerprint": "92f2f417367791fb",
   "checked_at": "2026-12-18T11:12:31+03:30"
  },
  "seo": {
   "status": "ok",
-  "built_at": "2026-12-18T11:12:32+03:30",
+  "built_at": "2026-12-18T11:55:36+03:30",
   "categories": 33,
   "sitemap_urls": 34,
   "items": 12320,
-  "catalog_fingerprint": "46ea2baa3e643693",
-  "checked_at": "2026-12-18T11:12:32+03:30"
+  "catalog_fingerprint": "92f2f417367791fb",
+  "checked_at": "2026-12-18T11:55:36+03:30"
  },
  "events": {
   "status": "ok",

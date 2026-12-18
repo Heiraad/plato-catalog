@@ -8,6 +8,7 @@ browser binary; exits 2 (skip) when no Chrome/Chromium is available
 unless E2E_REQUIRED=1 (CI), where a missing browser is a failure.
 """
 import functools
+import glob
 import http.server
 import os
 import shutil
@@ -26,6 +27,18 @@ def find_chrome():
             return shutil.which(cand)
         if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
+    # Local audit-engine / puppeteer browser caches (not present in CI,
+    # where google-chrome is preinstalled and found above).
+    home = os.path.expanduser("~")
+    for pattern in (
+        os.path.join(home, "workspace/custom-skills/web_chess_engine_audit/"
+                           "tools/browsers/**/chrome-headless-shell"),
+        os.path.join(home, ".cache/puppeteer/**/chrome-headless-shell"),
+        os.path.join(home, ".cache/puppeteer/**/chrome"),
+    ):
+        for cand in sorted(glob.glob(pattern, recursive=True)):
+            if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                return cand
     return None
 
 

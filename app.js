@@ -132,21 +132,14 @@ for(const l in EXTRA_I18N)Object.assign(I18N[l],EXTRA_I18N[l]);
 const t=(k,vars)=>{let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(const v in vars)s=s.replaceAll('{'+v+'}',vars[v]);return s};
 /* Singular forms: tp('cartMerged',1,...) -> 'Added 1 item', never '1 items'.
    Falls back to the plural string in the SAME language, not English. */
-Object.assign(I18N.en,{itemsShowingOne:'{total} item',resultsOne:'{n} result',cartLoadedOne:'Cart loaded: {n} item',cartImportTextOne:'{n} item in this link ({new} new, {already} already in your cart{dup}{invalid}). Your cart has not changed yet.',cartMergedOne:'Added {added} item{skipped}',cartReplacedOne:'Cart replaced with {added} item{skipped}'});
-Object.assign(I18N.fa,{itemsShowingOne:'{total} آیتم',resultsOne:'{n} نتیجه',cartLoadedOne:'سبد بارگذاری شد: {n} آیتم',cartImportTextOne:'{n} آیتم تو این لینک هست ({new} تای تازه، {already} تا از قبل تو سبدت هست{dup}{invalid}). سبدت هنوز عوض نشده.',cartMergedOne:'{added} آیتم اضافه شد{skipped}',cartReplacedOne:'سبد با {added} آیتم جایگزین شد{skipped}'});
-Object.assign(I18N.es,{itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
-Object.assign(I18N.fr,{itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
-Object.assign(I18N.ar,{itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
+Object.assign(I18N.en,{cartImportMore:'+{n} more',itemsShowingOne:'{total} item',resultsOne:'{n} result',cartLoadedOne:'Cart loaded: {n} item',cartImportTextOne:'{n} item in this link ({new} new, {already} already in your cart{dup}{invalid}). Your cart has not changed yet.',cartMergedOne:'Added {added} item{skipped}',cartReplacedOne:'Cart replaced with {added} item{skipped}'});
+Object.assign(I18N.fa,{cartImportMore:'+{n} مورد دیگر',itemsShowingOne:'{total} آیتم',resultsOne:'{n} نتیجه',cartLoadedOne:'سبد بارگذاری شد: {n} آیتم',cartImportTextOne:'{n} آیتم تو این لینک هست ({new} تای تازه، {already} تا از قبل تو سبدت هست{dup}{invalid}). سبدت هنوز عوض نشده.',cartMergedOne:'{added} آیتم اضافه شد{skipped}',cartReplacedOne:'سبد با {added} آیتم جایگزین شد{skipped}'});
+Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
+Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
+Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
-  const legacyFont=document.getElementById('rtlFont');
-  if(legacyFont)legacyFont.id=legacyFont.href.includes('Vazirmatn')?'rtlFont-fa':'rtlFont-ar'; /* index.html early-font link used one shared id, blocking fa<->ar switch */
-  if((lang==='fa'||lang==='ar')&&!document.getElementById('rtlFont-'+lang)){
-    const f=document.createElement('link');f.rel='stylesheet';f.id='rtlFont-'+lang;
-    f.href='https://fonts.googleapis.com/css2?family='+(lang==='fa'?'Vazirmatn:wght@400;500;700;800;900':'Noto+Sans+Arabic:wght@400;500;700;800')+'&display=swap';
-    document.head.appendChild(f);
-  }
   document.documentElement.lang=lang;
   document.documentElement.dir=LANGS[lang].dir;
   $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
@@ -166,7 +159,7 @@ function applyLang(saveChoice){
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
   syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar();
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{buildFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{applyFilters(true);scheduleFilters()}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0;
@@ -233,24 +226,33 @@ function faQueryToEn(raw){
 const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){let x=toLatinDigits(normFa(s)).toLowerCase(); /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9]+/g,' ').trim()}
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-let NORM_NAME=[], NORM_HAY=[], TYPE_NORM=[], NAME_RANK=new Int32Array(0), BY_TYPE=[];
+let NORM_NAME=[], TYPE_NORM=[], NAME_RANK=new Int32Array(0), BY_TYPE=[], nameRankReady=false;
 let detailsLoaded=false, detailsPromise=null; /* details.json loads on demand only */
 const COLLATOR=new Intl.Collator('en',{sensitivity:'base'});
-const nameCmp=(a,b)=>NAME_RANK[a._i]-NAME_RANK[b._i];
+const nameCmp=(a,b)=>nameRankReady?NAME_RANK[a._i]-NAME_RANK[b._i]:a._i-b._i;
+function ensureNameRank(){
+  if(nameRankReady||!ITEMS.length)return;
+  const order=new Int32Array(ITEMS.length);
+  for(let i=0;i<ITEMS.length;i++)order[i]=i;
+  order.sort((a,b)=>COLLATOR.compare(ITEMS[a][1],ITEMS[b][1]));
+  for(let r=0;r<order.length;r++)NAME_RANK[order[r]]=r;
+  nameRankReady=true;
+}
 function buildNormCache(){
   TYPE_NORM=DATA.types.map(x=>norm(x));
-  const n=ITEMS.length; NORM_NAME=new Array(n); NORM_HAY=new Array(n);
-  NAME_RANK=new Int32Array(n); BY_TYPE=Array.from({length:DATA.types.length},()=>[]);
-  const order=new Int32Array(n);
-  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;const nm=norm(it[1]);NORM_NAME[i]=nm;NORM_HAY[i]=nm+' '+TYPE_NORM[it[2]]+' '+(DATA.hues[it[7]]||''); /* fixed scope name/type/hue/id: results never change after drawer/details */BY_TYPE[it[2]].push(it);order[i]=i}
-  order.sort((a,b)=>COLLATOR.compare(ITEMS[a][1],ITEMS[b][1]));
-  for(let r=0;r<n;r++)NAME_RANK[order[r]]=r;
+  const n=ITEMS.length; NORM_NAME=new Array(n);
+  NAME_RANK=new Int32Array(n); nameRankReady=false; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
+  BY_TYPE=Array.from({length:DATA.types.length},()=>[]);
+  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);BY_TYPE[it[2]].push(it)}
+  /* Alphabetical rank is only a tie-break on first paint; build it in idle
+     time instead of blocking the first grid. Name sorts force it sync. */
+  if('requestIdleCallback' in window)requestIdleCallback(ensureNameRank,{timeout:2500});
+  else setTimeout(ensureNameRank,800);
 }
-function normHay(it){return (NORM_NAME[it._i]||norm(it[1]))+' '+TYPE_NORM[it[2]]+' '+(DATA.hues[it[7]]||'')}
 function score(it,q,allowSub=true){
   if(q && String(it[0])===q.replace(/ /g,''))return 1000;
   if(!q)return (it[5]&1)?2:0;
-  const name=NORM_NAME[it._i]||norm(it[1]), hay=NORM_HAY[it._i]||name;
+  const name=NORM_NAME[it._i]||norm(it[1]);
   const typeNorm=TYPE_NORM[it[2]]||'', typeToks=typeNorm.split(' '), hue=(DATA.hues&&DATA.hues[it[7]])||'';
   let sc=(q===typeNorm?160:0)+(q.replace(/ /g,'-')===hue?120:0); /* whole query IS the category/hue (yellow green = yellow-green): those first */
   for(const tok of q.split(' ')){
@@ -264,15 +266,15 @@ function score(it,q,allowSub=true){
     if(name===tok){sc+=100;matched=true}
     else if(name.startsWith(tok)){sc+=60;matched=true}
     else if(name.includes(tok)){sc+=40;matched=true}
-    else if(hay.includes(tok)){sc+=15;matched=true}
+    else if(typeNorm.includes(tok)||hue.includes(tok)){sc+=15;matched=true}
     else if(allowSub&&tok.length>=3&&subseq(tok,name.replace(/ /g,''))){sc+=8;matched=true}
     if(!matched)return -1;
   }
   if(it[5]&1)sc+=3;
   return sc;
 }
-let scoreCacheKey='', scoreCache=new Map();
-function scoreCached(it,q,allowSub){const key=q+'|'+(allowSub?1:0);if(key!==scoreCacheKey){scoreCacheKey=key;scoreCache.clear()}let v=scoreCache.get(it._i);if(v===undefined){v=score(it,q,allowSub);scoreCache.set(it._i,v)}return v} /* applyFilters + facet counts share one scoring pass */
+let scoreCacheKey='', scoreCache=new Int16Array(0);
+function scoreCached(it,q,allowSub){const key=q+'|'+(allowSub?1:0);if(key!==scoreCacheKey){scoreCacheKey=key;scoreCache.fill(-32768)}let v=scoreCache[it._i];if(v===-32768){v=Math.min(30000,score(it,q,allowSub));scoreCache[it._i]=v}return v} /* applyFilters + facet counts share one scoring pass */
 let firstFilter=true;
 /* Inverted range: warn text + aria-invalid/describedby on BOTH inputs,
    synced immediately on typing, not only after the filter debounce. */
@@ -321,6 +323,7 @@ function applyFilters(keepScroll){
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'relevance':(a,b)=>b[0]-a[0]||rank(a[1])-rank(b[1])||nameCmp(a[1],b[1])};
+  if(state.sort==='name'||state.sort==='name-desc')ensureNameRank();
   out.sort(by[state.sort]||by.relevance);
   if(state.sort==='relevance'&&state.sortRev)out.reverse();
   filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
@@ -357,6 +360,7 @@ function applyFilters(keepScroll){
 }
 let facetCtx=null;
 function updateFacetCounts(){
+  if(!filtersBuilt)return; /* sidebar DOM deferred until idle/open; counts rebuild then */
   /* Faceted counts in ONE pass: each dimension counts items matching
      every other active filter, ignoring only its own selection.
      Animated merges into the same loop (typeOk&&flagOk == all filters,
@@ -461,14 +465,13 @@ reduceMotion.addEventListener?.('change',()=>{
 function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card'; b.type='button';
-  b.innerHTML=`<span class="thumb"><img ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span>
+  b.dataset.id=it[0];
+  b.innerHTML=`<span class="thumb"><img ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]&&!prio?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"${it[8]?' class="anim" data-anim-src="'+esc(imgUrl(it))+'"':''}`} onerror="this.style.opacity=.15"></span>
     <span class="body"><span class="name">${esc(it[1])}</span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
     <span class="price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></span>`;
-  b.addEventListener('click',()=>openDrawer(it));
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
-  q.addEventListener('click',e=>{e.stopPropagation();toggleCart(it)});
   wrap.appendChild(b); wrap.appendChild(q); if(it[8])watchAnim(wrap);
   const inC=cart.includes(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
   q.setAttribute('aria-pressed',String(inC)); q.setAttribute('aria-label',(inC?t('inCart'):t('addCart'))+': '+it[1]);
@@ -478,7 +481,7 @@ function card(it,prio){
    Removed top rows become padding-top (scroll height preserved) and
    are rebuilt when scrolling back up near them. */
 let gridStart=0;
-const gridCap=()=>matchMedia('(max-width:700px)').matches?160:240;
+const gridCap=()=>matchMedia('(max-width:700px)').matches?96:144;
 const colsOf=el=>{if(!el)return 1;const cols=getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length;return Math.max(1,cols||1)};
 const gridCols=()=>colsOf($('#grid'));
 function syncLoadMore(){
@@ -533,7 +536,7 @@ function prependGrid(){
 function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+pageSize(),filtered.length);
-  for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<6)); /* first row: LCP priority */
+  const prioN=innerWidth>860?12:6; for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<prioN)); /* first viewport: LCP priority */
   grid.appendChild(frag); shown=end;
   capGrid();
   syncLoadMore();
@@ -690,9 +693,8 @@ function renderCart(){
   unwatchImgs(list); list.innerHTML='';
   for(const it of items){
     const row=document.createElement('div');row.className='cart-row';
+    row.dataset.id=it[0];
     row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
-    row.querySelector('.cart-open').addEventListener('click',()=>{closeCartUI();openDrawer(it)});
-    row.querySelector('.cart-remove').addEventListener('click',()=>{if(row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}});
     list.appendChild(row); if(it[8])watchAnim(row);
   }
   const tt=totals(new Set(cart));
@@ -706,7 +708,7 @@ function renderCart(){
   $('#cartClear').disabled=items.length===0;
 }
 function openCart(fromHistory){
-  hideToast();renderCart();const wasHidden=$('#cartDrawer').hidden||$('#cartDrawer').classList.contains('closing');showDrawer($('#cartDrawer'));document.body.style.overflow='hidden';
+  hideToast();const wasHidden=$('#cartDrawer').hidden||$('#cartDrawer').classList.contains('closing');showDrawer($('#cartDrawer'));renderCart();document.body.style.overflow='hidden'; /* render AFTER unhide: renderCart empties a hidden cart to save RAM */
   if(wasHidden&&!fromHistory)lastFocus=document.activeElement;
   if(wasHidden)$('#cartDrawer .close')?.focus();
   if(!fromHistory&&!(history.state&&history.state.cart))history.pushState({cart:1},'','#cart');
@@ -727,7 +729,7 @@ function renderCartImport(){
   $('#cartImportTitle').textContent=t('cartImportTitle');
   $('#cartImportText').textContent=tp('cartImportText',ids.length,{n:fmt(ids.length),new:fmt(ids.length-already),already:fmt(already),
     dup:dup?t('cartImportDup',{n:fmt(dup)}):'',invalid:invalid?t('cartImportInvalid',{n:fmt(invalid)}):''});
-  $('#cartImportList').innerHTML=ids.map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong>${esc(it[1])}</strong>${cart.includes(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('');
+  $('#cartImportList').innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong>${esc(it[1])}</strong>${cart.includes(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
   $('#cartImportMerge').textContent=t('cartImportMerge');
   $('#cartImportReplace').textContent=t('cartImportReplace');
   $('#cartImportCancel').textContent=t('cartImportCancel');
@@ -795,7 +797,7 @@ function loadPbColors(){
   fetch('data/id-colors.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
     .then(c=>{
       const seen=new Set(['default white|'+PB_DEFAULT_COLOR]);
-      PB_COLORS=[['Default White',PB_DEFAULT_COLOR],...c.map(([n,col])=>[String(n).trim(),col]).filter(([n,col])=>{const k=n.toLowerCase()+'|'+String(col).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})];
+      PB_COLORS=[['Default White',PB_DEFAULT_COLOR],...c.filter(x=>Array.isArray(x)&&/^#[0-9a-f]{6}$/i.test(String(x[1]||''))).map(([n,col])=>[String(n).trim(),String(col).toLowerCase()]).filter(([n,col])=>{const k=n.toLowerCase()+'|'+col;if(seen.has(k))return false;seen.add(k);return true})];
       if(state.view==='profile')renderPbIdentity();
     }).catch(()=>{pbColorsLoaded=false});
 }
@@ -803,7 +805,7 @@ const pbQuery={banner:'',frame:'',bubble:'',badge:''};
 const pbSort={banner:'relevance',frame:'relevance',bubble:'relevance',badge:'relevance'};
 const pbShown={banner:PB_PAGE,frame:PB_PAGE,bubble:PB_PAGE,badge:PB_PAGE};
 const pbStart={banner:0,frame:0,bubble:0,badge:0}; /* windowed picker DOM, like the catalog grid */
-const PB_DOM_CAP=160;
+const PB_DOM_CAP=96;
 const pbLists={};
 let pbOpenSlot='banner';
 let pbActiveTab='banner';
@@ -811,6 +813,7 @@ const pbPools={};
 function pbPool(slot){
   if(!pbPools[slot]){
     const typeIdx=DATA.types.indexOf(slotType[slot]);
+    ensureNameRank();
     pbPools[slot]=ITEMS.filter(it=>it[2]===typeIdx)
       .sort((a,b)=>((b[5]&1)-(a[5]&1))||nameCmp(a,b));
   }
@@ -1133,7 +1136,7 @@ function pbTile(slot,it){
     <span class="pb2-item-name">${esc(it[1])}</span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></button>`;
 }
-function pbBindTiles(box){box.querySelectorAll('.pb2-item:not([data-bound])').forEach(b=>{b.dataset.bound=1;b.onclick=()=>{const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?t('removedToast',{name:it[1]}):t('slotCleared'))}else pbSetSlot(slot,id)}})}
+function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?t('removedToast',{name:it[1]}):t('slotCleared'))}else pbSetSlot(slot,id)})}
 function pbPickerList(slot){
   const pool=pbPool(slot), raw=(pbQuery[slot]||'').trim(), q=norm(faQueryToEn(raw));
   let list;
@@ -1150,6 +1153,7 @@ function pbPickerList(slot){
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'relevance':(a,b)=>b[0]-a[0]||((b[1][5]&1)-(a[1][5]&1))||nameCmp(a[1],b[1])};
+  if(pbSort[slot]!=='relevance')ensureNameRank();
   return list.sort(by[pbSort[slot]]||by.relevance).map(x=>x[1]);
 }
 function pbUpdateCount(slot){
@@ -1271,7 +1275,7 @@ function renderPbIdentity(){
     colorsBox.dataset.sig=sig;
     const groups=new Map();
     for(const entry of cols){const g=entry[0].includes(' - ')?entry[0].split(' - ')[0]:'Default';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(entry)}
-    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h4>${esc(group)}</h4><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;const on=curColor===String(col).toLowerCase()&&(!profile.colorName||name===profile.colorName);return /* duplicate hexes: name decides */ `<button type="button" class="pb2-color ${on?'active':''}" data-color="${col}" data-name="${esc(name)}" title="${esc(name)} ${col}" aria-label="${t('idColor')} ${esc(name)}" aria-pressed="${on}"><span class="pb2-color-dot" style="background:${col}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
+    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h4>${esc(group)}</h4><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;const on=curColor===String(col).toLowerCase()&&(!profile.colorName||name===profile.colorName);return /* duplicate hexes: name decides */ `<button type="button" class="pb2-color ${on?'active':''}" data-color="${esc(col)}" data-name="${esc(name)}" title="${esc(name)} ${esc(col)}" aria-label="${t('idColor')} ${esc(name)}" aria-pressed="${on}"><span class="pb2-color-dot" style="background:${esc(col)}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
       :`<div class="pb2-no-results">${t('noResults')}</div>`;
     colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=e=>{
       e.stopPropagation();
@@ -1314,7 +1318,7 @@ function renderProfile(){
   const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer);
   if(frameSig!==lastFrameSig){
     lastFrameSig=frameSig;
-    const avatarHtml=`<img class="pb2-avatarImg" src="${pbEffectiveAvatar()||PB_DEFAULT_AVATAR}" alt="">`;
+    const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
     const frameHtml=frame?`<img class="pb2-frameImg" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="${esc(frame[1])}">`:'';
     $('#pbFrame').innerHTML=layer==='under'?frameHtml+avatarHtml:avatarHtml+frameHtml;
   }
@@ -1587,8 +1591,15 @@ function switchView(v){
 }
 
 /* ---------- filters UI ---------- */
+let filtersBuilt=false, filtersTimer=0;
+function scheduleFilters(){
+  if(filtersBuilt||filtersTimer)return;
+  const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters()};
+  if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:1800});
+  else filtersTimer=setTimeout(run,600);
+}
 function buildFilters(){
-  if(!DATA)return;
+  if(!DATA)return; filtersBuilt=true;
   const typeCounts=new Map(), hueCounts=new Map(), flagCounts=new Map();
   for(const it of ITEMS){typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);hueCounts.set(it[7],(hueCounts.get(it[7])||0)+1);for(const [bit] of FLAG_DEFS)if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1)}
   const idx=name=>DATA.types.indexOf(name);
@@ -1620,8 +1631,21 @@ function buildFilters(){
   $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
   $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);applyFilters()}));
   $$('#hueList .hue').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.hue;state.hues.has(i)?state.hues.delete(i):state.hues.add(i);el.classList.toggle('active',state.hues.has(i));el.setAttribute('aria-pressed',String(state.hues.has(i)));applyFilters()}));
+  updateFacetCounts();
 }
 function bind(){
+  /* One delegated listener for every card/quick-add/cart row, however deep
+     the windowed grid scrolls: listeners stay flat instead of 2 per card. */
+  document.addEventListener('click',e=>{
+    const q=e.target.closest('.quick-add');
+    if(q){e.stopPropagation();const it=byId.get(q.dataset.id);if(it)toggleCart(it);return}
+    const cardEl=e.target.closest('.card[data-id]');
+    if(cardEl){const it=byId.get(cardEl.dataset.id);if(it)openDrawer(it);return}
+    const open=e.target.closest('.cart-open');
+    if(open){const row=open.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(it){closeCartUI();openDrawer(it)}return}
+    const rem=e.target.closest('.cart-remove');
+    if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
+  });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* details.json only on drawer open, not first keystroke */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
@@ -1685,7 +1709,7 @@ function bind(){
   });
   const side=$('#sidebar'), scrim=$('#scrim');
   const setSide=open=>{const was=side.classList.contains('open');side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)$('#closeSidebar')?.focus({preventScroll:true});if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
-  $('#filterBtn').addEventListener('click',()=>setSide(!side.classList.contains('open')));
+  $('#filterBtn').addEventListener('click',()=>{if(DATA&&!filtersBuilt)buildFilters();setSide(!side.classList.contains('open'))});
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
@@ -1864,7 +1888,7 @@ function ensureDetails(){
     const r=await fetch('data/details.json'); if(!r.ok){detailsPromise=null;return}
     const det=await r.json();
     for(const id in det){const it=byId.get(id);if(it){const d=det[id];it[10]=Array.isArray(d)?(d[0]||''):d;it[11]=Array.isArray(d)?(d[1]||''):''}}
-    /* NORM_HAY updated in place only: no buildNormCache repeat
+    /* search index is fixed-scope: no buildNormCache repeat
        (name ranks / type pools do not change with descriptions) */
     detailsLoaded=true;
     if(current&&!$('#drawer').hidden)openDrawer(current,true);
@@ -1874,6 +1898,7 @@ function ensureDetails(){
 function applyHash(){
   const hash=location.hash;
   if(hash.startsWith('#cart=')){loadCartFromHash();return}
+  if(hash==='#cart'){openCart(true);return}
   if(hash.startsWith('#item=')){let rawId=hash.slice(6);try{rawId=decodeURIComponent(rawId)}catch{}const it=byId.get(toLatinDigits(rawId.trim()));if(it)openDrawer(it,false,'deep');else toast(t('notFound'));return}
   if(hash==='#events'){switchView('events');return}
   if(hash==='#profile'||hash.startsWith('#profile?')){
@@ -1915,7 +1940,8 @@ async function init(){
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
     applyLang();
     renderCart();
-    if(location.hash)applyHash(); else if(state.view==='profile')openProfile(); else if(state.view==='events')renderEvents(); else applyFilters(true);
+    if(location.hash.startsWith('#item=')||location.hash==='#cart'||location.hash.startsWith('#cart='))applyFilters(true); /* catalog behind drawer/cart, not skeletons */
+    if(location.hash)applyHash(); else if(state.view==='profile')openProfile(); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
   }catch(err){
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');

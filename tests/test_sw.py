@@ -277,7 +277,7 @@ const offline = () => { throw new Error('offline'); };
     const env = makeEnv(
       { [CORE]: { 'data/items.json': new FakeResponse('{"items":[]}',
           { headers: { 'content-type': 'application/json' } }),
-                  'assets/logo.png': corsImg('LOGO') } },
+                  'assets/logo.jpg': corsImg('LOGO') } },
       { fn: offline });
     let e = await env.fetchEvent(SCOPE + 'data/items.json',
       { mode: 'cors', destination: '' });
@@ -286,7 +286,7 @@ const offline = () => { throw new Error('offline'); };
       { mode: 'cors', destination: '' });
     ok(e.response.status === 503, 'uncached data offline -> 503');
     await bodyIs(e.response, '{"error":"offline"}', 'uncached data offline -> JSON error');
-    e = await env.fetchEvent(SCOPE + 'assets/logo.png',
+    e = await env.fetchEvent(SCOPE + 'assets/logo.jpg',
       { mode: 'no-cors', destination: 'image' });
     await bodyIs(e.response, 'LOGO', 'cached asset served cache-first offline');
     e = await env.fetchEvent(CAT, { method: 'POST' });
@@ -318,14 +318,28 @@ const offline = () => { throw new Error('offline'); };
     await bodyIs(e.response, '', 'opaque body is never served to a CORS request');
   }
   {
-    const h = { fn: () => opaque('OPAQUE') };
+    /* no-cors images are verified with a CORS-readable fetch before
+       caching, so an opaque error can never be replayed as the image. */
+    const h = { fn: () => corsImg('VERIFIED') };
     const env = makeEnv({ [CORS_IMG]: { [CDN]: corsImg('CORS-PNG') } }, h);
     let e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
-    await bodyIs(e.response, 'OPAQUE',
+    await bodyIs(e.response, 'VERIFIED',
       'no-cors request uses its own cache namespace, not the CORS entry');
     h.fn = offline;
     e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
-    await bodyIs(e.response, 'OPAQUE', 'no-cors image served from its cache offline');
+    await bodyIs(e.response, 'VERIFIED', 'verified no-cors image served from cache offline');
+  }
+  {
+    const h = { fn: () => opaque('OPAQUE-404') };
+    const env = makeEnv({}, h);
+    let e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
+    await bodyIs(e.response, 'OPAQUE-404', 'unverifiable opaque response still served online');
+    ok(!env.stores.has(IMG) || env.stores.get(IMG).size === 0,
+       'opaque response is never cached');
+    h.fn = offline;
+    e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
+    const t = await e.response.text();
+    ok(t.includes('Offline'), 'opaque error is not replayed offline');
   }
   {
     const h = { fn: () => corsImg('NOPE', { status: 404 }) };

@@ -54,6 +54,7 @@ def _stage(path, text):
                                prefix="." + os.path.basename(path) + ".",
                                suffix=".tmp")
     try:
+        os.fchmod(fd, 0o644)  # mkstemp is 0600; site files must be readable
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
             f.flush()
@@ -102,6 +103,16 @@ def atomic_write_many(writes):
         for tmp, path in staged:
             os.replace(tmp, path)
             replaced.append(path)
+        for directory in {os.path.dirname(os.path.abspath(p))
+                          for _t, p in staged}:
+            try:  # make the renames themselves durable
+                dfd = os.open(directory, os.O_RDONLY)
+                try:
+                    os.fsync(dfd)
+                finally:
+                    os.close(dfd)
+            except OSError:
+                pass
     except BaseException:
         for path in replaced:  # roll back to previous bytes
             old = backups.get(path)

@@ -287,6 +287,14 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(result["skipped"], 8)
         self.assertEqual(result["failed"], 1)
         self.assertEqual(result["misses"][0]["id"], "1")
+        # imageless rows first must not eat the check budget
+        rows = [{"id": str(n), "images": []} for n in range(50)]
+        rows.append({"id": "z", "images": ["z.webp"]})
+        result = update_catalog.check_cdn(rows, limit=50,
+                                          head=lambda uri: True)
+        self.assertEqual(result["checked"], 1)
+        with self.assertRaises(ValueError):
+            update_catalog.check_cdn(rows, limit=-1)
 
     def test_check_stale(self):
         now = datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc)
@@ -319,7 +327,19 @@ class SeoTests(unittest.TestCase):
     def test_price_label_dual(self):
         self.assertEqual(build_seo.price_label(
             ["1", "X", 0, 1000, 0, 0, "u", 0, 0, 4]),
-            "1,000 Coins + 4 Pips")
+            "1,000 Coins / 4 Pips")
+
+    def test_placeholder_prices_not_for_sale(self):
+        for item in (["1", "X", 0, 999999, 0, 0, "u", 0, 0],
+                     ["2", "Y", 0, 99999, 0, 0, "u", 0, 0],
+                     ["3", "Z", 0, 999, 1, 0, "u", 0, 0]):
+            self.assertEqual(build_seo.price_label(item), "Not for sale")
+            self.assertEqual(build_seo._sort_value(item), -1)
+        stats = build_seo.category_stats(
+            [["1", "X", 0, 999999, 0, 0, "u", 0, 0],
+             ["2", "Y", 0, 500, 0, 0, "u", 0, 0]])
+        self.assertEqual(stats["max_coins"], 500)
+        self.assertEqual(stats["coins"], 2)
 
     def test_build_seo_pages_sitemap_and_stale_removal(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -711,6 +731,12 @@ class VerifyLiveTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertTrue(any("items.meta.count" in m
                             for m in result["mismatches"]))
+
+    def test_no_expectation_never_passes(self):
+        result = update_catalog.verify_live(
+            "https://example.test/", expected={}, attempts=1,
+            fetcher=lambda url: b"{}", sleeper=lambda _s: None)
+        self.assertFalse(result["ok"])
 
     def test_fetch_failure_is_mismatch_not_crash(self):
         def boom(url):
