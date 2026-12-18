@@ -1,0 +1,31 @@
+{
+ "source": "https://platoapp.com/en/in-app/calendar",
+ "updated": "2026-12-18",
+ "releaseHourUtc": 17,
+ "events": [
+  {
+   "date": "2026-12-17",
+   "title": "Who Knows Where"
+  },
+  {
+   "date": "2026-12-22",
+   "title": "Ranked - Season 24 Starts"
+  },
+  {
+   "date": "2026-12-23",
+   "title": "New Winter Match Monster"
+  },
+  {
+   "date": "2027-01-06",
+   "title": "New Brawlbot"
+  },
+  {
+   "date": "2027-01-13",
+   "title": "Evergreen Horizons"
+  },
+  {
+   "date": "2027-01-20",
+   "title": "Common Threads"
+  }
+ ]
+}

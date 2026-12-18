@@ -1221,3 +1221,83 @@ button:active,.filelabel:active{transform:scale(.97)}
  .card .thumb img,.pb2-thumb img,.drawer-img img,.cart-thumb img,#pbBanner img,#pbFrame img,#pbBadgeArt img,#pbMiniBubble img,.filter-chip,.empty,.warn,.pb2-no-results,#cartFab{animation:none!important}
  .card,.card .thumb img,.pb2-item,.pb2-thumb img,.quick-add,.ghost,.primary,.hue{transition:none!important;transform:none!important}
 }
+
+/* v146: Events tab, 3-way sliding pill, hero countdown, past grey */
+.topbar .tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.topbar .tabs::before{width:calc((100% - 10px)/3)!important}
+body[data-view="events"] .topbar .tabs::before{transform:translateX(calc(200% + 4px))}
+[dir="rtl"] body[data-view="events"] .topbar .tabs::before{transform:translateX(calc(-200% - 4px))}
+.topbar .tab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:861px){
+ .topbar .tabs{flex:0 0 384px!important;width:384px!important;min-width:384px!important;max-width:384px!important}
+ body[data-view="profile"] .topbar .tabs,body[data-view="events"] .topbar .tabs{flex:0 0 384px!important;width:384px!important;min-width:384px!important;max-width:384px!important}
+}
+@media(min-width:861px) and (max-width:1100px){
+ .topbar .tabs,body[data-view="profile"] .topbar .tabs,body[data-view="events"] .topbar .tabs{flex:0 0 348px!important;width:348px!important;min-width:348px!important;max-width:348px!important}
+ .topbar .searchwrap{min-width:110px!important}
+}
+@media(max-width:860px){
+ .topbar .tab{font-size:12px!important;padding:0 4px!important}
+ body[data-view="events"] .topbar{grid-template-areas:"tabs lang"!important}
+ body[data-view="events"] .topbar.hide{transform:none;visibility:visible}
+}
+body[data-view="events"] #sidebar,body[data-view="events"] .searchwrap{display:none!important}
+body[data-view="events"] .layout{grid-template-columns:1fr;max-width:980px}
+body[data-view="events"] .topbar{justify-content:space-between}
+#view-events:not([hidden]){animation:viewSoft .34s cubic-bezier(.22,1,.36,1) both}
+#view-events>.resultbar strong{font-size:22px}
+.ev-hero{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--ev) 45%,transparent);border-radius:22px;padding:22px;background:radial-gradient(520px 240px at 85% -40%,color-mix(in srgb,var(--ev) 26%,transparent),transparent 70%),linear-gradient(145deg,#17171d,#101014);box-shadow:0 18px 44px #0009}
+.ev-hero-top{display:flex;gap:16px;align-items:center}
+.ev-hero h2{margin:2px 0 4px;font-size:clamp(24px,4.5vw,38px);line-height:1.15;letter-spacing:-.02em}
+.ev-hero p{margin:0;color:var(--muted);font-size:15px}
+.ev-kicker{color:var(--ev);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+[dir="rtl"] .ev-kicker{letter-spacing:0}
+.ev-ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--ev);background:color-mix(in srgb,var(--ev) 14%,#101014);border:1px solid color-mix(in srgb,var(--ev) 35%,transparent)}
+.ev-ico svg{width:25px;height:25px}
+.ev-ico.big{width:68px;height:68px;border-radius:19px}
+.ev-ico.big svg{width:38px;height:38px}
+.ev-count-label{margin:20px 0 8px;color:var(--muted);font-size:13px;font-weight:700}
+.ev-count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px}
+.ev-unit{border:1px solid rgba(255,255,255,.09);background:rgba(10,10,12,.55);border-radius:16px;padding:12px 6px;text-align:center}
+.ev-unit strong{display:block;font-size:clamp(24px,5vw,36px);line-height:1;font-variant-numeric:tabular-nums}
+.ev-unit span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.ev-h{margin:26px 0 10px;font-size:15px;color:var(--gold2)}
+.ev-list{display:grid;gap:9px}
+.ev-card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px 15px;animation:panelSoft .3s cubic-bezier(.22,1,.36,1) both;transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s ease}
+@media(hover:hover){.ev-card:not(.past):hover{transform:translateY(-2px);border-color:rgba(216,198,144,.55)}}
+.ev-main{flex:1;min-width:0;display:grid;gap:2px}
+.ev-main strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-main span{color:var(--muted);font-size:13px}
+.ev-rel{flex:none;color:var(--gold2);font-size:13px;font-weight:700;white-space:nowrap}
+.ev-card.past{opacity:.48;filter:grayscale(.85)}
+.ev-card.past .ev-rel{color:var(--muted)}
+.ev-note{color:var(--muted);font-size:12.5px;line-height:1.6;margin:20px 2px 0}
+@media(max-width:560px){
+ .ev-hero{padding:17px}
+ .ev-hero-top{gap:12px}
+ .ev-ico.big{width:54px;height:54px;border-radius:16px}
+ .ev-ico.big svg{width:30px;height:30px}
+ .ev-count{gap:7px}
+ .ev-unit{padding:10px 3px;border-radius:13px}
+ .ev-card{gap:11px;padding:11px 12px}
+ .ev-ico{width:40px;height:40px;border-radius:12px}
+ .ev-main strong{font-size:14.5px;white-space:normal}
+ .ev-rel{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view-events,.ev-card{animation:none!important}
+ .ev-card{transition:none!important}
+}
+
+/* v146 fix: drawer close animation was masked by the open animation's
+   fill-mode (CSS animations override transitions), so back / outside
+   click / Esc snapped shut. Explicit closing keyframes win instead. */
+.drawer.closing .drawer-scrim{animation:scrimOut .34s ease both!important}
+@keyframes scrimOut{from{opacity:1}to{opacity:0}}
+.drawer.closing .drawer-panel{animation:drawerOut .34s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes drawerOut{from{transform:none;opacity:1}to{transform:translateX(48px) scale(.99);opacity:0}}
+[dir="rtl"] .drawer.closing .drawer-panel{animation-name:drawerOutRtl!important}
+@keyframes drawerOutRtl{from{transform:none;opacity:1}to{transform:translateX(-48px) scale(.99);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .drawer.closing .drawer-panel,.drawer.closing .drawer-scrim{animation:none!important}
+}

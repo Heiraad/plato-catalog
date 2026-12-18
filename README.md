@@ -27,6 +27,9 @@ builder. Static site, no build step, no backend, no cost. Vanilla JS.
   upload up to 10 MB, autosave, undo, share link, PNG export, and a
   live set-value total. Not-for-sale placeholder prices are labelled
   and excluded from totals.
+- Events tab: official Plato calendar with a live countdown to the next
+  event, times converted automatically to your local timezone, upcoming
+  list and greyed-out past events. Refreshed by the weekly updater.
 - Five languages (FA, EN, AR, ES, FR) with RTL support and
   browser-language default. Installable PWA with offline cache.
 
@@ -36,7 +39,7 @@ builder. Static site, no build step, no backend, no cost. Vanilla JS.
 - `data/items.json`: compact tuple catalog. `data/details.json`
   (info/audio) lazy-loads. `data/profile-assets.json` lazy-loads only
   when the profile builder opens. `data/id-colors.json`: 210 Plato
-  ID colors.
+  ID colors. `data/events.json`: official Plato event calendar.
 - `build_data.py`, `build_profile_assets.py`, `update_catalog.py`:
   data pipeline. The updater is dry-run by default, validates schema
   and row counts, refuses large shrink without `--force`, keeps

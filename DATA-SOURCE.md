@@ -42,3 +42,14 @@ depending on Platopedia?
 Dry-run by default; `--write` to apply. Verified 2026-12-18:
 12,320 rows, 0 new / 0 removed / 0 changed vs current catalog,
 visual preserved for all 12,320.
+
+## Events (`data/events.json`)
+
+- Source: official Plato calendar `https://platoapp.com/en/in-app/calendar`
+  (the same page Platopedia embeds at `/bulletins/platonews`).
+- `update_catalog.py` refreshes it on every weekly `--write` run, and alone via
+  `python3 update_catalog.py --events-only --write`. A fetch failure keeps the
+  old file and never blocks the catalog update.
+- Plato announces dates only. Weekly drops land around 17:00 UTC (20:30
+  Tehran), so the site countdown targets 17:00 UTC on the announced date and
+  converts to each visitor's local timezone automatically.

@@ -35,13 +35,13 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog — Heiraad Edition","description":"12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog — Heiraad Edition","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=145">
+<link rel="stylesheet" href="styles.css?v=146">
 </head>
 <body data-view="catalog">
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <nav class="tabs" role="tablist">
-    <button data-view="catalog" class="tab active" role="tab" aria-selected="true" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" role="tab" aria-selected="false" data-i18n="profile">Profile Builder</button>
+    <button data-view="catalog" class="tab active" role="tab" aria-selected="true" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" role="tab" aria-selected="false" data-i18n="profile">Profile Builder</button><button data-view="events" class="tab" role="tab" aria-selected="false" data-i18n="events">Events</button>
   </nav>
   <select id="langSel" class="langSel" aria-label="Language / زبان / Idioma / Langue / اللغة">
     <option value="fa">FA</option><option value="en" selected>EN</option><option value="ar">AR</option><option value="es">ES</option><option value="fr">FR</option>
@@ -155,6 +155,11 @@
         </div>
       </div>
     </section>
+    <section id="view-events" hidden>
+      <div class="resultbar"><strong data-i18n="events">Events</strong></div>
+      <div id="eventsRoot" aria-live="polite"></div>
+      <p class="credit site-credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
+    </section>
   </main>
 </div>
 
@@ -196,6 +201,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=145"></script>
+<script defer src="app.js?v=146"></script>
 </body>
 </html>

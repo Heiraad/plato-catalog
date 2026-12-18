@@ -77,6 +77,13 @@ es:{notForSale:'No está a la venta',catalog:'Catálogo',profile:'Creador de per
 fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',filters:'Filtres',clear:'Tout effacer',currency:'Monnaie',all:'Tout',price:'Prix',type:'Type',flags:'Étiquettes',animated:'Animés uniquement',color:'Couleur',sort:'Trier',empty:'Aucun objet ne correspond. Essayez de retirer un filtre.',copyProfile:'Copier le lien du profil',clearSet:'Effacer le set',similar:'Objets similaires',search:'Rechercher {n} objets…',items:'objets',item:'objet',loadMore:'Charger plus',coin:'Pièce',coins:'Pièces',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortRel:'Pertinence / Nouveaux d’abord',sortPriceAsc:'Prix : croissant',sortPriceDesc:'Prix : décroissant',sortName:'Nom A-Z',sortNameDesc:'Nom Z-A',reverseSort:'Inverser le tri',copyLink:'Copier le lien',tryProfile:'Essayer sur le profil',avatarSaveFailed:'Avatar non enregistré (stockage plein)',avatarTooBig:'GIF trop grand (max 10 Mo)',filtersBtn:'Filtres',priceWarn:'Le prix minimum dépasse le maximum',notFound:'Objet introuvable',cleared:'Set effacé',credit:'Vitrine de fan par Heiraad. Données via Platopedia. Non affilié à Plato.',yourSet:'Votre set',downloadPng:'Télécharger PNG',liveHint:'Aperçu en direct. Votre set est enregistré sur cet appareil et dans le lien.',identity:'Identité',username:'Nom d’utilisateur',bioLabel:'Bio / texte de bulle',uploadAvatar:'Envoyer un avatar',removeAvatar:'Retirer l’avatar',stars:'Étoiles',starSkin:'Skin d’étoile',idColor:'Couleur de l’ID',searchColors:'Rechercher 211 couleurs Plato…',banner:'Bannière',frame:'Cadre',chatBubble:'Bulle de chat',badge:'Badge',searchBanner:'Rechercher des bannières…',searchFrame:'Rechercher des cadres…',searchBubble:'Rechercher des bulles…',searchBadge:'Rechercher des badges…',shuffle:'Aléatoire',none:'Aucun',remove:'Retirer',results:'{n} résultats',showingFirst:'affichage des {n} premiers',itemsShowing:'{total} objets',noResults:'Aucun résultat. Essayez une autre orthographe.',applied:'{name} appliqué',removedToast:'{name} retiré',filtersCleared:'Filtres effacés',keysHint:'Touches : / rechercher · Échap fermer',itemLinkCopied:'Lien de l’objet copié',profileLinkCopied:'Lien du profil copié',pngDownloaded:'PNG du profil téléchargé',downloadFailed:'Téléchargement échoué',clearConfirm:'Effacer le set du profil ?',avatarUpdated:'Avatar mis à jour',avatarRemoved:'Avatar retiré',slotCleared:'Emplacement effacé',onlyProfile:'Seuls Bannière, Cadre, Bulle et Badge vont sur le profil',addedProfile:'{name} ajouté à votre profil',setValue:'Valeur du set',total:'Total',animatedBadge:'Animé',flagNew:'Nouveau',flagDiscounted:'Promo',flagRare:'Rare',flagTournament:'Tournoi',flagRanked:'Ranked',flagEvent:'Événement',defaultSkin:'Défaut',secProfile:'Profil',secCollection:'Collection',secGames:'Jeux',secMoreGames:'Autres jeux',cart:'Panier',addCart:'Ajouter au panier',inCart:'Dans le panier ✓',cartEmpty:'Votre panier est vide. Ajoutez des objets depuis leur page.',cartAdded:'{name} ajouté au panier',cartRemoved:'{name} retiré du panier',clearCart:'Vider le panier',clearCartConfirm:'Vider tout le panier ?',cartCleared:'Panier vidé',copyCartLink:'Copier le lien du panier',cartLinkCopied:'Lien du panier copié. Partagez-le.',cartLoaded:'Panier chargé : {n} objets',close:'Fermer',back:'Retour',copyFailed:'Copie impossible. Copiez le lien depuis la barre d’adresse.',undo:'Annuler',apply:'Appliquer'},
 ar:{notForSale:'غير معروض للبيع',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortRel:'الأهمية / الجديد أولًا',sortPriceAsc:'السعر: من الأقل للأعلى',sortPriceDesc:'السعر: من الأعلى للأقل',sortName:'الاسم (A إلى Z)',sortNameDesc:'الاسم (Z إلى A)',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',avatarTooBig:'GIF كبير جدًا (الحد الأقصى 10 ميغابايت)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',clearCartConfirm:'إفراغ السلة بالكامل؟',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',apply:'تطبيق'}
 };
+/* Events strings, all 5 languages */
+Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'days',evHours:'hours',evMins:'min',evSecs:'sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'Times are shown in your timezone ({tz}). Plato announces the date; the countdown uses the usual 17:00 UTC release time.',eventsLoadFail:'Events could not be loaded.'});
+Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'شروع تا',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'ساعت‌ها به وقت منطقه زمانی تو ({tz}) نشون داده میشن. پلاتو فقط تاریخ رو اعلام میکنه؛ شمارش معکوس با ساعت معمول انتشار، ۱۷:۰۰ UTC حساب شده.',eventsLoadFail:'رویدادها لود نشدن.'});
+Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'días',evHours:'horas',evMins:'min',evSecs:'seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Las horas se muestran en tu zona horaria ({tz}). Plato anuncia la fecha; la cuenta atrás usa la hora habitual de lanzamiento, 17:00 UTC.',eventsLoadFail:'No se pudieron cargar los eventos.'});
+Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'jours',evHours:'heures',evMins:'min',evSecs:'sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Les heures sont affichées dans ton fuseau horaire ({tz}). Plato annonce la date ; le compte à rebours utilise l’heure de sortie habituelle, 17:00 UTC.',eventsLoadFail:'Impossible de charger les événements.'});
+Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تظهر الأوقات حسب منطقتك الزمنية ({tz}). تعلن Plato التاريخ فقط؛ ويستخدم العد التنازلي وقت الإصدار المعتاد 17:00 UTC.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
+
 let lang=store.get('plato-lang','');
 if(!LANGS[lang]){ /* no stored choice: browser language, else English */
   lang='en';
@@ -104,7 +111,7 @@ function applyLang(saveChoice){
   const bioIn2=$('#pbBio'); if(bioIn2)bioIn2.placeholder=sampleBio(); const bt=$('#pbBioText'); if(bt&&!profile.bio)bt.textContent=sampleBio();
   const pMin=$('#priceMin'),pMax=$('#priceMax'); if(pMin)pMin.value=formatPrice(state.min); if(pMax)pMax.value=formatPrice(state.max);
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;if(state.view==='profile'){catalogStale=true;renderProfile()}else{buildFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{buildFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0;
@@ -429,12 +436,15 @@ function similar(it){
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge'}[typeName(it)]||null}
 let lastFocus=null, drawerStack=[], drawerDeep=false;
 const closeTimers=new WeakMap();
-function showDrawer(el){const tm=closeTimers.get(el);if(tm){clearTimeout(tm);closeTimers.delete(el)}el.classList.remove('closing');el.hidden=false}
+function showDrawer(el){const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}el.classList.remove('closing');el.hidden=false;
+  if(wasClosing&&!reduceMotion.matches){/* reopened mid-close: restart the soft open instead of snapping */
+    for(const n of el.querySelectorAll('.drawer-panel,.drawer-scrim')){n.style.animation='none';void n.offsetWidth;n.style.animation=''}
+  }}
 function hideDrawer(el,after){
-  if(el.hidden)return;
+  if(el.hidden||el.classList.contains('closing'))return;
   if(reduceMotion.matches){el.hidden=true;el.classList.remove('closing');after&&after();return}
   el.classList.add('closing');
-  const tm=setTimeout(()=>{closeTimers.delete(el);el.hidden=true;el.classList.remove('closing');after&&after()},340); /* matches .34s closing transition */
+  const tm=setTimeout(()=>{closeTimers.delete(el);el.hidden=true;el.classList.remove('closing');after&&after()},340); /* matches .34s closing animation */
   closeTimers.set(el,tm);
 }
 function openDrawer(it,keepFocus,fromHistory){
@@ -466,7 +476,7 @@ function openDrawer(it,keepFocus,fromHistory){
     drawerStack.push(it[0]);history.pushState({drawer:it[0]},'','#item='+it[0]);
   }
 }
-function closeDrawerUI(){hideDrawer($('#drawer'),()=>{if($('#cartDrawer').hidden)document.body.style.overflow=''});if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+function closeDrawerUI(){hideDrawer($('#drawer'),()=>{if($('#cartDrawer').hidden)document.body.style.overflow=''});if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 function closeDrawer(){
   if($('#drawer').hidden)return;
   if(drawerStack.length>1||(drawerStack.length&&!drawerDeep)){history.back()} /* popstate closes or shows previous item */
@@ -513,7 +523,7 @@ function closeCartUI(){hideDrawer($('#cartDrawer'),()=>{if($('#drawer').hidden)d
 function closeCart(){
   if($('#cartDrawer').hidden)return;
   if(history.state&&history.state.cart){history.back()} /* popstate closes cart */
-  else{closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+  else{closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 }
 function loadCartFromHash(){
   if(!location.hash.startsWith('#cart='))return false;
@@ -1144,17 +1154,101 @@ async function downloadProfilePng(){
   if(missing){dbg('PNG FAIL missing asset');return false}
   try{const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();return true}catch(e){dbg('PNG FAIL '+(e&&e.message));return false}
 }
+/* ---------- Events: official Plato calendar, local timezone, smart countdown ---------- */
+let EVENTS=null, eventsPromise=null, eventsTimer=0;
+const EV_ICONS={
+ ranked:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/>',
+ monster:'<path d="M5 21v-8a7 7 0 0 1 14 0v8l-2.3-2L14.4 21l-2.4-2-2.4 2-2.3-2L5 21Z"/><circle cx="9.5" cy="12" r=".6" fill="currentColor"/><circle cx="14.5" cy="12" r=".6" fill="currentColor"/>',
+ robot:'<rect x="5" y="9" width="14" height="10" rx="2"/><path d="M12 9V5M8 5h8"/><circle cx="9.5" cy="14" r=".6" fill="currentColor"/><circle cx="14.5" cy="14" r=".6" fill="currentColor"/><path d="M9 17h6"/>',
+ nature:'<path d="M12 21v-8"/><path d="M12 13C12 9 9 5 4 5c0 5 3 8 8 8ZM12 11c0-4 3-7 8-7 0 4-3 7-8 7Z"/>',
+ thread:'<circle cx="12" cy="12" r="8"/><path d="M5 9c4 2 10 2 14 0M5 15c4-2 10-2 14 0M9 4.5c-2 5-2 10 0 15M15 4.5c2 5 2 10 0 15"/>',
+ winter:'<path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2m2-2 2 2M12 21l-2-2m2 2 2-2"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>'
+};
+function evKind(title){
+ const x=title.toLowerCase();
+ if(/ranked|season|tournament|league/.test(x))return['ranked','#f5c451'];
+ if(/monster|werewolf|zombie|ghost|halloween/.test(x))return['monster','#a78bfa'];
+ if(/brawlbot|robot|bot\b|tank/.test(x))return['robot','#4db2ff'];
+ if(/winter|snow|christmas|holiday/.test(x))return['winter','#7dd3fc'];
+ if(/evergreen|garden|forest|spring|bloom|nature/.test(x))return['nature','#34d399'];
+ if(/thread|stitch|sew|knit/.test(x))return['thread','#f472b6'];
+ return['spark','#d8c690'];
+}
+const evIcon=(title,cls)=>{const[kind,color]=evKind(title);return `<span class="${cls}" style="--ev:${color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${EV_ICONS[kind]}</svg></span>`};
+function evStart(ev,hourUtc){const[y,m,d]=ev.date.split('-').map(Number);return Date.UTC(y,m-1,d,hourUtc??17)}
+function evLocale(){return LANGS[lang].locale+'-u-ca-gregory'}
+function evWhen(ts){
+ return new Intl.DateTimeFormat(evLocale(),{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(ts);
+}
+function evRel(ts){
+ const day=864e5, a=new Date(ts), b=new Date();
+ const da=new Date(a.getFullYear(),a.getMonth(),a.getDate()), db=new Date(b.getFullYear(),b.getMonth(),b.getDate());
+ const diff=Math.round((da-db)/day);
+ try{return new Intl.RelativeTimeFormat(evLocale(),{numeric:'auto'}).format(diff,'day')}catch{return ''}
+}
+function loadEvents(){
+ if(EVENTS)return Promise.resolve(EVENTS);
+ if(!eventsPromise)eventsPromise=fetch('data/events.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(d=>{EVENTS=d;return d}).catch(e=>{eventsPromise=null;dbg('events fail '+(e&&e.message));return null});
+ return eventsPromise;
+}
+function evCard(ev,hourUtc,past){
+ const ts=evStart(ev,hourUtc);
+ return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong dir="auto">${esc(ev.title)}</strong><span>${esc(evWhen(ts))}</span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
+}
+async function renderEvents(){
+ const root=$('#eventsRoot'); if(!root)return;
+ clearInterval(eventsTimer); eventsTimer=0;
+ const data=await loadEvents();
+ if(state.view!=='events')return;
+ if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty">${t('eventsLoadFail')}</div>`;return}
+ const hourUtc=Number.isFinite(data.releaseHourUtc)?data.releaseHourUtc:17;
+ const now=Date.now();
+ const all=data.events.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&e.title)
+  .map(e=>({...e,ts:evStart(e,hourUtc)})).sort((a,b)=>a.ts-b.ts);
+ const next=all.find(e=>e.ts>now);
+ const upcoming=all.filter(e=>e.ts>now&&e!==next);
+ const past=all.filter(e=>e.ts<=now).reverse();
+ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+ let hero='';
+ if(next){
+  hero=`<article class="ev-hero" style="--ev:${evKind(next.title)[1]}">
+   <div class="ev-hero-top">${evIcon(next.title,'ev-ico big')}<div><span class="ev-kicker">${t('nextEvent')} · ${esc(evRel(next.ts))}</span><h2 dir="auto">${esc(next.title)}</h2><p>${esc(evWhen(next.ts))}</p></div></div>
+   <div class="ev-count-label">${t('startsIn')}</div>
+   <div class="ev-count" role="timer" aria-label="${esc(t('startsIn'))} ${esc(next.title)}">
+    ${[['evDays','d'],['evHours','h'],['evMins','m'],['evSecs','s']].map(([k,u])=>`<div class="ev-unit"><strong data-ev="${u}">–</strong><span>${t(k)}</span></div>`).join('')}
+   </div></article>`;
+ }else hero=`<div class="empty">${t('noUpcoming')}</div>`;
+ root.innerHTML=hero
+  +(upcoming.length?`<h3 class="ev-h">${t('upcoming')}</h3><div class="ev-list">${upcoming.map(e=>evCard(e,hourUtc,false)).join('')}</div>`:'')
+  +(past.length?`<h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div>`:'')
+  +`<p class="ev-note">${esc(t('eventsNote',{tz}))}</p>`;
+ if(next){
+  const tick=()=>{
+   if(state.view!=='events'){clearInterval(eventsTimer);eventsTimer=0;return}
+   let diff=next.ts-Date.now();
+   if(diff<=0){clearInterval(eventsTimer);eventsTimer=0;renderEvents();return}
+   const vals={d:Math.floor(diff/864e5),h:Math.floor(diff/36e5)%24,m:Math.floor(diff/6e4)%60,s:Math.floor(diff/1e3)%60};
+   for(const u in vals){const el=root.querySelector(`[data-ev="${u}"]`);if(el)el.textContent=fmt(vals[u])}
+  };
+  tick(); eventsTimer=setInterval(tick,1000);
+ }
+}
+
 function switchView(v){
-  if(v!=='profile')v='catalog';
-  if(v==='catalog'&&pbSharedView)pbSharedLeft=true;
+  if(!['profile','events'].includes(v))v='catalog';
+  if(v!=='profile'&&pbSharedView)pbSharedLeft=true;
   if(v==='profile'&&pbSharedView&&pbSharedLeft)pbRestoreOwnProfile(); /* shared link was left behind: own saved set, not the shared lock */
   state.view=v;document.body.dataset.view=v;
   $$('.tab').forEach(el=>{const on=el.dataset.view===v;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on))});
-  for(const name of ['catalog','profile']) $('#view-'+name).hidden=name!==v;
+  for(const name of ['catalog','profile','events']) $('#view-'+name).hidden=name!==v;
+  if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0}
   let rebuilt=false;
   if(v==='profile')openProfile();
+  else if(v==='events'){renderEvents();history.replaceState(null,'',location.pathname+location.search+'#events')}
   else{
-    if(location.hash.startsWith('#profile'))history.replaceState(null,'',location.pathname+location.search);
+    if(location.hash.startsWith('#profile')||location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
     if(catalogStale&&DATA){buildFilters();applyFilters(true);rebuilt=true} /* deferred language-change rebuild */
   }
   window.scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'});
@@ -1250,7 +1344,7 @@ function bind(){
     }else{
       drawerStack=[];drawerDeep=false;
       if(!$('#drawer').hidden)closeDrawerUI();
-      if(!$('#cartDrawer').hidden){closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+      if(!$('#cartDrawer').hidden){closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
     }
   });
   document.addEventListener('keydown',e=>{
@@ -1259,7 +1353,7 @@ function bind(){
     if(e.key==='Tab'){const dlg=!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):null);if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
     if(e.key==='/'&&!typing){e.preventDefault();$('#search').focus()}
-    if(!typing){if(e.key==='1'&&!e.ctrlKey&&!e.metaKey)switchView('catalog');if(e.key==='2'&&!e.ctrlKey&&!e.metaKey)switchView('profile');if(e.key==='?')toast(t('keysHint'))}
+    if(!typing){if(e.key==='1'&&!e.ctrlKey&&!e.metaKey)switchView('catalog');if(e.key==='2'&&!e.ctrlKey&&!e.metaKey)switchView('profile');if(e.key==='3'&&!e.ctrlKey&&!e.metaKey)switchView('events');if(e.key==='?')toast(t('keysHint'))}
   });
   $('#dCart')?.addEventListener('click',()=>{if(current)toggleCart(current)});
   $('#cartFab')?.addEventListener('click',()=>openCart());
@@ -1393,6 +1487,7 @@ async function init(){
     const hash=location.hash;
     loadCartFromHash();
     if(hash.startsWith('#item=')){const it=byId.get(hash.slice(6));if(it)openDrawer(it,false,'deep');else toast(t('notFound'))}
+    if(hash==='#events')switchView('events');
     if(hash==='#profile'||hash.startsWith('#profile?')){
       const q=new URLSearchParams(hash.slice(9));
       if([...q.keys()].length){

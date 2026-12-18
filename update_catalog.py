@@ -25,7 +25,7 @@ Usage:
   python3 update_catalog.py --write      # write catalog (with backup)
   python3 update_catalog.py --check-cdn  # also HEAD-check new items' images on platocdn
 """
-import argparse, datetime, html, json, os, shutil, sys, urllib.request
+import argparse, datetime, html, json, os, re, shutil, sys, urllib.request
 
 SOURCES = [
     "https://platopedia.com/docs/assets/data/items.json",
@@ -34,6 +34,11 @@ SOURCES = [
 CATALOG = os.path.expanduser("~/workspace/plato-items-catalog.json")
 IMAGE_BASE = "https://profile.platocdn.com/"
 UA = {"User-Agent": "plato-catalog-updater (fan-made; +https://github.com/Heiraad/plato-catalog)"}
+EVENTS_URL = "https://platoapp.com/en/in-app/calendar"  # official Plato calendar (Platopedia embeds this)
+EVENTS_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "events.json")
+# Plato announces event dates only; weekly drops land ~17:00 UTC (20:30 Tehran),
+# so the site countdown targets that usual release time and converts to local.
+EVENTS_RELEASE_HOUR_UTC = 17
 
 
 def fetch(url):
@@ -79,13 +84,77 @@ def validate(live):
     return rows
 
 
+def fetch_events():
+    """Parse the official Plato calendar page (SSR HTML, date + title rows)."""
+    page = fetch(EVENTS_URL).decode("utf-8", "ignore")
+    rows = re.findall(
+        r'<div class="fade date">([^<]+)</div>\s*<strong>([^<]+)</strong>', page)
+    events, seen = [], set()
+    for date_text, title in rows:
+        title = html.unescape(title).strip()
+        try:
+            day = datetime.datetime.strptime(date_text.strip(), "%b %d, %Y").date()
+        except ValueError:
+            continue
+        key = (day.isoformat(), title)
+        if title and key not in seen:
+            seen.add(key)
+            events.append({"date": day.isoformat(), "title": title})
+    events.sort(key=lambda e: (e["date"], e["title"]))
+    assert events, "no events parsed from official calendar"
+    return events
+
+
+def update_events(write):
+    """Refresh data/events.json; failure keeps the old file, never breaks catalog."""
+    try:
+        events = fetch_events()
+    except Exception as e:  # noqa: BLE001 - events must not block the catalog update
+        print(f"WARNING: events fetch failed ({e}); keeping existing data/events.json",
+              file=sys.stderr)
+        return
+    old = []
+    if os.path.exists(EVENTS_OUT):
+        try:
+            with open(EVENTS_OUT, encoding="utf-8") as f:
+                old = json.load(f).get("events", [])
+        except Exception:  # noqa: BLE001
+            old = []
+    print(f"events: {len(old)} -> {len(events)}"
+          + (f"  next: {events[0]['date']} {events[0]['title']}" if events else ""))
+    if not write:
+        return
+    payload = {
+        "source": EVENTS_URL,
+        "updated": datetime.datetime.now(
+            datetime.timezone(datetime.timedelta(hours=3, minutes=30))).strftime("%Y-%m-%d"),
+        "releaseHourUtc": EVENTS_RELEASE_HOUR_UTC,
+        "events": events,
+    }
+    tmp = EVENTS_OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    with open(tmp, encoding="utf-8") as f:
+        json.load(f)  # validate before replacing
+    os.replace(tmp, EVENTS_OUT)
+    print(f"wrote {EVENTS_OUT} ({len(events)} events)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--write", action="store_true", help="write catalog (default: dry-run)")
     ap.add_argument("--force", action="store_true", help="allow >5%% row shrink")
     ap.add_argument("--check-cdn", action="store_true", help="HEAD-check new items' images on profile.platocdn.com")
     ap.add_argument("--out", default=CATALOG, help="output catalog path")
+    ap.add_argument("--events-only", action="store_true",
+                    help="only refresh data/events.json from the official Plato calendar")
     args = ap.parse_args()
+    if args.events_only:
+        update_events(args.write)
+        if not args.write:
+            print("dry-run only; re-run with --write to update events")
+        return
 
     live, used, rows_raw = None, None, None
     for url in SOURCES:
@@ -153,6 +222,7 @@ def main():
 
     if old["rows"] and len(rows) < 0.95 * len(old["rows"]) and not args.force:
         sys.exit("refusing: row count shrank >5% (use --force if this is real)")
+    update_events(args.write)
     if not args.write:
         print("dry-run only; re-run with --write to update, then: python3 build_data.py")
         return
