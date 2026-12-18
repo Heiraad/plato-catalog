@@ -1124,3 +1124,15 @@ img.anim-paused{transform:none!important}
 @media(max-width:1100px) and (max-height:560px){
  #view-profile .pb2-preview-wrap,#view-profile .pb2-editor .pb2-tabs{position:static!important;top:auto!important}
 }
+
+/* v140 double-check: 861-1100 header tabs were crushed by earlier min-width:0!important */
+@media(min-width:861px) and (max-width:1100px){
+ .topbar .brand>div{display:none!important}
+ .topbar .brand{flex:0 0 auto!important}
+ .topbar .searchwrap{min-width:130px!important;max-width:340px!important}
+ .topbar .tabs{flex:0 0 268px!important;width:268px!important;min-width:268px!important;max-width:268px!important}
+ .topbar .langSel{flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important}
+}
+@media(min-width:861px){
+ body[data-view="profile"] .topbar .tabs{flex:0 0 300px!important;width:300px!important;min-width:300px!important;max-width:300px!important}
+}
