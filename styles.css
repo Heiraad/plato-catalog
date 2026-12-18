@@ -998,7 +998,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 @media(max-width:380px){.topbar .tab{padding-inline:5px!important;font-size:12.5px!important}.topbar .langSel{font-size:12.5px!important}}
 
 /* v120 ID color + star skin menus scroll internally, not with the page */
-#pbColorPop,#pbStarSkinPop{max-height:min(58dvh,460px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+#pbColorPop,#pbStarSkinPop{max-height:min(58dvh,460px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
 #pbColorPop::-webkit-scrollbar,#pbStarSkinPop::-webkit-scrollbar{width:6px}
 #pbColorPop::-webkit-scrollbar-thumb,#pbStarSkinPop::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:999px}
 #pbColorPop #pbColorSearch{position:sticky;top:0;z-index:2}
