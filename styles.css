@@ -972,3 +972,4 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 [dir="rtl"] .topbar .langSel{background-position:left 14px center}
 
 .pb2-sort{flex:1;min-width:170px;padding:11px 15px;border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;color:#f2f0e6;min-height:44px;font:inherit}
+.price,.pb2-price{white-space:nowrap!important;display:inline-flex;align-items:center;gap:4px}
