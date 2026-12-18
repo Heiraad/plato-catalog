@@ -7,7 +7,7 @@
 @font-face{font-family:'Vazirmatn';font-style:normal;font-weight:400 900;font-display:swap;src:url(assets/fonts/vazirmatn-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 
 :root{--bg:#070a14;--bg2:#0d1222;--card:#121830;--card2:#171f3d;--line:#26305a;--text:#f2f0e6;--muted:#9aa3c0;--gold:#c9a227;--gold2:#eed688;--accent:#7c5cff;--red:#c8102e;--radius:16px}
-*{box-sizing:border-box}html{scroll-behavior:auto}
+*{box-sizing:border-box}html{scroll-behavior:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c2450 0,transparent 60%),radial-gradient(800px 400px at 0 0,#2a1230 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 Inter,Vazirmatn,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 .topbar{position:sticky;top:0;z-index:30;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:rgba(7,10,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -173,7 +173,7 @@ body{font-size:var(--fs-base);line-height:1.55}
 .resultbar strong{font-size:var(--fs-lg)}
 aside h2{font-size:var(--fs-base)}
 aside h3{font-size:var(--fs-xs);margin:var(--s4) 0 var(--s2)}
-.card .name{font-size:15px}.card .sub,#pbName{font-size:28px}
+.card .name{font-size:15px}.card .sub{font-size:12px}#pbName{font-size:28px}
 /* spacing rhythm */
 .topbar{gap:var(--s3);padding:var(--s3) var(--s4)}
 .layout{gap:var(--s4);padding:var(--s4)}
