@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=130">
+<link rel="stylesheet" href="styles.css?v=131">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -52,10 +52,10 @@
       <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button data-cur="1"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
     <section><h3 data-i18n="price">Price</h3>
       <div class="price-row"><input id="priceMin" type="text" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min"><span>–</span><input id="priceMax" type="text" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max"></div></section>
-    <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist"></div>
       <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
+    <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist"></div></section>
   <div class="apply-footer"><button id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></div></aside>
   <div id="scrim" hidden></div>
 
@@ -82,7 +82,7 @@
               <div class="pb2-bubble" id="pbBubble"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText" dir="auto">Hey</b></div>
             </div>
           </div>
-
+          <div id="pbSetValuePill" class="pb2-setvalue-pill" aria-live="polite"></div>
         </div>
         <div class="pb2-editor">
           <nav class="pb2-tabs" role="tablist" aria-label="Profile builder sections">
@@ -170,8 +170,7 @@
 <div id="cartDrawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="cartTitle">
   <div class="drawer-scrim" data-cart-close></div>
   <article class="drawer-panel cart-panel">
-    <button class="ghost close" data-cart-close aria-label="Close">✕</button>
-    <h2 id="cartTitle" data-i18n="cart">Cart</h2>
+    <div class="cart-head"><h2 id="cartTitle" data-i18n="cart">Cart</h2><button class="ghost close" data-cart-close aria-label="Close">✕</button></div>
     <p id="cartEmpty" class="dinfo" data-i18n="cartEmpty">Your cart is empty.</p>
     <div id="cartList" class="cart-list"></div>
     <div id="cartTotals" class="cart-totals"></div>
@@ -182,6 +181,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=130"></script>
+<script defer src="app.js?v=131"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>
