@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var l=JSON.parse(localStorage.getItem('plato-lang'));if(['en','fa','es','fr','ar'].includes(l)){document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr'}}catch(e){}</script>
+<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr'}catch(e){}</script>
 <link rel="preconnect" href="https://profile.platocdn.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/logo.png">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=122">
+<link rel="stylesheet" href="styles.css?v=123">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -221,6 +221,6 @@
 </div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=122"></script>
+<script defer src="app.js?v=123"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

@@ -1030,3 +1030,93 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  body[data-view="profile"] .topbar,body[data-view="people"] .topbar{grid-template-areas:"tabs lang"!important}
 }
 @media(max-width:380px){.topbar .tab{font-size:12px!important;padding-inline:4px!important}}
+
+/* v123 smooth motion: transform/opacity only, compositor friendly */
+:root{--ease:cubic-bezier(.22,1,.36,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+html{scroll-behavior:smooth}
+button,.tab,.ghost,.primary,.seg button,.pb2-tabs button,.pb2-item,.card,.quick-add,.hue,.check,.pb2-star-btn,.pb2-starskin-btn,.pb2-color,.cart-row,.filelabel{transition:transform .18s var(--ease),opacity .18s var(--ease),background-color .18s ease,color .18s ease,border-color .18s ease}
+button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:active,.filelabel:active{transform:scale(.97)}
+.card:active{transform:scale(.985)}
+.pb2-item:active{transform:scale(.96)}
+.quick-add:active{transform:scale(.88)}
+@media(hover:hover){
+ .card:hover{transform:translateY(-3px)}
+ .card:hover .thumb img{transform:scale(1.045)}
+ .pb2-item:hover{transform:translateY(-2px)}
+ .ghost:hover,.primary:hover{transform:translateY(-1px)}
+ .quick-add:hover{transform:scale(1.08)}
+ #cartFab:hover{transform:translateY(-2px) scale(1.03)}
+}
+.card .thumb img,.pb2-thumb img{transition:transform .35s var(--ease),opacity .25s ease}
+.pb2-item:hover .pb2-thumb img{transform:scale(1.05)}
+/* segmented tab slide */
+.topbar .tabs{position:relative!important}
+.topbar .tabs::before{content:"";position:absolute;top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 8px)/2);border-radius:999px;background:#F3F5F9;transition:transform .34s var(--ease);will-change:transform}
+body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(100% + 2px))}
+[dir="rtl"] body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(-100% - 2px))}
+.topbar .tab{position:relative;z-index:1;background:transparent!important}
+.topbar .tab.active{background:transparent!important}
+/* view + panel entrance */
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-collection:not([hidden]){animation:viewIn .3s var(--ease-out) both}
+.pb2-panel:not([hidden]){animation:viewIn .26s var(--ease-out) both}
+@keyframes tileIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.card-wrap,.pb2-item{animation:tileIn .3s var(--ease-out) both}
+.card-wrap:nth-child(2),.pb2-item:nth-child(2){animation-delay:.02s}
+.card-wrap:nth-child(3),.pb2-item:nth-child(3){animation-delay:.04s}
+.card-wrap:nth-child(4),.pb2-item:nth-child(4){animation-delay:.06s}
+.card-wrap:nth-child(5),.pb2-item:nth-child(5){animation-delay:.08s}
+.card-wrap:nth-child(6),.pb2-item:nth-child(6){animation-delay:.1s}
+.card-wrap:nth-child(7),.pb2-item:nth-child(7){animation-delay:.12s}
+.card-wrap:nth-child(8),.pb2-item:nth-child(8){animation-delay:.14s}
+.pb2-item.selected{animation:tileIn .3s var(--ease-out) both}
+/* drawer + cart */
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+.drawer:not([hidden]) .drawer-scrim{animation:scrimIn .24s ease both}
+.drawer-panel{animation:drawerIn .32s var(--ease) both;will-change:transform,opacity}
+@keyframes drawerIn{from{transform:translateX(56px);opacity:0}to{transform:none;opacity:1}}
+[dir="rtl"] .drawer-panel{animation-name:drawerInRtl}
+@keyframes drawerInRtl{from{transform:translateX(-56px);opacity:0}to{transform:none;opacity:1}}
+.drawer.closing{pointer-events:none}
+.drawer.closing .drawer-scrim{opacity:0;transition:opacity .22s ease}
+.drawer.closing .drawer-panel{transform:translateX(56px);opacity:0;transition:transform .22s var(--ease),opacity .22s ease}
+[dir="rtl"] .drawer.closing .drawer-panel{transform:translateX(-56px)}
+.drawer-panel.item-in{animation:itemIn .26s var(--ease-out) both}
+@keyframes itemIn{from{opacity:.35;transform:translateX(14px)}to{opacity:1;transform:none}}
+[dir="rtl"] .drawer-panel.item-in{animation-name:itemInRtl}
+@keyframes itemInRtl{from{opacity:.35;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.login-panel{animation:popIn .28s var(--ease) both}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+/* cart fab + rows */
+#cartFab{transition:transform .2s var(--ease),opacity .2s ease}
+#cartFab:active{transform:scale(.92)}
+#cartFab.bump{animation:fabBump .38s var(--ease)}
+@keyframes fabBump{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+.cart-row{animation:tileIn .26s var(--ease-out) both}
+.cart-row.leaving{opacity:0;transform:translateX(28px);transition:transform .18s var(--ease),opacity .18s ease}
+[dir="rtl"] .cart-row.leaving{transform:translateX(-28px)}
+.cart-count{display:inline-block}
+#cartFab.bump .cart-count{animation:fabBump .38s var(--ease)}
+/* menus + sidebar + toast + topbar */
+#pbColorPop:not([hidden]),#pbStarSkinPop:not([hidden]){animation:popIn .22s var(--ease-out) both;transform-origin:top center}
+#scrim:not([hidden]){animation:scrimIn .22s ease both}
+aside{transition:transform .3s var(--ease),visibility .3s}
+.topbar{transition:transform .32s var(--ease)}
+#toast{transition:transform .34s var(--ease),opacity .24s ease,visibility .24s}
+.pb2-card{transition:transform .25s var(--ease)}
+.pb2-card.pop{animation:cardPop .34s var(--ease)}
+@keyframes cardPop{0%{transform:scale(1)}40%{transform:scale(1.012)}100%{transform:scale(1)}}
+.seg button.active,.pb2-tabs button.active{transition:transform .18s var(--ease),background-color .2s ease,color .2s ease}
+input,select{transition:border-color .18s ease,box-shadow .18s ease}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .topbar .tabs::before{transition:none!important}
+}
+.topbar{transition:transform .32s var(--ease),visibility 0s}
+.topbar.hide{transition:transform .32s var(--ease),visibility 0s .32s}
+.skeleton{animation:skeletonPulse 1.1s ease-in-out infinite alternate}
+@keyframes skeletonPulse{from{opacity:.45}to{opacity:.9}}
+.quick-add{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,20,24,.72)}
+.quick-add.in-cart{background:rgba(201,162,39,.9)}
+@media(prefers-reduced-motion:reduce){.topbar,.topbar.hide{transition:none!important}}
