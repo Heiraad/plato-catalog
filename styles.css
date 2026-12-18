@@ -1359,3 +1359,9 @@ body[data-view="events"] .layout{max-width:780px}
 @media(max-width:860px){
  .topbar #langSel{padding-inline:8px!important}
 }
+
+/* v150: Events RTL titles stay right-aligned (bdi isolation in app.js),
+   cart badge gets breathing room from the topbar edge */
+[dir="rtl"] .ev-main strong,[dir="rtl"] .ev-hero h2{text-align:right}
+.topbar{padding-block:11px!important}
+.topbar-cart .cart-count{top:-3px;inset-inline-end:-3px}

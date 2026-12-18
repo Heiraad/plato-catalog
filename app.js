@@ -86,7 +86,7 @@ Object.assign(I18N.ar,{footer:'من صنع {heiraad} · البيانات من {p
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='fa'?'هیراد':lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'Times are shown in your timezone ({tz}). Plato announces the date; the countdown uses the usual 17:00 UTC release time.',eventsLoadFail:'Events could not be loaded.'});
-Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'شروع تا',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'ساعت‌ها به وقت منطقه زمانی تو ({tz}) نشون داده میشن. پلاتو فقط تاریخ رو اعلام میکنه؛ شمارش معکوس با ساعت معمول انتشار، ۱۷:۰۰ UTC حساب شده.',eventsLoadFail:'رویدادها لود نشدن.'});
+Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'ساعت‌ها به وقت منطقه زمانی شما ({tz}) نمایش داده می‌شوند. پلاتو فقط تاریخ را اعلام می‌کند؛ شمارش معکوس بر اساس ساعت معمول انتشار (17:00 UTC) محاسبه شده است.',eventsLoadFail:'رویدادها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Las horas se muestran en tu zona horaria ({tz}). Plato anuncia la fecha; la cuenta atrás usa la hora habitual de lanzamiento, 17:00 UTC.',eventsLoadFail:'No se pudieron cargar los eventos.'});
 Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Les heures sont affichées dans ton fuseau horaire ({tz}). Plato annonce la date ; le compte à rebours utilise l’heure de sortie habituelle, 17:00 UTC.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تظهر الأوقات حسب منطقتك الزمنية ({tz}). تعلن Plato التاريخ فقط؛ ويستخدم العد التنازلي وقت الإصدار المعتاد 17:00 UTC.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
@@ -1187,6 +1187,11 @@ const evIcon=(title,cls)=>{const[kind,color]=evKind(title);return `<span class="
 function evStart(ev,hourUtc){const[y,m,d]=ev.date.split('-').map(Number);return Date.UTC(y,m-1,d,hourUtc??17)}
 function evLocale(){return lang==='fa'?'fa-IR-u-ca-persian':LANGS[lang].locale+'-u-ca-gregory'} /* fa: Shamsi/Jalali dates */
 function evWhen(ts){
+ if(lang==='fa'){ /* natural Shamsi order: weekday day month year, time */
+  const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ts);
+  const g=type=>(parts.find(x=>x.type===type)||{}).value||'';
+  return `${g('weekday')} ${g('day')} ${g('month')} ${g('year')}، ${g('hour')}:${g('minute')}`;
+ }
  return new Intl.DateTimeFormat(evLocale(),{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(ts);
 }
 function evRel(ts){
@@ -1203,7 +1208,7 @@ function loadEvents(){
 }
 function evCard(ev,hourUtc,past){
  const ts=evStart(ev,hourUtc);
- return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong dir="auto">${esc(ev.title)}</strong><span>${esc(evWhen(ts))}</span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
+ return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span>${esc(evWhen(ts))}</span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
 }
 async function renderEvents(){
  const root=$('#eventsRoot'); if(!root)return;
@@ -1222,7 +1227,7 @@ async function renderEvents(){
  let hero='';
  if(next){
   hero=`<article class="ev-hero" style="--ev:${evKind(next.title)[1]}">
-   <div class="ev-hero-top">${evIcon(next.title,'ev-ico big')}<div><span class="ev-kicker">${t('nextEvent')} · ${esc(evRel(next.ts))}</span><h2 dir="auto">${esc(next.title)}</h2><p>${esc(evWhen(next.ts))}</p></div></div>
+   <div class="ev-hero-top">${evIcon(next.title,'ev-ico big')}<div><span class="ev-kicker">${t('nextEvent')} · ${esc(evRel(next.ts))}</span><h2><bdi>${esc(next.title)}</bdi></h2><p>${esc(evWhen(next.ts))}</p></div></div>
    <div class="ev-count-label">${t('startsIn')}</div>
    <div class="ev-count" role="timer" aria-label="${esc(t('startsIn'))} ${esc(next.title)}">
     ${[['evDays','d'],['evHours','h'],['evMins','m'],['evSecs','s']].map(([k,u])=>`<div class="ev-unit"><strong data-ev="${u}">–</strong><span>${t(k)}</span></div>`).join('')}
@@ -1231,7 +1236,7 @@ async function renderEvents(){
  root.innerHTML=hero
   +(upcoming.length?`<h3 class="ev-h">${t('upcoming')}</h3><div class="ev-list">${upcoming.map(e=>evCard(e,hourUtc,false)).join('')}</div>`:'')
   +(past.length?`<h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div>`:'')
-  +`<p class="ev-note">${esc(t('eventsNote',{tz}))}</p>`;
+  +`<p class="ev-note">${esc(t('eventsNote',{tz})).replace(esc(tz),`<bdi dir="ltr">${esc(tz)}</bdi>`).replace('17:00 UTC','<bdi dir="ltr">17:00 UTC</bdi>')}</p>`;
  if(next){
   const tick=()=>{
    if(state.view!=='events'||document.hidden){clearInterval(eventsTimer);eventsTimer=0;if(state.view!=='events')eventsTick=null;return}
