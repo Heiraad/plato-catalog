@@ -254,7 +254,7 @@ function faQueryToEn(raw){
 const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){let x=toLatinDigits(normFa(s)).toLowerCase(); /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9|]+/g,' ').replace(/\|+/g,'|').replace(/^\||\|$/g,'').trim()} /* keep rose|pink OR groups */
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-let NORM_NAME=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], nameRankReady=false;
+let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], nameRankReady=false;
 let detailsLoaded=false, detailsPromise=null; /* details.json loads on demand only */
 const COLLATOR=new Intl.Collator('en',{sensitivity:'base'});
 const nameCmp=(a,b)=>nameRankReady?NAME_RANK[a._i]-NAME_RANK[b._i]:a._i-b._i;
@@ -271,12 +271,12 @@ function buildNormCache(){
   TYPE_TOKS=TYPE_NORM.map(x=>x.split(' ').filter(Boolean));
   HUE_CLEAN=(DATA.hues||[]).map(h=>h.replace(/-/g,''));
   HUE_PARTS=(DATA.hues||[]).map(h=>h.includes('-')?h.split('-'):null);
-  const n=ITEMS.length; NORM_NAME=new Array(n);
+  const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
   NAME_RANK=new Int32Array(n); nameRankReady=false; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
   BY_TYPE=Array.from({length:DATA.types.length},()=>[]);
   ITEM_RANK=new Uint8Array(n);
   const PT=new Set(['Banner','Frame','Chat','Badge']);
-  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);BY_TYPE[it[2]].push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3}
+  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3}
   /* Alphabetical rank is only a tie-break on first paint; build it in idle
      time instead of blocking the first grid. Name sorts force it sync. */
   if('requestIdleCallback' in window)requestIdleCallback(ensureNameRank,{timeout:2500});
@@ -304,7 +304,7 @@ function score(it,q,allowSub=true){
       else if(name.startsWith(alt)){a+=60;matched=true}
       else if(name.includes(alt)){a+=40;matched=true}
       else if(typeNorm.includes(alt)||hue.includes(alt)){a+=15;matched=true}
-      else if(allowSub&&alt.length>=3&&subseq(alt,name.replace(/ /g,''))){a+=8;matched=true}
+      else if(allowSub&&alt.length>=3&&subseq(alt,NORM_NAME_COMPACT[it._i]||name.replace(/ /g,''))){a+=8;matched=true}
       if(matched&&a>best)best=a;
     }
     if(best<0)return -1;
@@ -355,16 +355,18 @@ function applyFilters(keepScroll){
   let allowSub=false;
   let out=(state.q.trim()&&!q)?[]:run(false); if(q&&out.length<10){allowSub=true;out=run(true)}
   facetCtx={q,allowSub,matches,emptyQuery:!!(state.q.trim()&&!q)};
+  const railIds=renderNewWeek();
+  const dedupRail=railIds&&railIds.size>0&&state.sort==='relevance'&&!state.sortRev;
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
   const val=it=>state.currency!==''?priceForCurrency(it,+state.currency):priceValue(it);
   const priceCmp=(dir)=>(a,b)=>{const va=val(a[1]),vb=val(b[1]);if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
-  const rank=it=>ITEM_RANK[it._i]||0;
+  const rank=it=>dedupRail&&railIds.has(it[0])?4:(ITEM_RANK[it._i]||0); /* rail items not repeated at grid top */
   const by={ 'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'relevance':(a,b)=>b[0]-a[0]||rank(a[1])-rank(b[1])||nameCmp(a[1],b[1])};
+    'relevance':(a,b)=>(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||nameCmp(a[1],b[1])};
   if(state.sort==='name'||state.sort==='name-desc')ensureNameRank();
   out.sort(by[state.sort]||by.relevance);
   if(state.sort==='relevance'&&state.sortRev)out.reverse();
@@ -396,7 +398,6 @@ function applyFilters(keepScroll){
     applyFilters();
   });
   const fb=$('#filterBtn'); if(fb){fb.dataset.active=bits.length||'';fb.classList.toggle('has-filters',bits.length>0)}
-  renderNewWeek();
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
@@ -404,20 +405,21 @@ function applyFilters(keepScroll){
 /* New this week: this week's drop (flag New) as a horizontal rail above
    the catalog, default view only. Capped at 16 cards for RAM; See all
    applies the New flag filter. Rebuilt only when language/cart changes. */
-let newWeekSig='';
+let newWeekSig='', newWeekVisible=false;
 function renderNewWeek(){
-  const sec=$('#newWeek'); if(!sec||!DATA)return;
+  const sec=$('#newWeek'); if(!sec||!DATA){newWeekVisible=false;return null}
   const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.flags.size&&!state.hues.size&&!state.animated;
   const fresh=plain?ITEMS.filter(it=>it[5]&1):[];
-  if(!fresh.length){sec.hidden=true;return}
+  if(!fresh.length){sec.hidden=true;newWeekVisible=false;return null}
   const sig=lang+'|'+fresh.length+'|'+fresh.slice(0,16).map(x=>x[0]).join(',');
-  sec.hidden=false;
+  sec.hidden=false; newWeekVisible=true;
   $('#newWeekCount').textContent=fmt(fresh.length)+' '+itemWord(fresh.length);
-  if(sig===newWeekSig)return; newWeekSig=sig;
+  if(sig===newWeekSig)return new Set(fresh.slice(0,16).map(x=>x[0])); newWeekSig=sig;
   const row=$('#newWeekRow'); unwatchImgs(row); row.innerHTML='';
   const frag=document.createDocumentFragment();
   fresh.slice(0,16).forEach((it,i)=>frag.appendChild(card(it,i<4)));
   row.appendChild(frag);
+  return new Set(fresh.slice(0,16).map(x=>x[0]));
 }
 let facetCtx=null;
 function updateFacetCounts(){
@@ -459,7 +461,7 @@ function badges(it){
 }
 const CART_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 function syncQuickAdd(){
-  $$('.quick-add').forEach(b=>{const inC=cart.includes(b.dataset.id);b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('inCart'):t('addCart'))+(it?': '+it[1]:''))});
+  const cartSet=new Set(cart);$$('.quick-add').forEach(b=>{const inC=cartSet.has(b.dataset.id);b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('inCart'):t('addCart'))+(it?': '+it[1]:''))});
 }
 function latestCart(){const stored=[...new Set(arrStore('plato-cart'))];return stored}
 function toggleCart(it){
@@ -597,7 +599,7 @@ function prependGrid(){
 function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+pageSize(),filtered.length);
-  const prioN=innerWidth>860?12:6; for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<prioN)); /* first viewport: LCP priority */
+  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<prioN)); /* first viewport: LCP priority */
   grid.appendChild(frag); shown=end;
   capGrid();
   syncLoadMore();
@@ -705,7 +707,7 @@ function openDrawer(it,keepFocus,fromHistory){
   current=it;
   ensureDetails(); /* first drawer open loads details.json on demand */
   const dImg=$('#dImg'); delete dImg.dataset.frozen;
-  if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
+  if(it[8]&&(reduceMotion.matches||saveData())){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
   dImg.fetchPriority='high'; dImg.src=imgUrl(it); dImg.alt=it[1];
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>`;
