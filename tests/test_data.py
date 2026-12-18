@@ -5,7 +5,9 @@ Run: python3 -m unittest discover -s tests -v
 Repo-data tests assert structural invariants (not exact weekly counts,
 which change every drop); exact counts are verified at build time.
 """
+import contextlib
 import datetime
+import io
 import json
 import os
 import sys
@@ -352,6 +354,373 @@ class SeoTests(unittest.TestCase):
             self.assertIn("../#item=1", page)
             with open(os.path.join(tmp, "sitemap.xml")) as f:
                 self.assertEqual(f.read().count("<url>"), 3)
+
+
+def raw_live(specs):
+    """Platopedia-format payload from (id, type, name, order, currency,
+    info, flags6, images, audios) specs."""
+    rows, media = [], {}
+    for (item_id, type_name, name, order, currency, info, flags,
+         images, audios) in specs:
+        rows.append([item_id, type_name, name,
+                     {"display": f'<i class="{currency}"></i>',
+                      "@data-order": order}, info, *flags])
+        media[item_id] = {"med": {
+            "images": [{"uri": uri} for uri in images],
+            "audios": [{"type": kind, "uri": uri} for kind, uri in audios]}}
+    return {"rows": rows, "media": media}
+
+
+class BaselineTests(unittest.TestCase):
+    """Fresh-checkout baseline from committed data/items+details+visual."""
+
+    def _committed(self):
+        items = {
+            "meta": {"dataset_version": "abc123", "count": 3,
+                         "site_last_updated": "2026-12-18 11:12 Tehran (fetched)"},
+            "types": ["Badge", "Banner"],
+            "hues": build_data.KNOWN_HUES,
+            "items": [
+                ["1", "Alpha", 0, 500, 0, 4, "a.webp", 8, 1],
+                ["2", "Beta", 1, 1000, 0, 33, "b.webp", 9, 0, 4],
+                ["3", "Gamma", 0, 10, 1, 0, "c.webp", 9, 0],
+            ],
+        }
+        details = {"1": "hello", "2": ["info2", [["start1", "aaa"]]]}
+        visual = {"version": 1, "hues": build_data.KNOWN_HUES, "items": {
+            "1": [catalog_common.image_fingerprint("a.webp"), 1,
+                  [[8, 605], [9, 200]], 8],
+            "2": [catalog_common.image_fingerprint("b.webp"), 0,
+                  [[9, 900]], 9],
+            "3": ["0" * 16, 0, [[9, 900]], 9],  # stale fingerprint
+        }}
+        return items, details, visual
+
+    def test_reconstructs_rows_prices_flags_details_visual(self):
+        items, details, visual = self._committed()
+        baseline = update_catalog.baseline_from_committed(
+            items, details, visual)
+        self.assertEqual(baseline["meta"]["dataset_version"], "abc123")
+        self.assertEqual(baseline["meta"]["site_last_updated"],
+                         "2026-12-18 11:12 Tehran (fetched)")
+        by_id = {r["id"]: r for r in baseline["rows"]}
+        self.assertEqual(by_id["1"]["price"], 500)
+        self.assertEqual(by_id["1"]["currency"], "Coins")
+        self.assertEqual(by_id["1"]["flags"]["rare"], 1)
+        self.assertEqual(by_id["1"]["info"], "hello")
+        self.assertEqual(by_id["1"]["visual"]["hue_family"], "red")
+        self.assertTrue(by_id["1"]["visual"]["animated"])
+        self.assertEqual(
+            by_id["1"]["visual"]["dominant_colors"][0],
+            {"pct": 60.5, "family": "red"})
+        self.assertEqual(by_id["2"]["price_pips"], 4)       # dual
+        self.assertEqual(by_id["2"]["flags"],
+                         {"new": 1, "discounted": 0, "rare": 0,
+                          "tournament": 0, "ranked": 0, "event": 1})
+        self.assertEqual(by_id["2"]["audios"], [["start1", "aaa"]])
+        self.assertEqual(by_id["3"]["currency"], "Pips")
+        self.assertEqual(by_id["3"]["info"], "")
+        self.assertNotIn("visual", by_id["3"])  # stale sidecar entry
+
+    def test_same_source_diffs_to_zero(self):
+        items, details, visual = self._committed()
+        baseline = update_catalog.baseline_from_committed(
+            items, details, visual)
+        live = raw_live([
+            ("1", "Badge", "Alpha", "500", "c", "hello",
+             (0, 0, 1, 0, 0, 0), ["a.webp"], []),
+            ("2", "Banner", "Beta", "1000.4", "c", "info2",
+             (1, 0, 0, 0, 0, 1), ["b.webp"], [("start1", "aaa")]),
+            ("3", "Badge", "Gamma", "10", "p", "",
+             (0, 0, 0, 0, 0, 0), ["c.webp"], []),
+        ])
+        rows, _media = update_catalog.convert_live(live, min_rows=0)
+        diff = update_catalog.diff_catalog(baseline["rows"], rows)
+        self.assertEqual(len(diff["new_rows"]), 0)
+        self.assertEqual(diff["gone_ids"], [])
+        self.assertEqual(diff["changed"], 0)
+        self.assertEqual(diff["visual_preserved"], 2)
+
+    def test_shrink_guard_uses_baseline_count(self):
+        self.assertTrue(update_catalog.suspicious_shrink(12320, 11000))
+        self.assertFalse(update_catalog.suspicious_shrink(12320, 12000))
+        self.assertFalse(update_catalog.suspicious_shrink(0, 5))
+
+    def test_load_baseline_missing_and_malformed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog, label = update_catalog.load_baseline(
+                os.path.join(tmp, "items.json"),
+                os.path.join(tmp, "details.json"),
+                os.path.join(tmp, "visual.json"))
+            self.assertEqual(catalog["rows"], [])
+            self.assertIn("none", label)
+            bad = os.path.join(tmp, "items.json")
+            with open(bad, "w") as f:
+                json.dump({"items": "nope", "types": []}, f)
+            with self.assertRaises(ValueError):
+                update_catalog.load_baseline(
+                    bad, os.path.join(tmp, "details.json"),
+                    os.path.join(tmp, "visual.json"))
+
+    def test_load_old_catalog_fills_visual_from_sidecar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            local = os.path.join(tmp, "catalog.json")
+            with open(local, "w") as f:
+                json.dump({"meta": {}, "rows": [row("1")]}, f)
+            # Strip visual from the local catalog; sidecar must refill it.
+            with open(local) as f:
+                data = json.load(f)
+            data["rows"][0].pop("visual")
+            with open(local, "w") as f:
+                json.dump(data, f)
+            visual_path = os.path.join(tmp, "visual.json")
+            with open(visual_path, "w") as f:
+                json.dump(sidecar_for([row("1")]), f)
+            old, label = update_catalog.load_old_catalog(
+                os.path.join(tmp, "absent-out.json"), local_catalog=local,
+                items_path=os.path.join(tmp, "items.json"),
+                details_path=os.path.join(tmp, "details.json"),
+                visual_path=visual_path)
+            self.assertEqual(label, "catalog.json")
+            self.assertEqual(old["rows"][0]["visual"]["hue_family"],
+                             "white")
+
+    def _write_committed(self, tmp, count):
+        items = {"meta": {"dataset_version": "v1", "count": count},
+                 "types": ["Badge"], "hues": build_data.KNOWN_HUES,
+                 "items": [[str(n), f"Item {n}", 0, 500, 0, 4,
+                            f"badges/item{n}.webp", 8, 0]
+                           for n in range(1, count + 1)]}
+        paths = {}
+        for name, payload in (("items", items), ("details", {}),
+                              ("visual", {"version": 1,
+                                          "hues": build_data.KNOWN_HUES,
+                                          "items": {}})):
+            paths[name] = os.path.join(tmp, f"{name}.json")
+            with open(paths[name], "w") as f:
+                json.dump(payload, f)
+        return paths
+
+    def _live_bytes(self, count):
+        live = raw_live([
+            (str(n), "Badge", f"Item {n}", "500", "c", "",
+             (0, 0, 1, 0, 0, 0), [f"badges/item{n}.webp"], [])
+            for n in range(1, count + 1)])
+        return json.dumps(live).encode()
+
+    def _run_main_fresh(self, tmp, baseline_count, live_count):
+        """main() with no local catalog anywhere (fresh checkout)."""
+        paths = self._write_committed(tmp, baseline_count)
+        payload = self._live_bytes(live_count)
+        real_fetch, real_catalog = (update_catalog.fetch,
+                                    update_catalog.CATALOG)
+        update_catalog.fetch = lambda url: payload
+        update_catalog.CATALOG = os.path.join(tmp, "absent-catalog.json")
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                code = update_catalog.main([
+                    "--out", os.path.join(tmp, "out-catalog.json"),
+                    "--items", paths["items"],
+                    "--details", paths["details"],
+                    "--visual", paths["visual"],
+                    "--health", os.path.join(tmp, "health.json"),
+                    "--skip-events"])
+        finally:
+            update_catalog.fetch = real_fetch
+            update_catalog.CATALOG = real_catalog
+        return code, out.getvalue()
+
+    def test_fresh_checkout_same_source_new_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, stdout = self._run_main_fresh(tmp, 10001, 10001)
+            self.assertEqual(code, 0)
+            self.assertIn("baseline: committed", stdout)
+            self.assertIn("new=0 removed=0 changed=0", stdout)
+
+    def test_fresh_checkout_shrink_guard_active(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, stdout = self._run_main_fresh(tmp, 12000, 11000)
+            self.assertEqual(code, 1)  # >5% shrink vs committed baseline
+            self.assertIn("removed=1000", stdout)
+
+
+class FailoverTests(unittest.TestCase):
+    GOOD = None  # built per-test (mutable payloads)
+
+    def _good(self):
+        return raw_live([("1", "Badge", "Alpha", "500", "c", "hello",
+                          (0, 0, 1, 0, 0, 0), ["a.webp"], [])])
+
+    def test_media_missing_uri_falls_through_to_mirror(self):
+        bad = self._good()
+        bad["media"]["1"]["med"]["images"] = [{}]  # no uri: used to crash
+        payloads = {"https://primary.example/": json.dumps(bad).encode(),
+                    "https://mirror.example/":
+                        json.dumps(self._good()).encode()}
+        result = update_catalog.fetch_catalog(
+            sources=list(payloads), fetcher=payloads.__getitem__,
+            min_rows=0)
+        self.assertEqual(result["used"], "https://mirror.example/")
+        self.assertEqual(len(result["rows"]), 1)
+        self.assertEqual(result["errors"][0]["error_type"], "ValueError")
+        self.assertIn("missing uri", result["errors"][0]["error"])
+
+    def test_audio_missing_type_is_conversion_error(self):
+        bad = self._good()
+        bad["media"]["1"]["med"]["audios"] = [{"uri": "aaa"}]
+        with self.assertRaises(ValueError):
+            update_catalog.convert_live(bad, min_rows=0)
+
+    def test_all_sources_fail_records_error_types(self):
+        bad = self._good()
+        bad["media"]["1"]["med"]["images"] = [{"uri": ""}]
+        payloads = {"https://primary.example/": b"not json",
+                    "https://mirror.example/": json.dumps(bad).encode()}
+        with self.assertRaises(update_catalog.CatalogFetchError) as ctx:
+            update_catalog.fetch_catalog(
+                sources=list(payloads), fetcher=payloads.__getitem__,
+                min_rows=0)
+        types = [e["error_type"] for e in ctx.exception.errors]
+        self.assertEqual(types, ["JSONDecodeError", "ValueError"])
+
+
+class CalendarTests(unittest.TestCase):
+    NOW = datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc)
+    OLD = [{"date": "2026-12-17", "title": "Past"},
+           {"date": "2026-12-22", "title": "Next"},
+           {"date": "2026-12-23", "title": "Winter"},
+           {"date": "2027-01-06", "title": "Brawlbot"},
+           {"date": "2027-01-13", "title": "Evergreen"},
+           {"date": "2027-01-20", "title": "Threads"}]
+
+    def test_nested_markup_in_title_and_date(self):
+        page = """
+        <div class="fade date"><span>Dec</span> 22, 2026</div>
+        <strong>Ranked <span>Season <b>24</b></span> Starts</strong>
+        <div class="extra fade date">Dec 23, 2026</div>
+        <strong>New <a href="/x">Winter &amp; Snow</a> Monster</strong>
+        """
+        events = update_catalog.parse_events_page(page)
+        self.assertEqual(events, [
+            {"date": "2026-12-22", "title": "Ranked Season 24 Starts"},
+            {"date": "2026-12-23", "title": "New Winter & Snow Monster"},
+        ])
+
+    def test_unpaired_or_bad_candidate_raises_not_silent_drop(self):
+        unpaired = """
+        <div class="fade date">Dec 22, 2026</div>
+        <div class="fade date">Dec 23, 2026</div><strong>Winter</strong>
+        """
+        with self.assertRaises(ValueError):
+            update_catalog.parse_events_page(unpaired)
+        bad_date = ('<div class="fade date">Dec 99, 2026</div>'
+                    "<strong>Winter</strong>")
+        with self.assertRaises(ValueError):
+            update_catalog.parse_events_page(bad_date)
+        with self.assertRaises(ValueError):
+            update_catalog.parse_events_page("<p>no calendar here</p>")
+
+    def test_drop_guard_thresholds(self):
+        drop = update_catalog.events_drop_problem
+        self.assertIsNotNone(drop(self.OLD, self.OLD[:3], now=self.NOW))
+        self.assertIsNotNone(drop(self.OLD, self.OLD[:2], now=self.NOW))
+        # One past event rolling off is normal.
+        self.assertIsNone(drop(self.OLD, self.OLD[1:], now=self.NOW))
+        # Same count but the latest future event vanished.
+        replaced = self.OLD[:-1] + [{"date": "2027-01-14",
+                                     "title": "Other"}]
+        self.assertIsNotNone(drop(self.OLD, replaced, now=self.NOW))
+        self.assertIsNone(drop([], self.OLD[:1], now=self.NOW))
+
+    def test_suspicious_drop_preserves_old_file_and_health(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            events_out = os.path.join(tmp, "events.json")
+            health = os.path.join(tmp, "health.json")
+            payload = update_catalog.events_payload(self.OLD, now=self.NOW)
+            with open(events_out, "w") as f:
+                json.dump(payload, f)
+            with open(events_out, "rb") as f:
+                before = f.read()
+            result = update_catalog.update_events(
+                True, events_out=events_out, health_path=health,
+                fetcher=lambda: self.OLD[:3], now=self.NOW)
+            self.assertFalse(result["ok"])
+            self.assertIn("suspicious events drop", result["error"])
+            with open(events_out, "rb") as f:
+                self.assertEqual(f.read(), before)  # old file kept
+            with open(health) as f:
+                section = json.load(f)["events"]
+            self.assertEqual(section["status"], "error")
+            # Preserved fingerprint stays in health for --verify-live.
+            self.assertEqual(section["fingerprint"],
+                             payload["fingerprint"])
+
+    def test_legit_rolloff_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            events_out = os.path.join(tmp, "events.json")
+            with open(events_out, "w") as f:
+                json.dump(update_catalog.events_payload(
+                    self.OLD, now=self.NOW), f)
+            result = update_catalog.update_events(
+                True, events_out=events_out, health_path=None,
+                fetcher=lambda: self.OLD[1:], now=self.NOW)
+            self.assertTrue(result["ok"])
+            with open(events_out) as f:
+                self.assertEqual(len(json.load(f)["events"]), 5)
+
+
+class VerifyLiveTests(unittest.TestCase):
+    EXPECTED = {"catalog_fingerprint": "catfp",
+                "source_fingerprint": "srcfp", "count": 12320,
+                "events_fingerprint": "evfp"}
+
+    def _fetcher(self, counts):
+        def fetch(url):
+            path = url.split("?")[0]
+            count = counts.pop(0) if counts else self.EXPECTED["count"]
+            if path.endswith("data/items.json"):
+                payload = {"meta": {
+                    "catalog_fingerprint": "catfp",
+                    "source_fingerprint": "srcfp", "count": count}}
+            elif path.endswith("data/health.json"):
+                payload = {"build": {"catalog_fingerprint": "catfp"},
+                           "catalog": {"source_fingerprint": "srcfp"},
+                           "events": {"fingerprint": "evfp"}}
+            else:
+                payload = {"fingerprint": "evfp"}
+            return json.dumps(payload).encode()
+        return fetch
+
+    def test_polls_until_fingerprints_match(self):
+        sleeps = []
+        # Attempt 1 serves the stale count, attempt 2 the new data.
+        result = update_catalog.verify_live(
+            "https://example.test/", expected=self.EXPECTED, attempts=5,
+            delay=7, fetcher=self._fetcher([12000, 12000, 12000, 12320]),
+            sleeper=sleeps.append)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["attempts"], 2)
+        self.assertEqual(sleeps, [7])
+
+    def test_persistent_mismatch_fails_with_details(self):
+        result = update_catalog.verify_live(
+            "https://example.test/", expected=self.EXPECTED, attempts=2,
+            delay=0, fetcher=self._fetcher([1] * 10),
+            sleeper=lambda _s: None)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("items.meta.count" in m
+                            for m in result["mismatches"]))
+
+    def test_fetch_failure_is_mismatch_not_crash(self):
+        def boom(url):
+            raise OSError("connection reset")
+        result = update_catalog.verify_live(
+            "https://example.test/", expected=self.EXPECTED, attempts=1,
+            delay=0, fetcher=boom, sleeper=lambda _s: None)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("fetch failed" in m
+                            for m in result["mismatches"]))
 
 
 class RepoDataTests(unittest.TestCase):

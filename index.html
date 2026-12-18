@@ -35,7 +35,7 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=155">
+<link rel="stylesheet" href="styles.css?v=156">
 </head>
 <body data-view="catalog">
 <noscript><div class="noscript-msg" role="alert">Plato Catalog needs JavaScript to load items, the profile builder and events. Please enable JavaScript, or browse the data on <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a>.</div></noscript>
@@ -85,7 +85,7 @@
   <main>
     <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
       <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span></div>
-      <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <div id="priceWarn" class="warn" role="alert" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <p id="loadError" class="warn load-error" role="alert" hidden>Could not load the catalog. Check your connection and try again.</p>
       <button id="loadRetry" class="primary load-retry" type="button" hidden>Retry</button>
@@ -120,7 +120,7 @@
           <section class="pb2-picker pb2-panel" data-pb-panel="identity" hidden>
             
             <div class="pb2-id-section">
-              <h3 data-i18n="username">Username</h4>
+              <h3 data-i18n="username">Username</h3>
               <label class="pb2-label"><input id="pbUsername" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></label>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" autocomplete="off" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></label>
               <div class="pb2-identity-tools"><button type="button" id="pbUndoIdentity" class="ghost small" data-i18n="undo" disabled>Undo</button>
@@ -129,7 +129,7 @@
               </div>
             </div>
             <div class="pb2-id-section">
-              <h3 data-i18n="stars">Stars</h4>
+              <h3 data-i18n="stars">Stars</h3>
               <div class="pb2-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars" data-i18n-aria="stars"></div>
               <div class="pb2-label"><span data-i18n="starSkin">Star Skin</span>
                 <button type="button" id="pbStarSkinToggle" class="pb2-color-toggle pb2-skin-toggle" aria-expanded="false" aria-haspopup="true">
@@ -141,7 +141,7 @@
               </div>
             </div>
             <div class="pb2-id-section">
-              <h3 data-i18n="idColor">ID color</h4>
+              <h3 data-i18n="idColor">ID color</h3>
               <button type="button" id="pbColorToggle" class="pb2-color-toggle" aria-expanded="false" aria-haspopup="true">
                 <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
@@ -168,7 +168,7 @@
       <div class="resultbar"><strong data-i18n="events">Events</strong></div>
       <div id="eventsRoot" aria-live="polite"></div>
     </section>
-    <nav id="categoryNav" class="footer-categories" aria-label="Categories" data-i18n-aria="categories"><a href="./" data-category="Banner">Banners</a><a href="./" data-category="Frame">Frames</a><a href="./" data-category="Chat">Chat Bubbles</a><a href="./" data-category="Badge">Badges</a><a href="#profile">Profile Builder</a><a href="#events">Events</a></nav>
+    <nav id="categoryNav" class="footer-categories" aria-label="Categories" data-i18n-aria="categories"><a href="categories/banner.html" data-category="Banner">Banners</a><a href="categories/frame.html" data-category="Frame">Frames</a><a href="categories/chat.html" data-category="Chat">Chat Bubbles</a><a href="categories/badge.html" data-category="Badge">Badges</a><a href="#profile">Profile Builder</a><a href="#events">Events</a></nav>
     <footer class="site-footer" id="siteFooter">Made by <a href="https://github.com/Heiraad" target="_blank" rel="noopener">Heiraad</a> · Data from <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a> · Not affiliated with <a href="https://platoapp.com" target="_blank" rel="noopener">Plato</a> or <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a></footer>
   </main>
 </div>
@@ -216,6 +216,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=155"></script>
+<script defer src="app.js?v=156"></script>
 </body>
 </html>

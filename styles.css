@@ -1516,3 +1516,9 @@ html[data-saver="on"] .topbar,html[data-saver="on"] .drawer-scrim,html[data-save
 html[data-saver="on"] .pb2-card,html[data-saver="on"] .ev-hero,html[data-saver="on"] .pb2-tabs{box-shadow:none!important}
 html[data-saver="on"] *,html[data-saver="on"] *::before,html[data-saver="on"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!important}
+
+/* audit round 2: invalid price range + shared-profile read-only identity */
+.price-row input[aria-invalid="true"]{border-color:#f87171!important;box-shadow:0 0 0 1px #f87171}
+.pb2-label input[readonly]{opacity:.75;cursor:default}
+.filelabel[aria-disabled="true"]{opacity:.45;cursor:not-allowed} /* no pointer-events:none: the copy-edit title hint must still show */
+#pbColorSearch:disabled,.pb2-color-toggle:disabled{opacity:.45;cursor:not-allowed}

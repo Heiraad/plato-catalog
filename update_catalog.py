@@ -23,13 +23,33 @@ suspicious shrink (>5% fewer rows) unless --force, validates image
 coverage and dual-currency rows before writing anything, and records
 data/health.json. After --write, run:  python3 build_data.py
 
+Baseline: the diff/shrink/visual-preservation baseline is the --out file
+if it has rows, else ~/workspace/plato-items-catalog.json, else -- the
+fresh-checkout/CI case, where neither exists -- reconstructed from the
+committed data/items.json + data/details.json + data/visual.json. Without
+that, every item would look new and the shrink guard would be inactive.
+Fetch, schema validation AND full media conversion all happen inside the
+per-source loop, so a malformed primary (e.g. a media record missing its
+uri) falls through to the mirror instead of crashing after validation.
+
 Events: data/events.json carries source, fetched_at, a content
 fingerprint, and the computed next future event (date at 17:00 UTC).
---events-only exits NONZERO when the fetch/parse fails or no future
-event remains, so cron/CI can alert; in a full catalog run an events
-failure only warns + marks health, never blocks the catalog.
+The calendar page is parsed structurally (html.parser), so nested markup
+inside a title is kept, and a candidate row that cannot be parsed is an
+error, never a silent drop. A suspicious drop vs the previous file
+(net loss of 2+ events, fewer than 3 left, or the latest future event
+gone) preserves the old file and marks health as error.
+--events-only exits NONZERO when the fetch/parse fails, the drop guard
+trips, or no future event remains, so cron/CI can alert independently;
+in a full catalog run an events failure only warns + marks health,
+never blocks the catalog (--skip-events skips it entirely, which is how
+the weekly workflow runs events as its own alerting step).
 --check-stale exits nonzero when health/events data is too old, has an
 error status, or has no future event.
+--verify-live polls the deployed site's data/items.json, data/health.json
+and data/events.json until their fingerprints match the local (or
+--expect-*) values, exiting nonzero on a persistent mismatch; the
+weekly workflow runs it after the Pages deploy.
 
 Usage:
   python3 update_catalog.py              # dry-run: fetch, validate, diff
@@ -37,6 +57,7 @@ Usage:
   python3 update_catalog.py --check-cdn  # also HEAD-check new items' images
   python3 update_catalog.py --events-only --write
   python3 update_catalog.py --check-stale
+  python3 update_catalog.py --verify-live
 """
 import argparse
 import datetime
@@ -46,12 +67,14 @@ import os
 import re
 import shutil
 import sys
+import time
 import urllib.request
+from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, TEHRAN, atomic_write_many,
-                            fingerprint_of, iso_now, read_json, sha256_hex,
-                            update_health)
+                            fingerprint_of, image_fingerprint, iso_now,
+                            read_json, sha256_hex, update_health)
 
 SOURCES = [
     "https://platopedia.com/docs/assets/data/items.json",
@@ -64,6 +87,12 @@ EVENTS_URL = "https://platoapp.com/en/in-app/calendar"  # official Plato calenda
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVENTS_OUT = os.path.join(HERE, "data", "events.json")
 ITEMS_OUT = os.path.join(HERE, "data", "items.json")
+DETAILS_OUT = os.path.join(HERE, "data", "details.json")
+VISUAL_OUT = os.path.join(HERE, "data", "visual.json")
+LIVE_BASE_URL = "https://heiraad.github.io/plato-catalog/"
+# flagsMask bits in data/items.json tuples (see build_data.FLAG_BITS).
+FLAG_BITS = [("new", 1), ("discounted", 2), ("rare", 4),
+             ("tournament", 8), ("ranked", 16), ("event", 32)]
 # Plato announces event dates only; weekly drops land ~17:00 UTC (20:30 Tehran),
 # so the site countdown targets that usual release time and converts to local.
 EVENTS_RELEASE_HOUR_UTC = 17
@@ -72,7 +101,8 @@ DEFAULT_CDN_LIMIT = 50
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers=UA)
+    headers = dict(UA, **{"Cache-Control": "no-cache"})
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
@@ -97,11 +127,11 @@ def parse_row(r):
     }
 
 
-def validate(live):
+def validate(live, min_rows=10000):
     assert isinstance(live, dict) and "rows" in live and "media" in live, \
         "unexpected schema: no rows/media"
     rows = live["rows"]
-    assert len(rows) > 10000, f"suspiciously few rows: {len(rows)}"
+    assert len(rows) > min_rows, f"suspiciously few rows: {len(rows)}"
     ids = [r[0] for r in rows]
     assert len(set(ids)) == len(ids), "duplicate item ids"
     for r in rows:
@@ -123,23 +153,412 @@ def validate(live):
     return rows
 
 
-# ----------------------------------------------------------------- events
-def parse_events_page(page):
-    rows = re.findall(
-        r'<div class="fade date">([^<]+)</div>\s*<strong>([^<]+)</strong>', page)
-    events, seen = [], set()
-    for date_text, title in rows:
-        title = html.unescape(title).strip()
+def convert_live(live, min_rows=10000):
+    """Validate + convert one source payload to catalog rows.
+
+    Media conversion is part of validation: a media record missing its
+    uri (or with a non-list images/audios) raises here, inside the
+    per-source loop, so the mirror gets tried instead of the run dying
+    with a KeyError after the primary was already accepted.
+    Returns (rows, media).
+    """
+    rows_raw = validate(live, min_rows=min_rows)
+    media = live["media"]
+    if not isinstance(media, dict):
+        raise ValueError(f"media is not an object: {type(media).__name__}")
+    rows = []
+    for r in rows_raw:
+        row = parse_row(r)
+        entry = media.get(row["id"], {})
+        if not isinstance(entry, dict):
+            raise ValueError(f"media {row['id']}: entry is not an object")
+        med = entry.get("med", {})
+        if not isinstance(med, dict):
+            raise ValueError(f"media {row['id']}: med is not an object")
+        images = med.get("images", [])
+        if not isinstance(images, list):
+            raise ValueError(f"media {row['id']}: images is not a list")
+        row["images"] = []
+        for im in images:
+            if not isinstance(im, dict) or not isinstance(
+                    im.get("uri"), str) or not im["uri"]:
+                raise ValueError(
+                    f"media {row['id']}: image record missing uri: {im!r}")
+            row["images"].append(im["uri"])
+        audios = med.get("audios", [])
+        if not isinstance(audios, list):
+            raise ValueError(f"media {row['id']}: audios is not a list")
+        row["audios"] = []
+        for audio in audios:
+            if not isinstance(audio, dict) \
+                    or not isinstance(audio.get("type"), str) \
+                    or not isinstance(audio.get("uri"), str) \
+                    or not audio["uri"]:
+                raise ValueError(
+                    f"media {row['id']}: audio record missing type/uri: "
+                    f"{audio!r}")
+            row["audios"].append([audio["type"], audio["uri"]])
+        rows.append(row)
+    return rows, media
+
+
+class CatalogFetchError(RuntimeError):
+    """All catalog sources failed; .errors records each attempt."""
+
+    def __init__(self, errors):
+        self.errors = errors
+        summary = "; ".join(
+            f"{e['url']} ({e['error_type']}: {e['error']})" for e in errors)
+        super().__init__(f"all catalog sources failed: {summary}")
+
+
+def fetch_catalog(sources=None, fetcher=None, min_rows=10000):
+    """Fetch + validate + convert, falling through to the mirror on ANY
+    failure (network, JSON, schema, media conversion). Returns a dict
+    with rows/media/used/raw/errors (errors = failed attempts before
+    the successful source, each with its exception type)."""
+    fetcher = fetcher or fetch
+    errors = []
+    for url in sources or SOURCES:
         try:
-            day = datetime.datetime.strptime(date_text.strip(), "%b %d, %Y").date()
-        except ValueError:
+            raw = fetcher(url)
+            live = json.loads(raw)
+            rows, media = convert_live(live, min_rows=min_rows)
+            return {"rows": rows, "media": media, "used": url,
+                    "raw": raw, "errors": errors}
+        except Exception as e:  # noqa: BLE001 - fall through to mirror
+            errors.append({"url": url, "error_type": type(e).__name__,
+                           "error": str(e)})
+            print(f"source failed: {url} ({type(e).__name__}: {e})",
+                  file=sys.stderr)
+    raise CatalogFetchError(errors)
+
+
+# --------------------------------------------------------------- baseline
+def _visual_dict(entry, hues, uri):
+    """Rebuild a row `visual` dict from a data/visual.json sidecar entry.
+
+    Entry: [imageFingerprint, animated0/1, [[hueIdx, pctTenths], ...],
+    hueFamilyIdx]. Returns None when the entry is absent or its
+    fingerprint does not match the item's current image (stale visual
+    must never be resurrected). The original dominant-color hex values
+    are not stored in the sidecar and cannot be recovered; build_data.py
+    only reads family/pct/hue_family/animated, so nothing downstream
+    needs them. Malformed entries raise ValueError (fail loudly, the
+    sidecar is committed data the build depends on too).
+    """
+    if entry is None:
+        return None
+    if not (isinstance(entry, list) and len(entry) == 4
+            and isinstance(entry[0], str) and entry[1] in (0, 1)
+            and isinstance(entry[2], list)
+            and isinstance(entry[3], int)):
+        raise ValueError(f"visual sidecar: bad entry {entry!r}")
+    if entry[0] != image_fingerprint(uri):
+        return None
+    dominant = []
+    for pair in entry[2]:
+        if not (isinstance(pair, list) and len(pair) == 2
+                and isinstance(pair[0], int) and isinstance(pair[1], int)
+                and 0 <= pair[0] < len(hues)):
+            raise ValueError(f"visual sidecar: bad dominant color {pair!r}")
+        dominant.append({"pct": pair[1] / 10, "family": hues[pair[0]]})
+    if not 0 <= entry[3] < len(hues):
+        raise ValueError(f"visual sidecar: hue index out of range {entry!r}")
+    return {"dominant_colors": dominant, "hue_family": hues[entry[3]],
+            "animated": bool(entry[1])}
+
+
+def baseline_from_committed(items_data, details=None, visual=None):
+    """Reconstruct catalog rows from committed data/items.json (+details
+    +visual sidecar). This is the fresh-checkout baseline: ids, names,
+    types, prices (incl. dual price_pips), currencies, flags, first
+    image, info/audios and visual all round-trip, so re-fetching the
+    same source diffs as new=0/removed=0/changed=0 and the shrink guard
+    compares against the real previous count. Raises ValueError on
+    malformed committed data rather than silently diffing against
+    nothing."""
+    if not isinstance(items_data, dict) \
+            or not isinstance(items_data.get("items"), list) \
+            or not isinstance(items_data.get("types"), list):
+        raise ValueError("data/items.json: missing items/types lists")
+    types = items_data["types"]
+    details = details or {}
+    if not isinstance(details, dict):
+        raise ValueError("data/details.json: not an object")
+    visual = visual or {}
+    hues = visual.get("hues") or []
+    visual_items = visual.get("items") or {}
+    if not isinstance(visual_items, dict):
+        raise ValueError("data/visual.json: items is not an object")
+    rows = []
+    seen = set()
+    for item in items_data["items"]:
+        if not (isinstance(item, list) and len(item) in (9, 10)):
+            raise ValueError(f"data/items.json: bad item tuple {item!r}")
+        item_id, name, type_idx, price, currency_idx, mask, uri = item[:7]
+        if not isinstance(item_id, str) or item_id in seen:
+            raise ValueError(f"data/items.json: bad/duplicate id {item_id!r}")
+        seen.add(item_id)
+        if not (isinstance(type_idx, int) and 0 <= type_idx < len(types)):
+            raise ValueError(f"data/items.json: typeIdx out of range "
+                             f"for {item_id}")
+        if currency_idx not in (0, 1) or not isinstance(price, int) \
+                or not isinstance(mask, int):
+            raise ValueError(f"data/items.json: bad price/currency/flags "
+                             f"for {item_id}")
+        entry = details.get(item_id)
+        if entry is None:
+            info, audios = "", []
+        elif isinstance(entry, str):
+            info, audios = entry, []
+        elif isinstance(entry, list) and len(entry) == 2 \
+                and isinstance(entry[0], str) \
+                and isinstance(entry[1], list):
+            info = entry[0]
+            audios = []
+            for audio in entry[1]:
+                if not (isinstance(audio, list) and len(audio) == 2):
+                    raise ValueError(f"data/details.json: bad audio for "
+                                     f"{item_id}: {audio!r}")
+                audios.append([audio[0], audio[1]])
+        else:
+            raise ValueError(f"data/details.json: bad entry for {item_id}")
+        row = {
+            "id": item_id, "type": types[type_idx], "name": name,
+            "price": price,
+            "price_pips": item[9] if len(item) == 10 else None,
+            "currency": "Pips" if currency_idx == 1 else "Coins",
+            "info": info,
+            "flags": {key: 1 if mask & bit else 0
+                      for key, bit in FLAG_BITS},
+            "images": [uri] if uri else [],
+            "audios": audios,
+        }
+        visual_dict = _visual_dict(visual_items.get(item_id), hues, uri)
+        if visual_dict is not None:
+            row["visual"] = visual_dict
+        rows.append(row)
+    meta = items_data.get("meta") or {}
+    return {"meta": {"dataset_version": meta.get("dataset_version"),
+                     "site_last_updated": meta.get("site_last_updated")},
+            "rows": rows}
+
+
+def _baseline_label(path):
+    """Repo-relative (or ~-relative) label; health.json is committed, so
+    absolute runner/home paths must not land in it."""
+    rel = os.path.relpath(path, HERE)
+    if not rel.startswith(".."):
+        return rel
+    home = os.path.expanduser("~")
+    if path.startswith(home + os.sep):
+        return "~" + path[len(home):]
+    return os.path.basename(path)
+
+
+def _read_json_strict(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_baseline(items_path=ITEMS_OUT, details_path=DETAILS_OUT,
+                  visual_path=VISUAL_OUT):
+    """Baseline from committed data files. Returns (catalog, label);
+    catalog rows are empty only when data/items.json does not exist at
+    all (true first run). A present-but-malformed file raises."""
+    if not os.path.exists(items_path):
+        return {"meta": {}, "rows": []}, "none (no committed data/items.json)"
+    try:
+        items_data = _read_json_strict(items_path)
+        details = _read_json_strict(details_path) \
+            if os.path.exists(details_path) else {}
+        visual = _read_json_strict(visual_path) \
+            if os.path.exists(visual_path) else {}
+    except (OSError, ValueError) as e:
+        raise ValueError(f"committed baseline unreadable: {e}") from e
+    return baseline_from_committed(items_data, details, visual), \
+        f"committed {_baseline_label(items_path)}"
+
+
+def load_old_catalog(out_path, local_catalog=None, items_path=ITEMS_OUT,
+                     details_path=DETAILS_OUT, visual_path=VISUAL_OUT):
+    """Pick the diff baseline: --out file, else the local catalog file,
+    else the committed data/*.json reconstruction. Rows missing visual
+    are filled from the visual sidecar (fingerprint-checked) so a
+    catalog written without visual does not lose it on the next run.
+    Returns (catalog, label)."""
+    if local_catalog is None:
+        local_catalog = CATALOG  # resolved at call time (fresh HOME/tests)
+    old, label = None, None
+    for path in dict.fromkeys([out_path, local_catalog]):
+        if not path:
+            continue
+        data = read_json(path, default=None)
+        if data and data.get("rows"):
+            old, label = data, _baseline_label(path)
+            break
+        if os.path.exists(path):
+            print(f"WARNING: {path} exists but has no usable rows; "
+                  "falling back for the baseline", file=sys.stderr)
+    if old is None:
+        old, label = load_baseline(items_path, details_path, visual_path)
+    elif os.path.exists(visual_path):
+        try:
+            visual = _read_json_strict(visual_path)
+        except (OSError, ValueError) as e:
+            raise ValueError(f"visual sidecar unreadable: {e}") from e
+        hues = visual.get("hues") or []
+        visual_items = visual.get("items") or {}
+        for row in old.get("rows", []):
+            if row.get("visual") is None:
+                uri = (row.get("images") or [""])[0]
+                visual_dict = _visual_dict(
+                    visual_items.get(row.get("id")), hues, uri)
+                if visual_dict is not None:
+                    row["visual"] = visual_dict
+    return old, label
+
+
+def diff_catalog(old_rows, rows):
+    """Diff new rows against the baseline, preserving visual metadata
+    whose image uri is unchanged (mutates rows). Returns counts plus
+    the new-row list (for the CDN check)."""
+    old_by_id = {r["id"]: r for r in old_rows}
+    visual_preserved = visual_dropped = 0
+    for row in rows:
+        old_row = old_by_id.get(row["id"], {})
+        if old_row.get("visual") is not None:
+            if (old_row.get("images") or [""])[0] == \
+                    (row.get("images") or [""])[0]:
+                row["visual"] = old_row["visual"]
+                visual_preserved += 1
+            else:
+                visual_dropped += 1  # image changed: colors/animated stale
+    new_rows = [r for r in rows if r["id"] not in old_by_id]
+    new_id_set = {r["id"] for r in rows}
+    gone_ids = [i for i in old_by_id if i not in new_id_set]
+    changed = sum(1 for r in rows if r["id"] in old_by_id and
+                  any(r[k] != old_by_id[r["id"]].get(k) for k in
+                      ("name", "type", "price", "price_pips", "currency",
+                       "flags", "images", "info", "audios")))
+    return {"new_rows": new_rows, "gone_ids": gone_ids, "changed": changed,
+            "visual_preserved": visual_preserved,
+            "visual_dropped": visual_dropped}
+
+
+def suspicious_shrink(old_count, new_count):
+    """True when new_count is >5% below a nonzero baseline count."""
+    return old_count > 0 and new_count < 0.95 * old_count
+
+
+# ----------------------------------------------------------------- events
+class _CalendarParser(HTMLParser):
+    """Structural calendar parse: a <div class="fade date"> followed by a
+    <strong> title. Text inside nested markup (spans, links, <b> inside
+    the title or the date) is collected, where the old regex silently
+    dropped any title containing a tag. A date with no following title
+    is recorded as an unpaired candidate, never silently skipped."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.candidates = []      # (date_text, title) pairs, page order
+        self.unpaired = []        # date texts with no following title
+        self._pending_date = None
+        self._capture = None      # "date" | "title"
+        self._capture_tag = None
+        self._capture_depth = 0
+        self._buf = []
+        self._stack = []
+
+    def handle_starttag(self, tag, attrs):
+        self._stack.append(tag)
+        if self._capture is not None:
+            return  # nested markup inside the captured element
+        classes = set((dict(attrs).get("class") or "").split())
+        if tag == "div" and {"fade", "date"} <= classes:
+            self._begin("date", tag)
+        elif tag == "strong" and self._pending_date is not None:
+            self._begin("title", tag)
+
+    def handle_startendtag(self, tag, attrs):
+        pass  # void elements never open a capture
+
+    def _begin(self, kind, tag):
+        self._capture = kind
+        self._capture_tag = tag
+        self._capture_depth = len(self._stack)
+        self._buf = []
+
+    def handle_data(self, data):
+        if self._capture is not None:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        if self._capture is not None and tag == self._capture_tag \
+                and len(self._stack) == self._capture_depth:
+            text = " ".join("".join(self._buf).split())
+            if self._capture == "date":
+                if self._pending_date is not None:
+                    self.unpaired.append(self._pending_date)
+                self._pending_date = text
+            else:
+                self.candidates.append((self._pending_date, text))
+                self._pending_date = None
+            self._capture = None
+            self._capture_tag = None
+            self._buf = []
+        # Pop through the matching open tag (tolerates unclosed inners).
+        for i in range(len(self._stack) - 1, -1, -1):
+            if self._stack[i] == tag:
+                del self._stack[i:]
+                break
+
+    def close(self):
+        super().close()
+        if self._pending_date is not None:
+            self.unpaired.append(self._pending_date)
+            self._pending_date = None
+
+
+def parse_events_page(page):
+    """Parse the official calendar HTML into sorted {date, title} rows.
+
+    Raises ValueError when a candidate row cannot be parsed (bad date,
+    empty title, date without a title) instead of silently dropping it:
+    a markup change must surface as an events error with the old file
+    preserved, not as a quietly shorter calendar."""
+    parser = _CalendarParser()
+    parser.feed(page)
+    parser.close()
+    problems = [f"date without title: {text!r}"
+                for text in parser.unpaired]
+    events, seen = [], set()
+    for date_text, title in parser.candidates:
+        day = None
+        for fmt in ("%b %d, %Y", "%B %d, %Y", "%Y-%m-%d"):
+            try:
+                day = datetime.datetime.strptime(date_text, fmt).date()
+                break
+            except ValueError:
+                continue
+        if day is None:
+            problems.append(f"unparseable date: {date_text!r} ({title!r})")
+            continue
+        if not title:
+            problems.append(f"empty title for date: {date_text!r}")
             continue
         key = (day.isoformat(), title)
-        if title and key not in seen:
+        if key not in seen:
             seen.add(key)
             events.append({"date": day.isoformat(), "title": title})
+    if problems:
+        raise ValueError(
+            f"calendar parse dropped {len(problems)} candidate row(s): "
+            + "; ".join(problems[:5]))
+    if not events:
+        raise ValueError("no events parsed from official calendar")
     events.sort(key=lambda e: (e["date"], e["title"]))
-    assert events, "no events parsed from official calendar"
     return events
 
 
@@ -170,6 +589,39 @@ def next_future_event(events, now=None):
     return None
 
 
+def events_drop_problem(old_events, new_events, now=None):
+    """Suspicious-drop guard vs the previously committed calendar.
+
+    The calendar is a rolling window, so losing one past event between
+    weekly fetches is normal. Losing 2+ net, dropping below 3 events,
+    or losing the latest still-future event is not: that is what a
+    markup change or a truncated page looks like. Returns a problem
+    string, or None when the new list is plausible. A genuine mass
+    cancellation trips this too -- deliberately: the old file is kept
+    and a human gets alerted instead of the site quietly losing events.
+    """
+    if not old_events:
+        return None
+    if len(new_events) < 3 <= len(old_events):
+        return (f"suspicious events drop: {len(old_events)} -> "
+                f"{len(new_events)} events")
+    if len(old_events) - len(new_events) > 1:
+        return (f"suspicious events drop: {len(old_events)} -> "
+                f"{len(new_events)} events")
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    future_old = [e for e in old_events if event_datetime(e) > now]
+    if future_old:
+        latest_old = max(e["date"] for e in future_old)
+        latest_new = max((e["date"] for e in new_events), default=None)
+        if latest_new is None or latest_new < latest_old:
+            return (f"suspicious events drop: latest future event "
+                    f"{latest_old} missing from new calendar "
+                    f"(new latest: {latest_new})")
+    return None
+
+
 def events_payload(events, now=None):
     nxt = next_future_event(events, now=now)
     return {
@@ -188,18 +640,32 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
     """Refresh data/events.json. Returns a result dict; caller decides
     the exit code (events-only: failure is nonzero; full run: warn)."""
     fetcher = fetcher or fetch_events
+    old_payload = read_json(events_out, default={})
+    old = old_payload.get("events", [])
     try:
         events = fetcher()
+        problem = events_drop_problem(old, events, now=now)
+        if problem:
+            raise ValueError(problem)
     except Exception as e:  # noqa: BLE001 - reported via result/health
-        print(f"WARNING: events fetch failed ({e}); "
+        print(f"WARNING: events update failed ({type(e).__name__}: {e}); "
               "keeping existing data/events.json", file=sys.stderr)
         if write and health_path:
-            update_health("events", {"status": "error", "source": EVENTS_URL,
-                                     "error": str(e)}, path=health_path)
-        return {"ok": False, "error": str(e), "events": [], "next": None}
+            # Keep the preserved file's fingerprint/next in health so
+            # --verify-live still matches the deployed (old) events
+            # data; the events failure alerts on its own channel.
+            update_health("events", {
+                "status": "error", "source": EVENTS_URL,
+                "error": str(e), "error_type": type(e).__name__,
+                "count": len(old),
+                "fingerprint": old_payload.get("fingerprint"),
+                "next_event": next_future_event(old, now=now) if old
+                else None,
+            }, path=health_path)
+        return {"ok": False, "error": str(e), "events": old,
+                "next": next_future_event(old, now=now) if old else None}
     payload = events_payload(events, now=now)
     nxt = payload["next"]
-    old = read_json(events_out, default={}).get("events", [])
     print(f"events: {len(old)} -> {len(events)}"
           + (f"  next: {nxt['date']} {nxt['title']}" if nxt
              else "  next: NONE (all events in the past)"))
@@ -258,6 +724,91 @@ def check_cdn(new_rows, limit=DEFAULT_CDN_LIMIT, head=None):
     return {"total_new": len(new_rows), "limit": limit, "checked": checked,
             "skipped": len(new_rows) - checked, "failed": failed,
             "misses": misses}
+
+
+# ------------------------------------------------------------ verify live
+def expected_live_fingerprints(items_path=ITEMS_OUT,
+                               events_path=EVENTS_OUT,
+                               health_path=HEALTH_PATH):
+    """Expected deployed fingerprints from the local data files."""
+    meta = read_json(items_path, default={}).get("meta", {})
+    events = read_json(events_path, default={})
+    return {
+        "catalog_fingerprint": meta.get("catalog_fingerprint"),
+        "source_fingerprint": meta.get("source_fingerprint"),
+        "count": meta.get("count"),
+        "events_fingerprint": events.get("fingerprint"),
+    }
+
+
+def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
+                delay=10, fetcher=None, sleeper=None):
+    """Poll the deployed data files until their fingerprints match.
+
+    Compares live data/items.json meta (catalog/source fingerprint,
+    count), data/health.json (build.catalog_fingerprint,
+    catalog.source_fingerprint, events.fingerprint) and
+    data/events.json fingerprint against `expected` (None values are
+    skipped). Cache-busting query + no-cache header, because Pages/CDN
+    caching is exactly what this check exists to see through. Returns
+    {ok, attempts, mismatches}; the caller turns ok=False into a
+    nonzero exit + alert."""
+    fetcher = fetcher or fetch
+    sleeper = sleeper or time.sleep
+    expected = expected or {}
+    base = base_url.rstrip("/") + "/"
+    mismatches = []
+    for attempt in range(1, attempts + 1):
+        mismatches = []
+        bust = f"?verify={attempt}-{int(time.time())}"
+        live = {}
+        for name in ("data/items.json", "data/health.json",
+                     "data/events.json"):
+            try:
+                live[name] = json.loads(fetcher(base + name + bust))
+            except Exception as e:  # noqa: BLE001 - mismatch, keep polling
+                mismatches.append(
+                    f"{name}: fetch failed ({type(e).__name__}: {e})")
+        if not mismatches:
+            meta = live["data/items.json"].get("meta", {})
+            health = live["data/health.json"]
+            checks = [
+                ("items.meta.catalog_fingerprint",
+                 meta.get("catalog_fingerprint"),
+                 expected.get("catalog_fingerprint")),
+                ("items.meta.source_fingerprint",
+                 meta.get("source_fingerprint"),
+                 expected.get("source_fingerprint")),
+                ("items.meta.count", meta.get("count"),
+                 expected.get("count")),
+                ("health.build.catalog_fingerprint",
+                 (health.get("build") or {}).get("catalog_fingerprint"),
+                 expected.get("catalog_fingerprint")),
+                ("health.catalog.source_fingerprint",
+                 (health.get("catalog") or {}).get("source_fingerprint"),
+                 expected.get("source_fingerprint")),
+                ("health.events.fingerprint",
+                 (health.get("events") or {}).get("fingerprint"),
+                 expected.get("events_fingerprint")),
+                ("events.fingerprint",
+                 live["data/events.json"].get("fingerprint"),
+                 expected.get("events_fingerprint")),
+            ]
+            for label, got, want in checks:
+                if want is not None and got != want:
+                    mismatches.append(f"{label}: live={got!r} "
+                                      f"expected={want!r}")
+        if not mismatches:
+            print(f"live verification ok on attempt {attempt}: "
+                  f"catalog_fingerprint="
+                  f"{expected.get('catalog_fingerprint')} "
+                  f"count={expected.get('count')}")
+            return {"ok": True, "attempts": attempt, "mismatches": []}
+        print(f"live verification attempt {attempt}/{attempts}: "
+              + "; ".join(mismatches), file=sys.stderr)
+        if attempt < attempts:
+            sleeper(delay)
+    return {"ok": False, "attempts": attempts, "mismatches": mismatches}
 
 
 # ------------------------------------------------------------------ stale
@@ -340,23 +891,64 @@ def main(argv=None):
                          "reported as skipped)")
     ap.add_argument("--allow-missing-images", action="store_true")
     ap.add_argument("--out", default=CATALOG, help="output catalog path")
+    ap.add_argument("--items", default=ITEMS_OUT,
+                    help="committed data/items.json (baseline fallback)")
+    ap.add_argument("--details", default=DETAILS_OUT,
+                    help="committed data/details.json (baseline fallback)")
+    ap.add_argument("--visual", default=VISUAL_OUT,
+                    help="committed data/visual.json (baseline fallback)")
     ap.add_argument("--events-only", action="store_true",
                     help="only refresh data/events.json (nonzero on failure)")
+    ap.add_argument("--skip-events", action="store_true",
+                    help="full catalog run without the events refresh "
+                         "(CI runs events as its own alerting step)")
     ap.add_argument("--events-out", default=EVENTS_OUT)
     ap.add_argument("--health", default=HEALTH_PATH)
     ap.add_argument("--check-stale", action="store_true",
                     help="exit nonzero if catalog/events health is stale")
     ap.add_argument("--max-age-days", type=float, default=8)
+    ap.add_argument("--verify-live", action="store_true",
+                    help="poll the deployed site until its data "
+                         "fingerprints match local/--expect-* values")
+    ap.add_argument("--live-base", default=LIVE_BASE_URL)
+    ap.add_argument("--verify-attempts", type=int, default=30)
+    ap.add_argument("--verify-delay", type=float, default=10,
+                    help="seconds between live-verification polls")
+    ap.add_argument("--expect-catalog-fingerprint", default=None)
+    ap.add_argument("--expect-source-fingerprint", default=None)
+    ap.add_argument("--expect-count", type=int, default=None)
+    ap.add_argument("--expect-events-fingerprint", default=None)
     ap.add_argument("--now", default=None,
                     help="ISO timestamp override (testing --check-stale)")
     args = ap.parse_args(argv)
     now = _parse_time(args.now) if args.now else None
 
+    if args.verify_live:
+        expected = expected_live_fingerprints(
+            items_path=args.items, events_path=args.events_out,
+            health_path=args.health)
+        for key, value in (
+                ("catalog_fingerprint", args.expect_catalog_fingerprint),
+                ("source_fingerprint", args.expect_source_fingerprint),
+                ("count", args.expect_count),
+                ("events_fingerprint", args.expect_events_fingerprint)):
+            if value is not None:
+                expected[key] = value
+        result = verify_live(args.live_base, expected=expected,
+                             attempts=max(1, args.verify_attempts),
+                             delay=max(0, args.verify_delay))
+        if not result["ok"]:
+            print("ERROR: live site does not match the tested data "
+                  f"after {result['attempts']} attempt(s): "
+                  + "; ".join(result["mismatches"]), file=sys.stderr)
+            return 1
+        return 0
+
     if args.check_stale:
         problems = check_stale(
             read_json(args.health, default={}),
             read_json(args.events_out, default={}),
-            items_meta=read_json(ITEMS_OUT, default={}).get("meta", {}),
+            items_meta=read_json(args.items, default={}).get("meta", {}),
             now=now, max_age_days=args.max_age_days)
         if problems:
             for problem in problems:
@@ -377,55 +969,37 @@ def main(argv=None):
             return 1
         return 0
 
-    live, used, rows_raw, raw = None, None, None, None
-    for url in SOURCES:
-        try:
-            candidate_raw = fetch(url)
-            candidate = json.loads(candidate_raw)
-            rows_raw = validate(candidate)
-            live, used, raw = candidate, url, candidate_raw
-            break
-        except Exception as e:  # noqa: BLE001 - fall through to mirror
-            print(f"source failed: {url} ({e})", file=sys.stderr)
-    if live is None:
-        _fail_health(args, "all catalog sources failed")
+    # Baseline first (fail fast on malformed committed data): --out file,
+    # else the local catalog, else committed data/items.json+details+
+    # visual -- the fresh-checkout case where the local catalog is absent.
+    try:
+        old, baseline_label = load_old_catalog(
+            args.out, items_path=args.items, details_path=args.details,
+            visual_path=args.visual)
+    except ValueError as e:
+        _fail_health(args, f"baseline failed: {e}")
+        print(f"ERROR: baseline failed: {e}; nothing changed",
+              file=sys.stderr)
+        return 1
+    print(f"baseline: {baseline_label} ({len(old.get('rows', []))} rows)")
+
+    try:
+        fetched = fetch_catalog()
+    except CatalogFetchError as e:
+        _fail_health(args, str(e))
         print("ERROR: all catalog sources failed; nothing changed",
               file=sys.stderr)
         return 1
-    source_fingerprint = sha256_hex(raw)
-    media = live["media"]
-    rows = []
-    for r in rows_raw:
-        row = parse_row(r)
-        m = media.get(row["id"], {}).get("med", {})
-        row["images"] = [im["uri"] for im in m.get("images", [])]
-        row["audios"] = [[a["type"], a["uri"]] for a in m.get("audios", [])]
-        rows.append(row)
+    rows, media = fetched["rows"], fetched["media"]
+    used, source_errors = fetched["used"], fetched["errors"]
+    source_fingerprint = sha256_hex(fetched["raw"])
 
-    old = read_json(args.out, default=None)
-    if not old or not old.get("rows"):
-        # --out elsewhere (e.g. CI temp file): still diff/preserve visual
-        # against the real local catalog when it exists.
-        old = read_json(CATALOG, default={"meta": {}, "rows": []})
-    old_by_id = {r["id"]: r for r in old.get("rows", [])}
-    visual_preserved = visual_dropped = 0
-    for row in rows:
-        old_row = old_by_id.get(row["id"], {})
-        if old_row.get("visual") is not None:
-            if (old_row.get("images") or [""])[0] == \
-                    (row.get("images") or [""])[0]:
-                row["visual"] = old_row["visual"]
-                visual_preserved += 1
-            else:
-                visual_dropped += 1  # image changed: colors/animated stale
-
-    new_rows = [r for r in rows if r["id"] not in old_by_id]
+    diff = diff_catalog(old.get("rows", []), rows)
+    new_rows, gone_ids, changed = (diff["new_rows"], diff["gone_ids"],
+                                   diff["changed"])
+    visual_preserved, visual_dropped = (diff["visual_preserved"],
+                                        diff["visual_dropped"])
     new_id_set = {r["id"] for r in rows}
-    gone_ids = [i for i in old_by_id if i not in new_id_set]
-    changed = sum(1 for r in rows if r["id"] in old_by_id and
-                  any(r[k] != old_by_id[r["id"]].get(k) for k in
-                      ("name", "type", "price", "price_pips", "currency",
-                       "flags", "images", "info", "audios")))
     dual = sum(1 for r in rows if r.get("price_pips") is not None)
     no_image = [r["id"] for r in rows if not r["images"]]
     no_visual = sum(1 for r in rows if "visual" not in r)
@@ -466,15 +1040,17 @@ def main(argv=None):
                   file=sys.stderr)
             return 1
 
-    if old.get("rows") and len(rows) < 0.95 * len(old["rows"]) \
+    if suspicious_shrink(len(old.get("rows", [])), len(rows)) \
             and not args.force:
         _fail_health(args, "row count shrank >5%")
-        print("ERROR: refusing: row count shrank >5% "
-              "(use --force if this is real)", file=sys.stderr)
+        print("ERROR: refusing: row count shrank >5% vs baseline "
+              f"({len(old.get('rows', []))} -> {len(rows)}; "
+              "use --force if this is real)", file=sys.stderr)
         return 1
     if not args.write:
-        update_events(False, events_out=args.events_out,
-                      health_path=args.health, now=now)
+        if not args.skip_events:
+            update_events(False, events_out=args.events_out,
+                          health_path=args.health, now=now)
         print("dry-run only; re-run with --write to update, "
               "then: python3 build_data.py")
         return 0
@@ -485,8 +1061,16 @@ def main(argv=None):
     meta = dict(old.get("meta", {}))
     # Preserve dataset_version (build_data.py reads it); the raw-source
     # fingerprint below is the version signal that actually changes.
-    meta["site_last_updated"] = datetime.datetime.now(TEHRAN).strftime(
-        "%Y-%m-%d %H:%M Tehran (fetched)")
+    # site_last_updated only moves when catalog content actually
+    # changed, so build_seo.py's sitemap lastmod does not churn weekly
+    # on a no-change refresh (health.fetched_at records the fetch).
+    if not new_rows and not gone_ids and changed == 0 \
+            and meta.get("site_last_updated"):
+        print("catalog content unchanged; keeping site_last_updated "
+              f"{meta['site_last_updated']!r}")
+    else:
+        meta["site_last_updated"] = datetime.datetime.now(TEHRAN).strftime(
+            "%Y-%m-%d %H:%M Tehran (fetched)")
     fetched_at = iso_now()
     meta.update({
         "source": used,
@@ -510,6 +1094,9 @@ def main(argv=None):
         "dataset_version": meta.get("dataset_version"),
         "rows": len(rows), "new": len(new_rows),
         "removed": len(gone_ids), "changed": changed, "dual": dual,
+        "baseline": {"source": baseline_label,
+                     "rows": len(old.get("rows", []))},
+        "source_errors": source_errors,
         "images_present": len(rows) - len(no_image),
         "images_missing": len(no_image),
         "visual_preserved": visual_preserved,
@@ -522,9 +1109,11 @@ def main(argv=None):
                              "note": "not run"}),
     }, path=args.health)
     # Events after the catalog write: a failure here warns + marks health
-    # but does not undo or block the catalog update.
-    update_events(True, events_out=args.events_out,
-                  health_path=args.health, now=now)
+    # but does not undo or block the catalog update. CI passes
+    # --skip-events and runs --events-only as its own alerting step.
+    if not args.skip_events:
+        update_events(True, events_out=args.events_out,
+                      health_path=args.health, now=now)
     return 0
 
 

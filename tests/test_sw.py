@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""Service-worker behaviour tests (sw.js), run through a Node mock harness.
+
+The harness loads the real sw.js in a vm with mocked Cache Storage, fetch
+and service-worker globals, then drives fetch/install/activate events:
+home-shell fallback only for the home path, network-first exact pages for
+categories, a self-contained offline page, separate opaque vs CORS CDN
+image caches, and the atomic install / runtime-cache-preserving activate.
+
+Run: python3 -m unittest discover -s tests -v
+Skips (rather than fails) when node is not available.
+"""
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SW_PATH = os.path.join(ROOT, "sw.js")
+
+HARNESS = r"""
+'use strict';
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const code = fs.readFileSync(process.argv[2], 'utf8');
+const version = (code.match(/const VERSION='([^']+)'/) || [])[1];
+assert(version, 'VERSION found in sw.js');
+const CORE = 'plato-catalog-' + version;
+const IMG = 'plato-catalog-runtime-images-v1';
+const CORS_IMG = 'plato-catalog-runtime-images-cors-v1';
+const FONT = 'plato-catalog-runtime-fonts-v1';
+const ORIGIN = 'https://heiraad.github.io';
+const SCOPE = ORIGIN + '/plato-catalog/';
+const CAT = SCOPE + 'categories/badge.html';
+const CDN = 'https://profile.platocdn.com/badges/x.png';
+let passed = 0;
+function ok(cond, msg) { assert(cond, msg); passed++; console.log('ok - ' + msg); }
+async function bodyIs(res, expected, msg) {
+  const t = await res.text();
+  ok(t === expected, msg + ' (got ' + JSON.stringify(t.slice(0, 90)) + ')');
+}
+
+class FakeResponse {
+  constructor(body = '', init = {}) {
+    this._body = body == null ? '' : String(body);
+    this.status = init.status !== undefined ? init.status : 200;
+    this.ok = this.status >= 200 && this.status < 300;
+    this.headers = new Headers(init.headers || {});
+    this.type = init.type || 'default';
+    this.url = init.url || '';
+    this.redirected = false;
+  }
+  clone() {
+    return new FakeResponse(this._body, {
+      status: this.status, type: this.type, url: this.url,
+      headers: Object.fromEntries(this.headers.entries()),
+    });
+  }
+  async text() { return this._body; }
+  static error() {
+    const r = new FakeResponse('', { status: 0 });
+    r.type = 'error'; r.ok = false; return r;
+  }
+}
+const html = (body, init = {}) => new FakeResponse(body, {
+  headers: { 'content-type': 'text/html; charset=utf-8' }, ...init,
+});
+const opaque = body => new FakeResponse(body, { status: 0, type: 'opaque' });
+const corsImg = (body, init = {}) => new FakeResponse(body, {
+  type: 'cors', headers: { 'content-type': 'image/png' }, ...init,
+});
+
+class FakeRequest {
+  constructor(input, init = {}) {
+    if (typeof input === 'string') {
+      this.url = new URL(input, SCOPE).href;
+      this.method = 'GET'; this.mode = 'cors'; this.destination = '';
+      this.credentials = 'same-origin'; this.headers = new Headers();
+    } else {
+      this.url = input.url; this.method = input.method; this.mode = input.mode;
+      this.destination = input.destination; this.credentials = input.credentials;
+      this.headers = new Headers(input.headers);
+    }
+    if (init.method) this.method = init.method;
+    if (init.mode) this.mode = init.mode;
+    if (init.cache) this.cache = init.cache;
+    if (init.credentials) this.credentials = init.credentials;
+    if (init.headers) this.headers = new Headers(init.headers);
+  }
+  clone() { return new FakeRequest(this); }
+}
+
+class FakeCache {
+  constructor(store, fetchFn) { this.store = store; this.fetchFn = fetchFn; }
+  keyOf(req, ignoreSearch = false) {
+    const u = new URL(typeof req === 'string' ? new URL(req, SCOPE).href : req.url);
+    if (ignoreSearch) u.search = '';
+    u.hash = '';
+    return u.href;
+  }
+  async match(req, opts = {}) {
+    if (opts.ignoreSearch) {
+      const want = this.keyOf(req, true);
+      for (const [key, val] of this.store) {
+        const ku = new URL(key); ku.search = '';
+        if (ku.href === want) return val.clone();
+      }
+      return undefined;
+    }
+    const v = this.store.get(this.keyOf(req));
+    return v ? v.clone() : undefined;
+  }
+  async put(req, res) { this.store.set(this.keyOf(req), res.clone()); }
+  async add(req) {
+    const r = await this.fetchFn(req);
+    if (!r.ok) throw new Error('cache.add failed');
+    await this.put(req, r);
+  }
+  async addAll(reqs) { /* atomic, like the real Cache.addAll */
+    const got = [];
+    for (const req of reqs) {
+      const r = await this.fetchFn(req);
+      if (!r.ok) throw new Error('cache.addAll failed');
+      got.push([req, r]);
+    }
+    for (const [req, r] of got) await this.put(req, r);
+  }
+  async keys() { return [...this.store.keys()].map(url => new FakeRequest(url)); }
+  async delete(req) { return this.store.delete(this.keyOf(req)); }
+}
+
+function makeEnv(seed, handlerRef) {
+  const listeners = {}, stores = new Map(), fetchCalls = [];
+  for (const [name, entries] of Object.entries(seed || {})) {
+    const m = new Map();
+    for (const [url, res] of Object.entries(entries)) {
+      m.set(new URL(url, SCOPE).href, res.clone());
+    }
+    stores.set(name, m);
+  }
+  const fetchFn = async (req, init) => {
+    const r = (req instanceof FakeRequest && !init) ? req : new FakeRequest(req, init || {});
+    fetchCalls.push(r.url);
+    if (!handlerRef.fn) throw new Error('offline');
+    return handlerRef.fn(r);
+  };
+  const caches = {
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, new Map());
+      return new FakeCache(stores.get(name), fetchFn);
+    },
+    async keys() { return [...stores.keys()]; },
+    async delete(name) { return stores.delete(name); },
+    async match(req, opts = {}) {
+      for (const m of stores.values()) {
+        const hit = await new FakeCache(m, fetchFn).match(req, opts);
+        if (hit) return hit;
+      }
+      return undefined;
+    },
+  };
+  const self = {
+    location: new URL(SCOPE + 'sw.js'),
+    registration: { scope: SCOPE },
+    skipped: false, claimed: false,
+    addEventListener: (t, f) => { listeners[t] = f; },
+    skipWaiting: async () => { self.skipped = true; },
+    clients: { claim: async () => { self.claimed = true; } },
+  };
+  const sandbox = {
+    self, location: self.location, caches, fetch: fetchFn,
+    Request: FakeRequest, Response: FakeResponse, Headers, URL, console,
+  };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(code, sandbox, { filename: 'sw.js' });
+
+  async function dispatch(type, event) {
+    listeners[type](event);
+    if (event.responsePromise) event.response = await event.responsePromise;
+    await Promise.allSettled(event.waits || []);
+    return event;
+  }
+  function lifecycle(type) {
+    const e = { waits: [], waitUntil(p) { this.waits.push(Promise.resolve(p)); } };
+    return dispatch(type, e);
+  }
+  function fetchEvent(url, init = {}) {
+    const req = new FakeRequest(url);
+    Object.assign(req, { mode: 'navigate', destination: 'document' }, init);
+    if (init.headers) req.headers = new Headers(init.headers);
+    const e = {
+      request: req, waits: [],
+      respondWith(p) { this.responsePromise = Promise.resolve(p); },
+      waitUntil(p) { this.waits.push(Promise.resolve(p)); },
+    };
+    return dispatch('fetch', e);
+  }
+  return { self, stores, fetchCalls, fetchEvent, lifecycle };
+}
+
+const offline = () => { throw new Error('offline'); };
+
+(async () => {
+  /* --- uncached category online: network page, never the home shell --- */
+  {
+    const h = { fn: req => html(req.url === CAT ? 'CATEGORY' : 'OTHER') };
+    const env = makeEnv({ [CORE]: { 'index.html': html('HOME') } }, h);
+    let e = await env.fetchEvent(CAT);
+    await bodyIs(e.response, 'CATEGORY', 'uncached category online serves the category page');
+    ok(env.stores.get(CORE).has(CAT), 'category page cached under its exact URL');
+    h.fn = offline;
+    e = await env.fetchEvent(CAT);
+    await bodyIs(e.response, 'CATEGORY', 'cached category served offline (exact page)');
+    e = await env.fetchEvent(CAT + '?utm=x');
+    await bodyIs(e.response, 'CATEGORY', 'query variant of a cached category served offline');
+  }
+
+  /* --- uncached category/other offline: self-contained offline page --- */
+  {
+    const env = makeEnv({ [CORE]: { 'index.html': html('HOME') } }, { fn: offline });
+    for (const url of [CAT, SCOPE + 'categories/', SCOPE + 'nope.html']) {
+      const e = await env.fetchEvent(url);
+      const t = await e.response.text();
+      ok(e.response.status === 503, 'offline uncached ' + url + ' -> 503');
+      ok((e.response.headers.get('content-type') || '').includes('text/html'),
+         'offline page is HTML for ' + url);
+      ok(t.includes('offline') && !t.includes('HOME'),
+         'offline page, not home shell, for ' + url);
+      ok(t.includes('href="/plato-catalog/"'),
+         'offline page links to the scope-root home for ' + url);
+      ok(!t.includes('<link') && !t.includes('src='),
+         'offline page is self-contained (no external/relative assets) for ' + url);
+    }
+  }
+
+  /* --- home paths keep the shell fallback; home is stale-while-revalidate --- */
+  {
+    const h = { fn: offline };
+    const env = makeEnv({ [CORE]: { 'index.html': html('HOME-OLD') } }, h);
+    for (const url of [SCOPE, SCOPE + 'index.html', SCOPE.slice(0, -1)]) {
+      const e = await env.fetchEvent(url);
+      await bodyIs(e.response, 'HOME-OLD', 'home shell fallback for ' + url);
+    }
+    h.fn = () => html('HOME-NEW');
+    let e = await env.fetchEvent(SCOPE);
+    await bodyIs(e.response, 'HOME-OLD', 'home serves shell immediately (SWR)');
+    h.fn = offline;
+    e = await env.fetchEvent(SCOPE + 'index.html');
+    await bodyIs(e.response, 'HOME-NEW', 'home shell revalidated in the background');
+  }
+
+  /* --- category network-first: fresh wins, 404 is real, 5xx uses exact --- */
+  {
+    const h = { fn: () => html('CAT-NEW') };
+    const env = makeEnv(
+      { [CORE]: { 'index.html': html('HOME'), [CAT]: html('CAT-OLD') } }, h);
+    let e = await env.fetchEvent(CAT);
+    await bodyIs(e.response, 'CAT-NEW', 'category is network-first, not stale cache');
+    h.fn = () => html('SERVER ERROR', { status: 500 });
+    e = await env.fetchEvent(CAT);
+    await bodyIs(e.response, 'CAT-NEW', 'category 5xx falls back to the exact cached page');
+  }
+  {
+    const h = { fn: () => html('NOT FOUND', { status: 404 }) };
+    const env = makeEnv({ [CORE]: { 'index.html': html('HOME') } }, h);
+    let e = await env.fetchEvent(CAT);
+    ok(e.response.status === 404, 'category 404 returned as-is online');
+    await bodyIs(e.response, 'NOT FOUND', 'category 404 body is not replaced');
+    h.fn = offline;
+    e = await env.fetchEvent(CAT);
+    ok(e.response.status === 503, '404 category page was not cached as a page');
+  }
+
+  /* --- data and assets keep their existing behaviour --- */
+  {
+    const env = makeEnv(
+      { [CORE]: { 'data/items.json': new FakeResponse('{"items":[]}',
+          { headers: { 'content-type': 'application/json' } }),
+                  'assets/logo.png': corsImg('LOGO') } },
+      { fn: offline });
+    let e = await env.fetchEvent(SCOPE + 'data/items.json',
+      { mode: 'cors', destination: '' });
+    await bodyIs(e.response, '{"items":[]}', 'cached data served offline');
+    e = await env.fetchEvent(SCOPE + 'data/details.json',
+      { mode: 'cors', destination: '' });
+    ok(e.response.status === 503, 'uncached data offline -> 503');
+    await bodyIs(e.response, '{"error":"offline"}', 'uncached data offline -> JSON error');
+    e = await env.fetchEvent(SCOPE + 'assets/logo.png',
+      { mode: 'no-cors', destination: 'image' });
+    await bodyIs(e.response, 'LOGO', 'cached asset served cache-first offline');
+    e = await env.fetchEvent(CAT, { method: 'POST' });
+    ok(!e.responsePromise, 'non-GET requests are not intercepted');
+  }
+
+  /* --- CORS CDN images: separate cache, opaque never answers CORS --- */
+  {
+    const h = { fn: () => corsImg('CORS-PNG') };
+    const env = makeEnv({ [IMG]: { [CDN]: opaque('OPAQUE') } }, h);
+    let e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
+    await bodyIs(e.response, 'CORS-PNG',
+      'CORS request ignores the opaque cache entry and fetches readable pixels');
+    ok(env.stores.get(CORS_IMG) && env.stores.get(CORS_IMG).has(CDN),
+       'CORS image stored in the separate CORS runtime cache');
+    ok(env.stores.get(IMG).get(CDN).type === 'opaque',
+       'opaque entry left untouched in the plain runtime cache');
+    const calls = env.fetchCalls.length;
+    h.fn = offline;
+    e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
+    await bodyIs(e.response, 'CORS-PNG', 'CORS image served from its cache offline');
+    ok(env.fetchCalls.length === calls, 'CORS cache hit needs no network');
+  }
+  {
+    const env = makeEnv({ [IMG]: { [CDN]: opaque('OPAQUE') } }, { fn: offline });
+    const e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
+    ok(e.response.type === 'error' && e.response.status === 0,
+       'CORS request with only an opaque entry fails cleanly offline');
+    await bodyIs(e.response, '', 'opaque body is never served to a CORS request');
+  }
+  {
+    const h = { fn: () => opaque('OPAQUE') };
+    const env = makeEnv({ [CORS_IMG]: { [CDN]: corsImg('CORS-PNG') } }, h);
+    let e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
+    await bodyIs(e.response, 'OPAQUE',
+      'no-cors request uses its own cache namespace, not the CORS entry');
+    h.fn = offline;
+    e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
+    await bodyIs(e.response, 'OPAQUE', 'no-cors image served from its cache offline');
+  }
+  {
+    const h = { fn: () => corsImg('NOPE', { status: 404 }) };
+    const env = makeEnv({}, h);
+    let e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
+    ok(e.response.status === 404, 'CORS image 404 returned as-is');
+    ok(!env.stores.has(CORS_IMG) || env.stores.get(CORS_IMG).size === 0,
+       'CORS image 404 is not cached');
+    h.fn = offline;
+    e = await env.fetchEvent(CDN, { mode: 'cors', destination: '' });
+    ok(e.response.type === 'error',
+       'uncached CORS fetch offline rejects (caller fallback preserved)');
+    e = await env.fetchEvent(CDN,
+      { mode: 'cors', destination: 'image', credentials: 'include' });
+    ok(!e.responsePromise, 'credentialed CORS image bypasses the runtime cache');
+    e = await env.fetchEvent('https://profile.platocdn.com/badges/y.png',
+      { mode: 'no-cors', destination: 'image' });
+    ok((await e.response.text()).includes('Offline'),
+       'uncached no-cors image offline keeps the placeholder');
+  }
+
+  /* --- install stays atomic; activate keeps every runtime cache --- */
+  {
+    const env = makeEnv({}, { fn: () => html('OK') });
+    await env.lifecycle('install');
+    ok(env.self.skipped, 'install skipWaiting after the atomic core precache');
+    ok(env.stores.get(CORE).size >= 11, 'required core precached');
+  }
+  {
+    const env = makeEnv({}, {
+      fn: req => { if (req.url.includes('app.js')) throw new Error('boom');
+                   return html('OK'); },
+    });
+    const e = await env.lifecycle('install');
+    let rejected = false;
+    try { await e.waits[0]; } catch (err) { rejected = true; }
+    ok(rejected && !env.self.skipped,
+       'one failed required file fails install (old worker keeps serving)');
+    ok(env.stores.get(CORE).size === 0, 'failed install leaves no partial core');
+  }
+  {
+    const env = makeEnv({
+      'plato-catalog-v0-old': { 'index.html': html('OLD') },
+      [CORE]: { 'index.html': html('HOME') },
+      [IMG]: { [CDN]: opaque('OPAQUE') },
+      [CORS_IMG]: { [CDN]: corsImg('CORS-PNG') },
+      [FONT]: { 'https://fonts.gstatic.com/x.woff2': corsImg('FONT') },
+    }, { fn: () => html('OPTIONAL') });
+    await env.lifecycle('activate');
+    ok(!env.stores.has('plato-catalog-v0-old'), 'activate deletes the old core cache');
+    ok(env.stores.has(IMG) && env.stores.has(CORS_IMG) && env.stores.has(FONT),
+       'activate preserves opaque, CORS and font runtime caches');
+    ok(env.self.claimed, 'activate claims clients');
+  }
+
+  console.log('SW-HARNESS-PASS ' + passed + ' assertions');
+})().catch(err => { console.error(err); process.exit(1); });
+"""
+
+
+class ServiceWorkerTests(unittest.TestCase):
+    def test_sw_behaviour_with_node_harness(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not available for the sw.js harness")
+        with tempfile.TemporaryDirectory() as tmp:
+            harness = os.path.join(tmp, "sw_harness.js")
+            with open(harness, "w", encoding="utf-8") as f:
+                f.write(HARNESS)
+            proc = subprocess.run(
+                [node, harness, SW_PATH],
+                capture_output=True, text=True, timeout=60,
+            )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("SW-HARNESS-PASS", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

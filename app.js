@@ -64,6 +64,18 @@ const typeLabel=name=>(typeof lang!=='undefined'&&lang==='fa'&&TYPE_FA[name])||n
 const typeNameDisplay=it=>typeLabel(typeName(it)).replace(/^Game - /,'');
 const HUE_FA={white:'سفید',black:'مشکی',grey:'خاکستری',red:'قرمز',orange:'نارنجی',yellow:'زرد','yellow-green':'سبز زرد',green:'سبز',cyan:'فیروزه‌ای',blue:'آبی',purple:'بنفش',pink:'صورتی',unknown:'نامشخص'};
 const hueLabel=h=>(typeof lang!=='undefined'&&lang==='fa'&&HUE_FA[h])||h;
+
+/* Search aliases, all 5 languages: canonical English type/hue -> words a
+   user may type in that language (plurals + gender variants included).
+   FA maps above; these feed the same translator in faQueryToEn. */
+const TYPE_AR={Badge:['شارة','شارات'],Banner:['بانر','لافتة','راية'],Frame:['إطار','إطارات'],Chat:['فقاعة دردشة','فقاعة','دردشة'],'Game - Pool (Cue)':['عصا البلياردو','عصا بلياردو'],Bundle:['حزمة','باقة'],'Game - Ocho':['أوتشو'],'Game - Bowling':['بولينج','بولينغ'],'Game - Pool (Table)':['طاولة البلياردو','طاولة بلياردو'],'Game - Table Soccer (Team)':['فريق كرة قدم الطاولة','فريق كرة الطاولة'],'Game - Table Soccer (Stadium)':['ملعب كرة قدم الطاولة','ملعب كرة الطاولة'],'Game - Ludo':['لودو'],'Game - Match Monsters':['مطابقة الوحوش','وحوش'],'Game - Cup Pong':['كاب بونج','كاب بونغ'],'Game - Dice Party':['حفلة النرد','نرد'],'Game - 4 in a Row (Token)':['قطعة أربعة على التوالي','رمز أربعة على التوالي'],'Game - Basketball':['كرة السلة'],'Game - Pool (Effect)':['تأثير البلياردو'],'Game - Bingo':['بينجو','بينغو'],'Game - Carrom (Striker)':['مضرب الكاروم'],'Game - Skeeball (Ball)':['كرة سكي بول','كرة سكيبول'],'Game - Carrom (Table)':['طاولة الكاروم'],'Game - Dominoes (Tile)':['قطعة الدومينو','قطعة دومينو'],'Game - 4 in a Row (Theme)':['موضوع أربعة على التوالي'],'Game - Skeeball (Theme)':['موضوع سكي بول'],'Game - Card':['بطاقة','ورقة لعب'],'Game - Dominoes (Mat)':['بساط الدومينو','حصيرة الدومينو'],Hype:['هايب'],'Game - Brawlbots':['روبوتات القتال'],'Game - Legions':['فيالق','فيلق'],'Game - Archery':['رماية','قوس وسهم','رمي السهام'],'Star Skins':['مظاهر النجوم','سكنات النجوم','مظهر نجمة'],'Game - Werewolf':['مستذئب'],Pool:['بلياردو'],Dominoes:['دومينو'],Skeeball:['سكي بول','سكيبول'],'4 in a Row':['أربعة على التوالي'],'Table Soccer':['كرة قدم الطاولة','كرة الطاولة'],Carrom:['كاروم'],Theme:['موضوع'],Game:['لعبة','ألعاب'],Star:['نجمة','نجوم'],Skin:['مظهر','سكن'],Ball:['كرة'],Table:['طاولة'],Team:['فريق'],Stadium:['ملعب'],Effect:['تأثير'],Cue:['عصا']};
+const TYPE_ES={Badge:['insignia','insignias'],Banner:['pancarta','pancartas','estandarte','estandartes','banners'],Frame:['marco','marcos'],Chat:['burbuja de chat','burbuja','burbujas'],'Game - Pool (Cue)':['taco de billar'],Bundle:['paquete','paquetes','lote','lotes'],'Game - Ocho':['ocho'],'Game - Bowling':['bolos','boliche'],'Game - Pool (Table)':['mesa de billar'],'Game - Table Soccer (Team)':['equipo de futbolín'],'Game - Table Soccer (Stadium)':['estadio de futbolín'],'Game - Ludo':['parchís','ludo'],'Game - Match Monsters':['monstruos','monstruo'],'Game - Cup Pong':['pong de vasos'],'Game - Dice Party':['fiesta de dados','dados','dado'],'Game - 4 in a Row (Token)':['ficha de cuatro en raya'],'Game - Basketball':['baloncesto','básquetbol'],'Game - Pool (Effect)':['efecto de billar'],'Game - Bingo':['bingo'],'Game - Carrom (Striker)':['percutor de carrom'],'Game - Skeeball (Ball)':['bola de skeeball'],'Game - Carrom (Table)':['mesa de carrom'],'Game - Dominoes (Tile)':['ficha de dominó'],'Game - 4 in a Row (Theme)':['tema de cuatro en raya'],'Game - Skeeball (Theme)':['tema de skeeball'],'Game - Card':['carta','cartas','naipe','naipes'],'Game - Dominoes (Mat)':['tapete de dominó'],Hype:['hype'],'Game - Brawlbots':['robots de pelea'],'Game - Legions':['legiones','legión'],'Game - Archery':['tiro con arco','arquería'],'Star Skins':['skins de estrella','aspecto de estrella'],'Game - Werewolf':['hombre lobo','licántropo'],Pool:['billar'],Dominoes:['dominó','dominós'],Skeeball:['skeeball'],'4 in a Row':['cuatro en raya','4 en raya'],'Table Soccer':['futbolín'],Carrom:['carrom'],Theme:['tema','temas'],Game:['juego','juegos'],Star:['estrella','estrellas'],Skin:['skin','skins','aspecto'],Ball:['bola','bolas'],Table:['mesa','mesas'],Team:['equipo','equipos'],Stadium:['estadio','estadios'],Effect:['efecto','efectos'],Cue:['taco'],Token:['ficha','fichas']};
+const TYPE_FR={Badge:['insigne','insignes'],Banner:['bannière','bannières'],Frame:['cadre','cadres'],Chat:['bulle de chat','bulle','bulles'],'Game - Pool (Cue)':['queue de billard'],Bundle:['pack','packs','lot','lots'],'Game - Ocho':['ocho'],'Game - Bowling':['bowling'],'Game - Pool (Table)':['table de billard'],'Game - Table Soccer (Team)':['équipe de baby-foot','équipe de babyfoot'],'Game - Table Soccer (Stadium)':['stade de baby-foot','stade de babyfoot'],'Game - Ludo':['petits chevaux','ludo'],'Game - Match Monsters':['monstres','monstre'],'Game - Cup Pong':['cup pong'],'Game - Dice Party':['fête des dés'] /* not bare dés/dé: they fold to des/de, articles in es/fr queries */,'Game - 4 in a Row (Token)':['jeton puissance 4','jeton quatre en ligne'],'Game - Basketball':['basket','basketball'],'Game - Pool (Effect)':['effet de billard'],'Game - Bingo':['bingo'],'Game - Carrom (Striker)':['striker de carrom'],'Game - Skeeball (Ball)':['balle de skeeball'],'Game - Carrom (Table)':['table de carrom'],'Game - Dominoes (Tile)':['tuile de domino'],'Game - 4 in a Row (Theme)':['thème puissance 4','thème quatre en ligne'],'Game - Skeeball (Theme)':['thème skeeball'],'Game - Card':['carte','cartes'],'Game - Dominoes (Mat)':['tapis de domino'],Hype:['hype'],'Game - Brawlbots':['robots de combat'],'Game - Legions':['légions','légion'],'Game - Archery':['tir à l\'arc'],'Star Skins':['skins d\'étoile'],'Game - Werewolf':['loup-garou','loups-garous'],Pool:['billard'],Dominoes:['domino','dominos'],Skeeball:['skeeball'],'4 in a Row':['puissance 4','quatre en ligne','4 en ligne'],'Table Soccer':['baby-foot','babyfoot'],Carrom:['carrom'],Theme:['thème','thèmes'],Game:['jeu','jeux'],Star:['étoile','étoiles'],Skin:['skin','skins'],Ball:['balle','balles'],Table:['table','tables'],Team:['équipe','équipes'],Stadium:['stade','stades'],Effect:['effet','effets'],Cue:['queue'],Token:['jeton','jetons']};
+const TYPE_EN_ALIASES={Badge:['badges'],Banner:['banners'],Frame:['frames'],Chat:['chat bubble','chat bubbles','bubble','bubbles'],'Game - Pool (Cue)':['cue stick','pool cue'],Bundle:['bundles'],'Game - Bowling':['bowling ball'],'Game - Dice Party':['dice'],'Game - Card':['cards'],'Star Skins':['star skin'],Pool:['billiards','billiard'],'Table Soccer':['foosball'],'4 in a Row':['connect four','four in a row'],Dominoes:['domino'],Skeeball:['skee ball']};
+const HUE_AR={white:['أبيض','بيضاء'],black:['أسود','سوداء'],grey:['رمادي','رمادية'],red:['أحمر','حمراء'],orange:['برتقالي','برتقالية'],yellow:['أصفر','صفراء'],'yellow-green':['أخضر مصفر'],green:['أخضر','خضراء'],cyan:['سماوي','فيروزي','سيان'],blue:['أزرق','زرقاء'],purple:['بنفسجي','بنفسجية','أرجواني'],pink:['وردي','وردية','زهري'],unknown:['غير معروف']};
+const HUE_ES={white:['blanco','blanca','blancos','blancas'],black:['negro','negra','negros','negras'],grey:['gris','grises'],red:['rojo','roja','rojos','rojas'],orange:['naranja','anaranjado','anaranjada'],yellow:['amarillo','amarilla','amarillos','amarillas'],'yellow-green':['verde amarillento'],green:['verde','verdes'],cyan:['cian','turquesa'],blue:['azul','azules'],purple:['morado','morada','púrpura','violeta'],pink:['rosa','rosado','rosada'],unknown:['desconocido']};
+const HUE_FR={white:['blanc','blanche','blancs','blanches'],black:['noir','noire','noirs','noires'],grey:['gris','grise','grises'],red:['rouge','rouges'],orange:['orange','oranges'],yellow:['jaune','jaunes'],'yellow-green':['jaune-vert','vert jaune'],green:['vert','verte','verts','vertes'],cyan:['cyan','turquoise'],blue:['bleu','bleue','bleus','bleues'],purple:['violet','violette','violets','violettes','pourpre'],pink:['rose','roses'],unknown:['inconnu']};
+const HUE_EN_ALIASES={grey:['gray'],cyan:['turquoise','teal'],purple:['violet'],pink:['rose'],'yellow-green':['lime','chartreuse']};
 const isPlaceholderPrice=(price,cur)=>price===99999||price===999999||(cur===1&&price===999);
 const itemPrices=it=>{const out=[{price:it[3],cur:it[4]}];if(typeof it[9]==='number')out.push({price:it[9],cur:it[4]?0:1});return out.filter(x=>!isPlaceholderPrice(x.price,x.cur))};
 const isNotForSale=it=>itemPrices(it).length===0;
@@ -118,6 +130,15 @@ fr:{primaryNav:'Navigation principale',profilePreview:'Aperçu du profil',profil
 ar:{primaryNav:'التنقل الرئيسي',profilePreview:'معاينة الملف',profileSections:'أقسام منشئ الملف',searchItems:'ابحث عن عناصر',categories:'الفئات',cartFull:'السلة ممتلئة (200). احذف عنصرًا أولًا.',saveFailed:'تعذر الحفظ على هذا الجهاز. سيبقى في هذه الجلسة فقط؛ انسخ رابطًا كنسخة احتياطية.',offline:'أنت غير متصل. يتم عرض المحتوى المحفوظ.',online:'عاد الاتصال.',retry:'إعادة المحاولة',loadFailed:'تعذر تحميل البيانات. تحقق من الاتصال.',priceEach:'ينطبق نطاق السعر على كل عملة على حدة. 1 نقطة ≈ 250 عملة للترتيب.',clearSetDetail:'مسح العناصر والنبذة والنجوم والمظهر واللون؟ يبقى الاسم والصورة. يمكن للتراجع الاستعادة.',pngMissing:'فشل PNG: لم يتم تحميل {layer}.',pngBusy:'جارٍ تجهيز PNG…',audioSample:'الصوت',sharedReplace:'مجموعتك السابقة محفوظة في التراجع.'}};
 for(const l in EXTRA_I18N)Object.assign(I18N[l],EXTRA_I18N[l]);
 const t=(k,vars)=>{let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(const v in vars)s=s.replaceAll('{'+v+'}',vars[v]);return s};
+/* Singular forms: tp('cartMerged',1,...) -> 'Added 1 item', never '1 items'.
+   Falls back to the plural string in the SAME language, not English. */
+Object.assign(I18N.en,{itemsShowingOne:'{total} item',resultsOne:'{n} result',cartLoadedOne:'Cart loaded: {n} item',cartImportTextOne:'{n} item in this link ({new} new, {already} already in your cart{dup}{invalid}). Your cart has not changed yet.',cartMergedOne:'Added {added} item{skipped}',cartReplacedOne:'Cart replaced with {added} item{skipped}'});
+Object.assign(I18N.fa,{itemsShowingOne:'{total} آیتم',resultsOne:'{n} نتیجه',cartLoadedOne:'سبد بارگذاری شد: {n} آیتم',cartImportTextOne:'{n} آیتم تو این لینک هست ({new} تای تازه، {already} تا از قبل تو سبدت هست{dup}{invalid}). سبدت هنوز عوض نشده.',cartMergedOne:'{added} آیتم اضافه شد{skipped}',cartReplacedOne:'سبد با {added} آیتم جایگزین شد{skipped}'});
+Object.assign(I18N.es,{itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
+Object.assign(I18N.fr,{itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
+Object.assign(I18N.ar,{itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
+const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
+const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
   const legacyFont=document.getElementById('rtlFont');
   if(legacyFont)legacyFont.id=legacyFont.href.includes('Vazirmatn')?'rtlFont-fa':'rtlFont-ar'; /* index.html early-font link used one shared id, blocking fa<->ar switch */
@@ -163,18 +184,53 @@ function fmtSyncDate(raw){
 function renderDataSync(){const el=$('#dataSync');if(!el)return;const raw=DATA&&DATA.meta&&(DATA.meta.site_last_updated||DATA.meta.updated);el.textContent=raw?t('lastSync',{date:fmtSyncDate(raw)}):''}
 
 /* ---------- fuzzy search ---------- */
-const FA_TYPE_ENTRIES=Object.entries(Object.fromEntries(Object.entries(TYPE_FA).map(([en,fa])=>[fa,en]))).sort((x,y)=>y[0].length-x[0].length);
-const normFa=s=>String(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/\u200c/g,' ');
-const FA_HUE_ENTRIES=Object.entries(HUE_FA).flatMap(([en,fa])=>[[normFa(fa),en],[fa.replace(/\u200c/g,''),en]]).sort((x,y)=>y[0].length-x[0].length); /* قرمز -> red, longest first so سبز زرد wins over سبز */
-const FA_ALIASES=[['چت','Chat'],['کاپپونگ','Cup Pong'],['کاپ پونگ','Cup Pong'],['قاب','Frame'],['بنر','Banner'],['نشان','Badge'],['تم','Chat'],['بازی','Game'],['ستاره','Star'],['اسکین','Skin']];
-function faQueryToEn(raw){let q=toLatinDigits(normFa(raw));for(const [fa,en] of FA_TYPE_ENTRIES)q=q.split(normFa(fa)).join(' '+en+' ');for(const [fa,en] of FA_HUE_ENTRIES)q=q.split(fa).join(' '+en+' ');for(const [fa,en] of FA_ALIASES)q=q.split(fa).join(' '+en+' ');
- /* joined forms: کاپپونگ / تمچت with no space or ZWNJ */
- q=q.replace(/کاپپونگ/g,' Cup Pong ').replace(/تمچت/g,' Chat ');
- /* an unmapped non-Latin word must narrow the search, never vanish */
- if(/[\u0600-\u06FF]/.test(q))q=q.replace(/[\u0600-\u06FF]+/g,' zzunknownzz ');
- return q}
-const NON_ASCII=/[^\x00-\x7F]/;
 const toLatinDigits=s=>String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+const normFa=s=>String(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/\u200c/g,' ');
+/* One normal form for query + alias keys: accents off (bannière=banniere,
+   futbolín=futbolin), Arabic letter variants folded (إطار=اطار, ي=ی, ك=ک,
+   ة=ه), diacritics/tatweel dropped, hyphen/apostrophe = space. */
+const aliasNorm=s=>toLatinDigits(String(s)).toLowerCase().normalize('NFKD')
+  .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'')
+  .replace(/[إأآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئىي]/g,'ی')
+  .replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/[\u200c\-'’]/g,' ')
+  .replace(/\s+/g,' ').trim();
+function aliasEntries(map){
+  return Object.entries(map).flatMap(([en,vals])=>(Array.isArray(vals)?vals:[vals]).flatMap(v=>{
+    const a=aliasNorm(v); if(!a)return[];
+    const out=[[a,en]];
+    if(/[\u0600-\u06FF]/.test(a)&&!a.startsWith('ال'))out.push(['ال'+a,en]); /* الإطار / الشارة / الأحمر */
+    const joined=a.replace(/ /g,''); if(joined!==a)out.push([joined,en]); /* تمچت / babyfoot-style joined forms */
+    return out;
+  }));
+}
+const FA_ALIASES={Chat:['چت','تم'],'Cup Pong':['کاپ پونگ'],Frame:['قاب'],Banner:['بنر'],Badge:['نشان'],Game:['بازی'],Star:['ستاره'],Skin:['اسکین']};
+/* Words that only frame the query ('red color', 'couleur rouge', 'رنگ قرمز',
+   'marcos de ...'): dropped instead of failing every item. */
+const SEARCH_STOPWORDS={'':['color','colour','couleur','colores','couleurs','type','tipo','types','category','categoría','catégorie','categorias','categories','item','items','objeto','objetos','objet','objets','de','del','la','el','los','las','le','les','du','des','un','una','une','رنگ','نوع','دسته','آیتم','لون','نوع','فئة','عنصر','عناصر']};
+const ALIAS_ENTRIES=[...aliasEntries(TYPE_FA),...aliasEntries(HUE_FA),...aliasEntries(FA_ALIASES),
+  ...aliasEntries(TYPE_AR),...aliasEntries(HUE_AR),...aliasEntries(TYPE_ES),...aliasEntries(HUE_ES),
+  ...aliasEntries(TYPE_FR),...aliasEntries(HUE_FR),...aliasEntries(TYPE_EN_ALIASES),...aliasEntries(HUE_EN_ALIASES),
+  ...aliasEntries(SEARCH_STOPWORDS)]
+  .filter(([a,en],i,all)=>a&&aliasNorm(en)!==a&&all.findIndex(x=>x[0]===a)===i)
+  .sort((x,y)=>y[0].length-x[0].length); /* longest first: سبز زرد / burbuja de chat win over their parts */
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* Translate a query in any of the 5 languages to canonical English
+   type/hue words (إطار / cadre / marco / قاب / frames -> Frame).
+   Latin aliases match on word boundaries only, so 'marcos' the plural
+   category translates but a name merely containing an alias does not. */
+function faQueryToEn(raw){
+  let q=' '+aliasNorm(raw)+' ';
+  for(const [alias,en] of ALIAS_ENTRIES){
+    if(!q.includes(alias))continue;
+    if(/^[a-z0-9 ]+$/.test(alias))q=q.replace(new RegExp('(^|[^a-z0-9])'+escRe(alias)+'(?=$|[^a-z0-9])','g'),'$1 '+en+' ');
+    else q=q.split(alias).join(' '+en+' ');
+  }
+  q=q.replace(/(^|\s)(ها|های|هایی|ال)(?=\s|$)/g,' '); /* قاب‌ها / ال قاب: plural + article leftovers */
+  /* an unmapped non-Latin word must narrow the search, never vanish */
+  if(/[\u0600-\u06FF]/.test(q))q=q.replace(/[\u0600-\u06FF]+/g,' zzunknownzz ');
+  return q;
+}
+const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){let x=toLatinDigits(normFa(s)).toLowerCase(); /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9]+/g,' ').trim()}
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
 let NORM_NAME=[], NORM_HAY=[], TYPE_NORM=[], NAME_RANK=new Int32Array(0), BY_TYPE=[];
@@ -195,13 +251,22 @@ function score(it,q,allowSub=true){
   if(q && String(it[0])===q.replace(/ /g,''))return 1000;
   if(!q)return (it[5]&1)?2:0;
   const name=NORM_NAME[it._i]||norm(it[1]), hay=NORM_HAY[it._i]||name;
-  let sc=0;
+  const typeNorm=TYPE_NORM[it[2]]||'', typeToks=typeNorm.split(' '), hue=(DATA.hues&&DATA.hues[it[7]])||'';
+  let sc=(q===typeNorm?160:0)+(q.replace(/ /g,'-')===hue?120:0); /* whole query IS the category/hue (yellow green = yellow-green): those first */
   for(const tok of q.split(' ')){
     if(!tok)continue;
-    if(name===tok)sc+=100; else if(name.startsWith(tok))sc+=60;
-    else if(name.includes(tok))sc+=40; else if(hay.includes(tok))sc+=15;
-    else if(allowSub&&tok.length>=3&&subseq(tok,name.replace(/ /g,'')))sc+=8;
-    else return -1;
+    let matched=false;
+    /* Exact category/hue match outranks any fuzzy subsequence hit (8) and
+       a mere name mention, so cadre/marco/إطار list Frames, not Badges
+       whose names happen to contain c-a-d-r-e in order. */
+    if(typeToks.includes(tok)){sc+=80;matched=true}
+    if(tok===hue){sc+=55;matched=true}else if(hue.includes('-')&&hue.split('-').includes(tok)){sc+=35;matched=true} /* yellow/green also find yellow-green */
+    if(name===tok){sc+=100;matched=true}
+    else if(name.startsWith(tok)){sc+=60;matched=true}
+    else if(name.includes(tok)){sc+=40;matched=true}
+    else if(hay.includes(tok)){sc+=15;matched=true}
+    else if(allowSub&&tok.length>=3&&subseq(tok,name.replace(/ /g,''))){sc+=8;matched=true}
+    if(!matched)return -1;
   }
   if(it[5]&1)sc+=3;
   return sc;
@@ -209,10 +274,21 @@ function score(it,q,allowSub=true){
 let scoreCacheKey='', scoreCache=new Map();
 function scoreCached(it,q,allowSub){const key=q+'|'+(allowSub?1:0);if(key!==scoreCacheKey){scoreCacheKey=key;scoreCache.clear()}let v=scoreCache.get(it._i);if(v===undefined){v=score(it,q,allowSub);scoreCache.set(it._i,v)}return v} /* applyFilters + facet counts share one scoring pass */
 let firstFilter=true;
+/* Inverted range: warn text + aria-invalid/describedby on BOTH inputs,
+   synced immediately on typing, not only after the filter debounce. */
+function syncPriceValidity(min,max){
+  if(min===undefined){const a=parsePrice(state.min),b=parsePrice(state.max);min=a===''?null:+a;max=b===''?null:+b}
+  const bad=min!==null&&max!==null&&min>max;
+  const warn=$('#priceWarn'); if(warn){warn.hidden=!bad;warn.textContent=bad?t('priceWarn'):''}
+  for(const id of ['#priceMin','#priceMax']){const el=$(id);if(!el)continue;
+    el.setAttribute('aria-invalid',String(bad));
+    if(bad)el.setAttribute('aria-describedby','priceWarn');else el.removeAttribute('aria-describedby');}
+  return bad;
+}
 function applyFilters(keepScroll){
   if(!DATA)return;
   const q=norm(faQueryToEn(state.q)), minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
-  const warn=$('#priceWarn'); if(warn){const bad=min!==null&&max!==null&&min>max;warn.hidden=!bad;warn.textContent=bad?t('priceWarn'):''}
+  syncPriceValidity(min,max);
   const matches=(it,ignore,extraFlag)=>{
     if(ignore!=='types'&&state.types.size&&!state.types.has(it[2]))return false;
     if(state.currency!==''&&priceForCurrency(it,+state.currency)===null)return false;
@@ -248,7 +324,7 @@ function applyFilters(keepScroll){
   out.sort(by[state.sort]||by.relevance);
   if(state.sort==='relevance'&&state.sortRev)out.reverse();
   filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
-  $('#resultCount').textContent=`${fmt(filtered.length)} ${filtered.length===1?t('item'):t('items')}`; updateFacetCounts();
+  $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`; updateFacetCounts();
   const bits=[];
   if(state.q)bits.push(`“${state.q}”`);
   if(state.currency!=='')bits.push(state.currency==='1'?t('pips'):t('coins'));
@@ -513,18 +589,37 @@ function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'
 let lastFocus=null, drawerStack=[], drawerDeep=false;
 const closeTimers=new WeakMap();
 function syncDialogInert(){const open=!$('#drawer').hidden||!$('#cartDrawer').hidden;for(const sel of ['.topbar','.layout']){const n=$(sel);if(n){if(open)n.setAttribute('inert','');else n.removeAttribute('inert')}}}
-function showDrawer(el){if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','true');const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}el.classList.remove('closing');el.hidden=false;
+function showDrawer(el){if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','true');const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}closeCallbacks.delete(el);el.classList.remove('closing');el.hidden=false;
   syncDialogInert();
   if(wasClosing&&!reduceMotion.matches){/* reopened mid-close: restart the soft open instead of snapping */
     for(const n of el.querySelectorAll('.drawer-panel,.drawer-scrim')){n.style.animation='none';void n.offsetWidth;n.style.animation=''}
   }}
+const closeCallbacks=new WeakMap();
+/* Callbacks run only AFTER the drawer is hidden and syncDialogInert has
+   removed inert from .topbar/.layout. Restoring focus before that (the old
+   behaviour) targeted an inert element, silently failed, and left focus
+   on BODY. A second close while already closing queues its callback
+   instead of dropping it; reopening mid-close cancels queued callbacks. */
 function hideDrawer(el,after){
   if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','false');
-  if(el.hidden||el.classList.contains('closing'))return;
-  if(reduceMotion.matches){el.hidden=true;el.classList.remove('closing');syncDialogInert();after&&after();return}
+  if(after){const list=closeCallbacks.get(el)||[];list.push(after);closeCallbacks.set(el,list)}
+  const run=()=>{const list=closeCallbacks.get(el)||[];closeCallbacks.delete(el);for(const fn of list)fn()};
+  if(el.hidden){closeCallbacks.delete(el);return} /* already closed: a redundant close must not steal focus */
+  if(el.classList.contains('closing'))return; /* queued: the running timer fires run() */
+  if(reduceMotion.matches){el.hidden=true;el.classList.remove('closing');syncDialogInert();run();return}
   el.classList.add('closing');
-  const tm=setTimeout(()=>{closeTimers.delete(el);el.hidden=true;el.classList.remove('closing');syncDialogInert();after&&after()},340); /* matches .34s closing animation */
+  const tm=setTimeout(()=>{closeTimers.delete(el);el.hidden=true;el.classList.remove('closing');syncDialogInert();run()},340); /* matches .34s closing animation */
   closeTimers.set(el,tm);
+}
+/* Focus back to the opener, once it is no longer inert. If another drawer
+   is still open, focus stays inside it; if the opener was re-rendered
+   away, fall back to a stable control instead of BODY. */
+function restoreLastFocus(fallbackSel){
+  if(!$('#cartDrawer').hidden&&!$('#cartDrawer').classList.contains('closing')){$('#cartDrawer .close')?.focus({preventScroll:true});return}
+  if(!$('#drawer').hidden&&!$('#drawer').classList.contains('closing')){$('#dBack')?.focus({preventScroll:true});return}
+  const el=lastFocus;
+  if(el&&el!==document.body&&document.contains(el)&&!el.disabled&&!el.closest('#drawer,#cartDrawer')){el.focus({preventScroll:true});if(document.activeElement===el)return}
+  if(fallbackSel)$(fallbackSel)?.focus({preventScroll:true});
 }
 function stopDrawerAudio(){$$('#dAudio audio').forEach(a=>{try{a.pause();a.currentTime=0}catch{}})}
 function renderDrawerAudio(it){
@@ -571,7 +666,7 @@ function openDrawer(it,keepFocus,fromHistory){
     drawerStack.push(it[0]);history.pushState({drawer:it[0]},'','#item='+it[0]);
   }
 }
-function closeDrawerUI(){stopDrawerAudio();hideDrawer($('#drawer'),()=>{if($('#cartDrawer').hidden)document.body.style.overflow=''});if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+function closeDrawerUI(){stopDrawerAudio();hideDrawer($('#drawer'),()=>{if($('#cartDrawer').hidden)document.body.style.overflow='';restoreLastFocus('#search')})}
 function closeDrawer(){
   if($('#drawer').hidden)return;
   if(drawerStack.length>1||(drawerStack.length&&!drawerDeep)){history.back()} /* popstate closes or shows previous item */
@@ -605,7 +700,7 @@ function renderCart(){
   $('#cartTotals').innerHTML=items.length?`
     ${tt.c>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/coin.png" alt=""> ${t('total')} ${t('coins')}</span><strong>${fmt(tt.c)}</strong></div>`:''}
     ${tt.p>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/pip.png" alt=""> ${t('total')} ${t('pips')}</span><strong>${fmt(tt.p)}</strong></div>`:''}
-    <p class="cart-note">${fmt(items.length)} ${items.length===1?t('item'):t('items')}</p>`:'';
+    <p class="cart-note">${fmt(items.length)} ${itemWord(items.length)}</p>`:'';
   renderCartImport();
   $('#cartShare').disabled=items.length===0;
   $('#cartClear').disabled=items.length===0;
@@ -616,11 +711,11 @@ function openCart(fromHistory){
   if(wasHidden)$('#cartDrawer .close')?.focus();
   if(!fromHistory&&!(history.state&&history.state.cart))history.pushState({cart:1},'','#cart');
 }
-function closeCartUI(){hideDrawer($('#cartDrawer'),()=>{if($('#drawer').hidden)document.body.style.overflow=''})}
+function closeCartUI(){hideDrawer($('#cartDrawer'),()=>{if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})}
 function closeCart(){
   if($('#cartDrawer').hidden)return;
   if(history.state&&history.state.cart){history.back()} /* popstate closes cart */
-  else{closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+  else closeCartUI(); /* focus restored in the hide callback, after inert is gone */
 }
 let pendingCartImport=null; /* preview only: recipient cart untouched until merge/replace */
 function renderCartImport(){
@@ -630,7 +725,7 @@ function renderCartImport(){
   const already=ids.filter(id=>cart.includes(id)).length;
   box.hidden=false;
   $('#cartImportTitle').textContent=t('cartImportTitle');
-  $('#cartImportText').textContent=t('cartImportText',{n:fmt(ids.length),new:fmt(ids.length-already),already:fmt(already),
+  $('#cartImportText').textContent=tp('cartImportText',ids.length,{n:fmt(ids.length),new:fmt(ids.length-already),already:fmt(already),
     dup:dup?t('cartImportDup',{n:fmt(dup)}):'',invalid:invalid?t('cartImportInvalid',{n:fmt(invalid)}):''});
   $('#cartImportList').innerHTML=ids.map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong>${esc(it[1])}</strong>${cart.includes(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('');
   $('#cartImportMerge').textContent=t('cartImportMerge');
@@ -644,10 +739,10 @@ function finishCartImport(mode){
   if(mode==='merge'){
     cart=latestCart();
     for(const id of ids){if(cart.includes(id))continue;if(cart.length>=CART_MAX){skipped++;continue}cart.push(id);added++}
-    toast(t('cartMerged',{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
+    toast(tp('cartMerged',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
   }else if(mode==='replace'){
     added=Math.min(ids.length,CART_MAX); skipped=ids.length-added; cart=ids.slice(0,CART_MAX);
-    toast(t('cartReplaced',{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
+    toast(tp('cartReplaced',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
   }
   if(mode!=='cancel'){if(!saveCart())toast(t('saveFailed'));syncCartBtn();syncQuickAdd()}
   renderCart();
@@ -764,13 +859,37 @@ function pbPruneAvatarRegistry(){
   for(const tok of [...pbAvatarRegistry.keys()])if(!keep.has(tok))pbAvatarRegistry.delete(tok);
 }
 function pbSnapshot(){return{profile:JSON.parse(JSON.stringify(profile)),pbUser,pbAvatarToken:pbAvatarToken(pbAvatar)}}
-function syncUndoBtn(){for(const id of ['#pbUndo','#pbUndoIdentity']){const b=$(id);if(b)b.disabled=!pbHistory.length}}
+function syncUndoBtn(){for(const id of ['#pbUndo','#pbUndoIdentity']){const b=$(id);if(b)b.disabled=!pbHistory.length||(id==='#pbUndoIdentity'&&pbSharedView)}}
 const pbEffectiveAvatar=()=>pbSharedView?'':pbAvatar; /* shared link: default avatar, never the visitor's photo */
 function pbGuardShared(){if(!pbSharedView)return false;toast(t('sharedCopyFirst'));return true}
 function renderSharedBar(){
   const bar=$('#pbSharedBar'); if(!bar)return;
   bar.hidden=!pbSharedView;
   if(pbSharedView){$('#pbSharedText').textContent=t('sharedView');$('#pbCopyEdit').textContent=t('copyEdit')}
+  syncSharedReadonly();
+}
+/* Shared view is read-only in the UI itself, not just guarded on edit:
+   username/bio are readonly (still selectable), every identity control is
+   disabled, and the copy-edit hint is the title/describedby. Copying the
+   profile (pbCopyAndEdit -> renderProfile -> renderSharedBar) re-enables
+   everything. Called from renderPbIdentity too, since it rebuilds the
+   star/skin/color buttons. */
+function syncSharedReadonly(){
+  const shared=pbSharedView, hint=shared?t('sharedCopyFirst'):'';
+  for(const id of ['#pbUsername','#pbBio']){const el=$(id);if(!el)continue;
+    el.readOnly=shared; el.setAttribute('aria-readonly',String(shared));
+    if(shared){el.title=hint;el.setAttribute('aria-describedby','pbSharedText')}
+    else{el.removeAttribute('title');el.removeAttribute('aria-describedby')}}
+  for(const sel of ['#pbAvatar','#pbAvatarClear','#pbStarSkinToggle','#pbColorToggle','#pbColorSearch',
+      '#pbStarPicker button','#pbStarSkinPicker button','#pbColors button'])
+    $$(sel).forEach(el=>{el.disabled=shared;if(shared)el.title=hint;else el.removeAttribute('title')});
+  const undo=$('#pbUndoIdentity'); if(undo)undo.disabled=shared||!pbHistory.length;
+  const label=document.querySelector('.filelabel');
+  if(label){label.setAttribute('aria-disabled',String(shared));label.tabIndex=shared?-1:0;
+    if(shared)label.title=hint;else label.removeAttribute('title')}
+  if(shared)for(const [popId,toggleId] of [['pbColorPop','pbColorToggle'],['pbStarSkinPop','pbStarSkinToggle']]){
+    const pop=document.getElementById(popId); if(pop)pop.hidden=true;
+    document.getElementById(toggleId)?.setAttribute('aria-expanded','false')}
 }
 function pbCopyAndEdit(){
   if(!pbSharedView)return;
@@ -1036,7 +1155,7 @@ function pbPickerList(slot){
 function pbUpdateCount(slot){
   const total=(pbLists[slot]||[]).length, shown=Math.min(pbShown[slot],total);
   const count=$('#count-'+slot);
-  if(count)count.textContent=t('itemsShowing',{total:fmt(total),show:fmt(shown)});
+  if(count)count.textContent=tp('itemsShowing',total,{total:fmt(total),show:fmt(shown)});
   const more=$('#more-'+slot);
   if(more){more.hidden=shown>=total;more.textContent=t('loadMore')+' ('+fmt(total-shown)+')'}
 }
@@ -1129,7 +1248,7 @@ function renderPbIdentity(){
   const skinPicker=$('#pbStarSkinPicker');
   if(skinPicker){
     skinPicker.innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" aria-checked="${profile.starskin===k}" title="${esc(name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k===''?t('defaultSkin'):esc(name)}</span></button>`).join('');
-    skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.starskin!==profile.starskin&&!pbGuardShared()){pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()}const pop=$('#pbStarSkinPop');if(pop)pop.hidden=true;$('#pbStarSkinToggle')?.setAttribute('aria-expanded','false')});
+    skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.starskin!==profile.starskin&&!pbGuardShared()){pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()}const pop=$('#pbStarSkinPop');if(pop)pop.hidden=true;const tg=$('#pbStarSkinToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})});
   }
   const skinName=$('#pbStarSkinName'); if(skinName)skinName.textContent=skin?(skin[0]===''?t('defaultSkin'):skin[1]):t('defaultSkin');
   const skinIcon=$('#pbStarSkinIcon'); if(skinIcon)skinIcon.src=cdn(starUri);
@@ -1170,6 +1289,7 @@ function renderPbIdentity(){
   $('#pbName').textContent=pbUser||'Heiraad';
   $('#pbName').style.color=profile.color||PB_DEFAULT_COLOR;
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
+  syncSharedReadonly(); /* rebuilt star/skin/color buttons inherit the shared lock */
 }
 let lastFrameSig='', lastBannerSig='', lastBadgeSig='';
 function renderProfile(){
@@ -1508,7 +1628,7 @@ function bind(){
     $(id).addEventListener('input',e=>{
       const el=e.target, caret=el.selectionStart??el.value.length;
       const digitsBefore=parsePrice(el.value.slice(0,caret)).length;
-      state[key]=parsePrice(el.value);
+      state[key]=parsePrice(el.value); syncPriceValidity();
       el.value=formatPrice(state[key]);
       let pos=0,seen=0;
       while(pos<el.value.length&&seen<digitsBefore){if(/\d|[۰-۹]|[٠-٩]/.test(el.value[pos]))seen++;pos++}
@@ -1535,7 +1655,11 @@ function bind(){
   });
   $('#loadMore').addEventListener('click',renderMore);
   $$('#categoryNav a[data-category]').forEach(a=>a.addEventListener('click',e=>{
-    if(!DATA)return; e.preventDefault();
+    /* href points at the real categories/<slug>.html page: modified /
+       middle clicks open it (new tab); a plain click filters in place. */
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    if(!DATA)return; /* not loaded yet: follow the category page link */
+    e.preventDefault();
     const idx=DATA.types.indexOf(a.dataset.category); if(idx<0)return;
     state.types=new Set([idx]);
     $$('#typeList input').forEach(el=>el.checked=+el.dataset.type===idx);
@@ -1560,14 +1684,14 @@ function bind(){
     });
   });
   const side=$('#sidebar'), scrim=$('#scrim');
-  const setSide=open=>{const was=side.classList.contains('open');side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)$('#closeSidebar')?.focus({preventScroll:true});if(was&&!open&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
+  const setSide=open=>{const was=side.classList.contains('open');side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)$('#closeSidebar')?.focus({preventScroll:true});if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
   $('#filterBtn').addEventListener('click',()=>setSide(!side.classList.contains('open')));
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
   addEventListener('resize',()=>{if(innerWidth>860&&side.classList.contains('open'))setSide(false)},{passive:true});
   const avatarLabel=document.querySelector('.filelabel');
-  if(avatarLabel){avatarLabel.tabIndex=0;avatarLabel.setAttribute('role','button');avatarLabel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#pbAvatar')?.click()}})}
+  if(avatarLabel){avatarLabel.tabIndex=0;avatarLabel.setAttribute('role','button');avatarLabel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(pbSharedView){pbGuardShared();return}$('#pbAvatar')?.click()}})}
   addEventListener('storage',e=>{
     if(e.key==='plato-cart'){cart=latestCart();renderCart();syncCartBtn();syncQuickAdd()}
     if((e.key==='plato-profile'||e.key==='plato-pb-user')&&!pbSharedView&&state.view==='profile'){pbRestoreOwnProfile();renderProfile()}
@@ -1588,13 +1712,13 @@ function bind(){
     }else{
       drawerStack=[];drawerDeep=false;
       if(!$('#drawer').hidden)closeDrawerUI();
-      if(!$('#cartDrawer').hidden){closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+      if(!$('#cartDrawer').hidden)closeCartUI(); /* hide callback restores focus after inert removal */
     }
   });
   document.addEventListener('keydown',e=>{
     const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open');
     if(!modalOpen&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&(document.activeElement.tagName!=='INPUT'||['pbUsername','pbBio'].includes(document.activeElement.id))){e.preventDefault();pbUndo()}
-    if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){skinPop.hidden=true;$('#pbStarSkinToggle')?.setAttribute('aria-expanded','false')}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pop.hidden=true;$('#pbColorToggle')?.setAttribute('aria-expanded','false')}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
+    if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){skinPop.hidden=true;const tg=$('#pbStarSkinToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pop.hidden=true;const tg=$('#pbColorToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
     if(e.key==='Tab'){const dlg=!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
     const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')
@@ -1725,7 +1849,7 @@ function bind(){
       const pop=document.getElementById(popId);
       if(!pop||pop.hidden)continue;
       const inside=path.some(n=>n===pop||n.id===toggleId)||!document.contains(e.target);
-      if(!inside){pop.hidden=true;document.getElementById(toggleId)?.setAttribute('aria-expanded','false')}
+      if(!inside){const hadFocus=pop.contains(document.activeElement);pop.hidden=true;const tg=document.getElementById(toggleId);tg?.setAttribute('aria-expanded','false');if(hadFocus)tg?.focus({preventScroll:true})}
     }
   });
 }
