@@ -16,14 +16,16 @@ builder. Static site, no build step, no backend, no cost. Vanilla JS.
   rendering so scrolling all 12,320 items keeps DOM and RAM bounded.
 - Fast fuzzy search (exact ID, name, Persian type names), filters for
   type / currency (Coins, Pips) / price range / flags / color / animated,
-  faceted counts, sort by new, price, or name.
+  faceted counts, sort by recommended (new items first), price, or name.
 - Item drawer: similar items, audio where available, copy link,
   Platopedia link, add to cart, try on profile.
 - Shopping cart with separate Coins and Pips totals (1 Pip ≈ 250 Coins
-  for sorting only) and shareable `#cart=id,id` links.
+  for sorting only) and shareable `#cart=id,id` links (opening one shows a
+  preview first; nothing changes until you merge or replace).
 - Profile builder with real in-game assets: transparent frames
   (over/under layers), 9-slice chat bubbles with exact Platopedia
-  stretching, badges, banners, star skins, 211 ID colors, GIF avatar
+  stretching, badges, banners, star skins, 211 ID colors (210 Plato colors plus
+  Default White), GIF avatar
   upload up to 10 MB, autosave, undo, share link, PNG export, and a
   live set-value total. Not-for-sale placeholder prices are labelled
   and excluded from totals.
@@ -39,7 +41,7 @@ builder. Static site, no build step, no backend, no cost. Vanilla JS.
 - `data/items.json`: compact tuple catalog. `data/details.json`
   (info/audio) lazy-loads. `data/profile-assets.json` lazy-loads only
   when the profile builder opens. `data/id-colors.json`: 210 Plato
-  ID colors. `data/events.json`: official Plato event calendar.
+  ID colors (211 choices in the UI with Default White). `data/events.json`: official Plato event calendar.
 - `build_data.py`, `build_profile_assets.py`, `update_catalog.py`:
   data pipeline. The updater is dry-run by default, validates schema
   and row counts, refuses large shrink without `--force`, keeps

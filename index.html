@@ -35,13 +35,13 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog — Heiraad Edition","description":"12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog — Heiraad Edition","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=153">
+<link rel="stylesheet" href="styles.css?v=154">
 </head>
 <body data-view="catalog">
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <nav class="tabs" role="tablist">
-    <button data-view="catalog" class="tab active" role="tab" aria-selected="true" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" role="tab" aria-selected="false" data-i18n="profile">Profile Builder</button><button data-view="events" class="tab" role="tab" aria-selected="false" data-i18n="events">Events</button>
+    <button type="button" id="tab-catalog" data-view="catalog" class="tab active" role="tab" aria-selected="true" aria-controls="view-catalog" tabindex="0" data-i18n="catalog">Catalog</button><button type="button" id="tab-profile" data-view="profile" class="tab" role="tab" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-i18n="profile">Profile Builder</button><button type="button" id="tab-events" data-view="events" class="tab" role="tab" aria-selected="false" aria-controls="view-events" tabindex="-1" data-i18n="events">Events</button>
   </nav>
   <select id="langSel" class="langSel" aria-label="Language / زبان / Idioma / Langue / اللغة">
     <option value="fa">FA</option><option value="en" selected>EN</option><option value="ar">AR</option><option value="es">ES</option><option value="fr">FR</option>
@@ -60,18 +60,19 @@
   <aside id="sidebar" aria-label="Filters">
     <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only" aria-label="Close">✕</button></div>
     
-    <section><h3 data-i18n="sort">Sort</h3><div class="sort-row"><select id="sort">
-      <option value="relevance" data-i18n="sortRel">New first</option>
+    <section><h3 data-i18n="sort">Sort</h3><div class="sort-row"><select id="sort" aria-label="Sort">
+      <option value="relevance" data-i18n="sortRel">Recommended</option>
       <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low</option>
       <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high</option>
       <option value="name" data-i18n="sortName">Name A-Z</option>
       <option value="name-desc" data-i18n="sortNameDesc">Name Z-A</option>
     </select><button id="reverseSort" class="ghost sort-rev" type="button" aria-label="Reverse sort" aria-pressed="false" title="Reverse sort"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13"/><path d="m4 14 3 3 3-3"/><path d="M17 20V7"/><path d="m14 10 3-3 3 3"/></svg></button></div></section>
     
-    <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg">
-      <button data-cur="" class="active" data-i18n="all">All</button><button data-cur="0"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button data-cur="1"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
+    <p id="sortNote" class="sort-note" hidden></p>
+    <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg" role="group" aria-label="Currency">
+      <button type="button" data-cur="" class="active" aria-pressed="true" data-i18n="all">All</button><button type="button" data-cur="0" aria-pressed="false"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button type="button" data-cur="1" aria-pressed="false"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
     <section><h3 data-i18n="price">Price</h3>
-      <div class="price-row"><input id="priceMin" type="text" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min"><span>–</span><input id="priceMax" type="text" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max"></div></section>
+      <div class="price-row"><input id="priceMin" type="text" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min" aria-label="Min price"><span aria-hidden="true">–</span><input id="priceMax" type="text" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max" aria-label="Max price"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist"></div>
       <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
@@ -80,16 +81,17 @@
   <div id="scrim" hidden></div>
 
   <main>
-    <section id="view-catalog">
-      <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span></div>
+    <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
+      <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span></div>
       <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <button id="loadMore" class="primary" hidden>Load more</button>
     </section>
 
 
-    <section id="view-profile" hidden>
+    <section id="view-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
       <div class="resultbar"><strong data-i18n="profile">Profile Builder</strong></div>
+      <div id="pbSharedBar" class="pb-shared-bar" hidden><p id="pbSharedText"></p><button type="button" id="pbCopyEdit" class="primary"></button></div>
       <div class="pb2-layout">
         <div class="pb2-preview-wrap">
           <div class="pb2-card" id="pbCard" aria-label="Profile preview">
@@ -117,7 +119,7 @@
               <h4 data-i18n="username">Username</h4>
               <label class="pb2-label"><input id="pbUsername" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" autocomplete="off" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text"></label>
-              <div class="pb2-identity-tools">
+              <div class="pb2-identity-tools"><button type="button" id="pbUndoIdentity" class="ghost small" data-i18n="undo" disabled>Undo</button>
                 <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
                 <button id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
               </div>
@@ -158,7 +160,7 @@
         </div>
       </div>
     </section>
-    <section id="view-events" hidden>
+    <section id="view-events" role="tabpanel" aria-labelledby="tab-events" hidden>
       <div class="resultbar"><strong data-i18n="events">Events</strong></div>
       <div id="eventsRoot" aria-live="polite"></div>
     </section>
@@ -190,6 +192,15 @@
   <div class="drawer-scrim" data-cart-close></div>
   <article class="drawer-panel cart-panel">
     <div class="cart-head"><h2 id="cartTitle" data-i18n="cart">Cart</h2><button class="ghost close" data-cart-close aria-label="Close">✕</button></div>
+    <div id="cartImport" class="cart-import" hidden>
+      <h3 id="cartImportTitle"></h3><p id="cartImportText" class="dinfo"></p>
+      <div id="cartImportList" class="cart-import-list"></div>
+      <div class="cart-import-actions">
+        <button type="button" id="cartImportMerge" class="primary"></button>
+        <button type="button" id="cartImportReplace" class="ghost"></button>
+        <button type="button" id="cartImportCancel" class="ghost"></button>
+      </div>
+    </div>
     <p id="cartEmpty" class="dinfo" data-i18n="cartEmpty">Your cart is empty.</p>
     <div id="cartList" class="cart-list"></div>
     <div id="cartTotals" class="cart-totals"></div>
@@ -200,6 +211,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=153"></script>
+<script defer src="app.js?v=154"></script>
 </body>
 </html>

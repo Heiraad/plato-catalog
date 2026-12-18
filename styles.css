@@ -1365,3 +1365,24 @@ body[data-view="events"] .layout{max-width:780px}
 [dir="rtl"] .ev-main strong,[dir="rtl"] .ev-hero h2{text-align:right}
 .topbar{padding-block:11px!important}
 .topbar-cart .cart-count{top:-3px;inset-inline-end:-3px}
+
+/* v154: GPT audit fixes — cart import preview, shared profile bar,
+   sort note, data-sync line, approx event times */
+.sort-note{color:var(--muted);font-size:12px;margin:8px 2px 0}
+.data-sync{margin-inline-start:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.cart-import{border:1px solid rgba(216,198,144,.45);background:rgba(216,198,144,.07);border-radius:16px;padding:14px;margin-bottom:14px}
+.cart-import h3{margin:0 0 6px;font-size:15px}
+.cart-import .dinfo{margin:0 0 10px}
+.cart-import-list{display:grid;gap:6px;max-height:220px;overflow-y:auto;margin-bottom:12px}
+.cart-import-row{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
+.cart-import-row strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cart-import-row .dup{color:var(--muted);font-size:11px;flex:none}
+.cart-import-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cart-import-actions #cartImportMerge{grid-column:1/-1}
+.pb-shared-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid rgba(216,198,144,.45);background:rgba(216,198,144,.07);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.pb-shared-bar p{flex:1;min-width:200px;margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.pb-shared-bar button{flex:none}
+.ev-approx{color:var(--gold2);font-weight:700}
+.ev-today{font-size:clamp(20px,4vw,28px);font-weight:800;color:var(--gold2);margin-top:16px}
+.ev-sync{color:var(--muted);font-size:12px;margin:6px 2px 0}
+@media(prefers-reduced-motion:reduce){.cart-import,.pb-shared-bar{animation:none!important;transition:none!important}}
