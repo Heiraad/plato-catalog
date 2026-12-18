@@ -19,21 +19,21 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=121">
+<link rel="stylesheet" href="styles.css?v=122">
 </head>
 <body data-view="catalog">
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
+  <nav class="tabs" role="tablist">
+    <button data-view="catalog" class="tab active" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" data-i18n="profile">Profile Builder</button>
+  </nav>
+  <select id="langSel" class="langSel" aria-label="Language / زبان / Idioma / Langue / اللغة">
+    <option value="fa">FA</option><option value="en" selected>EN</option><option value="ar">AR</option><option value="es">ES</option><option value="fr">FR</option>
+  </select>
   <div class="searchwrap">
     <input id="search" type="search" aria-label="Search items" placeholder="Search 12,320 items…" autocomplete="off" spellcheck="false">
     <button id="filterBtn" class="ghost mobile-only" aria-label="Filters" aria-expanded="false" aria-controls="sidebar">Filters</button>
   </div>
-  <select id="langSel" class="langSel" aria-label="Language / زبان / Idioma / Langue / اللغة">
-    <option value="fa">FA</option><option value="en" selected>EN</option><option value="ar">AR</option><option value="es">ES</option><option value="fr">FR</option>
-  </select>
-  <nav class="tabs" role="tablist">
-    <button data-view="catalog" class="tab active" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" data-i18n="profile">Profile Builder</button>
-  </nav>
 </header>
 
 <div class="layout">
@@ -221,6 +221,6 @@
 </div>
 <div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=121"></script>
+<script defer src="app.js?v=122"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>
