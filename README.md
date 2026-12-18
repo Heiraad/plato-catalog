@@ -1,7 +1,6 @@
 # Plato Catalog — Heiraad Edition
 
 [![Live site](https://img.shields.io/badge/live-heiraad.github.io%2Fplato--catalog-gold)](https://heiraad.github.io/plato-catalog/)
-[![CI](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Items](https://img.shields.io/badge/items-12%2C320-informational)](#features)
 [![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)](#features)
@@ -74,7 +73,6 @@ node --check app.js && node --check sw.js
 python3 -m py_compile build_data.py build_profile_assets.py update_catalog.py
 ```
 
-CI runs the same checks on every push and pull request.
 
 ## Contributing
 
