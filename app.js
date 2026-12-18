@@ -603,12 +603,19 @@ function setPbTab(tab){
   if(PB_SLOTS.some(([k])=>k===tab))pbOpenSlot=tab;
   syncPbTabs();
 }
+function updatePbTabsFade(){
+  const nav=$('.pb2-tabs'); if(!nav)return;
+  const max=nav.scrollWidth-nav.clientWidth;
+  const remaining=max-Math.abs(nav.scrollLeft);
+  nav.classList.toggle('tabs-end',max<=2||remaining<=2);
+}
 function syncPbTabs(){
   $$('[data-pb-tab]').forEach(b=>{
     const on=b.dataset.pbTab===pbActiveTab;
     b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on));
   });
   $$('[data-pb-panel]').forEach(sec=>{sec.hidden=sec.dataset.pbPanel!==pbActiveTab});
+  updatePbTabsFade();
   syncPbPickers();
 }
 /* --- pickers (only the open slot renders; 48 tiles max) --- */
@@ -654,6 +661,8 @@ function buildPbPickers(){
   if(document.body.dataset.pbTabsBound){syncPbTabs();return}
   document.body.dataset.pbTabsBound=1;
   $$('[data-pb-tab]').forEach(b=>b.addEventListener('click',()=>setPbTab(b.dataset.pbTab)));
+  const tabNav=$('.pb2-tabs');
+  if(tabNav){tabNav.addEventListener('scroll',updatePbTabsFade,{passive:true});addEventListener('resize',updatePbTabsFade,{passive:true});}
   const tabs=$$('[data-pb-tab]');
   tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{
     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
@@ -792,7 +801,7 @@ function renderProfile(){
   buildPbPickers();
   let c=0,p=0;
   for(const [key] of PB_SLOTS){const it=byId.get(profile[key]);if(it&&!isNotForSale(it)){it[4]?p+=it[3]:c+=it[3]}}
-  const setValHtml=`${t('setValue')} <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}`;$('#profileTotal').innerHTML=setValHtml;const pill=$('#pbSetValuePill');if(pill)pill.innerHTML=setValHtml;
+  const setValHtml=`${t('setValue')} <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}`;const pill=$('#pbSetValuePill');if(pill)pill.innerHTML=setValHtml;
   const banner=byId.get(profile.banner), frame=byId.get(profile.frame), badge=byId.get(profile.badge);
   const bannerAsset=banner?pbAsset('banner',banner[0]):null;
   $('#pbBanner').innerHTML=banner

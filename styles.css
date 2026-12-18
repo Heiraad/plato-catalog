@@ -1078,9 +1078,8 @@ aside .side-head{position:sticky;top:-16px;z-index:7;margin:-16px -16px 8px!impo
 .pb2-thumb,.pb2-picker,.pb2-summary-card{background-color:#111114}
 .pb2-thumb{background:radial-gradient(220px 140px at 50% 30%,#232329,#101014)!important}
 .pb2-item{background:#16161c!important}
-/* set value pill always visible on sticky preview */
-/* preview wrap is sticky (positioned), pill anchors to it */
-.pb2-setvalue-pill{position:absolute;inset-inline-end:10px;bottom:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:rgba(10,10,12,.88);border:1px solid rgba(255,255,255,.16);color:#f2f0e6;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap}
+/* single set value pill: top corner of banner inside card, always visible on sticky preview */
+.pb2-setvalue-pill{position:absolute;inset-inline-end:10px;top:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:rgba(10,10,12,.88);border:1px solid rgba(255,255,255,.16);color:#f2f0e6;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap}
 .pb2-setvalue-pill:empty{display:none}
 /* profile tabs: compact single row, sticky under preview (mobile) / under topbar (desktop) */
 #view-profile .pb2-editor .pb2-tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px;border-radius:999px;background:#0b0b0e;box-shadow:0 10px 28px #000c}
@@ -1094,3 +1093,9 @@ aside .side-head{position:sticky;top:-16px;z-index:7;margin:-16px -16px 8px!impo
 }
 /* perf: no tile entrance animation anywhere */
 .card-wrap,.pb2-item,.cart-row{animation:none!important}
+
+/* v132: pill icons + tabs scroll fade hint (removed at scroll end via .tabs-end) */
+.pb2-setvalue-pill .curIcon{width:15px!important;height:15px!important;max-width:15px!important;margin:0!important}
+#view-profile .pb2-editor .pb2-tabs{-webkit-mask-image:linear-gradient(to right,#000 84%,transparent 100%);mask-image:linear-gradient(to right,#000 84%,transparent 100%)}
+[dir="rtl"] #view-profile .pb2-editor .pb2-tabs{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%)}
+#view-profile .pb2-editor .pb2-tabs.tabs-end{-webkit-mask-image:none;mask-image:none}
