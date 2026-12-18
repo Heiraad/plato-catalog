@@ -1,4 +1,4 @@
-/* Plato Catalog service worker v159.
+/* Plato Catalog service worker v160.
    F28: required core is atomic (cache.addAll) - if any required file fails,
    install fails, this worker never activates and the old cache keeps serving.
    Old core caches are deleted only in activate, after the new core is
@@ -15,14 +15,14 @@
    runtime caches, because Cache Storage matches by URL, not request mode,
    and an opaque response must never answer a CORS request (drawer
    freeze-frame canvas, profile PNG download). */
-const VERSION='v159';
+const VERSION='v160';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const CORS_IMG_CACHE='plato-catalog-runtime-images-cors-v1';
 const FONT_CACHE='plato-catalog-runtime-fonts-v1';
 const KEEP=new Set([C,IMG_CACHE,CORS_IMG_CACHE,FONT_CACHE]);
 const IMG_CAP=250, CORS_IMG_CAP=250, FONT_CAP=40;
-const REQUIRED=['index.html','styles.css?v=159','app.js?v=159','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html','styles.css?v=160','app.js?v=160','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 const OPTIONAL=['data/events.json','data/details.json','data/profile-assets.json','data/id-colors.json','assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom

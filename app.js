@@ -29,7 +29,21 @@ if(!store.get('plato-pb-defaults-v127',false)){
   if(profile.badge==='450'&&!store.get('plato-pb-defaults-v82',false))profile.badge='';
   store.set('plato-profile',profile);store.set('plato-pb-defaults-v127',true);
 }
-let pbUser=store.get('plato-pb-user','Heiraad');
+const PB_DEFAULT_USER='Username';
+/* One-time migration: the old default 'Heiraad' was auto-saved on devices
+   that never typed a name, so a plain default change would not show there.
+   Convert only that exact legacy value once; a name typed later (even
+   'Heiraad') is kept, and any other saved name is untouched. */
+function pbStoredUser(){
+  const v=store.get('plato-pb-user',null);
+  if(!store.get('plato-pb-default-user-v160',false)){
+    const user=(typeof v!=='string'||v==='Heiraad')?PB_DEFAULT_USER:v;
+    store.set('plato-pb-user',user);store.set('plato-pb-default-user-v160',true);
+    return user;
+  }
+  return typeof v==='string'?v:PB_DEFAULT_USER;
+}
+let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
 let pbAvatar=store.get('plato-pb-avatar','');
 const pbAvatarInIdb=pbAvatar===PB_AVATAR_IDB; if(pbAvatarInIdb)pbAvatar='';
@@ -967,7 +981,7 @@ function pbRestoreOwnProfile(){
   const saved=store.get('plato-profile',{});
   profile=Object.assign({banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''},
     saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{});
-  pbUser=store.get('plato-pb-user','Heiraad');
+  pbUser=pbStoredUser();
   pbSharedView=false; pbSharedLeft=false; pbHistory.length=0; pbPruneAvatarRegistry();
   syncUndoBtn();
 }
@@ -982,7 +996,7 @@ function pbSetSlot(slot,id,announce=true){
 }
 function pbParams(shared){
   const o=shared?{share:1}:{}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
-  if(pbUser&&pbUser!=='Heiraad')o.user=pbUser;
+  if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbUser;
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.bio)o.bio=profile.bio;
@@ -1333,7 +1347,7 @@ function renderPbIdentity(){
   const colorHex=$('#pbColorHex'); if(colorHex)colorHex.textContent=curColor;
   const sw=$('#pbColorSwatch'); if(sw)sw.style.background=profile.color||PB_DEFAULT_COLOR;
   const starsEl=$('#pbStars'); if(starsEl)starsEl.setAttribute('aria-label',stars+' '+t('stars'));
-  $('#pbName').textContent=pbUser||'Heiraad';
+  $('#pbName').textContent=pbUser||PB_DEFAULT_USER;
   $('#pbName').style.color=profile.color||PB_DEFAULT_COLOR;
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';
   syncSharedReadonly(); /* rebuilt star/skin/color buttons inherit the shared lock */
@@ -1448,7 +1462,7 @@ async function downloadProfilePng(){
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   let y=fy+frameSize+Math.round(W*0.075);
   x.textAlign='center';
-  const name=pbUser||'Heiraad';
+  const name=pbUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+profile.stars||0));
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const sim=stars?await load(cdn((skin&&skin[2])||PB_GOLD_STAR)):null; if(stars&&!sim&&!missing)missing=t('stars');
@@ -1872,7 +1886,7 @@ function bind(){
     pbTextFirstInput();
     pbUser=e.target.value.slice(0,24);
     if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));
-    $('#pbName').textContent=pbUser||'Heiraad';pbLightSave();
+    $('#pbName').textContent=pbUser||PB_DEFAULT_USER;pbLightSave();
   });
   $('#pbBio')?.addEventListener('input',e=>{
     if(pbSharedView){e.target.value=profile.bio||'';pbGuardShared();return}
@@ -1972,7 +1986,7 @@ function applyHash(){
       pbSharedView=true; pbSharedLeft=false; pbHistory.length=0;
       syncUndoBtn();
       profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
-      pbUser='Heiraad';
+      pbUser=PB_DEFAULT_USER;
       for(const k of ['banner','frame','bubble','badge']){const id=toLatinDigits(q.get(k)||'');const it=byId.get(id);if(it&&slotType[k]===typeName(it))profile[k]=id}
       if(q.get('user'))pbUser=q.get('user').slice(0,24);
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+toLatinDigits(q.get('stars'))||0));
@@ -2001,8 +2015,14 @@ async function init(){
        #item=/#cart stay catalog; applyLang already filtered once there. */
     if(location.hash==='#events')state.view='events';
     else if(location.hash==='#profile'||location.hash.startsWith('#profile?'))state.view='profile';
+    /* applyLang renders the preset profile view, and renderProfile syncs
+       the hash to the visitor's own set - which would wipe a shared
+       #profile?... link before applyHash ever reads it. Restore the
+       incoming hash so the shared set is parsed, not lost. */
+    const initialHash=location.hash;
     applyLang();
     renderCart();
+    if(initialHash&&location.hash!==initialHash)history.replaceState(null,'',initialHash);
     if(location.hash)applyHash(); else if(state.view==='profile')openProfile(); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
   }catch(err){
     $('#metaLine').textContent=t('loadFailed');
