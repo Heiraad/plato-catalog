@@ -1138,3 +1138,11 @@ body[data-view="profile"] .searchwrap,body[data-view="people"] .searchwrap,body[
  body[data-view="profile"] .topbar,body[data-view="people"] .topbar{grid-template-areas:"tabs lang"!important}
  .topbar .brand{display:none!important}
 }
+
+/* v126 Gemini audit: EN optical center, price/cart row alignment */
+.topbar .langSel{text-align:center!important;text-align-last:center!important;padding-inline:26px!important}
+.card-wrap>.card{display:flex!important;flex-direction:column}
+.card .body{display:flex;flex-direction:column;flex:1}
+.card .sub{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .badges{min-height:24px;align-content:flex-start}
+.card .price{display:flex!important;align-items:center;min-height:36px;margin-top:auto;padding-top:6px}

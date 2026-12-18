@@ -5,7 +5,7 @@ window.addEventListener('unhandledrejection',e=>dbg('REJECT '+(e.reason&&e.reaso
 /* Plato Catalog — vanilla JS, no build step.
    Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const PAGE=60; const CART_MAX=200;
+const pageSize=()=>matchMedia('(max-width:700px)').matches?40:60; const CART_MAX=200;
 const FLAG_DEFS=[[1,'New'],[2,'Discounted'],[4,'Rare'],[8,'Tournament'],[16,'Ranked'],[32,'Event']];
 const HUE_COLORS={white:'#f5f5f5',black:'#151515',grey:'#8a8a8a',red:'#c8102e',orange:'#e07b24',yellow:'#e8c832','yellow-green':'#9acD32',green:'#1e9e5a',cyan:'#22b8cf',blue:'#2b5cff',purple:'#7c5cff',pink:'#ef6fb0'};
 let DATA=null, ITEMS=[], byId=new Map(), filtered=[], shown=0, current=null;
@@ -220,8 +220,8 @@ function card(it){
   b.innerHTML=`<span class="thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span>
     <span class="body" style="display:block"><span class="name" style="display:block">${esc(it[1])}</span>
     <span class="sub" style="display:block">${esc(typeNameDisplay(it))} · #${esc(it[0])}</span>
-    <span class="price ${it[4]?'pips':''}" style="display:block">${priceLabel(it)}</span>
-    <span class="badges">${badges(it)}</span></span>`;
+    <span class="badges">${badges(it)}</span>
+    <span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span>`;
   b.addEventListener('click',()=>openDrawer(it));
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
   q.addEventListener('click',e=>{e.stopPropagation();toggleCart(it)});
@@ -232,10 +232,10 @@ function card(it){
 }
 function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
-  const end=Math.min(shown+PAGE,filtered.length);
+  const end=Math.min(shown+pageSize(),filtered.length);
   for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i]));
   grid.appendChild(frag); shown=end;
-  $('#loadMore').hidden=filtered.length<=PAGE||shown>=filtered.length;
+  $('#loadMore').hidden=filtered.length<=pageSize()||shown>=filtered.length;
   if(shown<filtered.length)$('#loadMore').textContent=`${t('loadMore')} (${fmt(filtered.length-shown)})`;
 }
 
@@ -550,7 +550,7 @@ function buildPbPickers(){
   let deb;
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('input',()=>{
     clearTimeout(deb);
-    deb=setTimeout(()=>{pbQuery[inp.dataset.slot]=inp.value;pbShown[inp.dataset.slot]=PB_PAGE;const r=$('#results-'+inp.dataset.slot);if(r)r.scrollTop=0;renderPicker(inp.dataset.slot)},90);
+    deb=setTimeout(()=>{pbQuery[inp.dataset.slot]=inp.value;pbShown[inp.dataset.slot]=PB_PAGE;const r=$('#results-'+inp.dataset.slot);if(r)r.scrollTop=0;renderPicker(inp.dataset.slot)},130);
   }));
   host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;renderPicker(sel.dataset.slot)}));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
@@ -762,7 +762,7 @@ function tryOnProfile(it){
 async function downloadProfilePng(){
   const W=900,H=800,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
-  const load=u=>new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
+  const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});let im=await once(u);if(im)return im;try{const res=await fetch(u,{mode:'cors'});if(!res.ok)return null;const url=URL.createObjectURL(await res.blob());im=await once(url);URL.revokeObjectURL(url);return im}catch{return null}};
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   x.fillStyle='#000';x.fillRect(0,0,W,H);
   const bannerIm=await load(assetUrl('banner',profile.banner));
@@ -816,7 +816,7 @@ async function downloadProfilePng(){
   lines.slice(0,2).forEach((l,i)=>x.fillText(l,W/2,y+bh2/2+(i-(Math.min(lines.length,2)-1)/2)*46+13));
   x.fillStyle='#9a9aa3';x.font='24px Inter,sans-serif';
   x.fillText('Plato Catalog — Heiraad Edition',W/2,H-36);
-  const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();
+  try{const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();toast(t('pngDownloaded'))}catch(e){dbg('PNG FAIL '+(e&&e.message));toast(t('downloadFailed'))}
 }
 function switchView(v){
   if(v==='people')v='catalog'; /* People experiment closed for now, direct links included */
