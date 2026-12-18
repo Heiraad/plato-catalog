@@ -1624,3 +1624,10 @@ body{font-synthesis-weight:none}
 @media(min-width:861px){
  #view-profile .pb2-editor .pb2-tabs{background:#0a0a0c;isolation:isolate;box-shadow:0 -20px 0 0 #0a0a0c,0 12px 0 0 #0a0a0c,0 24px 24px #0a0a0c}
 }
+
+/* v167: desktop profile header fully opaque. v166 hid cards behind the
+   sticky tab bar, but the header itself was rgba(10,10,12,.96), so card
+   names/prices still read faintly through it while scrolling the picker. */
+@media(min-width:861px){
+ body[data-view="profile"] .topbar{background:#0a0a0c!important}
+}
