@@ -1350,3 +1350,12 @@ body[data-view="events"] .layout{max-width:780px}
 .site-footer{margin:34px auto 10px;padding:18px 12px 6px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .site-footer a{color:var(--gold2);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(216,198,144,.35);transition:color .25s ease,border-color .25s ease}
 .site-footer a:hover{color:#fff;border-bottom-color:var(--gold2)}
+
+/* v149: EN select identical in catalog/profile/events. Old profile-only
+   rules (body[data-view="profile"] .langSel) outranked .topbar .langSel
+   and changed padding, shifting EN away from the chevron in Profile
+   Builder. ID selector pins the catalog padding in every view. */
+.topbar #langSel{padding-inline:26px!important}
+@media(max-width:860px){
+ .topbar #langSel{padding-inline:8px!important}
+}
