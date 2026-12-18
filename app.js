@@ -310,10 +310,10 @@ document.addEventListener('visibilitychange',()=>{
 });
 reduceMotion.addEventListener?.('change',()=>{$$('img[data-anim-src]').forEach(i=>{if(!i.dataset.frozen&&i.getAttribute('src')){i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}})});
 
-function card(it){
+function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card'; b.type='button';
-  b.innerHTML=`<span class="thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span>
+  b.innerHTML=`<span class="thumb"><img ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span>
     <span class="body"><span class="name">${esc(it[1])}</span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
@@ -385,7 +385,7 @@ function prependGrid(){
 function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+pageSize(),filtered.length);
-  for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i]));
+  for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<6)); /* first row: LCP priority */
   grid.appendChild(frag); shown=end;
   capGrid();
   syncLoadMore();
@@ -442,7 +442,7 @@ function openDrawer(it,keepFocus,fromHistory){
   ensureDetails(); /* first drawer open loads details.json on demand */
   const dImg=$('#dImg'); delete dImg.dataset.frozen;
   if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
-  dImg.src=imgUrl(it); dImg.alt=it[1];
+  dImg.fetchPriority='high'; dImg.src=imgUrl(it); dImg.alt=it[1];
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
@@ -809,6 +809,10 @@ function buildPbPickers(){
 function syncPbPickers(){
   $$('#pbPickers .pb2-picker').forEach(sec=>{
     const open=sec.dataset.picker===pbOpenSlot;
+    if(!open){ /* free inactive picker DOM/bitmaps; query+sort survive, tiles rebuild on return */
+      const box=sec.querySelector('.pb2-results');
+      if(box&&box.children.length){unwatchImgs(box);box.innerHTML='';box.style.paddingTop='0px';delete box.dataset.sig;delete box.dataset.listSig;pbStart[sec.dataset.picker]=0;pbShown[sec.dataset.picker]=PB_PAGE}
+    }
     sec.querySelector('.pb2-picker-head')?.setAttribute('aria-expanded',String(open));
     sec.querySelector('.pb2-picker-body').hidden=!open;
     sec.classList.toggle('open',open);
