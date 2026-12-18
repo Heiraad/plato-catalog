@@ -54,7 +54,8 @@ def _stage(path, text):
                                prefix="." + os.path.basename(path) + ".",
                                suffix=".tmp")
     try:
-        os.fchmod(fd, 0o644)  # mkstemp is 0600; site files must be readable
+        if hasattr(os, "fchmod"):  # POSIX only; Windows has no fchmod
+            os.fchmod(fd, 0o644)  # mkstemp is 0600; site files must be readable
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
             f.flush()

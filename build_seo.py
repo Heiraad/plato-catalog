@@ -142,9 +142,11 @@ def render_category(type_name, items, all_types, image_base, total_count):
     title = f"{type_name} items ({stats['count']:,}) | Plato Catalog"
     price_bits = []
     if stats["min_coins"] is not None:
-        price_bits.append(f"{stats['min_coins']:,}-{stats['max_coins']:,} Coins")
+        lo, hi = stats["min_coins"], stats["max_coins"]
+        price_bits.append(f"{lo:,} Coins" if lo == hi else f"{lo:,}-{hi:,} Coins")
     if stats["min_pips"] is not None:
-        price_bits.append(f"{stats['min_pips']:,}-{stats['max_pips']:,} Pips")
+        lo, hi = stats["min_pips"], stats["max_pips"]
+        price_bits.append(f"{lo:,} Pips" if lo == hi else f"{lo:,}-{hi:,} Pips")
     description = (
         f"Browse all {stats['count']:,} Plato {type_name} items with prices"
         + (f" ({'; '.join(price_bits)})" if price_bits else "")
@@ -227,7 +229,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <main>
 <h1>Plato {html.escape(type_name)} items</h1>
 <p class="lede">{html.escape(description)} Search, filter by color and
-price, and add items to a collection in the full catalog.</p>
+price, and save items to a cart or try them in the profile builder.</p>
 <a class="cta" href="../">Open the full catalog</a>
 <div class="stats">{stats_html}</div>
 <h2>Top {html.escape(type_name)} items</h2>
@@ -263,14 +265,14 @@ def sync_hardcoded_counts(out_dir, count):
     """Keep the marketing count in index.html/manifest in step with data,
     so the weekly refresh never leaves a stale item count behind."""
     pretty = f"{count:,}"
-    for name in ("index.html", "manifest.webmanifest"):
+    for name in ("index.html", "manifest.webmanifest", "README.md"):
         path = os.path.join(out_dir, name)
         if not os.path.isfile(path):
             continue
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        new = re.sub(r"(Browse )[\d,]+( Plato items)",
-                     rf"\g<1>{pretty}\g<2>", text)
+        new = re.sub(r"(?<![\d,])[\d,]+( Plato items)",
+                     rf"{pretty}\g<1>", text)
         new = re.sub(r"(Search )[\d,]+( items)",
                      rf"\g<1>{pretty}\g<2>", new)
         if new != text:

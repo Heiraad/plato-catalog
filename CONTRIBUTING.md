@@ -22,3 +22,7 @@ Thanks for helping improve Plato Catalog.
    will keep the old cached build.
 4. Open a pull request describing what changed and how you tested it,
    ideally with a mobile screenshot for UI changes.
+5. Run the tests before pushing:
+   `python3 -m py_compile build_data.py build_profile_assets.py build_seo.py catalog_common.py update_catalog.py`
+   and `python3 -m unittest discover -s tests -v`
+   (the browser smoke test in `tests/e2e_smoke.py` runs in CI).

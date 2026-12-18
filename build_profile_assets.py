@@ -93,7 +93,7 @@ def build(po, data):
             if slot == "banner":
                 if r[1] == it[6]:
                     continue  # identical to catalog image; app.js falls back
-                entry = [r[1], preview]
+                entry = r[1]  # app.js never reads a banner preview (baked VIDEO label)
             elif slot == "frame":
                 entry = [r[1], "u"] if r[5] == "under" else r[1]
             elif slot == "bubble":
