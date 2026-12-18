@@ -1,5 +1,5 @@
 {
- "name": "Plato Catalog — Heiraad Edition",
+ "name": "Plato Catalog",
  "short_name": "Plato Catalog",
  "start_url": ".",
  "display": "standalone",
@@ -22,5 +22,7 @@
  "id": ".",
  "scope": ".",
  "lang": "en",
- "description": "12,320 Plato items. Grid gallery, instant search, Coins/Pips filters."
+ "description": "Browse 12,320 Plato items, build your in-game profile and track events.",
+ "categories": ["utilities"],
+ "dir": "ltr"
 }

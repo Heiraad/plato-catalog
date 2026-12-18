@@ -88,7 +88,6 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 
 ::selection{background:#c9a227;color:#111}
 .card .name{font-weight:700;letter-spacing:-.01em}
-:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 
 @media(max-width:860px){
  html,body{overflow-x:hidden}
@@ -140,10 +139,7 @@ body{background:var(--bg)}
 .topbar{background:rgba(10,10,12,.92)}
 .brand h1{background:none;color:var(--text)}
 .badge.new{background:#3a3a40;color:#d8d8de}
-body[data-view="profile"] #sidebar,body[data-view="profile"] .searchwrap{display:none}
-body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 body[data-view="profile"] .topbar{justify-content:space-between}
-#pbColorSwatch{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff33;flex:none}
 #pbColorName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* In-game profile card */
@@ -272,7 +268,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .cart-actions .primary{flex:1}
 
 /* ---------- QA + perf pass ---------- */
-[hidden]{display:none!important}
 #toast{pointer-events:none;bottom:calc(24px + env(safe-area-inset-bottom))}
 .drawer-panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .card-wrap{position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px}
@@ -890,7 +885,6 @@ body[data-view="profile"] .searchwrap,body[data-view="profile"] #sidebar{display
 }
 
 /* v126 Gemini audit: EN optical center, price/cart row alignment */
-.topbar .langSel{text-align:center!important;text-align-last:center!important;padding-inline:26px!important}
 .card-wrap>.card{display:flex!important;flex-direction:column}
 .card .body{display:flex;flex-direction:column;flex:1}
 .card .sub{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1386,3 +1380,139 @@ body[data-view="events"] .layout{max-width:780px}
 .ev-today{font-size:clamp(20px,4vw,28px);font-weight:800;color:var(--gold2);margin-top:16px}
 .ev-sync{color:var(--muted);font-size:12px;margin:6px 2px 0}
 @media(prefers-reduced-motion:reduce){.cart-import,.pb-shared-bar{animation:none!important;transition:none!important}}
+
+/* ===== v155 audit F24-F42 (CSS/HTML/SW only; JS hooks noted per rule) ===== */
+
+/* F32: screen-reader-only utility (JS may reuse for live-region labels) */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+
+/* F27: side panel (drawer/cart/filter sheet) opening must not shift layout.
+   Reserving the scrollbar gutter means body{overflow:hidden} no longer
+   widens the page on desktop; the panel itself is fixed and transform-only. */
+html{scrollbar-gutter:stable}
+.layout{grid-template-columns:272px minmax(0,1fr)}
+.layout>main{min-width:0}
+@media(min-width:861px){
+ .drawer-panel{width:min(480px,100vw);will-change:transform}
+ body.side-panel-open,body.drawer-open{overflow:hidden}
+}
+
+/* F24: active-filter chips cap and truncate; the remove ✕ never clips.
+   JS: wrap the label text in <span class="filter-chip-label"> so it can
+   ellipsis independently of the ✕ span. */
+.resultbar{min-width:0}
+#activeFilters{display:inline-flex;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%}
+.filter-chip{max-width:min(100%,340px);min-width:0}
+.filter-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-chip>span[aria-hidden="true"]{flex:0 0 auto}
+
+/* F26: card thumb always full card width, never squeezed by the flex column */
+.card-wrap>.card{display:flex;flex-direction:column}
+.card .thumb{width:100%;flex:0 0 auto;flex-shrink:0}
+
+/* F25: profile editor at 320px / Arabic: every track can shrink to zero,
+   picker tools wrap, Shuffle stays fully visible on its own row share. */
+#view-profile .pb2-layout{grid-template-columns:minmax(0,1fr)}
+@media(min-width:861px){
+ #view-profile .pb2-layout{grid-template-columns:minmax(320px,380px) minmax(0,1fr)}
+}
+#view-profile .pb2-editor,#view-profile .pb2-panel,#view-profile .pb2-picker,
+#view-profile .pb2-id-section,#view-profile .pb2-preview-wrap{min-width:0;max-width:100%}
+.pb2-picker-tools{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.pb2-picker-tools>*{min-width:0}
+.pb2-search{flex:1 1 150px;min-width:0}
+.pb2-sort{flex:1 1 130px;min-width:0}
+.pb2-shuffle{flex:0 0 auto;white-space:nowrap;overflow:visible}
+.pb2-identity-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pb2-identity-tools>*{min-width:0}
+#view-profile .pb2-star-picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pb2-summary-row{grid-template-columns:minmax(60px,76px) minmax(0,1fr) auto 34px!important}
+.pb2-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pb2-actions>*{min-width:0}
+@media(max-width:420px){
+ .layout{padding:10px}
+ .pb2-picker,.pb2-summary-card{padding:14px}
+ .pb2-search{flex:1 1 100%}
+ .pb2-sort{flex:1 1 0}
+ .pb2-shuffle{flex:0 0 auto}
+ #view-profile .pb2-editor .pb2-tabs button{height:auto;min-height:40px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;padding-block:6px}
+ .pb2-actions button{height:auto;min-height:46px;white-space:normal;line-height:1.25;padding-block:8px}
+ .pb2-color-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .topbar{grid-template-columns:minmax(0,1fr) 56px 38px!important}
+ .topbar .langSel{width:56px!important;min-width:56px!important;max-width:56px!important}
+ .topbar .tab{font-size:11px!important}
+}
+
+/* F33: past events stay readable (>=4.5:1, no opacity/fade on text),
+   mobile h1 is sr-only instead of display:none, identity headings are h3. */
+.ev-card.past{opacity:1;filter:none;background:#141419;border-color:#2e2e36}
+.ev-card.past .ev-main strong{color:#dcdce4}
+.ev-card.past .ev-main span{color:#bcbcc7}
+.ev-card.past .ev-rel{color:#c9c9d4}
+.ev-card.past .ev-ico{color:#bcbcc7;background:#1c1c22;border-color:#34343e}
+.pb2-id-section h3{margin:0 0 10px;font-size:14px;font-weight:800;color:#f2f0e6}
+.pb2-color-group h4{margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#bcbcc7}
+[dir="rtl"] .pb2-color-group h4{letter-spacing:0;text-transform:none}
+@media(max-width:860px){
+ /* brand (logo + h1) leaves the visual grid but stays in the a11y tree */
+ .topbar .brand{display:block!important;position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+}
+
+/* F35: bio preview wraps inside the bubble and the bubble grows for it.
+   With bubble art the canvas height is fixed, so text caps inside it;
+   without art the text is in flow and the bubble height follows. */
+#view-profile .pb2-bubble b{overflow-wrap:anywhere;word-break:break-word;white-space:normal;text-align:center}
+#view-profile .pb2-bubble.has-art b{max-height:100%;overflow:hidden;padding-inline:9cqw}
+#view-profile .pb2-bubble:not(.has-art){height:auto;min-height:15.4cqw}
+#view-profile .pb2-bubble:not(.has-art) b{position:relative;inset:auto;padding:3.5cqw 6cqw;max-height:none;overflow:visible}
+#view-profile #pbName{overflow-wrap:anywhere}
+
+/* F32/F36 hooks: offline bar, noscript, load retry, footer categories,
+   download busy state (JS toggles hidden / aria-busy / text). */
+.offline-bar{position:sticky;top:0;z-index:85;padding:9px 14px;text-align:center;background:#2a2110;color:#f3dfae;border-bottom:1px solid rgba(216,198,144,.45);font-size:13px;font-weight:700}
+.offline-bar[hidden]{display:none!important}
+.noscript-msg{margin:14px;padding:16px;border:1px solid rgba(216,198,144,.45);border-radius:14px;background:#17171d;color:#ececec;line-height:1.6}
+.noscript-msg a{color:var(--gold2);font-weight:700}
+.load-error{margin-top:14px}
+.load-retry{display:block;margin:14px auto}
+.load-retry[hidden],.load-error[hidden]{display:none!important}
+.footer-categories{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:30px auto 4px;padding:0 12px;font-size:13px}
+.footer-categories a{color:var(--muted);font-weight:700;text-decoration:none;padding:6px 2px}
+.footer-categories a:hover{color:#fff}
+#downloadProfile[aria-busy="true"]{opacity:.65;pointer-events:none}
+#downloadProfile[aria-busy="true"]::after{content:"";width:15px;height:15px;margin-inline-start:9px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:busySpin .8s linear infinite;flex:none}
+@keyframes busySpin{to{transform:rotate(360deg)}}
+
+/* F42: a closed drawer/cart is fully out of layout, paint and tab order
+   (JS also keeps hidden + inert in sync; content stays in DOM for reopen). */
+#drawer[hidden],#cartDrawer[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* F34: reduced motion, from the OS or JS setting html[data-motion="reduced"] */
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .skeleton{animation:none!important;opacity:.65}
+ .drawer-panel,.drawer:not([hidden]) .drawer-scrim,.drawer.closing .drawer-panel,
+ .drawer.closing .drawer-scrim,#view-catalog,#view-profile,#view-events,.pb2-panel,
+ #pbColorPop,#pbStarSkinPop,.ev-card,.filter-chip{animation:none!important;transition:none!important}
+ .card:hover,.pb2-item:hover,.ghost:hover,.primary:hover{transform:none!important}
+ #downloadProfile[aria-busy="true"]::after{animation:none!important}
+}
+html[data-motion="reduced"]{scroll-behavior:auto!important}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation:none!important;transition:none!important}
+html[data-motion="reduced"] .skeleton{opacity:.65}
+html[data-motion="reduced"] .card:hover,html[data-motion="reduced"] .pb2-item:hover{transform:none!important}
+
+/* F36: data saver, from the OS or JS setting html[data-saver="on"]
+   (navigator.connection.saveData). Flat surfaces, no shimmer/blur/shadow;
+   JS should also skip animated art and optional precache in this mode. */
+@media(prefers-reduced-data:reduce){
+ .skeleton{animation:none!important;background:var(--card)}
+ .topbar,.drawer-scrim,.quick-add{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .pb2-card,.ev-hero,.pb2-tabs{box-shadow:none!important}
+}
+html[data-saver="on"] .skeleton{animation:none!important;background:var(--card)}
+html[data-saver="on"] .topbar,html[data-saver="on"] .drawer-scrim,html[data-saver="on"] .quick-add{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-saver="on"] .pb2-card,html[data-saver="on"] .ev-hero,html[data-saver="on"] .pb2-tabs{box-shadow:none!important}
+html[data-saver="on"] *,html[data-saver="on"] *::before,html[data-saver="on"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!important}

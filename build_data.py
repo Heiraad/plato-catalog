@@ -1,64 +1,513 @@
 #!/usr/bin/env python3
-"""Convert ~/workspace/plato-items-catalog.json -> data/items.json (compact).
-Run weekly after intel refresh: python3 build_data.py
-Item tuple: [id, name, typeIdx, price, currency(0=Coins,1=Pips), flagsMask, imageUri, hueIdx, animated]
-info/audio live in details.json (string when no audio, [info, audio] otherwise)
+"""Convert ~/workspace/plato-items-catalog.json -> data/items.json + details.json.
+
+Run after update_catalog.py --write:  python3 build_data.py
+
+Item tuple (data/items.json "items"):
+  [id, name, typeIdx, price, currency(0=Coins,1=Pips), flagsMask,
+   imageUri, hueIdx, animated]                      -- normal item, len 9
+  [..., pricePips]                                  -- dual-currency, len 10
+  Index 9 exists ONLY for dual-currency items and is the secondary
+  Pips amount; it is valid only when the primary currency is Coins
+  (index 4 == 0, index 3 = Coins amount). A source row with primary
+  Pips AND price_pips is ambiguous and fails the build instead of
+  being silently dropped or mislabelled. meta.dual counts len-10 rows.
 flagsMask bits: 1 new, 2 discounted, 4 rare, 8 tournament, 16 ranked, 32 event
+
+Details (data/details.json), keyed by item id, omitted when empty:
+  "info text"                          -- no audio
+  ["info text", [[type, uri], ...]]    -- ALL audios, source order
+  (legacy ["info", "uri"] is never emitted any more; app.js accepts both)
+
+Visual metadata (hue/animated) comes from the committed sidecar
+data/visual.json, NOT from the source catalog alone, so a clean rebuild
+from a fresh source (which has no locally computed `visual`) cannot
+lose colors/animated. Sidecar format v1:
+  {"version":1, "hues":[12 families], "generated_from":{...},
+   "items":{id:[sha256(imageUri)[:16], animated0/1,
+                [[hueIdx, pctTenths], ...dominant], hueFamilyIdx]}}
+An entry is used only when its fingerprint matches the item's current
+image uri; a changed image makes the entry stale. Items with no usable
+visual metadata get the explicit hue "unknown" (appended to hues, so
+known hue indices never shift) and animated=0 -- never silently grey.
+If unknown items exceed 5% the build fails (sidecar missing/truncated
+or mass image change) unless --allow-unknown-visual is passed.
+Regenerate/merge the sidecar after enrichment with --write-visual-sidecar
+(it merges: a source without visual data can never wipe the sidecar).
+
+Safety: everything is validated in memory, then both output files are
+staged and re-validated on disk before either is replaced (see
+catalog_common.atomic_write_many). A failed/tiny build leaves the
+previous data/items.json and data/details.json byte-identical.
 """
-import json, collections, os, sys
-SRC = os.path.expanduser('~/workspace/plato-items-catalog.json')
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'items.json')
-DETAILS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'details.json')
-FLAG_BITS = [('new',1),('discounted',2),('rare',4),('tournament',8),('ranked',16),('event',32)]
-def main():
-    src = sys.argv[sys.argv.index('--src')+1] if '--src' in sys.argv else SRC
-    with open(src, encoding='utf-8') as f: d = json.load(f); rows = d['rows']
-    bad = [r['id'] for r in rows if r.get('currency') not in ('Coins','Pips') or not isinstance(r.get('price'), int) or r['price'] < 0]
-    assert not bad, f'invalid price/currency rows: {bad[:10]}'
-    dual = [r['id'] for r in rows if r.get('price_pips') is not None]
-    if dual:
-        # UI tuple carries one price/currency; keep the primary price and
-        # drop price_pips rather than crashing the whole weekly rebuild.
-        print(f'WARNING: {len(dual)} dual-currency items; keeping primary '
-              f'price/currency, price_pips dropped until UI supports it: {dual[:10]}')
-    no_visual = sum(1 for r in rows if not r.get('visual'))
-    if no_visual: print(f'WARNING: {no_visual} items without visual metadata; hue=grey, animated=0 until enrichment')
-    counts = collections.Counter(r['type'] for r in rows)
-    types = sorted(counts, key=lambda t: (-counts[t], t))
-    def hue_of(r):
-        v=r.get('visual') or {}
-        for c in v.get('dominant_colors') or []:
-            if c.get('family') and c['family']!='white' and c.get('pct',0)>=3:
-                return c['family']
-        return v.get('hue_family') or 'grey'
-    hues = sorted({hue_of(r) for r in rows})
-    ti = {t:i for i,t in enumerate(types)}; hi = {h:i for i,h in enumerate(hues)}
-    items = []
-    details = {}
+import argparse
+import collections
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog_common import (HEALTH_PATH, atomic_write_many, fingerprint_of,
+                            image_fingerprint, iso_now, read_json,
+                            update_health)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.expanduser("~/workspace/plato-items-catalog.json")
+DATA_DIR = os.path.join(HERE, "data")
+VISUAL_PATH = os.path.join(DATA_DIR, "visual.json")
+FLAG_BITS = [("new", 1), ("discounted", 2), ("rare", 4),
+             ("tournament", 8), ("ranked", 16), ("event", 32)]
+# The 12 real hue families, alphabetical (stable indices). "unknown" is
+# appended at build time only when needed, never part of the sidecar.
+KNOWN_HUES = ["black", "blue", "cyan", "green", "grey", "orange", "pink",
+              "purple", "red", "white", "yellow", "yellow-green"]
+UNKNOWN_HUE = "unknown"
+MAX_UNKNOWN_FRACTION = 0.05
+MAX_MISSING_IMAGE_FRACTION = 0.005
+IMAGE_BASE = "https://profile.platocdn.com/"
+AUDIO_BASE = "https://game-assets-prod.platocdn.com/"
+
+
+class BuildError(ValueError):
+    pass
+
+
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+# ---------------------------------------------------------------- visual
+def visual_entry_from_row(row):
+    """Normalize a source row's `visual` dict to a sidecar entry, or None."""
+    v = row.get("visual")
+    if not v:
+        return None
+    hi = {h: i for i, h in enumerate(KNOWN_HUES)}
+    dominant = []
+    for c in v.get("dominant_colors") or []:
+        family, pct = c.get("family"), c.get("pct")
+        if family not in hi or not isinstance(pct, (int, float)):
+            raise BuildError(f"bad dominant color for {row.get('id')}: {c!r}")
+        dominant.append([hi[family], round(pct * 10)])
+    hue_family = v.get("hue_family")
+    if hue_family not in hi:
+        raise BuildError(f"bad hue_family for {row.get('id')}: {hue_family!r}")
+    uri = (row.get("images") or [""])[0]
+    return [image_fingerprint(uri), 1 if v.get("animated") else 0,
+            dominant, hi[hue_family]]
+
+
+def hue_from_entry(entry):
+    """Derive the display hue from a sidecar entry (same rule as before:
+    first non-white dominant family covering >=3%, else hue_family)."""
+    for hue_idx, pct_tenths in entry[2]:
+        family = KNOWN_HUES[hue_idx]
+        if family != "white" and pct_tenths >= 30:
+            return family
+    return KNOWN_HUES[entry[3]]
+
+
+def validate_sidecar(sidecar):
+    if not isinstance(sidecar, dict) or sidecar.get("version") != 1:
+        raise BuildError("visual sidecar: unsupported version")
+    if sidecar.get("hues") != KNOWN_HUES:
+        raise BuildError("visual sidecar: hues list mismatch")
+    items = sidecar.get("items")
+    if not isinstance(items, dict):
+        raise BuildError("visual sidecar: items is not an object")
+    for item_id, entry in items.items():
+        ok = (isinstance(entry, list) and len(entry) == 4
+              and isinstance(entry[0], str) and len(entry[0]) == 16
+              and entry[1] in (0, 1)
+              and isinstance(entry[2], list)
+              and all(isinstance(d, list) and len(d) == 2
+                      and _is_int(d[0]) and 0 <= d[0] < len(KNOWN_HUES)
+                      and _is_int(d[1]) and 0 <= d[1] <= 1000
+                      for d in entry[2])
+              and _is_int(entry[3]) and 0 <= entry[3] < len(KNOWN_HUES))
+        if not ok:
+            raise BuildError(f"visual sidecar: bad entry for {item_id}: {entry!r}")
+    return sidecar
+
+
+def load_sidecar(path):
+    if not path or not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return validate_sidecar(json.load(f))
+
+
+def serialize_sidecar(sidecar):
+    """One item per line: stable, diff-friendly despite 12k entries."""
+    def sort_key(item_id):
+        return (0, int(item_id), "") if str(item_id).isdigit() else (1, 0, str(item_id))
+    lines = ["{"]
+    lines.append(' "version": 1,')
+    lines.append(' "format": "items[id]=[sha256(imageUri)[:16],animated0/1,'
+                 '[[hueIdx,pctTenths],...],hueFamilyIdx]; hues[hueIdx]=family",')
+    lines.append(f' "hues": {json.dumps(sidecar["hues"])},')
+    lines.append(f' "generated_from": {json.dumps(sidecar.get("generated_from", {}), ensure_ascii=False)},')
+    lines.append(' "items": {')
+    ids = sorted(sidecar["items"], key=sort_key)
+    for n, item_id in enumerate(ids):
+        comma = "," if n < len(ids) - 1 else ""
+        lines.append(f'  {json.dumps(item_id)}: '
+                     f'{json.dumps(sidecar["items"][item_id], separators=(",", ":"))}{comma}')
+    lines += [" }", "}"]
+    return "\n".join(lines) + "\n"
+
+
+def merge_sidecar(existing, rows, source_meta):
+    """Merge source visual data into the sidecar; never shrink it.
+
+    Returns (sidecar, stats). Rows without `visual` keep their existing
+    entry; rows with `visual` refresh theirs (new fingerprint included).
+    """
+    items = dict((existing or {}).get("items", {}))
+    added = updated = kept = 0
+    for row in rows:
+        entry = visual_entry_from_row(row)
+        if entry is None:
+            if row["id"] in items:
+                kept += 1
+            continue
+        if row["id"] not in items:
+            added += 1
+        elif items[row["id"]] != entry:
+            updated += 1
+        items[row["id"]] = entry
+    if not items:
+        raise BuildError("no visual metadata in source and no existing "
+                         "sidecar; refusing to write an empty sidecar")
+    generated_from = dict((existing or {}).get("generated_from", {}))
+    if added or updated or not existing:
+        generated_from = {
+            "dataset_version": source_meta.get("dataset_version"),
+            "site_last_updated": source_meta.get("site_last_updated"),
+            "source_rows": len(rows),
+            "visual_entries": len(items),
+            "animated": sum(e[1] for e in items.values()),
+            "merged_at": iso_now(),
+        }
+    sidecar = {"version": 1, "hues": list(KNOWN_HUES),
+               "generated_from": generated_from, "items": items}
+    validate_sidecar(sidecar)
+    return sidecar, {"added": added, "updated": updated, "kept": kept,
+                     "entries": len(items)}
+
+
+def resolve_visual(row, sidecar):
+    """Return (hue, animated, origin) for one row.
+
+    origin: "sidecar" | "source" | "stale" | "missing".
+    A sidecar entry whose fingerprint no longer matches the image uri is
+    stale: the image changed, so its colors/animated must not be reused,
+    and a `visual` dict the updater preserved by id is equally suspect.
+    """
+    uri = (row.get("images") or [""])[0]
+    entry = (sidecar or {}).get("items", {}).get(row["id"])
+    if entry is not None:
+        if entry[0] == image_fingerprint(uri):
+            return hue_from_entry(entry), entry[1], "sidecar"
+        return UNKNOWN_HUE, 0, "stale"
+    entry = visual_entry_from_row(row)
+    if entry is not None:
+        return hue_from_entry(entry), entry[1], "source"
+    return UNKNOWN_HUE, 0, "missing"
+
+
+# ------------------------------------------------------------------ build
+def build(rows, source_meta, sidecar, min_items=10000,
+          allow_unknown_visual=False, allow_missing_images=False):
+    """Validate rows and build (items_payload, details, stats) in memory."""
+    errors = []
+    if not isinstance(rows, list) or len(rows) < min_items:
+        raise BuildError(
+            f"refusing tiny build: "
+            f"{len(rows) if isinstance(rows, list) else 'non-list'} rows "
+            f"< min_items={min_items}")
+    ids = [r.get("id") for r in rows]
+    if len(set(ids)) != len(ids):
+        dup = [i for i, n in collections.Counter(ids).items() if n > 1]
+        errors.append(f"duplicate ids: {dup[:10]}")
+
+    dual_ids, missing_image_ids = [], []
+    origins = collections.Counter()
+    resolved = {}
     for r in rows:
-        mask = sum(b for k,b in FLAG_BITS if r.get('flags',{}).get(k))
-        v = r.get('visual') or {}
-        info = r.get('info') or ''  # full text, no mid-word truncation
-        audio = (r.get('audios') or [[None,'']])[0][1] if r.get('audios') else ''
-        if info or audio:
-            details[r['id']] = [info, audio] if audio else info
-        items.append([r['id'], r['name'], ti[r['type']], r['price'],
-                      1 if r['currency']=='Pips' else 0, mask,
-                      (r.get('images') or [''])[0], hi[hue_of(r)],
-                      1 if v.get('animated') else 0])
-    meta = {'count': len(items),
-            'coins': sum(1 for i in items if i[4]==0),
-            'pips': sum(1 for i in items if i[4]==1),
-            'dataset_version': d.get('meta',{}).get('dataset_version'),
-            'site_last_updated': d.get('meta',{}).get('site_last_updated'),
-            'image_base': 'https://profile.platocdn.com/', 'audio_base': 'https://game-assets-prod.platocdn.com/'}
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    for path, payload in [(OUT, {'meta':meta,'types':types,'hues':hues,'items':items}), (DETAILS, details)]:
-        tmp = path + '.tmp'
-        with open(tmp,'w',encoding='utf-8') as f:
-            json.dump(payload, f, separators=(',',':'), ensure_ascii=False)
-        with open(tmp,encoding='utf-8') as f: json.load(f)
-        os.replace(tmp, path)
-    print(f"wrote {OUT}: {meta} size={os.path.getsize(OUT)} bytes; details {len(details)} size={os.path.getsize(DETAILS)} bytes")
-    assert meta['count'] > 10000
-if __name__=='__main__': main()
+        rid = r.get("id")
+        if not isinstance(rid, str) or not rid:
+            errors.append(f"bad id: {rid!r}")
+            continue
+        if not r.get("name") or not r.get("type"):
+            errors.append(f"missing name/type: {rid}")
+        if r.get("currency") not in ("Coins", "Pips") \
+                or not _is_int(r.get("price")) or r["price"] < 0:
+            errors.append(f"invalid price/currency: {rid}")
+        price_pips = r.get("price_pips")
+        if price_pips is not None:
+            if not _is_int(price_pips) or price_pips < 0:
+                errors.append(f"invalid price_pips: {rid}={price_pips!r}")
+            elif r.get("currency") != "Coins":
+                errors.append(f"dual price with primary {r.get('currency')} "
+                              f"is ambiguous, refusing to guess: {rid}")
+            else:
+                dual_ids.append(rid)
+        images = r.get("images") or []
+        if not images or not images[0]:
+            missing_image_ids.append(rid)
+        elif not isinstance(images[0], str):
+            errors.append(f"bad image uri: {rid}")
+        for audio in r.get("audios") or []:
+            if not (isinstance(audio, (list, tuple)) and len(audio) == 2
+                    and isinstance(audio[0], str)
+                    and isinstance(audio[1], str) and audio[1]):
+                errors.append(f"bad audio entry: {rid} {audio!r}")
+        if not isinstance(r.get("flags") or {}, dict):
+            errors.append(f"bad flags: {rid}")
+        resolved[rid] = resolve_visual(r, sidecar)
+        origins[resolved[rid][2]] += 1
+    if errors:
+        raise BuildError("; ".join(errors[:10])
+                         + (f" (+{len(errors) - 10} more)"
+                            if len(errors) > 10 else ""))
+
+    unknown = origins["stale"] + origins["missing"]
+    if unknown and unknown / len(rows) > MAX_UNKNOWN_FRACTION \
+            and not allow_unknown_visual:
+        raise BuildError(
+            f"visual coverage too low: {unknown}/{len(rows)} unknown "
+            f"(stale={origins['stale']} missing={origins['missing']}); "
+            "sidecar missing/truncated or mass image change. "
+            "Re-enrich + --write-visual-sidecar, or --allow-unknown-visual.")
+    if missing_image_ids \
+            and len(missing_image_ids) / len(rows) > MAX_MISSING_IMAGE_FRACTION \
+            and not allow_missing_images:
+        raise BuildError(
+            f"image coverage too low: {len(missing_image_ids)}/{len(rows)} "
+            f"items without an image uri: {missing_image_ids[:10]}; "
+            "pass --allow-missing-images to build anyway.")
+
+    counts = collections.Counter(r["type"] for r in rows)
+    types = sorted(counts, key=lambda t: (-counts[t], t))
+    hues = list(KNOWN_HUES) + ([UNKNOWN_HUE] if unknown else [])
+    ti = {t: i for i, t in enumerate(types)}
+    hi = {h: i for i, h in enumerate(hues)}
+
+    items, details = [], {}
+    audio_items = audios_total = 0
+    for r in rows:
+        hue, animated, _origin = resolved[r["id"]]
+        mask = sum(b for k, b in FLAG_BITS if (r.get("flags") or {}).get(k))
+        item = [r["id"], r["name"], ti[r["type"]], r["price"],
+                1 if r["currency"] == "Pips" else 0, mask,
+                (r.get("images") or [""])[0], hi[hue], animated]
+        if r.get("price_pips") is not None:
+            item.append(r["price_pips"])  # index 9, dual-currency only
+        items.append(item)
+        info = r.get("info") or ""
+        audios = [[a[0], a[1]] for a in (r.get("audios") or [])]
+        if audios:
+            audio_items += 1
+            audios_total += len(audios)
+            details[r["id"]] = [info, audios]
+        elif info:
+            details[r["id"]] = info
+
+    meta = {
+        "count": len(items),
+        "coins": sum(1 for i in items if i[4] == 0),
+        "pips": sum(1 for i in items if i[4] == 1),
+        "dual": len(dual_ids),
+        "animated": sum(i[8] for i in items),
+        "visual_known": len(items) - unknown,
+        "visual_unknown": unknown,
+        "images_present": len(items) - len(missing_image_ids),
+        "images_missing": len(missing_image_ids),
+        "details": len(details),
+        "audio_items": audio_items,
+        "audios": audios_total,
+        "dataset_version": source_meta.get("dataset_version"),
+        "site_last_updated": source_meta.get("site_last_updated"),
+        "source": source_meta.get("source"),
+        "source_fetched": source_meta.get("fetched"),
+        "source_fingerprint": source_meta.get("source_fingerprint"),
+        "catalog_fingerprint": fingerprint_of(
+            {"items": items, "details": details}),
+        "image_base": IMAGE_BASE,
+        "audio_base": AUDIO_BASE,
+    }
+    payload = {"meta": meta, "types": types, "hues": hues, "items": items}
+    validate_payload(payload, details)
+    stats = {"origins": dict(origins), "unknown": unknown,
+             "stale_ids": [r["id"] for r in rows
+                           if resolved[r["id"]][2] == "stale"][:10],
+             "missing_image_ids": missing_image_ids[:10],
+             "dual_ids": dual_ids[:10]}
+    return payload, details, stats
+
+
+def validate_payload(payload, details):
+    """Cross-check a built payload (also used on staged files pre-replace)."""
+    meta, types, hues, items = (payload["meta"], payload["types"],
+                                payload["hues"], payload["items"])
+    assert meta["count"] == len(items), "meta.count != items length"
+    assert len({i[0] for i in items}) == len(items), "duplicate item ids"
+    assert hues[:len(KNOWN_HUES)] == KNOWN_HUES, "hue indices shifted"
+    assert len(hues) in (len(KNOWN_HUES), len(KNOWN_HUES) + 1), "bad hues"
+    dual = 0
+    for i in items:
+        assert len(i) in (9, 10), f"tuple length {len(i)} for {i[0]}"
+        assert 0 <= i[2] < len(types), f"typeIdx out of range {i[0]}"
+        assert 0 <= i[7] < len(hues), f"hueIdx out of range {i[0]}"
+        assert i[4] in (0, 1) and i[8] in (0, 1), \
+            f"bad currency/animated {i[0]}"
+        assert _is_int(i[3]) and i[3] >= 0, f"bad price {i[0]}"
+        if len(i) == 10:
+            dual += 1
+            assert i[4] == 0 and _is_int(i[9]) and i[9] >= 0, \
+                f"index9 must be Pips amount with primary Coins: {i[0]}"
+    assert meta["dual"] == dual, "meta.dual mismatch"
+    assert meta["animated"] == sum(i[8] for i in items), \
+        "meta.animated mismatch"
+    assert meta["visual_known"] + meta["visual_unknown"] == len(items)
+    item_ids = {i[0] for i in items}
+    audios = 0
+    for item_id, entry in details.items():
+        assert item_id in item_ids, f"details for unknown id {item_id}"
+        if isinstance(entry, list):
+            assert len(entry) == 2 and isinstance(entry[0], str) \
+                and isinstance(entry[1], list) and entry[1], \
+                f"bad details entry {item_id}"
+            for audio in entry[1]:
+                assert isinstance(audio, list) and len(audio) == 2 \
+                    and all(isinstance(x, str) for x in audio) and audio[1], \
+                    f"bad audio in details {item_id}"
+            audios += len(entry[1])
+        else:
+            assert isinstance(entry, str) and entry, f"bad details {item_id}"
+    assert meta["audios"] == audios, "meta.audios mismatch"
+    assert meta["details"] == len(details), "meta.details mismatch"
+    return True
+
+
+def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
+              health_path=HEALTH_PATH, min_items=10000, force=False,
+              allow_unknown_visual=False, allow_missing_images=False,
+              write_visual_sidecar=False):
+    with open(src, encoding="utf-8") as f:
+        source = json.load(f)
+    rows, source_meta = source["rows"], source.get("meta", {})
+
+    sidecar = load_sidecar(visual_path)
+    sidecar_stats = None
+    writes = []
+    if write_visual_sidecar:
+        sidecar, sidecar_stats = merge_sidecar(sidecar, rows, source_meta)
+        writes.append((visual_path, serialize_sidecar(sidecar),
+                       lambda t: validate_sidecar(json.loads(t))))
+
+    payload, details, stats = build(
+        rows, source_meta, sidecar, min_items=min_items,
+        allow_unknown_visual=allow_unknown_visual,
+        allow_missing_images=allow_missing_images)
+
+    items_path = os.path.join(out_dir, "items.json")
+    details_path = os.path.join(out_dir, "details.json")
+    existing = read_json(items_path, default=None)
+    if existing and not force:
+        old_count = len(existing.get("items", []))
+        if old_count and payload["meta"]["count"] < 0.95 * old_count:
+            raise BuildError(
+                f"refusing shrink: {old_count} -> {payload['meta']['count']} "
+                "items (>5% fewer); pass --force if this is real")
+
+    items_text = json.dumps(payload, separators=(",", ":"),
+                            ensure_ascii=False)
+    details_text = json.dumps(details, separators=(",", ":"),
+                              ensure_ascii=False)
+    writes += [
+        (items_path, items_text,
+         lambda t: validate_payload(json.loads(t), details)),
+        (details_path, details_text,
+         lambda t: validate_payload(payload, json.loads(t))),
+    ]
+    # Stage + validate ALL files before replacing ANY of them.
+    atomic_write_many(writes)
+
+    meta = payload["meta"]
+    if health_path:
+        update_health("build", {
+            "status": "ok", "built_at": iso_now(), "count": meta["count"],
+            "types": len(payload["types"]), "hues": len(payload["hues"]),
+            "animated": meta["animated"], "dual": meta["dual"],
+            "visual_known": meta["visual_known"],
+            "visual_unknown": meta["visual_unknown"],
+            "images_missing": meta["images_missing"],
+            "audios": meta["audios"],
+            "dataset_version": meta["dataset_version"],
+            "catalog_fingerprint": meta["catalog_fingerprint"],
+        }, path=health_path)
+    return {"meta": meta, "stats": stats, "sidecar": sidecar_stats,
+            "items_path": items_path, "details_path": details_path,
+            "items_bytes": len(items_text.encode("utf-8")),
+            "details_bytes": len(details_text.encode("utf-8"))}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--src", default=SRC, help="source catalog JSON")
+    ap.add_argument("--out-dir", default=DATA_DIR,
+                    help="output data directory")
+    ap.add_argument("--visual", default=VISUAL_PATH,
+                    help="visual sidecar path (default data/visual.json)")
+    ap.add_argument("--write-visual-sidecar", action="store_true",
+                    help="merge source visual metadata into the sidecar first")
+    ap.add_argument("--min-items", type=int, default=10000)
+    ap.add_argument("--force", action="store_true",
+                    help="allow >5%% shrink vs existing items.json")
+    ap.add_argument("--allow-unknown-visual", action="store_true")
+    ap.add_argument("--allow-missing-images", action="store_true")
+    ap.add_argument("--health", default=None,
+                    help="health.json path (default: data/health.json when "
+                         "building into the repo data dir)")
+    ap.add_argument("--no-health", action="store_true")
+    args = ap.parse_args(argv)
+    health = None if args.no_health else (
+        args.health or (HEALTH_PATH
+                        if os.path.abspath(args.out_dir) == DATA_DIR else None))
+    try:
+        result = run_build(
+            src=args.src, out_dir=args.out_dir, visual_path=args.visual,
+            health_path=health, min_items=args.min_items, force=args.force,
+            allow_unknown_visual=args.allow_unknown_visual,
+            allow_missing_images=args.allow_missing_images,
+            write_visual_sidecar=args.write_visual_sidecar)
+    except (BuildError, AssertionError, KeyError, OSError, ValueError) as e:
+        print(f"ERROR: build failed, existing data untouched: {e}",
+              file=sys.stderr)
+        return 1
+    meta, stats = result["meta"], result["stats"]
+    if result["sidecar"]:
+        print(f"visual sidecar: {result['sidecar']}")
+    if stats["unknown"]:
+        print(f"WARNING: {stats['unknown']} items with unknown visual "
+              f"(origins={stats['origins']}, stale sample={stats['stale_ids']})")
+    if meta["images_missing"]:
+        print(f"WARNING: {meta['images_missing']} items without images: "
+              f"{stats['missing_image_ids']}")
+    if meta["dual"]:
+        print(f"dual-currency items: {meta['dual']} (tuple index 9 = Pips)")
+    print(f"wrote {result['items_path']}: count={meta['count']} "
+          f"coins={meta['coins']} pips={meta['pips']} dual={meta['dual']} "
+          f"animated={meta['animated']} visual_known={meta['visual_known']} "
+          f"visual_unknown={meta['visual_unknown']} "
+          f"images_missing={meta['images_missing']} audios={meta['audios']} "
+          f"size={result['items_bytes']} bytes; "
+          f"details {meta['details']} size={result['details_bytes']} bytes; "
+          f"fingerprint={meta['catalog_fingerprint']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Shared helpers for the catalog data pipeline (build/update/seo).
+
+Only stdlib. The important contract here is atomic multi-file writes:
+every payload is staged to a temp file in its destination directory and
+re-read/validated BEFORE any destination is replaced, and a failure
+during the replace phase rolls already-replaced files back to their
+previous bytes. A failed build therefore never leaves half-new data.
+"""
+import hashlib
+import json
+import os
+import tempfile
+from datetime import datetime, timedelta, timezone
+
+TEHRAN = timezone(timedelta(hours=3, minutes=30), "Asia/Tehran")
+HERE = os.path.dirname(os.path.abspath(__file__))
+HEALTH_PATH = os.path.join(HERE, "data", "health.json")
+
+
+def now_tehran():
+    return datetime.now(TEHRAN)
+
+
+def iso_now():
+    return now_tehran().isoformat(timespec="seconds")
+
+
+def sha256_hex(data):
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    return hashlib.sha256(data).hexdigest()
+
+
+def image_fingerprint(uri):
+    """Short fingerprint binding visual metadata to one exact image uri."""
+    return sha256_hex(uri or "")[:16]
+
+
+def canonical_json(obj):
+    return json.dumps(obj, separators=(",", ":"), ensure_ascii=False,
+                      sort_keys=True)
+
+
+def fingerprint_of(obj):
+    return sha256_hex(canonical_json(obj))[:16]
+
+
+def _stage(path, text):
+    """Write text to a temp file beside path, fsync, return temp path."""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=directory,
+                               prefix="." + os.path.basename(path) + ".",
+                               suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+    except BaseException:
+        _unlink(tmp)
+        raise
+    return tmp
+
+
+def _unlink(path):
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+def atomic_write_many(writes):
+    """Atomically replace several files, all-or-nothing as far as possible.
+
+    writes: list of (path, text, validator) where validator(text) may raise
+    to reject the staged content. All files are staged and validated
+    before the first replace; if a replace fails midway, files already
+    replaced are rolled back from in-memory copies of their old bytes
+    (or removed if they did not exist before).
+    """
+    staged = []          # (tmp, path)
+    backups = {}         # path -> old bytes or None
+    replaced = []
+    try:
+        for path, text, validator in writes:
+            tmp = _stage(path, text)
+            staged.append((tmp, path))
+            with open(tmp, encoding="utf-8") as f:
+                staged_text = f.read()
+            if staged_text != text:
+                raise IOError(f"staged write corrupted for {path}")
+            if validator is not None:
+                validator(staged_text)
+        for _tmp, path in staged:
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    backups[path] = f.read()
+            else:
+                backups[path] = None
+        for tmp, path in staged:
+            os.replace(tmp, path)
+            replaced.append(path)
+    except BaseException:
+        for path in replaced:  # roll back to previous bytes
+            old = backups.get(path)
+            try:
+                if old is None:
+                    _unlink(path)
+                else:
+                    tmp = _stage(path, old.decode("utf-8"))
+                    os.replace(tmp, path)
+            except OSError:
+                pass
+        raise
+    finally:
+        for tmp, _path in staged:
+            _unlink(tmp)
+
+
+def _json_validator(text):
+    json.loads(text)
+
+
+def atomic_write_text(path, text):
+    atomic_write_many([(path, text, None)])
+
+
+def atomic_write_json(path, payload, indent=None):
+    if indent is None:
+        text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    else:
+        text = json.dumps(payload, indent=indent, ensure_ascii=False) + "\n"
+    atomic_write_many([(path, text, _json_validator)])
+
+
+def read_json(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def update_health(section, values, path=HEALTH_PATH):
+    """Merge one section into data/health.json (best-effort status file).
+
+    Health format (version 1): top-level sections "catalog", "events",
+    "build", "seo", each a dict with at least status/checked_at. The file
+    is committed so a stale or failed refresh is visible in the repo, and
+    `update_catalog.py --check-stale` turns it into an exit code.
+    """
+    health = read_json(path, default={})
+    if not isinstance(health, dict):
+        health = {}
+    health["version"] = 1
+    health["updated_at"] = iso_now()
+    entry = dict(values)
+    entry.setdefault("checked_at", iso_now())
+    health[section] = entry
+    atomic_write_json(path, health, indent=1)
+    return health

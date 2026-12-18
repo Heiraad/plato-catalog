@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""Generate static category SEO pages + sitemap.xml from data/items.json.
+
+One page per catalog type (33 today) under categories/<slug>.html --
+deliberately NOT one page per item (12,320 thin pages would be spammy
+and unmaintainable). Each page has a canonical URL, Open Graph/Twitter
+tags, JSON-LD (CollectionPage + ItemList + BreadcrumbList), the item
+count and price summary, and the top items (new first, then rare, then
+highest price with 1 Pip ~= 250 Coins for ordering only) linking into
+the app at ../#item=<id>. sitemap.xml lists the home page + categories.
+
+Generation is all-or-nothing: every page is built and validated in
+memory, written to a staging directory, then swapped into place, so a
+failed run keeps the previous categories/ and sitemap.xml. Stale pages
+for removed types disappear with the swap.
+
+Usage: python3 build_seo.py [--items data/items.json] [--out-dir .]
+"""
+import argparse
+import collections
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog_common import HEALTH_PATH, atomic_write_many, iso_now, update_health
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASE_URL = "https://heiraad.github.io/plato-catalog/"
+TOP_ITEMS = 24
+PIP_IN_COINS = 250  # ordering only; totals elsewhere stay separate
+
+CSS = """
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+background:#0e0f13;color:#f2f0e6;line-height:1.55}
+a{color:#f5c542;text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 56px}
+header nav{font-size:.9rem;color:#b9b4a3;margin-bottom:18px}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:.1em 0 .3em;line-height:1.15}
+.lede{color:#cfc9b8;max-width:70ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.stat{background:#171922;border:1px solid #2a2d3d;border-radius:12px;
+padding:10px 16px}
+.stat b{display:block;font-size:1.25rem;color:#f5c542}
+.stat span{font-size:.82rem;color:#b9b4a3}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+gap:14px;margin:22px 0}
+.card{background:#171922;border:1px solid #2a2d3d;border-radius:14px;
+padding:12px;color:#f2f0e6;display:block}
+.card:hover{border-color:#f5c542;text-decoration:none}
+.card img{width:100%;aspect-ratio:7/5;object-fit:contain;background:#101118;
+border-radius:9px}
+.card .name{display:block;margin-top:9px;font-weight:600;font-size:.95rem}
+.card .price{display:block;color:#f5c542;font-size:.88rem;margin-top:2px}
+.card .tag{display:inline-block;font-size:.7rem;letter-spacing:.04em;
+text-transform:uppercase;background:#2a2d3d;border-radius:99px;
+padding:1px 8px;margin-top:6px;color:#cfc9b8}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cats a{background:#171922;border:1px solid #2a2d3d;border-radius:99px;
+padding:5px 13px;font-size:.88rem;color:#f2f0e6}
+.cats a[aria-current]{border-color:#f5c542;color:#f5c542}
+footer{color:#8f8a7a;font-size:.86rem;border-top:1px solid #2a2d3d;
+margin-top:36px;padding-top:18px}
+.cta{display:inline-block;background:#f5c542;color:#171307;font-weight:700;
+border-radius:12px;padding:11px 20px;margin:14px 0 4px}
+.cta:hover{text-decoration:none;filter:brightness(1.07)}
+""".strip()
+
+
+def slugify(type_name):
+    slug = re.sub(r"[^a-z0-9]+", "-", type_name.lower()).strip("-")
+    return slug or "category"
+
+
+def price_label(item):
+    amount = f"{item[3]:,}"
+    if item[4] == 1:
+        return f"{amount} Pips"
+    if len(item) > 9:
+        return f"{amount} Coins + {item[9]:,} Pips"
+    return f"{amount} Coins"
+
+
+def _sort_value(item):
+    coins = item[3] if item[4] == 0 else item[3] * PIP_IN_COINS
+    if len(item) > 9:
+        coins += item[9] * PIP_IN_COINS
+    return coins
+
+
+def top_items(items, limit=TOP_ITEMS):
+    """New first, then rare, then highest price, then name (stable)."""
+    return sorted(items, key=lambda i: (
+        0 if i[5] & 1 else 1,
+        0 if i[5] & 4 else 1,
+        -_sort_value(i),
+        i[1].lower()))[:limit]
+
+
+def category_stats(items):
+    coins = [i[3] for i in items if i[4] == 0]
+    pips = [i[3] for i in items if i[4] == 1]
+    return {
+        "count": len(items),
+        "coins": len(coins), "pips": len(pips),
+        "dual": sum(1 for i in items if len(i) > 9),
+        "animated": sum(i[8] for i in items),
+        "new": sum(1 for i in items if i[5] & 1),
+        "rare": sum(1 for i in items if i[5] & 4),
+        "min_coins": min(coins) if coins else None,
+        "max_coins": max(coins) if coins else None,
+        "min_pips": min(pips) if pips else None,
+        "max_pips": max(pips) if pips else None,
+    }
+
+
+def _json_ld(obj):
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    return text.replace("</", "<\\/")  # never break out of the script tag
+
+
+def render_category(type_name, items, all_types, image_base, total_count):
+    slug = slugify(type_name)
+    url = f"{BASE_URL}categories/{slug}.html"
+    stats = category_stats(items)
+    top = top_items(items)
+    title = f"{type_name} items ({stats['count']:,}) | Plato Catalog"
+    price_bits = []
+    if stats["min_coins"] is not None:
+        price_bits.append(f"{stats['min_coins']:,}-{stats['max_coins']:,} Coins")
+    if stats["min_pips"] is not None:
+        price_bits.append(f"{stats['min_pips']:,}-{stats['max_pips']:,} Pips")
+    description = (
+        f"Browse all {stats['count']:,} Plato {type_name} items with prices"
+        + (f" ({'; '.join(price_bits)})" if price_bits else "")
+        + f", colors and animated previews. Part of the fan-made Plato "
+          f"Catalog of {total_count:,} items.")
+    og_image = (image_base + top[0][6]) if top and top[0][6] \
+        else BASE_URL + "assets/social-preview.png"
+    item_list = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": url + "#page", "url": url,
+             "name": title, "description": description,
+             "isPartOf": {"@id": BASE_URL + "#website"}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Plato Catalog",
+                 "item": BASE_URL},
+                {"@type": "ListItem", "position": 2, "name": type_name,
+                 "item": url}]},
+            {"@type": "ItemList", "name": f"Top {type_name} items",
+             "numberOfItems": stats["count"],
+             "itemListElement": [
+                 {"@type": "ListItem", "position": n + 1,
+                  "name": i[1], "url": f"{BASE_URL}#item={i[0]}"}
+                 for n, i in enumerate(top)]},
+        ],
+    }
+    cards = []
+    for i in top:
+        tags = "".join(f'<span class="tag">{t}</span> '
+                       for t, bit in (("New", 1), ("Rare", 4),
+                                      ("Animated", None))
+                       if (i[8] if bit is None else i[5] & bit))
+        cards.append(
+            f'<a class="card" href="../#item={html.escape(i[0], quote=True)}">'
+            f'<img loading="lazy" alt="{html.escape(i[1], quote=True)}" '
+            f'src="{html.escape(image_base + i[6], quote=True)}">'
+            f'<span class="name">{html.escape(i[1])}</span>'
+            f'<span class="price">{html.escape(price_label(i))}</span>'
+            f'{tags}</a>')
+    nav = "".join(
+        f'<a href="{slugify(t)}.html"'
+        f'{" aria-current=\"page\"" if t == type_name else ""}>'
+        f'{html.escape(t)}</a>' for t in all_types)
+    stat_cells = [
+        (f"{stats['count']:,}", "items"),
+        (f"{stats['coins']:,}", "priced in Coins"),
+        (f"{stats['pips']:,}", "priced in Pips"),
+        (f"{stats['animated']:,}", "animated"),
+        (f"{stats['rare']:,}", "rare"),
+    ]
+    if stats["dual"]:
+        stat_cells.append((f"{stats['dual']:,}", "dual-currency"))
+    stats_html = "".join(
+        f'<div class="stat"><b>{v}</b><span>{label}</span></div>'
+        for v, label in stat_cells)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(description, quote=True)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plato Catalog">
+<meta property="og:title" content="{html.escape(title, quote=True)}">
+<meta property="og:description" content="{html.escape(description, quote=True)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{html.escape(og_image, quote=True)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(title, quote=True)}">
+<meta name="twitter:description" content="{html.escape(description, quote=True)}">
+<meta name="twitter:image" content="{html.escape(og_image, quote=True)}">
+<script type="application/ld+json">{_json_ld(item_list)}</script>
+<style>{CSS}</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">Plato Catalog</a> / {html.escape(type_name)}</nav></header>
+<main>
+<h1>Plato {html.escape(type_name)} items</h1>
+<p class="lede">{html.escape(description)} Search, filter by color and
+price, and add items to a collection in the full catalog.</p>
+<a class="cta" href="../">Open the full catalog</a>
+<div class="stats">{stats_html}</div>
+<h2>Top {html.escape(type_name)} items</h2>
+<div class="grid">
+{''.join(cards)}
+</div>
+<h2>All categories</h2>
+<div class="cats">{nav}</div>
+</main>
+<footer>Plato Catalog is an independent, fan-made project, not affiliated
+with Plato or Platopedia. Item data via Platopedia; images from Plato's
+CDN. Prices can change in game.</footer>
+</div>
+</body>
+</html>
+"""
+
+
+def render_sitemap(slugs, lastmod):
+    urls = [(BASE_URL, "1.0")] + [
+        (f"{BASE_URL}categories/{slug}.html", "0.8") for slug in slugs]
+    body = "\n".join(
+        f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n"
+        f"    <changefreq>weekly</changefreq>\n"
+        f"    <priority>{priority}</priority>\n  </url>"
+        for url, priority in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{body}\n</urlset>\n")
+
+
+def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
+    with open(items_path, encoding="utf-8") as f:
+        data = json.load(f)
+    types, items, meta = data["types"], data["items"], data["meta"]
+    by_type = collections.defaultdict(list)
+    for item in items:
+        by_type[types[item[2]]].append(item)
+    slugs = [slugify(t) for t in types]
+    if len(set(slugs)) != len(slugs):
+        raise ValueError(f"category slug collision: {slugs}")
+    if set(by_type) != set(types):
+        raise ValueError("types list and items disagree")
+
+    pages = {}
+    for type_name in types:
+        page = render_category(type_name, by_type[type_name], types,
+                               meta["image_base"], meta["count"])
+        slug = slugify(type_name)
+        canonical = f'<link rel="canonical" href="{BASE_URL}categories/{slug}.html">'
+        if canonical not in page or "application/ld+json" not in page:
+            raise ValueError(f"SEO page validation failed: {type_name}")
+        pages[slug + ".html"] = page
+    match = re.match(r"(\d{4}-\d{2}-\d{2})",
+                     str(meta.get("site_last_updated") or ""))
+    lastmod = match.group(1) if match else iso_now()[:10]
+    sitemap = render_sitemap(slugs, lastmod)
+    if sitemap.count("<url>") != len(types) + 1:
+        raise ValueError("sitemap URL count mismatch")
+
+    categories_dir = os.path.join(out_dir, "categories")
+    staging = tempfile.mkdtemp(prefix=".categories-", dir=out_dir)
+    backup = None
+    try:
+        for name, page in pages.items():
+            with open(os.path.join(staging, name), "w",
+                      encoding="utf-8") as f:
+                f.write(page)
+        if os.path.isdir(categories_dir):
+            backup = tempfile.mkdtemp(prefix=".categories-old-", dir=out_dir)
+            os.rmdir(backup)
+            os.replace(categories_dir, backup)
+        try:
+            os.replace(staging, categories_dir)
+            staging = None
+            atomic_write_many([(os.path.join(out_dir, "sitemap.xml"),
+                                sitemap, None)])
+        except BaseException:
+            if backup and os.path.isdir(backup):
+                shutil.rmtree(categories_dir, ignore_errors=True)
+                os.replace(backup, categories_dir)
+                backup = None
+            raise
+    finally:
+        if staging and os.path.isdir(staging):
+            shutil.rmtree(staging, ignore_errors=True)
+        if backup and os.path.isdir(backup):
+            shutil.rmtree(backup, ignore_errors=True)
+
+    if health_path:
+        update_health("seo", {
+            "status": "ok", "built_at": iso_now(),
+            "categories": len(types), "sitemap_urls": len(types) + 1,
+            "items": meta["count"],
+            "catalog_fingerprint": meta.get("catalog_fingerprint"),
+        }, path=health_path)
+    return {"categories": len(types), "slugs": slugs,
+            "sitemap_urls": len(types) + 1, "lastmod": lastmod}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--items", default=os.path.join(HERE, "data", "items.json"))
+    ap.add_argument("--out-dir", default=HERE)
+    ap.add_argument("--health", default=None)
+    ap.add_argument("--no-health", action="store_true")
+    args = ap.parse_args(argv)
+    health = None if args.no_health else (
+        args.health or (HEALTH_PATH
+                        if os.path.abspath(args.out_dir) == HERE else None))
+    try:
+        result = build_seo(args.items, args.out_dir, health_path=health)
+    except (OSError, ValueError, KeyError) as e:
+        print(f"ERROR: SEO build failed, previous pages kept: {e}",
+              file=sys.stderr)
+        return 1
+    print(f"wrote {result['categories']} category pages under "
+          f"{os.path.join(args.out_dir, 'categories')}/ and sitemap.xml "
+          f"({result['sitemap_urls']} urls, lastmod {result['lastmod']})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
