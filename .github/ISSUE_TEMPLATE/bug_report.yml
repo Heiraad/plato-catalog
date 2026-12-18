@@ -1,0 +1,26 @@
+name: Bug report
+description: Something is broken on the catalog or profile builder
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page / item link
+      placeholder: https://heiraad.github.io/plato-catalog/#item=...
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Android, Chrome
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Site language
+      options: [EN, FA, AR, ES, FR]
