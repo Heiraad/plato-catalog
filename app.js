@@ -86,7 +86,7 @@ Object.assign(I18N.ar,{footer:'من صنع {heiraad} · البيانات من {p
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='fa'?'هیراد':lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'Times are shown in your timezone ({tz}). Plato announces the date; the countdown uses the usual 17:00 UTC release time.',eventsLoadFail:'Events could not be loaded.'});
-Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'ساعت‌ها به وقت منطقه زمانی شما ({tz}) نمایش داده می‌شوند. پلاتو فقط تاریخ را اعلام می‌کند؛ شمارش معکوس بر اساس ساعت معمول انتشار (17:00 UTC) محاسبه شده است.',eventsLoadFail:'رویدادها لود نشدن.'});
+Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Las horas se muestran en tu zona horaria ({tz}). Plato anuncia la fecha; la cuenta atrás usa la hora habitual de lanzamiento, 17:00 UTC.',eventsLoadFail:'No se pudieron cargar los eventos.'});
 Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Les heures sont affichées dans ton fuseau horaire ({tz}). Plato annonce la date ; le compte à rebours utilise l’heure de sortie habituelle, 17:00 UTC.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تظهر الأوقات حسب منطقتك الزمنية ({tz}). تعلن Plato التاريخ فقط؛ ويستخدم العد التنازلي وقت الإصدار المعتاد 17:00 UTC.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
@@ -1188,15 +1188,22 @@ function evStart(ev,hourUtc){const[y,m,d]=ev.date.split('-').map(Number);return 
 function evLocale(){return lang==='fa'?'fa-IR-u-ca-persian':LANGS[lang].locale+'-u-ca-gregory'} /* fa: Shamsi/Jalali dates */
 function evWhen(ts){
  if(lang==='fa'){ /* natural Shamsi order: weekday day month year, time */
-  const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ts);
+  const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Tehran'}).formatToParts(ts);
   const g=type=>(parts.find(x=>x.type===type)||{}).value||'';
   return `${g('weekday')} ${g('day')} ${g('month')} ${g('year')}، ${g('hour')}:${g('minute')}`;
  }
  return new Intl.DateTimeFormat(evLocale(),{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(ts);
 }
 function evRel(ts){
- const day=864e5, a=new Date(ts), b=new Date();
- const da=new Date(a.getFullYear(),a.getMonth(),a.getDate()), db=new Date(b.getFullYear(),b.getMonth(),b.getDate());
+ const day=864e5;
+ let da,db;
+ if(lang==='fa'){ /* relative day in Tehran, matching fa times */
+  const ymd=t=>{const q={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(t).forEach(x=>q[x.type]=+x.value);return Date.UTC(q.year,q.month-1,q.day)};
+  da=ymd(ts);db=ymd(Date.now());
+ }else{
+  const a=new Date(ts), b=new Date();
+  da=new Date(a.getFullYear(),a.getMonth(),a.getDate());db=new Date(b.getFullYear(),b.getMonth(),b.getDate());
+ }
  const diff=Math.round((da-db)/day);
  try{return new Intl.RelativeTimeFormat(evLocale(),{numeric:'auto'}).format(diff,'day')}catch{return ''}
 }
