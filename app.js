@@ -457,7 +457,9 @@ function openDrawer(it,keepFocus,fromHistory){
   const simHead=sim.previousElementSibling; if(simHead)simHead.hidden=!simItems.length;
   const wasHidden=$('#drawer').hidden||$('#drawer').classList.contains('closing');
   showDrawer($('#drawer')); document.body.style.overflow='hidden';
-  if(!wasHidden&&!reduceMotion.matches){const panel=$('#drawer .drawer-panel');panel.classList.remove('item-in');void panel.offsetWidth;panel.classList.add('item-in')}
+  if(wasHidden)window.__drawerOpenedAt=performance.now();
+  /* item-switch slide only after the soft open settled, details repaint must not restart it */
+  if(!wasHidden&&!reduceMotion.matches&&performance.now()-(window.__drawerOpenedAt||0)>500){const panel=$('#drawer .drawer-panel');panel.classList.remove('item-in');void panel.offsetWidth;panel.classList.add('item-in')}
   if(wasHidden&&!keepFocus){lastFocus=document.activeElement;$('#dBack')?.focus()}
   if(fromHistory==='deep'){drawerStack=[it[0]];drawerDeep=true;history.replaceState({drawer:it[0],deep:1},'','#item='+it[0])}
   else if(!fromHistory&&!keepFocus&&drawerStack[drawerStack.length-1]!==it[0]){

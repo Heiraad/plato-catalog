@@ -1145,3 +1145,19 @@ img.anim-paused{transform:none!important}
 @media(min-width:861px) and (max-width:1024px){
  #view-profile .pb2-editor .pb2-tabs button{font-size:11.5px!important}
 }
+
+/* v142: soft smooth drawer open (calm, not rushed), reduced motion untouched */
+.drawer:not([hidden]) .drawer-scrim{animation:scrimSoft .45s ease both}
+@keyframes scrimSoft{from{opacity:0}to{opacity:1}}
+.drawer-panel{animation:drawerSoft .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes drawerSoft{from{transform:translateX(40px) scale(.99);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+[dir="rtl"] .drawer-panel{animation-name:drawerSoftRtl}
+@keyframes drawerSoftRtl{from{transform:translateX(-40px) scale(.99);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+.drawer-panel.item-in{animation:itemSoft .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes itemSoft{from{transform:translateX(14px);opacity:.35}to{transform:none;opacity:1}}
+[dir="rtl"] .drawer-panel.item-in{animation-name:itemSoftRtl}
+@keyframes itemSoftRtl{from{transform:translateX(-14px);opacity:.35}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .drawer-panel,.drawer:not([hidden]) .drawer-scrim,.drawer-panel.item-in{animation:none!important}
+ .drawer.closing .drawer-panel,.drawer.closing .drawer-scrim{transition:none!important}
+}
