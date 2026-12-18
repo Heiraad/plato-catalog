@@ -16,7 +16,7 @@ name: Weekly catalog refresh
 
 on:
   schedule:
-    - cron: "30 17 * * 4" # Thu 17:30 UTC = 21:00 Asia/Tehran
+    - cron: "30 18 * * 4" # Thu 18:30 UTC = 22:00 Asia/Tehran
   workflow_dispatch:
 
 permissions:
