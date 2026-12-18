@@ -1,13 +1,26 @@
 name: Weekly catalog refresh
 
+# Why the explicit Pages deploy: the refresh commit is pushed with
+# GITHUB_TOKEN, and pushes made with GITHUB_TOKEN do not trigger other
+# workflows or a branch-based Pages build. So this workflow deploys
+# Pages itself, from the exact artifact that passed the data tests,
+# then polls the live site until its data fingerprints match.
+#
+# One-time repo setting required: Settings -> Pages -> Build and
+# deployment -> Source must be "GitHub Actions" (not "Deploy from a
+# branch"), otherwise the deploy job fails.
+#
+# Events run as their own continue-on-error step: an events failure
+# never blocks the catalog commit/deploy, but the alert job at the end
+# opens an issue and fails the run so it cannot pass unnoticed.
+
 on:
   schedule:
-    - cron: "30 17 * * 4"
+    - cron: "30 17 * * 4" # Thu 17:30 UTC = 21:00 Asia/Tehran
   workflow_dispatch:
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: weekly-catalog-refresh
@@ -16,20 +29,61 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the refreshed-data commit
+    outputs:
+      events_failed: ${{ steps.events.outcome == 'failure' }}
+      catalog_fingerprint: ${{ steps.fingerprints.outputs.catalog_fingerprint }}
+      source_fingerprint: ${{ steps.fingerprints.outputs.source_fingerprint }}
+      count: ${{ steps.fingerprints.outputs.count }}
+      events_fingerprint: ${{ steps.fingerprints.outputs.events_fingerprint }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Update catalog data
-        run: python update_catalog.py --write
-      - name: Rebuild data and assets
+
+      # Fresh checkout has no ~/workspace/plato-items-catalog.json:
+      # update_catalog.py diffs against the committed data/items.json
+      # baseline (new/removed/changed + shrink guard stay meaningful).
+      # Catalog goes to a temp file; only rebuilt repo data is committed.
+      - name: Update catalog (validate, diff vs committed baseline, CDN-check new images)
         run: |
-          python build_data.py
+          python update_catalog.py --write --check-cdn --skip-events \
+            --out "$RUNNER_TEMP/plato-items-catalog.json"
+
+      # Independent of the catalog: failure keeps the old events.json,
+      # marks health, and is alerted by the alert job after deploy.
+      - name: Update events (independent; failure alerts at the end)
+        id: events
+        continue-on-error: true
+        run: python update_catalog.py --events-only --write
+
+      - name: Rebuild data, profile assets and SEO pages
+        run: |
+          python build_data.py --src "$RUNNER_TEMP/plato-items-catalog.json"
           python build_profile_assets.py
           python build_seo.py
-      - name: Data tests
+
+      - name: Data tests (gate for commit and deploy)
         run: python -m unittest discover -s tests -v
+
+      - name: Record tested data fingerprints
+        id: fingerprints
+        run: |
+          python - <<'PY'
+          import json, os
+          meta = json.load(open("data/items.json"))["meta"]
+          events = json.load(open("data/events.json"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"catalog_fingerprint={meta['catalog_fingerprint']}\n")
+              f.write(f"source_fingerprint={meta['source_fingerprint']}\n")
+              f.write(f"count={meta['count']}\n")
+              f.write(f"events_fingerprint={events['fingerprint']}\n")
+          print(meta["count"], meta["catalog_fingerprint"],
+                meta["source_fingerprint"], events["fingerprint"])
+          PY
+
       - name: Commit refreshed data
         run: |
           rm -rf __pycache__ tests/__pycache__
@@ -37,14 +91,113 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No catalog changes to commit."
+            echo "No catalog changes to commit; deploying current data anyway."
           else
             git commit -m "Weekly catalog refresh"
             git push
           fi
-      - name: Open alert issue on failure
-        if: failure()
+
+      # Stage exactly the site files from the tested working tree and
+      # upload them as the Pages artifact the deploy job publishes.
+      - name: Stage site artifact
+        run: |
+          mkdir -p _site
+          cp index.html app.js styles.css sw.js manifest.webmanifest \
+             robots.txt sitemap.xml _site/
+          cp -R assets categories data _site/
+          test -f _site/index.html
+          test -f _site/data/items.json
+          test -f _site/data/health.json
+          test -f _site/data/events.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy tested artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify-live:
+    needs: [refresh, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Checkout only for update_catalog.py (the triggering SHA); the
+      # expected fingerprints come from the refresh job outputs, i.e.
+      # the tested artifact, not from this checkout's data files.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify live data fingerprints match the tested artifact
+        run: |
+          python update_catalog.py --verify-live \
+            --live-base "https://heiraad.github.io/plato-catalog/" \
+            --expect-catalog-fingerprint "${{ needs.refresh.outputs.catalog_fingerprint }}" \
+            --expect-source-fingerprint "${{ needs.refresh.outputs.source_fingerprint }}" \
+            --expect-count "${{ needs.refresh.outputs.count }}" \
+            --expect-events-fingerprint "${{ needs.refresh.outputs.events_fingerprint }}" \
+            --verify-attempts 30 --verify-delay 10
+
+  # Single alert channel for every failure mode, including an events
+  # failure that deliberately did not block the catalog deploy.
+  alert:
+    needs: [refresh, deploy, verify-live]
+    if: >-
+      always() && (needs.refresh.result == 'failure'
+      || needs.deploy.result == 'failure'
+      || needs.verify-live.result == 'failure'
+      || needs.refresh.outputs.events_failed == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open alert issue and fail the run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REFRESH_RESULT: ${{ needs.refresh.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          VERIFY_RESULT: ${{ needs.verify-live.result }}
+          EVENTS_FAILED: ${{ needs.refresh.outputs.events_failed }}
+          CATALOG_FINGERPRINT: ${{ needs.refresh.outputs.catalog_fingerprint }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue create --title "Weekly catalog refresh failed" --body "The weekly catalog refresh workflow failed. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          title="Weekly catalog refresh failed"
+          if [ "$EVENTS_FAILED" = "true" ] && [ "$REFRESH_RESULT" = "success" ] \
+             && [ "$DEPLOY_RESULT" = "success" ] && [ "$VERIFY_RESULT" = "success" ]; then
+            title="Weekly catalog refresh: events update failed (catalog deployed)"
+          fi
+          if [ "$VERIFY_RESULT" = "failure" ]; then
+            title="Weekly catalog refresh: live site fingerprint mismatch"
+          fi
+          body="Weekly catalog refresh needs attention.
+
+          - refresh job: $REFRESH_RESULT
+          - events step failed: ${EVENTS_FAILED:-unknown}
+          - Pages deploy job: $DEPLOY_RESULT
+          - live verification job: $VERIFY_RESULT
+          - tested catalog fingerprint: ${CATALOG_FINGERPRINT:-unknown}
+          - run: $RUN_URL
+
+          An events-only failure keeps the previous data/events.json and
+          marks data/health.json events.status=error; the catalog data
+          was still committed and deployed. A live-verification failure
+          means the deployed data/items.json, data/health.json or
+          data/events.json fingerprints did not match the tested
+          artifact after polling."
+          gh issue create --title "$title" --body "$body"
+          echo "::error::$title ($RUN_URL)"
+          exit 1
