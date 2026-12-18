@@ -167,7 +167,7 @@ class AtomicBuildTests(unittest.TestCase):
             for name, content in sentinel.items():
                 with open(os.path.join(out, name), "rb") as f:
                     self.assertEqual(f.read(), content)
-            self.assertEqual(os.listdir(out),
+            self.assertEqual(sorted(os.listdir(out)),
                              ["details.json", "items.json"])  # no temp litter
 
     def test_invalid_row_keeps_existing_bytes(self):
@@ -405,7 +405,7 @@ class RepoDataTests(unittest.TestCase):
         self.assertEqual(matched, self.data["meta"]["visual_known"])
 
     def test_categories_and_sitemap(self):
-        categories = os.listdir(os.path.join(ROOT, "categories"))
+        categories = sorted(os.listdir(os.path.join(ROOT, "categories")))
         self.assertEqual(len(categories), len(self.data["types"]))
         with open(os.path.join(ROOT, "sitemap.xml")) as f:
             sitemap = f.read()
