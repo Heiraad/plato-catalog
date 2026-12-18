@@ -38,7 +38,7 @@ def main():
     args = ap.parse_args()
 
     if args.src:
-        po = json.load(open(args.src))
+        with open(args.src, encoding='utf-8') as f: po = json.load(f)
     else:
         po = None
         for url in SOURCES:
@@ -51,7 +51,7 @@ def main():
         if po is None:
             sys.exit("all profile-options sources failed; nothing changed")
 
-    data = json.load(open(ITEMS))
+    with open(ITEMS, encoding='utf-8') as f: data = json.load(f)
     types = data["types"]
     by_name = {}
     for it in data["items"]:
@@ -85,9 +85,9 @@ def main():
                            "badges/iap_badge_goldstarsparkle_54x54.webp"]
 
     tmp = OUT + ".tmp"
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-    json.load(open(tmp))
+    json.load(open(tmp, encoding='utf-8'))
     os.replace(tmp, OUT)
     print(f"wrote {OUT} size={os.path.getsize(OUT)} bytes")
 

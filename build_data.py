@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Convert ~/workspace/plato-items-catalog.json -> data/items.json (compact).
 Run weekly after intel refresh: python3 build_data.py
-Item tuple: [id, name, typeIdx, price, currency(0=Coins,1=Pips), flagsMask, imageUri, hueIdx, animated, info, audioHash]
+Item tuple: [id, name, typeIdx, price, currency(0=Coins,1=Pips), flagsMask, imageUri, hueIdx, animated]
+info/audio live in details.json (string when no audio, [info, audio] otherwise)
 flagsMask bits: 1 new, 2 discounted, 4 rare, 8 tournament, 16 ranked, 32 event
 """
 import json, collections, os, sys
@@ -11,7 +12,7 @@ DETAILS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'deta
 FLAG_BITS = [('new',1),('discounted',2),('rare',4),('tournament',8),('ranked',16),('event',32)]
 def main():
     src = sys.argv[sys.argv.index('--src')+1] if '--src' in sys.argv else SRC
-    d = json.load(open(src)); rows = d['rows']
+    with open(src, encoding='utf-8') as f: d = json.load(f); rows = d['rows']
     bad = [r['id'] for r in rows if r.get('currency') not in ('Coins','Pips') or not isinstance(r.get('price'), int) or r['price'] < 0]
     assert not bad, f'invalid price/currency rows: {bad[:10]}'
     dual = [r['id'] for r in rows if r.get('price_pips') is not None]
@@ -33,14 +34,14 @@ def main():
     for r in rows:
         mask = sum(b for k,b in FLAG_BITS if r.get('flags',{}).get(k))
         v = r.get('visual') or {}
-        info = (r.get('info') or '')[:120]
+        info = r.get('info') or ''  # full text, no mid-word truncation
         audio = (r.get('audios') or [[None,'']])[0][1] if r.get('audios') else ''
         if info or audio:
-            details[r['id']] = [info, audio]
+            details[r['id']] = [info, audio] if audio else info
         items.append([r['id'], r['name'], ti[r['type']], r['price'],
                       1 if r['currency']=='Pips' else 0, mask,
                       (r.get('images') or [''])[0], hi[hue_of(r)],
-                      1 if v.get('animated') else 0, '', ''])
+                      1 if v.get('animated') else 0])
     meta = {'count': len(items),
             'coins': sum(1 for i in items if i[4]==0),
             'pips': sum(1 for i in items if i[4]==1),
@@ -50,9 +51,9 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     for path, payload in [(OUT, {'meta':meta,'types':types,'hues':hues,'items':items}), (DETAILS, details)]:
         tmp = path + '.tmp'
-        with open(tmp,'w') as f:
+        with open(tmp,'w',encoding='utf-8') as f:
             json.dump(payload, f, separators=(',',':'), ensure_ascii=False)
-        json.load(open(tmp))
+        json.load(open(tmp,encoding='utf-8'))
         os.replace(tmp, path)
     print(f"wrote {OUT}: {meta} size={os.path.getsize(OUT)} bytes; details {len(details)} size={os.path.getsize(DETAILS)} bytes")
     assert meta['count'] > 10000

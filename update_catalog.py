@@ -106,9 +106,9 @@ def main():
         row["audios"] = [[a["type"], a["uri"]] for a in m.get("audios", [])]
         rows.append(row)
 
-    old = json.load(open(args.out)) if os.path.exists(args.out) else {"meta": {}, "rows": []}
+    old = json.load(open(args.out, encoding="utf-8")) if os.path.exists(args.out) else {"meta": {}, "rows": []}
     if not old["rows"] and os.path.exists(CATALOG):  # --out elsewhere: still preserve visual from real catalog
-        old = json.load(open(CATALOG))
+        old = json.load(open(CATALOG, encoding="utf-8"))
     old_by_id = {r["id"]: r for r in old["rows"]}
     for row in rows:  # preserve locally computed visual metadata
         if old_by_id.get(row["id"], {}).get("visual") is not None:
@@ -156,8 +156,10 @@ def main():
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         shutil.copy2(args.out, f"{args.out}.bak-{stamp}")
     meta = dict(old.get("meta", {}))
-    meta["dataset_version"] = None
-    meta["site_last_updated"] = None
+    # preserve dataset_version/site_last_updated: build_data.py reads them;
+    # refresh site_last_updated to the fetch date instead of nulling it
+    meta["site_last_updated"] = datetime.datetime.now(
+        datetime.timezone(datetime.timedelta(hours=3, minutes=30))).strftime("%Y-%m-%d %H:%M Tehran (fetched)")
     meta.update({
         "source": used,
         "source_mirror": SOURCES[1],
@@ -168,9 +170,9 @@ def main():
                                  key=lambda x: int(x) if x.isdigit() else 10**9),
     })
     tmp = args.out + ".tmp"
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "rows": rows}, f, indent=1, ensure_ascii=False)
-    json.load(open(tmp))  # validate before replacing
+    json.load(open(tmp, encoding='utf-8'))  # validate before replacing
     os.replace(tmp, args.out)
     print(f"wrote {args.out} ({len(rows)} rows). Next: python3 build_data.py")
 

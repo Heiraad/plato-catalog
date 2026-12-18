@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:title" content="Plato Catalog — Heiraad Edition">
-<meta property="og:description" content="12,320 Plato items. Search, filter, collection and in-game profile builder.">
+<meta property="og:description" content="12,320 Plato items. Search, filter, in-game profile builder.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
 <meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/logo.png">
@@ -18,14 +18,14 @@
 <link rel="apple-touch-icon" href="assets/logo.png">
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
-<meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters, collection and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=126">
+<meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.">
+<link rel="stylesheet" href="styles.css?v=127">
 </head>
 <body data-view="catalog">
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.png" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <nav class="tabs" role="tablist">
-    <button data-view="catalog" class="tab active" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" data-i18n="profile">Profile Builder</button>
+    <button data-view="catalog" class="tab active" role="tab" aria-selected="true" data-i18n="catalog">Catalog</button><button data-view="profile" class="tab" role="tab" aria-selected="false" data-i18n="profile">Profile Builder</button>
   </nav>
   <select id="langSel" class="langSel" aria-label="Language / زبان / Idioma / Langue / اللغة">
     <option value="fa">FA</option><option value="en" selected>EN</option><option value="ar">AR</option><option value="es">ES</option><option value="fr">FR</option>
@@ -41,7 +41,7 @@
     <div class="side-head"><h2 data-i18n="filters">Filters</h2><button id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only" aria-label="Close">✕</button></div>
     
     <section><h3 data-i18n="sort">Sort</h3><div class="sort-row"><select id="sort">
-      <option value="relevance" data-i18n="sortRel">Relevance / New first</option>
+      <option value="relevance" data-i18n="sortRel">New first</option>
       <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low</option>
       <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high</option>
       <option value="name" data-i18n="sortName">Name A-Z</option>
@@ -69,27 +69,6 @@
       <button id="loadMore" class="primary" hidden>Load more</button>
     </section>
 
-
-    <section id="view-people" hidden>
-      <div class="exp-banner"><strong data-i18n="experiment">EXPERIMENT</strong><span data-i18n="expNote">Prototype only. Mock profiles, no real accounts yet.</span></div>
-      <div id="peopleListWrap">
-        <div class="resultbar"><strong data-i18n="people">People</strong><span id="peopleCount"></span></div>
-        <input id="peopleSearch" type="search" data-i18n-ph="searchUsers" placeholder="Search users…" autocomplete="off">
-        <div id="peopleList" class="people-list"></div>
-        <div id="peopleEmpty" class="empty" hidden data-i18n="noUsers">No users found.</div>
-      </div>
-      <div id="personDetail" hidden></div>
-    </section>
-    <section id="view-collection" hidden>
-      <div class="resultbar"><strong data-i18n="myCollection">My Collection</strong><span id="collTotals"></span></div>
-      <div class="seg" id="collSeg"><button data-coll="owned" class="active" data-i18n="owned">Owned</button><button data-coll="wish" data-i18n="wishlist">Wishlist</button></div>
-      <div id="collGrid" class="grid"></div>
-      <div id="collEmpty" class="empty" hidden data-i18n="collEmpty">Nothing here yet. Tap Owned or Wishlist on any item.</div>
-      <div class="coll-actions">
-        <button id="exportColl" class="ghost" data-i18n="export">Export JSON</button>
-        <label class="ghost filelabel"><span data-i18n="import">Import JSON</span><input id="importColl" type="file" accept="application/json" hidden></label>
-      </div>
-    </section>
 
     <section id="view-profile" hidden>
       <div class="resultbar"><strong data-i18n="profile">Profile Builder</strong><span id="profileTotal"></span></div>
@@ -174,30 +153,12 @@
     <p id="dInfo" class="dinfo"></p><div id="dAudio"></div>
     <div id="dFlags" class="badges"></div>
     <div class="drawer-actions">
-      <button id="dWish" class="ghost" hidden>♥ Wishlist</button>
       <button id="dCart" class="primary" data-i18n="addCart">Add to cart</button>
       <button id="dCopy" class="ghost" data-i18n="copyLink">Copy link</button>
       <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener">Platopedia ↗</a>
     </div>
     <h3 data-i18n="similar">Similar items</h3>
     <div id="dSimilar" class="similar"></div>
-  </article>
-</div>
-
-
-<div id="loginModal" class="drawer" hidden role="dialog" aria-modal="true" aria-label="Log in">
-  <div class="drawer-scrim" data-login-close></div>
-  <article class="login-panel">
-    <button class="ghost close" data-login-close aria-label="Close">✕</button>
-    <div class="exp-banner"><strong data-i18n="experiment">EXPERIMENT</strong><span data-i18n="expNote">Prototype only. Mock profiles, no real accounts yet.</span></div>
-    <h2 data-i18n="login">Log in</h2>
-    <button id="loginGoogle" class="primary login-wide" data-i18n="loginGoogle">Continue with Google</button>
-    <div class="login-or">—</div>
-    <form id="loginEmailForm">
-      <input id="loginEmail" type="email" required data-i18n-ph="emailPh" placeholder="Email address" autocomplete="email">
-      <button class="ghost login-wide" data-i18n="sendCode">Email me a code</button>
-    </form>
-    <p class="hint" data-i18n="loginMock">Mock login for the prototype. Nothing is sent or stored.</p>
   </article>
 </div>
 
@@ -219,8 +180,7 @@
     </div>
   </article>
 </div>
-<div id="compareBar" hidden></div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=126"></script>
+<script defer src="app.js?v=127"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>

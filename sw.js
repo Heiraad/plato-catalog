@@ -1,5 +1,5 @@
-const C='plato-catalog-v126';
-const CORE=['index.html','styles.css?v=126','app.js?v=126','data/items.json','data/details.json','assets/logo.png','assets/default-avatar.jpg','assets/logo-white.png','assets/coin.png','assets/pip.png','manifest.webmanifest'];
+const C='plato-catalog-v127';
+const CORE=['index.html','styles.css?v=127','app.js?v=127','data/items.json','assets/logo.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(CORE.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('plato-catalog-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -20,12 +20,12 @@ self.addEventListener('fetch',e=>{
     }));
     return;
   }
-  /* stale-while-revalidate for versioned app/styles/assets */
+  /* cache-first for versioned app/styles/assets: URL version busts cache */
   e.respondWith(caches.match(e.request,{ignoreSearch:false}).then(hit=>{
-    const net=fetch(e.request).then(r=>{
+    if(hit)return hit;
+    return fetch(e.request).then(r=>{
       if(r.ok&&r.status===200){const cl=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,cl)).catch(()=>{}));}
       return r;
-    }).catch(()=>hit||Response.error());
-    return hit||net;
+    });
   }));
 });
