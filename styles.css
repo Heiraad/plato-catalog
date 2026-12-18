@@ -1161,3 +1161,38 @@ img.anim-paused{transform:none!important}
  .drawer-panel,.drawer:not([hidden]) .drawer-scrim,.drawer-panel.item-in{animation:none!important}
  .drawer.closing .drawer-panel,.drawer.closing .drawer-scrim{transition:none!important}
 }
+
+/* v143: smooth sliding pills, catalog + profile tabs */
+.topbar .tabs::before{transition:transform .38s cubic-bezier(.22,1,.36,1)!important}
+.topbar .tab{transition:color .3s ease!important}
+#view-profile .pb2-editor .pb2-tabs{isolation:isolate}
+.pb-pill{position:absolute;left:0;top:0;z-index:0;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1);pointer-events:none}
+@media(min-width:861px){.pb-pill{border-radius:999px}}
+#view-profile .pb2-editor .pb2-tabs button{position:relative;z-index:1;background:transparent!important;transition:color .3s ease}
+#view-profile .pb2-editor .pb2-tabs button.active{background:transparent!important;color:#171106!important}
+@media(prefers-reduced-motion:reduce){
+ .topbar .tabs::before,.pb-pill{transition:none!important}
+}
+
+/* v144: every open/close/back/forth soft and smooth */
+.drawer.closing .drawer-scrim{transition:opacity .34s ease!important}
+.drawer.closing .drawer-panel{transform:translateX(40px) scale(.99);transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .34s ease!important}
+[dir="rtl"] .drawer.closing .drawer-panel{transform:translateX(-40px) scale(.99)}
+aside{transition:transform .38s cubic-bezier(.22,1,.36,1),visibility .38s!important}
+#scrim:not([hidden]){animation:scrimSoft .38s ease both}
+.topbar{transition:transform .34s cubic-bezier(.22,1,.36,1),visibility 0s!important}
+.topbar.hide{transition:transform .34s cubic-bezier(.22,1,.36,1),visibility 0s .34s!important}
+#toast{transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .32s ease,visibility .32s!important}
+#pbColorPop:not([hidden]),#pbStarSkinPop:not([hidden]){animation:popSoft .32s cubic-bezier(.22,1,.36,1) both;transform-origin:top center}
+@keyframes popSoft{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+#view-catalog:not([hidden]),#view-profile:not([hidden]){animation:viewSoft .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes viewSoft{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pb2-panel:not([hidden]){animation:panelSoft .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes panelSoft{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cart-row.leaving{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s ease!important}
+#typeList .type-rows:not([hidden]){animation:panelSoft .28s cubic-bezier(.22,1,.36,1) both}
+.seg button{transition:background-color .3s ease,color .3s ease,transform .16s var(--ease)}
+@media(prefers-reduced-motion:reduce){
+ .drawer.closing .drawer-panel,.drawer.closing .drawer-scrim,aside,.topbar,.topbar.hide,#toast{transition:none!important}
+ #view-catalog,#view-profile,.pb2-panel,#pbColorPop,#pbStarSkinPop,#typeList .type-rows{animation:none!important}
+}
