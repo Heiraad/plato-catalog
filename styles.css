@@ -1104,3 +1104,17 @@ aside .side-head{position:sticky;top:-16px;z-index:7;margin:-16px -16px 8px!impo
 .pb2-summary-row{grid-template-columns:76px 1fr auto 34px!important}
 .pb2-summary-row .pb2-clear-slot{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
 .pb2-summary-card{margin-top:10px}
+
+/* v134: compact 3x2 profile tabs, all six visible, sticky under preview on mobile */
+#view-profile .pb2-editor .pb2-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:34;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #232329;border-radius:16px;background:rgba(11,11,14,.96);box-shadow:0 8px 20px rgba(0,0,0,.55);overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
+[dir="rtl"] #view-profile .pb2-editor .pb2-tabs{-webkit-mask-image:none!important;mask-image:none!important}
+#view-profile .pb2-editor .pb2-tabs button{flex:none;min-width:0;width:100%;height:36px;min-height:36px;padding:0 8px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-profile .pb2-editor .pb2-panel{scroll-margin-top:calc(var(--pb-preview-h,340px) + 96px)}
+@media(max-width:1100px){
+ #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,340px)}
+}
+@media(min-width:1101px){
+ #view-profile .pb2-editor .pb2-tabs{top:88px;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:999px}
+ #view-profile .pb2-editor .pb2-tabs button{height:38px;min-height:38px;border-radius:999px}
+ #view-profile .pb2-editor .pb2-panel{scroll-margin-top:150px}
+}
