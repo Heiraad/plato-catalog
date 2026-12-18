@@ -8,6 +8,15 @@ light banner previews. Those live in profile-options.json, keyed by name;
 this script joins them to catalog ids by exact (type, name) so prices and
 flags stay attached. Run after update_catalog.py + build_data.py.
 
+Compact output format (app.js pbAsset must normalise these):
+  banner: entry OMITTED when its asset uri equals the catalog image
+          (items.json it[6]); app.js falls back to the catalog image.
+          Only differing banners are stored, as [uri, preview].
+  frame:  "uri" for the common over layer, [uri, "u"] for under.
+  bubble: [uri, preview, textColour] (unchanged).
+  badge:  "uri" only (the 54x54 preview is dropped; app.js uses the
+          full asset). Gold Star 450 is likewise a plain string.
+
 Usage:
   python3 build_profile_assets.py              # fetch + write
   python3 build_profile_assets.py --src FILE   # use a local copy
@@ -55,39 +64,46 @@ def main():
     types = data["types"]
     by_name = {}
     for it in data["items"]:
-        by_name[(types[it[2]], it[1].strip())] = it[0]
+        by_name[(types[it[2]], it[1].strip())] = it
 
     out = {}
     for slot, src_key, type_name in SLOTS:
         rows = po.get(src_key) or []
         assert len(rows) > 100, f"suspiciously few {src_key} rows: {len(rows)}"
         joined = {}
+        matched = 0
         for r in rows:
             assert len(r) >= 6 and r[0] and r[1], f"bad {src_key} row: {r!r}"
-            item_id = by_name.get((type_name, r[0].strip()))
-            if not item_id:
+            it = by_name.get((type_name, r[0].strip()))
+            if not it:
                 continue
+            matched += 1
             preview = r[3] if r[3] and r[3] != r[1] else ""
-            entry = [r[1], preview]
-            if slot == "frame":
-                entry.append(r[5] if r[5] in ("over", "under") else "over")
+            if slot == "banner":
+                if r[1] == it[6]:
+                    continue  # identical to catalog image; app.js falls back
+                entry = [r[1], preview]
+            elif slot == "frame":
+                entry = [r[1], "u"] if r[5] == "under" else r[1]
             elif slot == "bubble":
-                entry.append(r[5] if isinstance(r[5], str) and r[5].startswith("#") else "#ffffff")
-            joined[item_id] = entry
-        rate = len(joined) / len(rows)
-        print(f"{slot}: {len(joined)}/{len(rows)} matched ({rate:.1%})")
+                colour = r[5] if isinstance(r[5], str) and r[5].startswith("#") else "#ffffff"
+                entry = [r[1], preview, colour]
+            else:  # badge: full asset only, drop the 54x54 preview
+                entry = r[1]
+            joined[it[0]] = entry
+        rate = matched / len(rows)
+        print(f"{slot}: {matched}/{len(rows)} matched ({rate:.1%}), {len(joined)} stored")
         assert rate > 0.98, f"{slot} match rate too low: {rate:.1%}"
         out[slot] = joined
 
     # Gold Star (450) is missing from profile-options; its transparent
     # in-game asset follows the standard badge naming on the Plato CDN.
-    out["badge"]["450"] = ["badges/iap_badge_goldstarsparkle.webp",
-                           "badges/iap_badge_goldstarsparkle_54x54.webp"]
+    out["badge"]["450"] = "badges/iap_badge_goldstarsparkle.webp"
 
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-    json.load(open(tmp, encoding='utf-8'))
+    with open(tmp, encoding='utf-8') as f: json.load(f)
     os.replace(tmp, OUT)
     print(f"wrote {OUT} size={os.path.getsize(OUT)} bytes")
 

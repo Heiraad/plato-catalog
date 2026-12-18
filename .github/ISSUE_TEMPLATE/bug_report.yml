@@ -13,7 +13,7 @@ body:
     id: where
     attributes:
       label: Page / item link
-      placeholder: https://heiraad.github.io/plato-catalog/#item=...
+      placeholder: "https://heiraad.github.io/plato-catalog/#item=... or #profile?banner=...&frame=...&bubble=...&badge=..."
   - type: input
     id: device
     attributes:

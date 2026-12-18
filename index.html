@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';if(l==='fa'||l==='ar'){var f=document.createElement('link');f.rel='stylesheet';f.id='rtlFont';f.href='https://fonts.googleapis.com/css2?family='+(l==='fa'?'Vazirmatn:wght@400;500;700;800;900':'Noto+Sans+Arabic:wght@400;500;700;800')+'&display=swap';document.head.appendChild(f)}}catch(e){}</script>
+<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';if(l==='fa'||l==='ar'){var f=document.createElement('link');f.rel='stylesheet';f.id='rtlFont-'+l;f.href='https://fonts.googleapis.com/css2?family='+(l==='fa'?'Vazirmatn:wght@400;500;700;800;900':'Noto+Sans+Arabic:wght@400;500;700;800')+'&display=swap';document.head.appendChild(f)}}catch(e){}</script>
 <link rel="preconnect" href="https://profile.platocdn.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/logo.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
@@ -19,7 +19,8 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=136">
+<link rel="preload" href="data/items.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="styles.css?v=137">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -64,7 +65,6 @@
       <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span></div>
       <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
-      <div id="sentinel"></div>
       <button id="loadMore" class="primary" hidden>Load more</button>
       <p class="credit site-credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
     </section>
@@ -181,6 +181,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=136"></script>
-<div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
+<script defer src="app.js?v=137"></script>
+</body>
 </html>

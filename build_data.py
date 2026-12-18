@@ -16,7 +16,11 @@ def main():
     bad = [r['id'] for r in rows if r.get('currency') not in ('Coins','Pips') or not isinstance(r.get('price'), int) or r['price'] < 0]
     assert not bad, f'invalid price/currency rows: {bad[:10]}'
     dual = [r['id'] for r in rows if r.get('price_pips') is not None]
-    assert not dual, f'dual-currency items not supported by UI yet: {dual[:10]}'
+    if dual:
+        # UI tuple carries one price/currency; keep the primary price and
+        # drop price_pips rather than crashing the whole weekly rebuild.
+        print(f'WARNING: {len(dual)} dual-currency items; keeping primary '
+              f'price/currency, price_pips dropped until UI supports it: {dual[:10]}')
     no_visual = sum(1 for r in rows if not r.get('visual'))
     if no_visual: print(f'WARNING: {no_visual} items without visual metadata; hue=grey, animated=0 until enrichment')
     counts = collections.Counter(r['type'] for r in rows)
@@ -53,7 +57,7 @@ def main():
         tmp = path + '.tmp'
         with open(tmp,'w',encoding='utf-8') as f:
             json.dump(payload, f, separators=(',',':'), ensure_ascii=False)
-        json.load(open(tmp,encoding='utf-8'))
+        with open(tmp,encoding='utf-8') as f: json.load(f)
         os.replace(tmp, path)
     print(f"wrote {OUT}: {meta} size={os.path.getsize(OUT)} bytes; details {len(details)} size={os.path.getsize(DETAILS)} bytes")
     assert meta['count'] > 10000
