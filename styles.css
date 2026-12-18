@@ -1603,3 +1603,15 @@ body{font-synthesis-weight:none}
 @media(max-width:700px){
  #sort,.pb2-sort,.audio-pick select{font-size:16px!important}
 }
+
+/* v165: Profile Builder mobile sticky tabs fully isolated (solid bg, no
+   half-card peeking above/behind, no shadow leak between tab rows) and
+   picker prices pinned to card bottom so 1-line and 2-line names align. */
+@media(max-width:860px){
+ #view-profile .pb2-editor .pb2-tabs{top:0;z-index:35;background:#0a0a0c;isolation:isolate;box-shadow:0 -12px 0 0 #0a0a0c,0 12px 24px #0a0a0c}
+ #view-profile .pb2-picker,#view-profile .pb2-results{overflow:visible}
+}
+.pb2-item{display:flex;flex-direction:column;height:100%}
+.pb2-item .pb2-thumb{flex:none}
+.pb2-item-price{margin-top:auto}
+.pb2-item .pb2-new,.pb2-item-price{align-self:flex-start}
