@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <title>Plato Catalog — Heiraad Edition</title>
 <meta name="description" content="12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.">
-<link rel="stylesheet" href="styles.css?v=128">
+<link rel="stylesheet" href="styles.css?v=129">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -54,10 +54,9 @@
       <div class="price-row"><input id="priceMin" type="text" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min"><span>–</span><input id="priceMax" type="text" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max"></div></section>
     <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist"></div>
-      <label class="check"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span></label></section>
+      <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid"></div></section>
-    <p class="credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
-  <button id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></aside>
+  <div class="apply-footer"><button id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></div></aside>
   <div id="scrim" hidden></div>
 
   <main>
@@ -67,6 +66,7 @@
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <div id="sentinel"></div>
       <button id="loadMore" class="primary" hidden>Load more</button>
+      <p class="credit site-credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
     </section>
 
 
@@ -79,7 +79,7 @@
             <div class="pb2-body">
               <div class="pb2-frame" id="pbFrame"></div>
               <div class="pb2-name-row"><strong id="pbName">Heiraad</strong><span class="pb2-stars" id="pbStars" aria-label="Stars"></span><span id="pbBadgeArt"></span><span id="pbMiniBubble"></span></div>
-              <div class="pb2-bubble" id="pbBubble"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText">Hey</b></div>
+              <div class="pb2-bubble" id="pbBubble"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText" dir="auto">Hey</b></div>
             </div>
           </div>
 
@@ -97,8 +97,8 @@
             
             <div class="pb2-id-section">
               <h4 data-i18n="username">Username</h4>
-              <label class="pb2-label"><input id="pbUsername" maxlength="24" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
-              <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text"></label>
+              <label class="pb2-label"><input id="pbUsername" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username" data-i18n-ph="username" aria-label="Username"></label>
+              <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" maxlength="80" autocomplete="off" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text"></label>
               <div class="pb2-identity-tools">
                 <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/*" hidden></label>
                 <button id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
@@ -109,7 +109,7 @@
               <div class="pb2-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars"></div>
               <div class="pb2-label"><span data-i18n="starSkin">Star Skin</span>
                 <button type="button" id="pbStarSkinToggle" class="pb2-color-toggle pb2-skin-toggle" aria-expanded="false" aria-haspopup="true">
-                  <img id="pbStarSkinIcon" alt=""><span id="pbStarSkinName">Default</span><span aria-hidden="true">▾</span>
+                  <img id="pbStarSkinIcon" alt=""><span id="pbStarSkinName">Default</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <div id="pbStarSkinPop" class="pb2-color-pop pb2-skin-pop" hidden>
                   <div class="pb2-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin"></div>
@@ -119,7 +119,7 @@
             <div class="pb2-id-section">
               <h4 data-i18n="idColor">ID color</h4>
               <button type="button" id="pbColorToggle" class="pb2-color-toggle" aria-expanded="false" aria-haspopup="true">
-                <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><span aria-hidden="true">▾</span>
+                <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div id="pbColorPop" class="pb2-color-pop" hidden>
                 <input id="pbColorSearch" type="search" placeholder="Search 211 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color" autocomplete="off">
@@ -146,17 +146,17 @@
 <div id="drawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dName">
   <div class="drawer-scrim" data-close></div>
   <article class="drawer-panel">
-    <button id="dBack" class="ghost close back-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+    <div class="drawer-head"><button id="dBack" class="ghost close back-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button></div>
     <div class="drawer-img"><img id="dImg" alt=""></div>
     <h2 id="dName"></h2>
     <p id="dMeta" class="dmeta"></p>
-    <p id="dInfo" class="dinfo"></p><div id="dAudio"></div>
+    <p id="dInfo" class="dinfo" dir="auto"></p><div id="dAudio"></div>
     <div id="dFlags" class="badges"></div>
     <div class="drawer-actions">
       <button id="dCart" class="primary" data-i18n="addCart">Add to cart</button>
       <button id="dTry" class="ghost" data-i18n="tryProfile" hidden>Try on profile</button>
       <button id="dCopy" class="ghost" data-i18n="copyLink">Copy link</button>
-      <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener">Platopedia ↗</a>
+      <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener" dir="ltr">Platopedia ↗</a>
     </div>
     <h3 data-i18n="similar">Similar items</h3>
     <div id="dSimilar" class="similar"></div>
@@ -182,6 +182,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=128"></script>
+<script defer src="app.js?v=129"></script>
 <div id="debugPanel" hidden style="position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#000;color:#7f7;font:12px monospace;padding:10px;border:1px solid #7f7;max-height:40vh;overflow:auto;white-space:pre-wrap"></div></body>
 </html>
