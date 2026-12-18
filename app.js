@@ -12,7 +12,7 @@ let DATA=null, ITEMS=[], byId=new Map(), filtered=[], shown=0, current=null;
 const state={q:'',types:new Set(),currency:'',min:'',max:'',flags:new Set(),hues:new Set(),animated:false,sort:'relevance',sortRev:false,view:'catalog'};
 const store={
   get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 let cart=[...new Set(arrStore('plato-cart'))];
@@ -47,11 +47,11 @@ const priceLabel=it=>isNotForSale(it)?esc(t('notForSale')):it[4]===1?`<img class
 /* ---------- i18n EN/ES/FR LTR · FA/AR RTL ---------- */
 const LANGS={en:{dir:'ltr',locale:'en-US'},fa:{dir:'rtl',locale:'fa-IR'},es:{dir:'ltr',locale:'es-ES'},fr:{dir:'ltr',locale:'fr-FR'},ar:{dir:'rtl',locale:'ar-EG'}};
 const I18N={
-en:{notForSale:'Not for sale',catalog:'Catalog',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search {n} items…',items:'items',item:'item',loadMore:'Load more',coin:'Coin',coins:'Coins',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortRel:'New first',sortPriceAsc:'Price: low to high',sortPriceDesc:'Price: high to low',sortName:'Name A-Z',sortNameDesc:'Name Z-A',reverseSort:'Reverse sort',copyLink:'Copy link',filtersBtn:'Filters',priceWarn:'Min price is higher than Max price',notFound:'Item not found',cleared:'Set cleared',credit:'Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.',yourSet:'Your set',downloadPng:'Download PNG',liveHint:'Live preview. Your set auto-saves on this device and in the share link.',identity:'Identity',username:'Username',bioLabel:'Bio / bubble text',uploadAvatar:'Upload avatar',removeAvatar:'Remove avatar',stars:'Stars',starSkin:'Star Skin',idColor:'ID color',searchColors:'Search 211 Plato colors…',banner:'Banner',frame:'Frame',chatBubble:'Chat Bubble',badge:'Badge',searchBanner:'Search banners…',searchFrame:'Search frames…',searchBubble:'Search chat bubbles…',searchBadge:'Search badges…',shuffle:'Shuffle',none:'None',remove:'Remove',results:'{n} results',showingFirst:'showing first {n}',itemsShowing:'{total} items · showing {show}, search to narrow',noResults:'No results. Try another spelling.',applied:'{name} applied',removedToast:'{name} removed',filtersCleared:'Filters cleared',keysHint:'Keys: / search · Esc close',itemLinkCopied:'Item link copied',profileLinkCopied:'Profile link copied',pngDownloaded:'Profile PNG downloaded',downloadFailed:'Download failed',clearConfirm:'Clear profile set?',avatarUpdated:'Avatar updated',avatarRemoved:'Avatar removed',slotCleared:'Slot cleared',onlyProfile:'Only Banner, Frame, Chat and Badge fit the profile',addedProfile:'{name} added to your profile',setValue:'Set value',total:'Total',animatedBadge:'Animated',flagNew:'New',flagDiscounted:'Discounted',flagRare:'Rare',flagTournament:'Tournament',flagRanked:'Ranked',flagEvent:'Event',defaultSkin:'Default',secProfile:'Profile',secCollection:'Collection',secGames:'Games',secMoreGames:'More games',cart:'Cart',addCart:'Add to cart',inCart:'In cart ✓',cartEmpty:'Your cart is empty. Add items from their page.',cartAdded:'{name} added to cart',cartRemoved:'{name} removed from cart',clearCart:'Clear cart',cartCleared:'Cart cleared',copyCartLink:'Copy cart link',cartLinkCopied:'Cart link copied. Share it with anyone.',cartLoaded:'Cart loaded: {n} items',close:'Close',back:'Back',copyFailed:'Copy failed. Copy the link from the address bar.',undo:'Undo',apply:'Apply'},
-fa:{notForSale:'فروشی نیست',catalog:'کاتالوگ',profile:'ساخت پروفایل',filters:'فیلترها',clear:'پاک کردن همه',currency:'ارز',all:'همه',price:'قیمت',type:'نوع',flags:'ویژگی‌ها',animated:'فقط متحرک',color:'رنگ',sort:'مرتب‌سازی',empty:'آیتمی پیدا نشد. یه فیلتر رو پاک کن.',copyProfile:'کپی لینک پروفایل',clearSet:'پاک کردن ست',similar:'آیتم‌های مشابه',search:'جستجوی {n} آیتم…',items:'آیتم',item:'آیتم',loadMore:'نمایش بیشتر',coin:'کوین',coins:'کوین',pip:'پیپ',pips:'پیپ',min:'حداقل',max:'حداکثر',sortRel:'مرتبط و جدیدها اول',sortPriceAsc:'قیمت کم به زیاد',sortPriceDesc:'قیمت زیاد به کم',sortName:'اسم الف تا ی',sortNameDesc:'اسم ی تا الف',reverseSort:'معکوس مرتب‌سازی',copyLink:'کپی لینک',filtersBtn:'فیلترها',priceWarn:'حداقل قیمت از حداکثر بیشتره',notFound:'آیتم پیدا نشد',cleared:'ست پاک شد',credit:'ساخته هواداری هیراد. دیتا از پلاتوپدیا. وابسته به پلاتو نیست.',yourSet:'ست تو',downloadPng:'دانلود PNG',liveHint:'پیش‌نمایش زنده. ستت روی همین دستگاه و تو لینک اشتراک ذخیره میشه.',identity:'هویت',username:'نام کاربری',bioLabel:'بایو / متن تم چت',uploadAvatar:'آپلود آواتار',removeAvatar:'حذف آواتار',stars:'ستاره‌ها',starSkin:'اسکین ستاره',idColor:'رنگ آیدی',searchColors:'جستجوی ۲۱۱ رنگ پلاتو…',banner:'بنر',frame:'قاب',chatBubble:'تم چت',badge:'نشان',searchBanner:'جستجوی بنر…',searchFrame:'جستجوی قاب…',searchBubble:'جستجوی تم چت…',searchBadge:'جستجوی نشان…',shuffle:'شانسی',none:'هیچکدام',remove:'حذف',results:'{n} نتیجه',showingFirst:'نمایش {n} تای اول',itemsShowing:'{total} آیتم · نمایش {show} تا، سرچ کن تا کمتر بشه',noResults:'نتیجه‌ای نیست. یه املای دیگه رو امتحان کن.',applied:'{name} اعمال شد',removedToast:'{name} حذف شد',filtersCleared:'فیلترها پاک شد',keysHint:'کلیدها: / سرچ · Esc بستن',itemLinkCopied:'لینک آیتم کپی شد',profileLinkCopied:'لینک پروفایل کپی شد',pngDownloaded:'PNG پروفایل دانلود شد',downloadFailed:'دانلود ناموفق بود',clearConfirm:'ست پروفایل پاک بشه؟',avatarUpdated:'آواتار عوض شد',avatarRemoved:'آواتار حذف شد',slotCleared:'اسلات پاک شد',onlyProfile:'فقط بنر، قاب، تم چت و نشان روی پروفایل میان',addedProfile:'{name} به پروفایلت اضافه شد',setValue:'ارزش ست',total:'مجموع',animatedBadge:'متحرک',flagNew:'جدید',flagDiscounted:'تخفیف‌دار',flagRare:'کمیاب',flagTournament:'تورنومنت',flagRanked:'رنکد',flagEvent:'ایونت',defaultSkin:'پیش فرض',secProfile:'پروفایل',secCollection:'کالکشن',secGames:'بازی‌ها',secMoreGames:'بقیه بازی‌ها',cart:'سبد خرید',addCart:'افزودن به سبد',inCart:'تو سبد هست ✓',cartEmpty:'سبدت خالیه. از صفحه هر آیتم به سبد اضافه کن.',cartAdded:'{name} به سبد اضافه شد',cartRemoved:'{name} از سبد حذف شد',clearCart:'پاک کردن سبد',cartCleared:'سبد پاک شد',copyCartLink:'کپی لینک سبد',cartLinkCopied:'لینک سبد کپی شد. برای هرکی بفرست.',cartLoaded:'سبد بارگذاری شد: {n} آیتم',close:'بستن',back:'برگشت',copyFailed:'کپی نشد. لینک رو از نوار آدرس کپی کن.',undo:'برگردون',apply:'اعمال'},
-es:{notForSale:'No está a la venta',catalog:'Catálogo',profile:'Creador de perfil',filters:'Filtros',clear:'Borrar todo',currency:'Moneda',all:'Todo',price:'Precio',type:'Tipo',flags:'Etiquetas',animated:'Solo animados',color:'Color',sort:'Ordenar',empty:'Ningún objeto coincide. Prueba a quitar un filtro.',copyProfile:'Copiar enlace del perfil',clearSet:'Borrar conjunto',similar:'Objetos similares',search:'Buscar {n} objetos…',items:'objetos',item:'objeto',loadMore:'Cargar más',coin:'Moneda',coins:'Monedas',pip:'Pip',pips:'Pips',min:'Mín',max:'Máx',sortRel:'Relevancia / Nuevos primero',sortPriceAsc:'Precio: de menor a mayor',sortPriceDesc:'Precio: de mayor a menor',sortName:'Nombre A-Z',sortNameDesc:'Nombre Z-A',reverseSort:'Invertir orden',copyLink:'Copiar enlace',filtersBtn:'Filtros',priceWarn:'El precio mínimo es mayor que el máximo',notFound:'Objeto no encontrado',cleared:'Conjunto borrado',credit:'Muestra de fans de Heiraad. Datos de Platopedia. Sin afiliación con Plato.',yourSet:'Tu conjunto',downloadPng:'Descargar PNG',liveHint:'Vista previa en vivo. Tu conjunto se guarda en este dispositivo y en el enlace.',identity:'Identidad',username:'Nombre de usuario',bioLabel:'Bio / texto de burbuja',uploadAvatar:'Subir avatar',removeAvatar:'Quitar avatar',stars:'Estrellas',starSkin:'Skin de estrella',idColor:'Color del ID',searchColors:'Buscar 211 colores de Plato…',banner:'Banner',frame:'Marco',chatBubble:'Burbuja de chat',badge:'Insignia',searchBanner:'Buscar banners…',searchFrame:'Buscar marcos…',searchBubble:'Buscar burbujas…',searchBadge:'Buscar insignias…',shuffle:'Aleatorio',none:'Ninguno',remove:'Quitar',results:'{n} resultados',showingFirst:'mostrando los primeros {n}',itemsShowing:'{total} objetos · mostrando {show}, busca para filtrar',noResults:'Sin resultados. Prueba otra ortografía.',applied:'{name} aplicado',removedToast:'{name} eliminado',filtersCleared:'Filtros borrados',keysHint:'Teclas: / buscar · Esc cerrar',itemLinkCopied:'Enlace copiado',profileLinkCopied:'Enlace del perfil copiado',pngDownloaded:'PNG del perfil descargado',downloadFailed:'Descarga fallida',clearConfirm:'¿Borrar el conjunto del perfil?',avatarUpdated:'Avatar actualizado',avatarRemoved:'Avatar eliminado',slotCleared:'Espacio borrado',onlyProfile:'Solo Banner, Marco, Burbuja e Insignia encajan en el perfil',addedProfile:'{name} añadido a tu perfil',setValue:'Valor del conjunto',total:'Total',animatedBadge:'Animado',flagNew:'Nuevo',flagDiscounted:'Descuento',flagRare:'Raro',flagTournament:'Torneo',flagRanked:'Ranked',flagEvent:'Evento',defaultSkin:'Predeterminado',secProfile:'Perfil',secCollection:'Colección',secGames:'Juegos',secMoreGames:'Más juegos',cart:'Carrito',addCart:'Añadir al carrito',inCart:'En el carrito ✓',cartEmpty:'Tu carrito está vacío. Añade objetos desde su página.',cartAdded:'{name} añadido al carrito',cartRemoved:'{name} eliminado del carrito',clearCart:'Vaciar carrito',cartCleared:'Carrito vaciado',copyCartLink:'Copiar enlace del carrito',cartLinkCopied:'Enlace del carrito copiado. Compártelo con quien quieras.',cartLoaded:'Carrito cargado: {n} objetos',close:'Cerrar',back:'Atrás',copyFailed:'No se pudo copiar. Copia el enlace de la barra de direcciones.',undo:'Deshacer',apply:'Aplicar'},
-fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',filters:'Filtres',clear:'Tout effacer',currency:'Monnaie',all:'Tout',price:'Prix',type:'Type',flags:'Étiquettes',animated:'Animés uniquement',color:'Couleur',sort:'Trier',empty:'Aucun objet ne correspond. Essayez de retirer un filtre.',copyProfile:'Copier le lien du profil',clearSet:'Effacer le set',similar:'Objets similaires',search:'Rechercher {n} objets…',items:'objets',item:'objet',loadMore:'Charger plus',coin:'Pièce',coins:'Pièces',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortRel:'Pertinence / Nouveaux d’abord',sortPriceAsc:'Prix : croissant',sortPriceDesc:'Prix : décroissant',sortName:'Nom A-Z',sortNameDesc:'Nom Z-A',reverseSort:'Inverser le tri',copyLink:'Copier le lien',filtersBtn:'Filtres',priceWarn:'Le prix minimum dépasse le maximum',notFound:'Objet introuvable',cleared:'Set effacé',credit:'Vitrine de fan par Heiraad. Données via Platopedia. Non affilié à Plato.',yourSet:'Votre set',downloadPng:'Télécharger PNG',liveHint:'Aperçu en direct. Votre set est enregistré sur cet appareil et dans le lien.',identity:'Identité',username:'Nom d’utilisateur',bioLabel:'Bio / texte de bulle',uploadAvatar:'Envoyer un avatar',removeAvatar:'Retirer l’avatar',stars:'Étoiles',starSkin:'Skin d’étoile',idColor:'Couleur de l’ID',searchColors:'Rechercher 211 couleurs Plato…',banner:'Bannière',frame:'Cadre',chatBubble:'Bulle de chat',badge:'Badge',searchBanner:'Rechercher des bannières…',searchFrame:'Rechercher des cadres…',searchBubble:'Rechercher des bulles…',searchBadge:'Rechercher des badges…',shuffle:'Aléatoire',none:'Aucun',remove:'Retirer',results:'{n} résultats',showingFirst:'affichage des {n} premiers',itemsShowing:'{total} objets · {show} affichés, recherchez pour filtrer',noResults:'Aucun résultat. Essayez une autre orthographe.',applied:'{name} appliqué',removedToast:'{name} retiré',filtersCleared:'Filtres effacés',keysHint:'Touches : / rechercher · Échap fermer',itemLinkCopied:'Lien de l’objet copié',profileLinkCopied:'Lien du profil copié',pngDownloaded:'PNG du profil téléchargé',downloadFailed:'Téléchargement échoué',clearConfirm:'Effacer le set du profil ?',avatarUpdated:'Avatar mis à jour',avatarRemoved:'Avatar retiré',slotCleared:'Emplacement effacé',onlyProfile:'Seuls Bannière, Cadre, Bulle et Badge vont sur le profil',addedProfile:'{name} ajouté à votre profil',setValue:'Valeur du set',total:'Total',animatedBadge:'Animé',flagNew:'Nouveau',flagDiscounted:'Promo',flagRare:'Rare',flagTournament:'Tournoi',flagRanked:'Ranked',flagEvent:'Événement',defaultSkin:'Défaut',secProfile:'Profil',secCollection:'Collection',secGames:'Jeux',secMoreGames:'Autres jeux',cart:'Panier',addCart:'Ajouter au panier',inCart:'Dans le panier ✓',cartEmpty:'Votre panier est vide. Ajoutez des objets depuis leur page.',cartAdded:'{name} ajouté au panier',cartRemoved:'{name} retiré du panier',clearCart:'Vider le panier',cartCleared:'Panier vidé',copyCartLink:'Copier le lien du panier',cartLinkCopied:'Lien du panier copié. Partagez-le.',cartLoaded:'Panier chargé : {n} objets',close:'Fermer',back:'Retour',copyFailed:'Copie impossible. Copiez le lien depuis la barre d’adresse.',undo:'Annuler',apply:'Appliquer'},
-ar:{notForSale:'غير معروض للبيع',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortRel:'الأهمية / الجديد أولًا',sortPriceAsc:'السعر: من الأقل للأعلى',sortPriceDesc:'السعر: من الأعلى للأقل',sortName:'الاسم أ-ي',sortNameDesc:'الاسم ي-أ',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا · عرض {show}، ابحث للتصفية',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',apply:'تطبيق'}
+en:{notForSale:'Not for sale',catalog:'Catalog',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search {n} items…',items:'items',item:'item',loadMore:'Load more',coin:'Coin',coins:'Coins',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortRel:'New first',sortPriceAsc:'Price: low to high',sortPriceDesc:'Price: high to low',sortName:'Name A-Z',sortNameDesc:'Name Z-A',reverseSort:'Reverse sort',copyLink:'Copy link',tryProfile:'Try on profile',avatarSaveFailed:'Avatar could not be saved (storage full)',filtersBtn:'Filters',priceWarn:'Min price is higher than Max price',notFound:'Item not found',cleared:'Set cleared',credit:'Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.',yourSet:'Your set',downloadPng:'Download PNG',liveHint:'Live preview. Your set auto-saves on this device and in the share link.',identity:'Identity',username:'Username',bioLabel:'Bio / bubble text',uploadAvatar:'Upload avatar',removeAvatar:'Remove avatar',stars:'Stars',starSkin:'Star Skin',idColor:'ID color',searchColors:'Search 211 Plato colors…',banner:'Banner',frame:'Frame',chatBubble:'Chat Bubble',badge:'Badge',searchBanner:'Search banners…',searchFrame:'Search frames…',searchBubble:'Search chat bubbles…',searchBadge:'Search badges…',shuffle:'Shuffle',none:'None',remove:'Remove',results:'{n} results',showingFirst:'showing first {n}',itemsShowing:'{total} items · showing {show}, search to narrow',noResults:'No results. Try another spelling.',applied:'{name} applied',removedToast:'{name} removed',filtersCleared:'Filters cleared',keysHint:'Keys: / search · Esc close',itemLinkCopied:'Item link copied',profileLinkCopied:'Profile link copied',pngDownloaded:'Profile PNG downloaded',downloadFailed:'Download failed',clearConfirm:'Clear profile set?',avatarUpdated:'Avatar updated',avatarRemoved:'Avatar removed',slotCleared:'Slot cleared',onlyProfile:'Only Banner, Frame, Chat and Badge fit the profile',addedProfile:'{name} added to your profile',setValue:'Set value',total:'Total',animatedBadge:'Animated',flagNew:'New',flagDiscounted:'Discounted',flagRare:'Rare',flagTournament:'Tournament',flagRanked:'Ranked',flagEvent:'Event',defaultSkin:'Default',secProfile:'Profile',secCollection:'Collection',secGames:'Games',secMoreGames:'More games',cart:'Cart',addCart:'Add to cart',inCart:'In cart ✓',cartEmpty:'Your cart is empty. Add items from their page.',cartAdded:'{name} added to cart',cartRemoved:'{name} removed from cart',clearCart:'Clear cart',cartCleared:'Cart cleared',copyCartLink:'Copy cart link',cartLinkCopied:'Cart link copied. Share it with anyone.',cartLoaded:'Cart loaded: {n} items',close:'Close',back:'Back',copyFailed:'Copy failed. Copy the link from the address bar.',undo:'Undo',apply:'Apply'},
+fa:{notForSale:'فروشی نیست',catalog:'کاتالوگ',profile:'ساخت پروفایل',filters:'فیلترها',clear:'پاک کردن همه',currency:'ارز',all:'همه',price:'قیمت',type:'نوع',flags:'ویژگی‌ها',animated:'فقط متحرک',color:'رنگ',sort:'مرتب‌سازی',empty:'آیتمی پیدا نشد. یه فیلتر رو پاک کن.',copyProfile:'کپی لینک پروفایل',clearSet:'پاک کردن ست',similar:'آیتم‌های مشابه',search:'جستجوی {n} آیتم…',items:'آیتم',item:'آیتم',loadMore:'نمایش بیشتر',coin:'کوین',coins:'کوین',pip:'پیپ',pips:'پیپ',min:'حداقل',max:'حداکثر',sortRel:'مرتبط و جدیدها اول',sortPriceAsc:'قیمت کم به زیاد',sortPriceDesc:'قیمت زیاد به کم',sortName:'اسم الف تا ی',sortNameDesc:'اسم ی تا الف',reverseSort:'معکوس مرتب‌سازی',copyLink:'کپی لینک',tryProfile:'امتحان روی پروفایل',avatarSaveFailed:'آواتار ذخیره نشد (حافظه پره)',filtersBtn:'فیلترها',priceWarn:'حداقل قیمت از حداکثر بیشتره',notFound:'آیتم پیدا نشد',cleared:'ست پاک شد',credit:'ساخته هواداری هیراد. دیتا از پلاتوپدیا. وابسته به پلاتو نیست.',yourSet:'ست تو',downloadPng:'دانلود PNG',liveHint:'پیش‌نمایش زنده. ستت روی همین دستگاه و تو لینک اشتراک ذخیره میشه.',identity:'هویت',username:'نام کاربری',bioLabel:'بایو / متن تم چت',uploadAvatar:'آپلود آواتار',removeAvatar:'حذف آواتار',stars:'ستاره‌ها',starSkin:'اسکین ستاره',idColor:'رنگ آیدی',searchColors:'جستجوی ۲۱۱ رنگ پلاتو…',banner:'بنر',frame:'قاب',chatBubble:'تم چت',badge:'نشان',searchBanner:'جستجوی بنر…',searchFrame:'جستجوی قاب…',searchBubble:'جستجوی تم چت…',searchBadge:'جستجوی نشان…',shuffle:'شانسی',none:'هیچکدام',remove:'حذف',results:'{n} نتیجه',showingFirst:'نمایش {n} تای اول',itemsShowing:'{total} آیتم · نمایش {show} تا، سرچ کن تا کمتر بشه',noResults:'نتیجه‌ای نیست. یه املای دیگه رو امتحان کن.',applied:'{name} اعمال شد',removedToast:'{name} حذف شد',filtersCleared:'فیلترها پاک شد',keysHint:'کلیدها: / سرچ · Esc بستن',itemLinkCopied:'لینک آیتم کپی شد',profileLinkCopied:'لینک پروفایل کپی شد',pngDownloaded:'PNG پروفایل دانلود شد',downloadFailed:'دانلود ناموفق بود',clearConfirm:'ست پروفایل پاک بشه؟',avatarUpdated:'آواتار عوض شد',avatarRemoved:'آواتار حذف شد',slotCleared:'اسلات پاک شد',onlyProfile:'فقط بنر، قاب، تم چت و نشان روی پروفایل میان',addedProfile:'{name} به پروفایلت اضافه شد',setValue:'ارزش ست',total:'مجموع',animatedBadge:'متحرک',flagNew:'جدید',flagDiscounted:'تخفیف‌دار',flagRare:'کمیاب',flagTournament:'تورنومنت',flagRanked:'رنکد',flagEvent:'ایونت',defaultSkin:'پیش فرض',secProfile:'پروفایل',secCollection:'کالکشن',secGames:'بازی‌ها',secMoreGames:'بقیه بازی‌ها',cart:'سبد خرید',addCart:'افزودن به سبد',inCart:'تو سبد هست ✓',cartEmpty:'سبدت خالیه. از صفحه هر آیتم به سبد اضافه کن.',cartAdded:'{name} به سبد اضافه شد',cartRemoved:'{name} از سبد حذف شد',clearCart:'پاک کردن سبد',cartCleared:'سبد پاک شد',copyCartLink:'کپی لینک سبد',cartLinkCopied:'لینک سبد کپی شد. برای هرکی بفرست.',cartLoaded:'سبد بارگذاری شد: {n} آیتم',close:'بستن',back:'برگشت',copyFailed:'کپی نشد. لینک رو از نوار آدرس کپی کن.',undo:'برگردون',apply:'اعمال'},
+es:{notForSale:'No está a la venta',catalog:'Catálogo',profile:'Creador de perfil',filters:'Filtros',clear:'Borrar todo',currency:'Moneda',all:'Todo',price:'Precio',type:'Tipo',flags:'Etiquetas',animated:'Solo animados',color:'Color',sort:'Ordenar',empty:'Ningún objeto coincide. Prueba a quitar un filtro.',copyProfile:'Copiar enlace del perfil',clearSet:'Borrar conjunto',similar:'Objetos similares',search:'Buscar {n} objetos…',items:'objetos',item:'objeto',loadMore:'Cargar más',coin:'Moneda',coins:'Monedas',pip:'Pip',pips:'Pips',min:'Mín',max:'Máx',sortRel:'Relevancia / Nuevos primero',sortPriceAsc:'Precio: de menor a mayor',sortPriceDesc:'Precio: de mayor a menor',sortName:'Nombre A-Z',sortNameDesc:'Nombre Z-A',reverseSort:'Invertir orden',copyLink:'Copiar enlace',tryProfile:'Probar en el perfil',avatarSaveFailed:'No se pudo guardar el avatar (almacenamiento lleno)',filtersBtn:'Filtros',priceWarn:'El precio mínimo es mayor que el máximo',notFound:'Objeto no encontrado',cleared:'Conjunto borrado',credit:'Muestra de fans de Heiraad. Datos de Platopedia. Sin afiliación con Plato.',yourSet:'Tu conjunto',downloadPng:'Descargar PNG',liveHint:'Vista previa en vivo. Tu conjunto se guarda en este dispositivo y en el enlace.',identity:'Identidad',username:'Nombre de usuario',bioLabel:'Bio / texto de burbuja',uploadAvatar:'Subir avatar',removeAvatar:'Quitar avatar',stars:'Estrellas',starSkin:'Skin de estrella',idColor:'Color del ID',searchColors:'Buscar 211 colores de Plato…',banner:'Banner',frame:'Marco',chatBubble:'Burbuja de chat',badge:'Insignia',searchBanner:'Buscar banners…',searchFrame:'Buscar marcos…',searchBubble:'Buscar burbujas…',searchBadge:'Buscar insignias…',shuffle:'Aleatorio',none:'Ninguno',remove:'Quitar',results:'{n} resultados',showingFirst:'mostrando los primeros {n}',itemsShowing:'{total} objetos · mostrando {show}, busca para filtrar',noResults:'Sin resultados. Prueba otra ortografía.',applied:'{name} aplicado',removedToast:'{name} eliminado',filtersCleared:'Filtros borrados',keysHint:'Teclas: / buscar · Esc cerrar',itemLinkCopied:'Enlace copiado',profileLinkCopied:'Enlace del perfil copiado',pngDownloaded:'PNG del perfil descargado',downloadFailed:'Descarga fallida',clearConfirm:'¿Borrar el conjunto del perfil?',avatarUpdated:'Avatar actualizado',avatarRemoved:'Avatar eliminado',slotCleared:'Espacio borrado',onlyProfile:'Solo Banner, Marco, Burbuja e Insignia encajan en el perfil',addedProfile:'{name} añadido a tu perfil',setValue:'Valor del conjunto',total:'Total',animatedBadge:'Animado',flagNew:'Nuevo',flagDiscounted:'Descuento',flagRare:'Raro',flagTournament:'Torneo',flagRanked:'Ranked',flagEvent:'Evento',defaultSkin:'Predeterminado',secProfile:'Perfil',secCollection:'Colección',secGames:'Juegos',secMoreGames:'Más juegos',cart:'Carrito',addCart:'Añadir al carrito',inCart:'En el carrito ✓',cartEmpty:'Tu carrito está vacío. Añade objetos desde su página.',cartAdded:'{name} añadido al carrito',cartRemoved:'{name} eliminado del carrito',clearCart:'Vaciar carrito',cartCleared:'Carrito vaciado',copyCartLink:'Copiar enlace del carrito',cartLinkCopied:'Enlace del carrito copiado. Compártelo con quien quieras.',cartLoaded:'Carrito cargado: {n} objetos',close:'Cerrar',back:'Atrás',copyFailed:'No se pudo copiar. Copia el enlace de la barra de direcciones.',undo:'Deshacer',apply:'Aplicar'},
+fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',filters:'Filtres',clear:'Tout effacer',currency:'Monnaie',all:'Tout',price:'Prix',type:'Type',flags:'Étiquettes',animated:'Animés uniquement',color:'Couleur',sort:'Trier',empty:'Aucun objet ne correspond. Essayez de retirer un filtre.',copyProfile:'Copier le lien du profil',clearSet:'Effacer le set',similar:'Objets similaires',search:'Rechercher {n} objets…',items:'objets',item:'objet',loadMore:'Charger plus',coin:'Pièce',coins:'Pièces',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortRel:'Pertinence / Nouveaux d’abord',sortPriceAsc:'Prix : croissant',sortPriceDesc:'Prix : décroissant',sortName:'Nom A-Z',sortNameDesc:'Nom Z-A',reverseSort:'Inverser le tri',copyLink:'Copier le lien',tryProfile:'Essayer sur le profil',avatarSaveFailed:'Avatar non enregistré (stockage plein)',filtersBtn:'Filtres',priceWarn:'Le prix minimum dépasse le maximum',notFound:'Objet introuvable',cleared:'Set effacé',credit:'Vitrine de fan par Heiraad. Données via Platopedia. Non affilié à Plato.',yourSet:'Votre set',downloadPng:'Télécharger PNG',liveHint:'Aperçu en direct. Votre set est enregistré sur cet appareil et dans le lien.',identity:'Identité',username:'Nom d’utilisateur',bioLabel:'Bio / texte de bulle',uploadAvatar:'Envoyer un avatar',removeAvatar:'Retirer l’avatar',stars:'Étoiles',starSkin:'Skin d’étoile',idColor:'Couleur de l’ID',searchColors:'Rechercher 211 couleurs Plato…',banner:'Bannière',frame:'Cadre',chatBubble:'Bulle de chat',badge:'Badge',searchBanner:'Rechercher des bannières…',searchFrame:'Rechercher des cadres…',searchBubble:'Rechercher des bulles…',searchBadge:'Rechercher des badges…',shuffle:'Aléatoire',none:'Aucun',remove:'Retirer',results:'{n} résultats',showingFirst:'affichage des {n} premiers',itemsShowing:'{total} objets · {show} affichés, recherchez pour filtrer',noResults:'Aucun résultat. Essayez une autre orthographe.',applied:'{name} appliqué',removedToast:'{name} retiré',filtersCleared:'Filtres effacés',keysHint:'Touches : / rechercher · Échap fermer',itemLinkCopied:'Lien de l’objet copié',profileLinkCopied:'Lien du profil copié',pngDownloaded:'PNG du profil téléchargé',downloadFailed:'Téléchargement échoué',clearConfirm:'Effacer le set du profil ?',avatarUpdated:'Avatar mis à jour',avatarRemoved:'Avatar retiré',slotCleared:'Emplacement effacé',onlyProfile:'Seuls Bannière, Cadre, Bulle et Badge vont sur le profil',addedProfile:'{name} ajouté à votre profil',setValue:'Valeur du set',total:'Total',animatedBadge:'Animé',flagNew:'Nouveau',flagDiscounted:'Promo',flagRare:'Rare',flagTournament:'Tournoi',flagRanked:'Ranked',flagEvent:'Événement',defaultSkin:'Défaut',secProfile:'Profil',secCollection:'Collection',secGames:'Jeux',secMoreGames:'Autres jeux',cart:'Panier',addCart:'Ajouter au panier',inCart:'Dans le panier ✓',cartEmpty:'Votre panier est vide. Ajoutez des objets depuis leur page.',cartAdded:'{name} ajouté au panier',cartRemoved:'{name} retiré du panier',clearCart:'Vider le panier',cartCleared:'Panier vidé',copyCartLink:'Copier le lien du panier',cartLinkCopied:'Lien du panier copié. Partagez-le.',cartLoaded:'Panier chargé : {n} objets',close:'Fermer',back:'Retour',copyFailed:'Copie impossible. Copiez le lien depuis la barre d’adresse.',undo:'Annuler',apply:'Appliquer'},
+ar:{notForSale:'غير معروض للبيع',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortRel:'الأهمية / الجديد أولًا',sortPriceAsc:'السعر: من الأقل للأعلى',sortPriceDesc:'السعر: من الأعلى للأقل',sortName:'الاسم أ-ي',sortNameDesc:'الاسم ي-أ',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا · عرض {show}، ابحث للتصفية',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',apply:'تطبيق'}
 };
 let lang=store.get('plato-lang','');
 if(!LANGS[lang]){ /* no stored choice: browser language, else English */
@@ -63,6 +63,11 @@ if(!LANGS[lang]){ /* no stored choice: browser language, else English */
 }
 const t=(k,vars)=>{let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(const v in vars)s=s.replaceAll('{'+v+'}',vars[v]);return s};
 function applyLang(saveChoice){
+  if((lang==='fa'||lang==='ar')&&!document.getElementById('rtlFont')){
+    const f=document.createElement('link');f.rel='stylesheet';f.id='rtlFont';
+    f.href='https://fonts.googleapis.com/css2?family='+(lang==='fa'?'Vazirmatn:wght@400;500;700;800;900':'Noto+Sans+Arabic:wght@400;500;700;800')+'&display=swap';
+    document.head.appendChild(f);
+  }
   document.documentElement.lang=lang;
   document.documentElement.dir=LANGS[lang].dir;
   $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
@@ -104,23 +109,28 @@ let firstFilter=true;
 function applyFilters(keepScroll){
   let qRaw=normFa(state.q); for(const [fa,en] of FA_TYPE_ENTRIES) qRaw=qRaw.split(normFa(fa)).join(' '+en+' '); const q=norm(qRaw), minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
   const warn=$('#priceWarn'); if(warn){const bad=min!==null&&max!==null&&min>max;warn.hidden=!bad;warn.textContent=bad?t('priceWarn'):''}
+  const matches=(it,ignore)=>{
+    if(ignore!=='types'&&state.types.size&&!state.types.has(it[2]))return false;
+    if(state.currency!==''&&it[4]!==+state.currency)return false;
+    if((min!==null||max!==null)&&isNotForSale(it))return false;
+    if(min!==null&&it[3]<min)return false;
+    if(max!==null&&it[3]>max)return false;
+    if(state.animated&&!it[8])return false;
+    if(state.hues.size&&!state.hues.has(it[7]))return false;
+    if(ignore!=='flags')for(const f of state.flags)if(!(it[5]&f))return false;
+    return true;
+  };
   const run=allowSub=>{
   const out=[];
   for(const it of ITEMS){
-    if(state.types.size&&!state.types.has(it[2]))continue;
-    if(state.currency!==''&&it[4]!==+state.currency)continue;
-    if((min!==null||max!==null)&&isNotForSale(it))continue;
-    if(min!==null&&it[3]<min)continue;
-    if(max!==null&&it[3]>max)continue;
-    if(state.animated&&!it[8])continue;
-    if(state.hues.size&&!state.hues.has(it[7]))continue;
-    let ok=true; for(const f of state.flags){if(!(it[5]&f)){ok=false;break}}
-    if(!ok)continue;
+    if(!matches(it))continue;
     const sc=score(it,q,allowSub); if(sc<0)continue;
     out.push([sc,it]);
   }
   return out;};
-  let out=(state.q.trim()&&!q)?[]:run(false); if(q&&out.length<10)out=run(true);
+  let allowSub=false;
+  let out=(state.q.trim()&&!q)?[]:run(false); if(q&&out.length<10){allowSub=true;out=run(true)}
+  facetCtx={q,allowSub,matches,emptyQuery:!!(state.q.trim()&&!q)};
   const val=it=>priceValue(it);
   const priceCmp=(dir)=>(a,b)=>{const va=val(a[1]),vb=val(b[1]);if(va===null&&vb===null)return a[1][1].localeCompare(b[1][1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||a[1][1].localeCompare(b[1][1])};
   const rank=it=>{const tn=typeName(it);return (it[5]&1)?0:(it[5]&2)?1:['Banner','Frame','Chat','Badge'].includes(tn)?2:3};
@@ -146,13 +156,23 @@ function applyFilters(keepScroll){
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
 }
+let facetCtx=null;
 function updateFacetCounts(){
+  /* Faceted counts: each dimension counts items matching every other
+     active filter (search, currency, price, hue, animated, and the
+     other dimension), ignoring only its own selection. */
   const typeCounts=new Map(), flagCounts=new Map();
+  const ctx=facetCtx;
   for(const it of ITEMS){
-    if(state.currency!==''&&it[4]!==+state.currency)continue;
-    if(state.animated&&!it[8])continue;
-    typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);
-    for(const [bit] of FLAG_DEFS) if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1);
+    if(ctx){
+      if(ctx.emptyQuery)continue;
+      if(score(it,ctx.q,ctx.allowSub)<0)continue;
+      if(ctx.matches(it,'types'))typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);
+      if(ctx.matches(it,'flags'))for(const [bit] of FLAG_DEFS) if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1);
+    }else{
+      typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);
+      for(const [bit] of FLAG_DEFS) if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1);
+    }
   }
   $$('#typeList .check').forEach(el=>{const n=el.querySelector('.n');if(n)n.textContent=fmt(typeCounts.get(+el.querySelector('input').dataset.type)||0)});
   $$('#flagList .check').forEach(el=>{const n=el.querySelector('.n');if(n)n.textContent=fmt(flagCounts.get(+el.querySelector('input').dataset.flag)||0)});
@@ -242,7 +262,7 @@ function similar(it){
   }).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
 }
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge'}[typeName(it)]||null}
-let lastFocus=null, drawerStack=[];
+let lastFocus=null, drawerStack=[], drawerDeep=false;
 const closeTimers=new WeakMap();
 function showDrawer(el){const tm=closeTimers.get(el);if(tm){clearTimeout(tm);closeTimers.delete(el)}el.classList.remove('closing');el.hidden=false}
 function hideDrawer(el,after){
@@ -258,7 +278,8 @@ function openDrawer(it,keepFocus,fromHistory){
   if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
   dImg.src=imgUrl(it); dImg.alt=it[1];
   $('#dName').textContent=it[1];
-  $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · #${esc(it[0])}${it[8]?' · '+t('animatedBadge'):''}`;
+  $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>${it[8]?' · '+t('animatedBadge'):''}`;
+  const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
   $('#dInfo').innerHTML=esc(it[9]||'').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');
   $('#dAudio').innerHTML=it[10]?`<audio controls preload="none" src="${DATA.meta.audio_base}${esc(it[10])}"></audio>`:'';
   $('#dFlags').innerHTML=badges(it);
@@ -270,7 +291,7 @@ function openDrawer(it,keepFocus,fromHistory){
   showDrawer($('#drawer')); document.body.style.overflow='hidden';
   if(!wasHidden&&!reduceMotion.matches){const panel=$('#drawer .drawer-panel');panel.classList.remove('item-in');void panel.offsetWidth;panel.classList.add('item-in')}
   if(wasHidden&&!keepFocus){lastFocus=document.activeElement;$('#dBack')?.focus()}
-  if(fromHistory==='deep'){history.replaceState({drawer:it[0],deep:1},'','#item='+it[0])}
+  if(fromHistory==='deep'){drawerStack=[it[0]];drawerDeep=true;history.replaceState({drawer:it[0],deep:1},'','#item='+it[0])}
   else if(!fromHistory&&!keepFocus&&drawerStack[drawerStack.length-1]!==it[0]){
     drawerStack.push(it[0]);history.pushState({drawer:it[0]},'','#item='+it[0]);
   }
@@ -278,8 +299,11 @@ function openDrawer(it,keepFocus,fromHistory){
 function closeDrawerUI(){hideDrawer($('#drawer'),()=>{if($('#cartDrawer').hidden)document.body.style.overflow=''});if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
 function closeDrawer(){
   if($('#drawer').hidden)return;
-  if(drawerStack.length){history.back()} /* popstate closes or shows previous item */
-  else{closeDrawerUI();history.replaceState(null,'',location.pathname+location.search)}
+  if(drawerStack.length>1||(drawerStack.length&&!drawerDeep)){history.back()} /* popstate closes or shows previous item */
+  else{/* deep-link entry: no in-site history below, close in place
+          instead of backing out of the site */
+    drawerStack=[];drawerDeep=false;closeDrawerUI();
+    history.replaceState(null,'',location.pathname+location.search)}
 }
 
 /* ---------- cart ---------- */
@@ -391,15 +415,20 @@ function pbThumb(slot,it){
 }
 /* --- undo history (shuffle/select/clear are never destructive) --- */
 const pbHistory=[];
-function pbSnapshot(){return JSON.stringify({profile,pbUser})}
+let pbSharedView=false; /* viewing someone else's shared link: do not
+  overwrite the visitor's own saved profile/user until they edit */
+function pbSnapshot(){return JSON.stringify({profile,pbUser,pbAvatar})}
 function pbPushHistory(){
+  pbSharedView=false; /* a real edit makes this set the visitor's own */
   pbHistory.push(pbSnapshot());
   if(pbHistory.length>40)pbHistory.shift();
   const b=$('#pbUndo'); if(b)b.disabled=false;
 }
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return;
-  try{const s=JSON.parse(prev);profile=s.profile;pbUser=s.pbUser||pbUser}catch{return}
+  try{const s=JSON.parse(prev);profile=s.profile;pbUser=s.pbUser||pbUser;
+    if(typeof s.pbAvatar==='string')pbAvatar=s.pbAvatar}catch{return}
+  store.set('plato-pb-user',pbUser);store.set('plato-pb-avatar',pbAvatar);
   const b=$('#pbUndo'); if(b)b.disabled=!pbHistory.length;
   renderProfile();
 }
@@ -709,7 +738,7 @@ function renderProfile(){
     const it=byId.get(profile[key]);
     return `<div class="pb2-summary-row"><span>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[key])}</span><strong>${it?esc(it[1]):t('none')}</strong><span class="${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span></div>`;
   }).join('')+`<div class="pb2-summary-row total"><span>${t('total')}</span><strong></strong><span><img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}</span></div>`;
-  store.set('plato-profile',profile);
+  if(!pbSharedView)store.set('plato-profile',profile);
   if(state.view==='profile'){
     const q=pbParams();
     history.replaceState(null,'',q?'#profile?'+q:'#profile');
@@ -735,11 +764,16 @@ async function downloadProfilePng(){
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   x.fillStyle='#000';x.fillRect(0,0,W,H);
   let missing=false; const need=async(slot,id)=>{const im=await load(assetUrl(slot,id));if(id&&!im)missing=true;return im};
+  const drawCover=(im,dx,dy,dw,dh)=>{
+    const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
+    const scale=Math.max(dw/iw,dh/ih), sw=dw/scale, sh=dh/scale;
+    x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);
+  };
   const bannerIm=await need('banner',profile.banner);
   if(bannerIm){
     const bh=Math.round(W*0.385); /* Platopedia banner 150/390 */
     x.save();x.beginPath();x.roundRect(0,0,W,bh,[28,28,0,0]);x.clip();
-    x.drawImage(bannerIm,0,0,W,bh);x.restore();
+    drawCover(bannerIm,0,0,W,bh);x.restore();
   }
   const frameSize=Math.round(W*0.33),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.135);
   const avatarSize=Math.round(frameSize*0.84),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
@@ -749,8 +783,8 @@ async function downloadProfilePng(){
   const drawAvatar=async()=>{
     const im=await load(pbAvatar||PB_DEFAULT_AVATAR); if(!im)missing=true;
     x.save();x.beginPath();x.arc(W/2,ay+avatarSize/2,avatarSize/2,0,Math.PI*2);x.clip();
-    if(im)x.drawImage(im,ax,ay,avatarSize,avatarSize);
-    else{x.fillStyle='#141b38';x.fillRect(ax,ay,avatarSize,avatarSize)}
+    if(im)drawCover(im,ax,ay,avatarSize,avatarSize);
+    else{x.fillStyle='#1b1b20';x.fillRect(ax,ay,avatarSize,avatarSize)}
     x.restore();
   };
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
@@ -758,19 +792,31 @@ async function downloadProfilePng(){
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   let y=fy+frameSize+Math.round(W*0.075);
   x.textAlign='center';
-  x.fillStyle=profile.color||PB_DEFAULT_COLOR;x.font='700 50px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif';x.direction=/[\u0590-\u08FF]/.test(pbUser||'')?'rtl':'ltr';
   const name=pbUser||'Heiraad';
-  const nameW=x.measureText(name).width;
   const stars=Math.max(0,Math.min(5,+profile.stars||0));
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const sim=stars?await load(cdn((skin&&skin[2])||PB_GOLD_STAR)):null; if(stars&&!sim)missing=true;
   const badgeIm=await need('badge',profile.badge);
-  const starsW=sim&&stars?stars*48-3:0, badgeW=badgeIm?56:0;
-  const groupW=nameW+(starsW?16+starsW:0)+(badgeW?16+badgeW:0);
+  const miniIm=profile.bubble?await load(assetUrl('bubble',profile.bubble,true)):null;
+  if(profile.bubble&&!miniIm)missing=true;
+  /* shrink the whole name row to fit long usernames inside the card */
+  let fontPx=50, nameW=0, starsW=0, badgeW=0, miniW=0, groupW=0;
+  for(;;){
+    x.font=`700 ${fontPx}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
+    nameW=x.measureText(name).width;
+    const k=fontPx/50;
+    starsW=sim&&stars?(stars*48-3)*k:0; badgeW=badgeIm?56*k:0; miniW=miniIm?56*k:0;
+    groupW=nameW+(starsW?16*k+starsW:0)+(badgeW?16*k+badgeW:0)+(miniW?12*k+miniW:0);
+    if(groupW<=W-80||fontPx<=24)break;
+    fontPx-=2;
+  }
+  const k=fontPx/50;
+  x.fillStyle=profile.color||PB_DEFAULT_COLOR;x.direction=/[\u0590-\u08FF]/.test(name)?'rtl':'ltr';
   let sx=(W-groupW)/2;
   x.textAlign='left'; x.fillText(name,sx,y); sx+=nameW;
-  if(starsW){sx+=16;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40,45,45);sx+=48}sx-=2}
-  if(badgeIm){sx+=16;x.drawImage(badgeIm,sx,y-48,56,56)}
+  if(starsW){sx+=16*k;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40*k,45*k,45*k);sx+=48*k}sx-=2*k}
+  if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
+  if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
   y+=32;
   const bubbleIm=await need('bubble',profile.bubble);
@@ -885,7 +931,7 @@ function bind(){
       drawerStack=[];if(!$('#drawer').hidden)closeDrawerUI();
       openCart(true);
     }else{
-      drawerStack=[];
+      drawerStack=[];drawerDeep=false;
       if(!$('#drawer').hidden)closeDrawerUI();
       if(!$('#cartDrawer').hidden){closeCartUI();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
     }
@@ -894,8 +940,9 @@ function bind(){
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();pbUndo()}
     if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){skinPop.hidden=true;$('#pbStarSkinToggle')?.setAttribute('aria-expanded','false')}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pop.hidden=true;$('#pbColorToggle')?.setAttribute('aria-expanded','false')}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
     if(e.key==='Tab'){const dlg=!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):null);if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
-    if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#search').focus()}
-    if(document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){if(e.key==='1'&&!e.ctrlKey&&!e.metaKey)switchView('catalog');if(e.key==='2'&&!e.ctrlKey&&!e.metaKey)switchView('profile');if(e.key==='?')toast(t('keysHint'))}
+    const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
+    if(e.key==='/'&&!typing){e.preventDefault();$('#search').focus()}
+    if(!typing){if(e.key==='1'&&!e.ctrlKey&&!e.metaKey)switchView('catalog');if(e.key==='2'&&!e.ctrlKey&&!e.metaKey)switchView('profile');if(e.key==='?')toast(t('keysHint'))}
   });
   $('#dCart')?.addEventListener('click',()=>{if(current)toggleCart(current)});
   $('#cartFab')?.addEventListener('click',()=>openCart());
@@ -906,7 +953,17 @@ function bind(){
   $('#dCopy').addEventListener('click',async()=>{if(!current)return;const ok=await copy(location.origin+location.pathname+'#item='+current[0]);toast(ok?t('itemLinkCopied'):t('copyFailed'))});
   $('#shareProfile').addEventListener('click',async()=>{
     const q=pbParams();
-    await copy(location.origin+location.pathname+'#profile'+(q?'?'+q:''));toast(t('profileLinkCopied'));
+    const ok=await copy(location.origin+location.pathname+'#profile'+(q?'?'+q:''));
+    toast(ok?t('profileLinkCopied'):t('copyFailed'));
+  });
+  $('#dTry')?.addEventListener('click',()=>{
+    if(!current)return;
+    const slot=slotFor(current);
+    if(!slot){toast(t('onlyProfile'));return}
+    const it=current;
+    closeDrawer();
+    switchView('profile');
+    loadPbAssets().then(()=>{pbSetSlot(slot,it[0],false);toast(t('addedProfile',{name:it[1]}))});
   });
   $('#downloadProfile').addEventListener('click',async()=>{
     try{await loadPbAssets();toast(await downloadProfilePng()?t('pngDownloaded'):t('downloadFailed'))}
@@ -922,9 +979,9 @@ function bind(){
     }
   });
   let pbSaveDeb;
-  const pbLightSave=()=>{clearTimeout(pbSaveDeb);pbSaveDeb=setTimeout(()=>{store.set('plato-profile',profile);store.set('plato-pb-user',pbUser);if(state.view==='profile'){const q=pbParams();history.replaceState(null,'',q?'#profile?'+q:'#profile')}},250)};
+  const pbLightSave=()=>{clearTimeout(pbSaveDeb);pbSaveDeb=setTimeout(()=>{if(!pbSharedView){store.set('plato-profile',profile);store.set('plato-pb-user',pbUser)}if(state.view==='profile'){const q=pbParams();history.replaceState(null,'',q?'#profile?'+q:'#profile')}},250)};
   $('#pbUsername').addEventListener('input',e=>{
-    pbUser=e.target.value.slice(0,24);store.set('plato-pb-user',pbUser);
+    pbUser=e.target.value.slice(0,24);if(!pbSharedView)store.set('plato-pb-user',pbUser);
     $('#pbName').textContent=pbUser||'Heiraad';pbLightSave();
   });
   $('#pbBio')?.addEventListener('input',e=>{
@@ -932,20 +989,23 @@ function bind(){
     $('#pbBioText').textContent=profile.bio||PB_SAMPLE_BIO;pbLightSave();
   });
   $('#pbAvatar').addEventListener('change',e=>{
-    const f=e.target.files[0]; if(!f)return;
+    const f=e.target.files[0]; e.target.value=''; /* same file can be re-picked */
+    if(!f)return;
     const url=URL.createObjectURL(f), im=new Image();
     im.onload=()=>{
       const size=512,cv=document.createElement('canvas');cv.width=size;cv.height=size;
       const x=cv.getContext('2d'),side=Math.min(im.naturalWidth,im.naturalHeight);
       x.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,size,size);
+      pbPushHistory();
       pbAvatar=cv.toDataURL('image/jpeg',0.88);
-      store.set('plato-pb-avatar',pbAvatar);
-      URL.revokeObjectURL(url);renderProfile();toast(t('avatarUpdated'));
+      const saved=store.set('plato-pb-avatar',pbAvatar);
+      URL.revokeObjectURL(url);renderProfile();
+      toast(saved?t('avatarUpdated'):t('avatarSaveFailed'));
     };
     im.onerror=()=>{URL.revokeObjectURL(url);toast(t('downloadFailed'))};
     im.src=url;
   });
-  $('#pbAvatarClear').addEventListener('click',()=>{pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast(t('avatarRemoved'))});
+  $('#pbAvatarClear').addEventListener('click',()=>{pbPushHistory();pbAvatar='';store.set('plato-pb-avatar','');renderProfile();toast(t('avatarRemoved'))});
   $('#pbStarSkinToggle')?.addEventListener('click',e=>{e.stopPropagation();
     const pop=$('#pbStarSkinPop'); if(!pop)return;
     pop.hidden=!pop.hidden;
@@ -998,14 +1058,21 @@ async function init(){
     if(hash.startsWith('#item=')){const it=byId.get(hash.slice(6));if(it)openDrawer(it,false,'deep');else toast(t('notFound'))}
     if(hash==='#profile'||hash.startsWith('#profile?')){
       const q=new URLSearchParams(hash.slice(9));
-      for(const k of ['banner','frame','bubble','badge']){const it=byId.get(q.get(k));if(it&&slotType[k]===typeName(it))profile[k]=q.get(k)}
-
-      if(q.get('user')){pbUser=q.get('user').slice(0,24);store.set('plato-pb-user',pbUser)}
-      if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+q.get('stars')||0));
-      if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
-      if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');
-      if(q.get('cname'))profile.colorName=q.get('cname').slice(0,60);
-      if(q.get('bio'))profile.bio=q.get('bio').slice(0,80);
+      if([...q.keys()].length){
+        /* Shared link: build exactly the sender's set from defaults.
+           Merging into the visitor's saved slots mixed two profiles,
+           and persisting it overwrote their own set. */
+        pbSharedView=true;
+        profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
+        pbUser='Heiraad';
+        for(const k of ['banner','frame','bubble','badge']){const it=byId.get(q.get(k));if(it&&slotType[k]===typeName(it))profile[k]=q.get(k)}
+        if(q.get('user'))pbUser=q.get('user').slice(0,24);
+        if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+q.get('stars')||0));
+        if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
+        if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');
+        if(q.get('cname'))profile.colorName=q.get('cname').slice(0,60);
+        if(q.get('bio'))profile.bio=q.get('bio').slice(0,80);
+      }
       switchView('profile');
     }
   }catch(err){
@@ -1016,4 +1083,13 @@ async function init(){
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();
-(()=>{let last=scrollY;addEventListener('scroll',()=>{const y=scrollY;const bar=document.querySelector('.topbar');if(bar){if(y>140&&y>last+4)bar.classList.add('hide');else if(y<last-4||y<140)bar.classList.remove('hide')}last=y},{passive:true})})();
+(()=>{let last=scrollY,acc=0;addEventListener('scroll',()=>{
+  const y=scrollY,bar=document.querySelector('.topbar');if(!bar){last=y;return}
+  const dy=y-last;last=y;
+  if(y<140){acc=0;bar.classList.remove('hide');return}
+  /* accumulate: slow scrolls move <4px per event and never crossed
+     the old per-event threshold, so the bar stayed hidden */
+  acc=(acc*dy<0)?dy:acc+dy;
+  if(acc>70){bar.classList.add('hide');acc=0}
+  else if(acc<-45){bar.classList.remove('hide');acc=0}
+},{passive:true})})();

@@ -977,3 +977,13 @@ body[data-view="profile"] .searchwrap,body[data-view="profile"] #sidebar{display
 .card .body{display:flex!important;flex-direction:column}
 .dinfo{white-space:pre-line}
 .pb2-thumb img.anim{transform:translateZ(0);backface-visibility:hidden}
+
+/* v128 palette unification: charcoal theme everywhere, no navy leftovers */
+:root{--bg:#0a0a0c;--bg2:#131318;--card:#16161c;--card2:#1c1c23;--line:#2a2a33;--muted:#a3a3ad}
+aside{background:#101014!important}
+#toast{background:#1c1c23;border-color:var(--gold)}
+.drawer .close{background:#1c1c23e6}
+.profile-card{background:linear-gradient(180deg,#1c1c23,#131318)}
+/* RTL meta: keep natural reading order, isolate only the #id (bdi) */
+[dir="rtl"] .dmeta{direction:rtl;text-align:start}
+.dmeta bdi{unicode-bidi:isolate}
