@@ -85,11 +85,11 @@ Object.assign(I18N.fr,{footer:'Créé par {heiraad} · Données de {platopedia} 
 Object.assign(I18N.ar,{footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
-Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'Times are shown in your timezone ({tz}). Plato announces the date; the countdown uses the usual 17:00 UTC release time.',eventsLoadFail:'Events could not be loaded.'});
+Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
 Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
-Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Las horas se muestran en tu zona horaria ({tz}). Plato anuncia la fecha; la cuenta atrás usa la hora habitual de lanzamiento, 17:00 UTC.',eventsLoadFail:'No se pudieron cargar los eventos.'});
-Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Les heures sont affichées dans ton fuseau horaire ({tz}). Plato annonce la date ; le compte à rebours utilise l’heure de sortie habituelle, 17:00 UTC.',eventsLoadFail:'Impossible de charger les événements.'});
-Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تظهر الأوقات حسب منطقتك الزمنية ({tz}). تعلن Plato التاريخ فقط؛ ويستخدم العد التنازلي وقت الإصدار المعتاد 17:00 UTC.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
+Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
+Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Toutes les heures sont affichées à l’heure de {tz}. Plato n’annonce que la date de sortie. Le compte à rebours est une estimation basée sur l’heure de sortie habituelle, {time}.',eventsLoadFail:'Impossible de charger les événements.'});
+Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تُعرض جميع الأوقات بتوقيت {tz}. تعلن Plato تاريخ الإصدار فقط. العد التنازلي تقديري ويعتمد على وقت الإصدار المعتاد {time}.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
 
 let lang=store.get('plato-lang','');
 if(!LANGS[lang]){ /* no stored choice: browser language, else English */
@@ -1230,7 +1230,10 @@ async function renderEvents(){
  const next=all.find(e=>e.ts>now);
  const upcoming=all.filter(e=>e.ts>now&&e!==next);
  const past=all.filter(e=>e.ts<=now).reverse();
- const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+ const tzRaw=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+ const tz=tzRaw.split('/').pop().replace(/_/g,' ')||tzRaw; /* friendly city name, e.g. Tehran / New York */
+ const _now=new Date(), refTs=next?next.ts:Date.UTC(_now.getUTCFullYear(),_now.getUTCMonth(),_now.getUTCDate(),hourUtc);
+ const time=new Intl.DateTimeFormat(evLocale(),{hour:'numeric',minute:'2-digit'}).format(refTs); /* usual release, local clock (DST-aware via next event) */
  let hero='';
  if(next){
   hero=`<article class="ev-hero" style="--ev:${evKind(next.title)[1]}">
@@ -1243,7 +1246,7 @@ async function renderEvents(){
  root.innerHTML=hero
   +(upcoming.length?`<h3 class="ev-h">${t('upcoming')}</h3><div class="ev-list">${upcoming.map(e=>evCard(e,hourUtc,false)).join('')}</div>`:'')
   +(past.length?`<h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div>`:'')
-  +`<p class="ev-note">${esc(t('eventsNote',{tz})).replace(esc(tz),`<bdi dir="ltr">${esc(tz)}</bdi>`).replace('17:00 UTC','<bdi dir="ltr">17:00 UTC</bdi>')}</p>`;
+  +`<p class="ev-note">${esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>`;
  if(next){
   const tick=()=>{
    if(state.view!=='events'||document.hidden){clearInterval(eventsTimer);eventsTimer=0;if(state.view!=='events')eventsTick=null;return}
