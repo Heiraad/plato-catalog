@@ -511,10 +511,6 @@ function buildPbPickers(){
   host.dataset.built=1; host.dataset.lang=lang;
   host.innerHTML=PB_SLOTS.map(([slot,label])=>`
     <section class="pb2-picker pb2-panel" data-picker="${slot}" data-pb-panel="${slot}" ${slot===pbActiveTab?'':'hidden'}>
-      <button type="button" class="pb2-picker-head" data-acc="${slot}" aria-expanded="${slot===pbOpenSlot}">
-        <h3>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[slot])}</h3>
-        <span class="pb2-selected" id="sel-${slot}"></span><span class="pb2-chevron" aria-hidden="true">▾</span>
-      </button>
       <div class="pb2-picker-body" ${slot===pbOpenSlot?'':'hidden'}>
         <div class="pb2-picker-tools">
           <input type="search" class="pb2-search" data-slot="${slot}" value="${esc(pbQuery[slot]||'')}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
@@ -526,7 +522,6 @@ function buildPbPickers(){
             <option value="name-desc" ${pbSort[slot]==='name-desc'?'selected':''}>${t('sortNameDesc')}</option>
           </select>
           <button type="button" class="ghost small pb2-shuffle" data-slot="${slot}" aria-label="${esc(t('shuffle'))} ${esc(label)}">${t('shuffle')}</button>
-          <button type="button" class="ghost small pb2-clear-slot" data-slot="${slot}">${t('none')}</button>
         </div>
         <div class="pb2-count" id="count-${slot}"></div>
         <div class="pb2-results" id="results-${slot}"></div><button type="button" class="ghost pb2-loadmore" id="more-${slot}" hidden></button>
@@ -564,7 +559,7 @@ function buildPbPickers(){
 function syncPbPickers(){
   $$('#pbPickers .pb2-picker').forEach(sec=>{
     const open=sec.dataset.picker===pbOpenSlot;
-    sec.querySelector('.pb2-picker-head').setAttribute('aria-expanded',String(open));
+    sec.querySelector('.pb2-picker-head')?.setAttribute('aria-expanded',String(open));
     sec.querySelector('.pb2-picker-body').hidden=!open;
     sec.classList.toggle('open',open);
   });
@@ -628,6 +623,7 @@ function appendPicker(slot){
   pbBindTiles(box); pbUpdateCount(slot);
 }
 function renderPbIdentity(){
+  const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar;
   const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,+profile.stars)):5; profile.stars=stars;
   if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
