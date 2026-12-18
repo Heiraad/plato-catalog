@@ -372,6 +372,7 @@ function loadPbColors(){
     }).catch(()=>{pbColorsLoaded=false});
 }
 const pbQuery={banner:'',frame:'',bubble:'',badge:''};
+const pbSort={banner:'relevance',frame:'relevance',bubble:'relevance',badge:'relevance'};
 const pbShown={banner:PB_PAGE,frame:PB_PAGE,bubble:PB_PAGE,badge:PB_PAGE};
 const pbLists={};
 let pbOpenSlot='banner';
@@ -517,6 +518,13 @@ function buildPbPickers(){
       <div class="pb2-picker-body" ${slot===pbOpenSlot?'':'hidden'}>
         <div class="pb2-picker-tools">
           <input type="search" class="pb2-search" data-slot="${slot}" value="${esc(pbQuery[slot]||'')}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
+          <select class="pb2-sort" data-slot="${slot}" aria-label="${esc(t('sort'))} ${esc(label)}">
+            <option value="relevance" ${pbSort[slot]==='relevance'?'selected':''}>${t('sortRel')}</option>
+            <option value="price-desc" ${pbSort[slot]==='price-desc'?'selected':''}>${t('sortPriceDesc')}</option>
+            <option value="price-asc" ${pbSort[slot]==='price-asc'?'selected':''}>${t('sortPriceAsc')}</option>
+            <option value="name" ${pbSort[slot]==='name'?'selected':''}>${t('sortName')}</option>
+            <option value="name-desc" ${pbSort[slot]==='name-desc'?'selected':''}>${t('sortNameDesc')}</option>
+          </select>
           <button type="button" class="ghost small pb2-shuffle" data-slot="${slot}" aria-label="${esc(t('shuffle'))} ${esc(label)}">${t('shuffle')}</button>
           <button type="button" class="ghost small pb2-clear-slot" data-slot="${slot}">${t('none')}</button>
         </div>
@@ -530,6 +538,7 @@ function buildPbPickers(){
     clearTimeout(deb);
     deb=setTimeout(()=>{pbQuery[inp.dataset.slot]=inp.value;pbShown[inp.dataset.slot]=PB_PAGE;const r=$('#results-'+inp.dataset.slot);if(r)r.scrollTop=0;renderPicker(inp.dataset.slot)},90);
   }));
+  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;renderPicker(sel.dataset.slot)}));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
   host.querySelectorAll('.pb2-clear-slot').forEach(b=>b.addEventListener('click',()=>{pbSetSlot(b.dataset.slot,'',false);toast(t('slotCleared'))}));
   host.querySelectorAll('.pb2-loadmore').forEach(b=>b.addEventListener('click',()=>appendPicker(b.id.slice(5))));
@@ -570,10 +579,19 @@ function pbTile(slot,it){
 function pbBindTiles(box){box.querySelectorAll('.pb2-item:not([data-bound])').forEach(b=>{b.dataset.bound=1;b.onclick=()=>pbSetSlot(b.dataset.slot,b.dataset.id)})}
 function pbPickerList(slot){
   const pool=pbPool(slot), q=norm(pbQuery[slot]||'');
-  if(!q)return pool;
-  let list=pool.map(it=>[score(it,q,false),it]).filter(x=>x[0]>=0);
-  if(list.length<10)list=pool.map(it=>[score(it,q,true),it]).filter(x=>x[0]>=0);
-  return list.sort((a,b)=>b[0]-a[0]||a[1][1].localeCompare(b[1][1])).map(x=>x[1]);
+  let list;
+  if(!q)list=pool.map(it=>[0,it]);
+  else{
+    list=pool.map(it=>[score(it,q,false),it]).filter(x=>x[0]>=0);
+    if(list.length<10)list=pool.map(it=>[score(it,q,true),it]).filter(x=>x[0]>=0);
+  }
+  const val=it=>it[4]?it[3]*250:it[3];
+  const by={'price-asc':(a,b)=>val(a[1])-val(b[1])||a[1][1].localeCompare(b[1][1]),
+    'price-desc':(a,b)=>val(b[1])-val(a[1])||a[1][1].localeCompare(b[1][1]),
+    'name':(a,b)=>a[1][1].localeCompare(b[1][1]),
+    'name-desc':(a,b)=>b[1][1].localeCompare(a[1][1]),
+    'relevance':(a,b)=>b[0]-a[0]||((b[1][5]&1)-(a[1][5]&1))||a[1][1].localeCompare(b[1][1])};
+  return list.sort(by[pbSort[slot]]||by.relevance).map(x=>x[1]);
 }
 function pbUpdateCount(slot){
   const total=(pbLists[slot]||[]).length, shown=Math.min(pbShown[slot],total);
@@ -582,7 +600,7 @@ function pbUpdateCount(slot){
   const more=$('#more-'+slot);
   if(more){more.hidden=shown>=total;more.textContent=t('loadMore')+' ('+fmt(total-shown)+')'}
 }
-function pbPickerSig(slot){return (pbQuery[slot]||'')+'|'+pbShown[slot]+'|'+lang+'|'+(PB_ASSETS?1:0)}
+function pbPickerSig(slot){return (pbQuery[slot]||'')+'|'+pbSort[slot]+'|'+pbShown[slot]+'|'+lang+'|'+(PB_ASSETS?1:0)}
 function renderPicker(slot){
   const box=$('#results-'+slot); if(!box||!DATA||slot!==pbOpenSlot)return;
   const list=pbPickerList(slot); pbLists[slot]=list;

@@ -970,3 +970,5 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .topbar .tab.active{background:#2a2a30!important;color:#fff!important;border-color:#3a3a42!important}
 .topbar .langSel{height:48px!important;min-height:48px!important;appearance:none;-webkit-appearance:none;text-align:center!important;text-align-last:center!important;padding:8px 34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9c9d1' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 [dir="rtl"] .topbar .langSel{background-position:left 14px center}
+
+.pb2-sort{flex:1;min-width:170px;padding:11px 15px;border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;color:#f2f0e6;min-height:44px;font:inherit}
