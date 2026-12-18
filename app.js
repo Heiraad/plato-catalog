@@ -1708,7 +1708,7 @@ function bind(){
     });
   });
   const side=$('#sidebar'), scrim=$('#scrim');
-  const setSide=open=>{const was=side.classList.contains('open');side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)$('#closeSidebar')?.focus({preventScroll:true});if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
+  const setSide=open=>{const was=side.classList.contains('open');side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)requestAnimationFrame(()=>$('#closeSidebar')?.focus({preventScroll:true}));if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
   $('#filterBtn').addEventListener('click',()=>{if(DATA&&!filtersBuilt)buildFilters();setSide(!side.classList.contains('open'))});
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));

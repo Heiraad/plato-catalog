@@ -1544,3 +1544,6 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 
 .check input{width:24px;height:24px}
 #pbAvatar{font-size:16px}
+
+/* v158: sidebar visible immediately on open so focus can move inside; closing keeps delayed visibility */
+@media(max-width:860px){aside.open{transition:transform .38s cubic-bezier(.22,1,.36,1),visibility 0s!important}}
