@@ -78,10 +78,10 @@ fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',fil
 ar:{notForSale:'غير معروض للبيع',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortRel:'الأهمية / الجديد أولًا',sortPriceAsc:'السعر: من الأقل للأعلى',sortPriceDesc:'السعر: من الأعلى للأقل',sortName:'الاسم (A إلى Z)',sortNameDesc:'الاسم (Z إلى A)',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',avatarTooBig:'GIF كبير جدًا (الحد الأقصى 10 ميغابايت)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',clearCartConfirm:'إفراغ السلة بالكامل؟',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',apply:'تطبيق'}
 };
 /* Events strings, all 5 languages */
-Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'days',evHours:'hours',evMins:'min',evSecs:'sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'Times are shown in your timezone ({tz}). Plato announces the date; the countdown uses the usual 17:00 UTC release time.',eventsLoadFail:'Events could not be loaded.'});
+Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'Times are shown in your timezone ({tz}). Plato announces the date; the countdown uses the usual 17:00 UTC release time.',eventsLoadFail:'Events could not be loaded.'});
 Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'شروع تا',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'ساعت‌ها به وقت منطقه زمانی تو ({tz}) نشون داده میشن. پلاتو فقط تاریخ رو اعلام میکنه؛ شمارش معکوس با ساعت معمول انتشار، ۱۷:۰۰ UTC حساب شده.',eventsLoadFail:'رویدادها لود نشدن.'});
-Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'días',evHours:'horas',evMins:'min',evSecs:'seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Las horas se muestran en tu zona horaria ({tz}). Plato anuncia la fecha; la cuenta atrás usa la hora habitual de lanzamiento, 17:00 UTC.',eventsLoadFail:'No se pudieron cargar los eventos.'});
-Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'jours',evHours:'heures',evMins:'min',evSecs:'sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Les heures sont affichées dans ton fuseau horaire ({tz}). Plato annonce la date ; le compte à rebours utilise l’heure de sortie habituelle, 17:00 UTC.',eventsLoadFail:'Impossible de charger les événements.'});
+Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Las horas se muestran en tu zona horaria ({tz}). Plato anuncia la fecha; la cuenta atrás usa la hora habitual de lanzamiento, 17:00 UTC.',eventsLoadFail:'No se pudieron cargar los eventos.'});
+Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Les heures sont affichées dans ton fuseau horaire ({tz}). Plato annonce la date ; le compte à rebours utilise l’heure de sortie habituelle, 17:00 UTC.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تظهر الأوقات حسب منطقتك الزمنية ({tz}). تعلن Plato التاريخ فقط؛ ويستخدم العد التنازلي وقت الإصدار المعتاد 17:00 UTC.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
 
 let lang=store.get('plato-lang','');
@@ -493,7 +493,7 @@ function cartItems(){return cart.map(id=>byId.get(id)).filter(Boolean)}
 function renderCart(){
   if(byId.size){const pruned=cart.filter(id=>byId.has(id));if(pruned.length!==cart.length){cart=pruned;saveCart()}}
   const items=cartItems();
-  const fab=$('#cartFab'); if(fab){const prev=fab.dataset.count;fab.hidden=items.length===0;fab.dataset.count=items.length;fab.setAttribute('aria-label',t('cart')+' ('+fmt(items.length)+')');const c=$('#cartFabCount');if(c)c.textContent=fmt(items.length);if(prev!==undefined&&+prev!==items.length&&items.length&&!reduceMotion.matches){fab.classList.remove('bump');void fab.offsetWidth;fab.classList.add('bump')}}
+  const cb=$('#cartBtn'); if(cb){const prev=cb.dataset.count;cb.dataset.count=items.length;cb.classList.toggle('has-items',items.length>0);cb.setAttribute('aria-label',t('cart')+' ('+fmt(items.length)+')');const c=$('#cartCount');if(c){c.hidden=items.length===0;c.textContent=fmt(items.length)}if(prev!==undefined&&+prev!==items.length&&!reduceMotion.matches){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')}}
   const list=$('#cartList'); if(!list)return;
   $('#cartEmpty').hidden=items.length>0;
   unwatchImgs(list); list.innerHTML='';
@@ -1155,7 +1155,8 @@ async function downloadProfilePng(){
   try{const a=document.createElement('a');a.download='plato-profile.png';a.href=cv.toDataURL('image/png');a.click();return true}catch(e){dbg('PNG FAIL '+(e&&e.message));return false}
 }
 /* ---------- Events: official Plato calendar, local timezone, smart countdown ---------- */
-let EVENTS=null, eventsPromise=null, eventsTimer=0;
+let EVENTS=null, eventsPromise=null, eventsTimer=0, eventsTick=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(eventsTimer);eventsTimer=0}else if(state.view==='events'&&eventsTick&&!eventsTimer){eventsTick();if(eventsTick&&!eventsTimer)eventsTimer=setInterval(eventsTick,1000)}});
 const EV_ICONS={
  ranked:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/>',
  monster:'<path d="M5 21v-8a7 7 0 0 1 14 0v8l-2.3-2L14.4 21l-2.4-2-2.4 2-2.3-2L5 21Z"/><circle cx="9.5" cy="12" r=".6" fill="currentColor"/><circle cx="14.5" cy="12" r=".6" fill="currentColor"/>',
@@ -1179,7 +1180,7 @@ const evIcon=(title,cls)=>{const[kind,color]=evKind(title);return `<span class="
 function evStart(ev,hourUtc){const[y,m,d]=ev.date.split('-').map(Number);return Date.UTC(y,m-1,d,hourUtc??17)}
 function evLocale(){return LANGS[lang].locale+'-u-ca-gregory'}
 function evWhen(ts){
- return new Intl.DateTimeFormat(evLocale(),{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(ts);
+ return new Intl.DateTimeFormat(evLocale(),{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(ts);
 }
 function evRel(ts){
  const day=864e5, a=new Date(ts), b=new Date();
@@ -1199,7 +1200,7 @@ function evCard(ev,hourUtc,past){
 }
 async function renderEvents(){
  const root=$('#eventsRoot'); if(!root)return;
- clearInterval(eventsTimer); eventsTimer=0;
+ clearInterval(eventsTimer); eventsTimer=0; eventsTick=null;
  const data=await loadEvents();
  if(state.view!=='events')return;
  if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty">${t('eventsLoadFail')}</div>`;return}
@@ -1226,13 +1227,13 @@ async function renderEvents(){
   +`<p class="ev-note">${esc(t('eventsNote',{tz}))}</p>`;
  if(next){
   const tick=()=>{
-   if(state.view!=='events'){clearInterval(eventsTimer);eventsTimer=0;return}
+   if(state.view!=='events'||document.hidden){clearInterval(eventsTimer);eventsTimer=0;if(state.view!=='events')eventsTick=null;return}
    let diff=next.ts-Date.now();
-   if(diff<=0){clearInterval(eventsTimer);eventsTimer=0;renderEvents();return}
+   if(diff<=0){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null;renderEvents();return}
    const vals={d:Math.floor(diff/864e5),h:Math.floor(diff/36e5)%24,m:Math.floor(diff/6e4)%60,s:Math.floor(diff/1e3)%60};
    for(const u in vals){const el=root.querySelector(`[data-ev="${u}"]`);if(el)el.textContent=fmt(vals[u])}
   };
-  tick(); eventsTimer=setInterval(tick,1000);
+  eventsTick=tick; if(!document.hidden){tick(); if(eventsTick)eventsTimer=setInterval(tick,1000)}
  }
 }
 
@@ -1243,7 +1244,7 @@ function switchView(v){
   state.view=v;document.body.dataset.view=v;
   $$('.tab').forEach(el=>{const on=el.dataset.view===v;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on))});
   for(const name of ['catalog','profile','events']) $('#view-'+name).hidden=name!==v;
-  if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0}
+  if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null}
   let rebuilt=false;
   if(v==='profile')openProfile();
   else if(v==='events'){renderEvents();history.replaceState(null,'',location.pathname+location.search+'#events')}
@@ -1356,7 +1357,7 @@ function bind(){
     if(!typing){if(e.key==='1'&&!e.ctrlKey&&!e.metaKey)switchView('catalog');if(e.key==='2'&&!e.ctrlKey&&!e.metaKey)switchView('profile');if(e.key==='3'&&!e.ctrlKey&&!e.metaKey)switchView('events');if(e.key==='?')toast(t('keysHint'))}
   });
   $('#dCart')?.addEventListener('click',()=>{if(current)toggleCart(current)});
-  $('#cartFab')?.addEventListener('click',()=>openCart());
+  $('#cartBtn')?.addEventListener('click',()=>openCart());
   $$('#cartDrawer [data-cart-close]').forEach(el=>el.addEventListener('click',closeCart));
   $('#cartClear')?.addEventListener('click',()=>{if(!cart.length||!confirm(t('clearCartConfirm')))return;cart=[];saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartCleared'));$('#cartDrawer .close')?.focus()});
   $('#cartShare')?.addEventListener('click',async()=>{if(!cart.length)return;const ok=await copy(location.origin+location.pathname+'#cart='+cart.join(','));toast(ok?t('cartLinkCopied'):t('copyFailed'))});
