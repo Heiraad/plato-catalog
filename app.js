@@ -519,7 +519,7 @@ function buildPbPickers(){
         <div class="pb2-picker-tools">
           <input type="search" class="pb2-search" data-slot="${slot}" value="${esc(pbQuery[slot]||'')}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
           <select class="pb2-sort" data-slot="${slot}" aria-label="${esc(t('sort'))} ${esc(label)}">
-            <option value="relevance" ${pbSort[slot]==='relevance'?'selected':''}>${t('sortRel')}</option>
+            
             <option value="price-desc" ${pbSort[slot]==='price-desc'?'selected':''}>${t('sortPriceDesc')}</option>
             <option value="price-asc" ${pbSort[slot]==='price-asc'?'selected':''}>${t('sortPriceAsc')}</option>
             <option value="name" ${pbSort[slot]==='name'?'selected':''}>${t('sortName')}</option>
