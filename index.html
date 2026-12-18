@@ -35,7 +35,7 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog — Heiraad Edition","description":"12,320 Plato items. Grid gallery, instant search, Coins/Pips filters and profile builder. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog — Heiraad Edition","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=147">
+<link rel="stylesheet" href="styles.css?v=148">
 </head>
 <body data-view="catalog">
 <header class="topbar">
@@ -85,7 +85,6 @@
       <div id="priceWarn" class="warn" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <button id="loadMore" class="primary" hidden>Load more</button>
-      <p class="credit site-credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
     </section>
 
 
@@ -162,8 +161,8 @@
     <section id="view-events" hidden>
       <div class="resultbar"><strong data-i18n="events">Events</strong></div>
       <div id="eventsRoot" aria-live="polite"></div>
-      <p class="credit site-credit" data-i18n="credit">Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.</p>
     </section>
+    <footer class="site-footer" id="siteFooter">Made by <a href="https://github.com/Heiraad" target="_blank" rel="noopener">Heiraad</a> · Data from <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a> · Not affiliated with <a href="https://platoapp.com" target="_blank" rel="noopener">Plato</a> or <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a></footer>
   </main>
 </div>
 
@@ -201,6 +200,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=147"></script>
+<script defer src="app.js?v=148"></script>
 </body>
 </html>
