@@ -1136,3 +1136,12 @@ img.anim-paused{transform:none!important}
 @media(min-width:861px){
  body[data-view="profile"] .topbar .tabs{flex:0 0 300px!important;width:300px!important;min-width:300px!important;max-width:300px!important}
 }
+
+/* v141: profile tabs one line on desktop, Chat Bubble column wider */
+@media(min-width:861px){
+ #view-profile .pb2-editor .pb2-tabs{grid-template-columns:1fr 1fr .82fr 1.38fr .9fr 1fr!important}
+ #view-profile .pb2-editor .pb2-tabs button{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;padding:0 2px!important;font-size:12px!important}
+}
+@media(min-width:861px) and (max-width:1024px){
+ #view-profile .pb2-editor .pb2-tabs button{font-size:11.5px!important}
+}
