@@ -572,7 +572,7 @@ function pbTile(slot,it){
     <span class="pb2-item-name">${esc(it[1])}${it[5]&1?' <em>'+t('flagNew')+'</em>':''}</span>
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it)}</span></button>`;
 }
-function pbBindTiles(box){box.querySelectorAll('.pb2-item:not([data-bound])').forEach(b=>{b.dataset.bound=1;b.onclick=()=>pbSetSlot(b.dataset.slot,b.dataset.id)})}
+function pbBindTiles(box){box.querySelectorAll('.pb2-item:not([data-bound])').forEach(b=>{b.dataset.bound=1;b.onclick=()=>{const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?t('removedToast',{name:it[1]}):t('slotCleared'))}else pbSetSlot(slot,id)}})}
 function pbPickerList(slot){
   const pool=pbPool(slot), q=norm(pbQuery[slot]||'');
   let list;
