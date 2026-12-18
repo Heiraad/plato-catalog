@@ -1583,3 +1583,21 @@ img.anim-paused{backface-visibility:visible!important}
 }
 @media(prefers-reduced-motion:reduce){.topbar .tabs::before,.pb-pill{transition:none!important}}
 @media(max-width:700px){.topbar #langSel{font-size:16px!important}} /* no iOS focus zoom */
+
+/* v161 audit fixes */
+/* RTL lang select: logical padding mirrors itself; do not double-flip */
+@media(max-width:420px){
+ .topbar #langSel{padding-inline:8px 22px!important;background-position:right 8px center!important}
+ [dir="rtl"] .topbar #langSel{padding-inline:8px 22px!important;background-position:left 8px center!important}
+}
+/* tablet/desktop-mode: header stays sticky in profile, no 82px black gap */
+@media(min-width:861px){
+ body[data-view="profile"] .topbar{position:sticky!important;top:0!important}
+}
+/* missing component styles (audio picker, dual price separator) */
+#dAudio{display:grid;gap:8px;margin:10px 0}
+#dAudio audio{width:100%;max-width:100%;height:40px}
+.audio-pick{display:grid;gap:6px;color:var(--muted,#9aa0aa);font-size:13px;font-weight:700}
+.audio-pick select{width:100%;min-width:0}
+.price-or{color:var(--muted,#9aa0aa);font-weight:600;margin-inline:2px}
+body{font-synthesis-weight:none}

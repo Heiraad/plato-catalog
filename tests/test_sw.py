@@ -300,10 +300,10 @@ const offline = () => { throw new Error('offline'); };
     let e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
     await bodyIs(e.response, 'CORS-PNG',
       'CORS request ignores the opaque cache entry and fetches readable pixels');
-    ok(env.stores.get(CORS_IMG) && env.stores.get(CORS_IMG).has(CDN),
-       'CORS image stored in the separate CORS runtime cache');
-    ok(env.stores.get(IMG).get(CDN).type === 'opaque',
-       'opaque entry left untouched in the plain runtime cache');
+    ok(env.stores.get(IMG) && env.stores.get(IMG).get(CDN).type === 'cors',
+       'CORS image stored in the single runtime cache');
+    ok(env.stores.get(IMG).get(CDN).type === 'cors',
+       'legacy opaque entry replaced by the verified CORS copy');
     const calls = env.fetchCalls.length;
     h.fn = offline;
     e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
@@ -311,23 +311,23 @@ const offline = () => { throw new Error('offline'); };
     ok(env.fetchCalls.length === calls, 'CORS cache hit needs no network');
   }
   {
-    const env = makeEnv({ [IMG]: { [CDN]: opaque('OPAQUE') } }, { fn: offline });
+    const env = makeEnv({}, { fn: offline });
     const e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
     ok(e.response.type === 'error' && e.response.status === 0,
-       'CORS request with only an opaque entry fails cleanly offline');
+       'CORS request uncached fails cleanly offline');
     await bodyIs(e.response, '', 'opaque body is never served to a CORS request');
   }
   {
     /* no-cors images are verified with a CORS-readable fetch before
        caching, so an opaque error can never be replayed as the image. */
     const h = { fn: () => corsImg('VERIFIED') };
-    const env = makeEnv({ [CORS_IMG]: { [CDN]: corsImg('CORS-PNG') } }, h);
+    const env = makeEnv({ [IMG]: { [CDN]: corsImg('CORS-PNG') } }, h);
     let e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
-    await bodyIs(e.response, 'VERIFIED',
-      'no-cors request uses its own cache namespace, not the CORS entry');
+    await bodyIs(e.response, 'CORS-PNG',
+      'no-cors request reuses the verified CORS copy (one cache, no double download)');
     h.fn = offline;
     e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
-    await bodyIs(e.response, 'VERIFIED', 'verified no-cors image served from cache offline');
+    await bodyIs(e.response, 'CORS-PNG', 'verified image served from cache offline');
   }
   {
     const h = { fn: () => opaque('OPAQUE-404') };
@@ -346,7 +346,7 @@ const offline = () => { throw new Error('offline'); };
     const env = makeEnv({}, h);
     let e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
     ok(e.response.status === 404, 'CORS image 404 returned as-is');
-    ok(!env.stores.has(CORS_IMG) || env.stores.get(CORS_IMG).size === 0,
+    ok(!env.stores.has(IMG) || env.stores.get(IMG).size === 0,
        'CORS image 404 is not cached');
     h.fn = offline;
     e = await env.fetchEvent(CDN, { mode: 'cors', destination: '' });
@@ -390,8 +390,8 @@ const offline = () => { throw new Error('offline'); };
     }, { fn: () => html('OPTIONAL') });
     await env.lifecycle('activate');
     ok(!env.stores.has('plato-catalog-v0-old'), 'activate deletes the old core cache');
-    ok(env.stores.has(IMG) && env.stores.has(CORS_IMG) && env.stores.has(FONT),
-       'activate preserves opaque, CORS and font runtime caches');
+    ok(env.stores.has(IMG) && !env.stores.has(CORS_IMG) && !env.stores.has(FONT),
+       'activate keeps the image cache, purges legacy CORS/font caches');
     ok(env.self.claimed, 'activate claims clients');
   }
 

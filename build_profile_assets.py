@@ -14,8 +14,8 @@ Compact output format (app.js pbAsset must normalise these):
           Only differing banners are stored, as [uri, preview].
   frame:  "uri" for the common over layer, [uri, "u"] for under.
   bubble: [uri, preview, textColour] (unchanged).
-  badge:  "uri" only (the 54x54 preview is dropped; app.js uses the
-          full asset). Gold Star 450 is likewise a plain string.
+  badge:  entry OMITTED when uri == catalog it[6] with "_preview."
+          removed (app.js derives it); exceptions stored as "uri".
 
 Usage:
   python3 build_profile_assets.py              # fetch + write
@@ -99,7 +99,9 @@ def build(po, data):
             elif slot == "bubble":
                 colour = r[5] if isinstance(r[5], str) and r[5].startswith("#") else "#ffffff"
                 entry = [r[1], preview, colour]
-            else:  # badge: full asset only, drop the 54x54 preview
+            else:  # badge: omit when derivable from catalog preview uri
+                if r[1] == it[6].replace("_preview.", "."):
+                    continue
                 entry = r[1]
             if it[0] in joined and joined[it[0]] != entry:
                 raise BuildError(f"duplicate {src_key} join for id {it[0]}")

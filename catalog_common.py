@@ -61,6 +61,10 @@ def _stage(path, text):
             f.flush()
             os.fsync(f.fileno())
     except BaseException:
+        try:
+            os.close(fd)
+        except OSError:
+            pass  # fdopen already closed it
         _unlink(tmp)
         raise
     return tmp

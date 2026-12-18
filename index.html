@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';var f=document.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='anonymous';f.href='assets/fonts/'+(l==='fa'?'vazirmatn-arabic':l==='ar'?'notosansarabic-arabic':'inter-latin')+'.woff2';document.head.appendChild(f)}catch(e){}</script>
+<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';var f=document.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='anonymous';f.href='assets/fonts/'+(l==='fa'?'vazirmatn-arabic':l==='ar'?'notosansarabic-arabic':'inter-latin')+'.woff2';document.head.appendChild(f);if(l==='fa'||l==='ar'){var f2=document.createElement('link');f2.rel='preload';f2.as='font';f2.type='font/woff2';f2.crossOrigin='anonymous';f2.href='assets/fonts/'+(l==='fa'?'vazirmatn-latin':'notosansarabic-latin')+'.woff2';document.head.appendChild(f2)}}catch(e){}</script>
 <link rel="preconnect" href="https://profile.platocdn.com">
 <link rel="icon" href="assets/logo.jpg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,12 +34,12 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=160">
+<link rel="stylesheet" href="styles.css?v=161">
 </head>
 <body data-view="catalog">
 <noscript><div class="noscript-msg" role="alert">Plato Catalog needs JavaScript to load items, the profile builder and events. Please enable JavaScript, or browse the data on <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a>.</div></noscript>
 <header class="topbar">
-  <div class="brand"><img class="brandLogo" src="assets/logo.jpg" alt="Plato"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
+  <div class="brand"><img class="brandLogo" src="assets/logo.jpg" alt="Plato" width="44" height="44"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
   <nav class="tabs" role="tablist" aria-label="Primary" data-i18n-aria="primaryNav">
     <button type="button" id="tab-catalog" data-view="catalog" class="tab active" role="tab" aria-selected="true" aria-controls="view-catalog" tabindex="0" data-i18n="catalog">Catalog</button><button type="button" id="tab-profile" data-view="profile" class="tab" role="tab" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-i18n="profile">Profile Builder</button><button type="button" id="tab-events" data-view="events" class="tab" role="tab" aria-selected="false" aria-controls="view-events" tabindex="-1" data-i18n="events">Events</button>
   </nav>
@@ -219,6 +219,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=160"></script>
+<script defer src="app.js?v=161"></script>
 </body>
 </html>

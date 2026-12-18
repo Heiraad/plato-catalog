@@ -99,8 +99,16 @@ def visual_entry_from_row(row):
 
 def hue_from_entry(entry):
     """Derive the display hue from a sidecar entry (same rule as before:
-    first non-white dominant family covering >=3%, else hue_family)."""
+    first non-white dominant family covering >=3%, else hue_family).
+    Mostly-white art stays white: a 3.5% black outline must not flip a
+    90%-white item to black. Repeated families are summed first."""
+    totals = {}
     for hue_idx, pct_tenths in entry[2]:
+        totals[KNOWN_HUES[hue_idx]] = totals.get(KNOWN_HUES[hue_idx], 0) + pct_tenths
+    if totals.get("white", 0) >= 850:
+        return "white"
+    for hue_idx, pct_tenths in entry[2]:
+        pct_tenths = totals[KNOWN_HUES[hue_idx]]
         family = KNOWN_HUES[hue_idx]
         if family != "white" and pct_tenths >= 30:
             return family
@@ -324,8 +332,8 @@ def build(rows, source_meta, sidecar, min_items=10000,
 
     meta = {
         "count": len(items),
-        "coins": sum(1 for i in items if i[4] == 0),
-        "pips": sum(1 for i in items if i[4] == 1),
+        "coins": sum(1 for i in items if i[4] == 0 and i[3] not in (99999, 999999)),
+        "pips": sum(1 for i in items if i[4] == 1 and i[3] != 999),
         "dual": len(dual_ids),
         "animated": sum(i[8] for i in items),
         "visual_known": len(items) - unknown,

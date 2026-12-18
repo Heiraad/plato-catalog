@@ -38,38 +38,39 @@ CSS = """
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-background:#0e0f13;color:#f2f0e6;line-height:1.55}
-a{color:#f5c542;text-decoration:none}a:hover{text-decoration:underline}
+background:#0a0a0c;color:#f2f0e6;line-height:1.55}
+a{color:#d8c690;text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 18px 56px}
 header nav{font-size:.9rem;color:#b9b4a3;margin-bottom:18px}
 h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:.1em 0 .3em;line-height:1.15}
 .lede{color:#cfc9b8;max-width:70ch}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
-.stat{background:#171922;border:1px solid #2a2d3d;border-radius:12px;
+.stat{background:#16161c;border:1px solid #2a2a33;border-radius:12px;
 padding:10px 16px}
-.stat b{display:block;font-size:1.25rem;color:#f5c542}
+.stat b{display:block;font-size:1.25rem;color:#d8c690}
 .stat span{font-size:.82rem;color:#b9b4a3}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
 gap:14px;margin:22px 0}
-.card{background:#171922;border:1px solid #2a2d3d;border-radius:14px;
+.card{background:#16161c;border:1px solid #2a2a33;border-radius:14px;
 padding:12px;color:#f2f0e6;display:block}
-.card:hover{border-color:#f5c542;text-decoration:none}
-.card img{width:100%;aspect-ratio:7/5;object-fit:contain;background:#101118;
+.card:hover{border-color:#d8c690;text-decoration:none}
+.card img{width:100%;aspect-ratio:7/5;object-fit:contain;background:#0d0d10;
 border-radius:9px}
 .card .name{display:block;margin-top:9px;font-weight:600;font-size:.95rem}
-.card .price{display:block;color:#f5c542;font-size:.88rem;margin-top:2px}
+.card .price{display:block;color:#d8c690;font-size:.88rem;margin-top:2px}
 .card .tag{display:inline-block;font-size:.7rem;letter-spacing:.04em;
-text-transform:uppercase;background:#2a2d3d;border-radius:99px;
+text-transform:uppercase;background:#2a2a33;border-radius:99px;
 padding:1px 8px;margin-top:6px;color:#cfc9b8}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.cats a{background:#171922;border:1px solid #2a2d3d;border-radius:99px;
+.cats a{background:#16161c;border:1px solid #2a2a33;border-radius:99px;
 padding:5px 13px;font-size:.88rem;color:#f2f0e6}
-.cats a[aria-current]{border-color:#f5c542;color:#f5c542}
-footer{color:#8f8a7a;font-size:.86rem;border-top:1px solid #2a2d3d;
+.cats a[aria-current]{border-color:#d8c690;color:#d8c690}
+footer{color:#8f8a7a;font-size:.86rem;border-top:1px solid #2a2a33;
 margin-top:36px;padding-top:18px}
-.cta{display:inline-block;background:#f5c542;color:#171307;font-weight:700;
+.cta{display:inline-block;background:#d8c690;color:#171307;font-weight:700;
 border-radius:12px;padding:11px 20px;margin:14px 0 4px}
 .cta:hover{text-decoration:none;filter:brightness(1.07)}
+a:focus-visible{outline:2px solid #d8c690;outline-offset:2px}
 """.strip()
 
 
@@ -83,16 +84,18 @@ def is_placeholder(item):
     return item[3] in (99999, 999999) or (item[4] == 1 and item[3] == 999)
 
 
+def _unit(n, singular, plural):
+    return f"{n:,} {singular if n == 1 else plural}"
+
+
 def price_label(item):
     if is_placeholder(item):
         return "Not for sale"
-    amount = f"{item[3]:,}"
     if item[4] == 1:
-        return f"{amount} Pips"
+        return _unit(item[3], "Pip", "Pips")
     if len(item) > 9:
-        # Alternatives, matching the app ("X Coins / Y Pips"), not a sum.
-        return f"{amount} Coins / {item[9]:,} Pips"
-    return f"{amount} Coins"
+        return f"{_unit(item[3], 'Coin', 'Coins')} / {_unit(item[9], 'Pip', 'Pips')}"
+    return _unit(item[3], "Coin", "Coins")
 
 
 def _sort_value(item):
@@ -106,6 +109,7 @@ def top_items(items, limit=TOP_ITEMS):
     """New first, then rare, then highest price, then name (stable)."""
     return sorted(items, key=lambda i: (
         0 if i[5] & 1 else 1,
+        1 if is_placeholder(i) else 0,
         0 if i[5] & 4 else 1,
         -_sort_value(i),
         i[1].lower()))[:limit]
@@ -116,8 +120,9 @@ def category_stats(items):
     pips = [i[3] for i in items if i[4] == 1 and not is_placeholder(i)]
     return {
         "count": len(items),
-        "coins": sum(1 for i in items if i[4] == 0),
-        "pips": sum(1 for i in items if i[4] == 1),
+        "coins": len(coins),
+        "pips": len(pips),
+        "not_for_sale": sum(1 for i in items if is_placeholder(i)),
         "dual": sum(1 for i in items if len(i) > 9),
         "animated": sum(i[8] for i in items),
         "new": sum(1 for i in items if i[5] & 1),
@@ -134,12 +139,20 @@ def _json_ld(obj):
     return text.replace("<", "\\u003c")  # no </script>, no <!-- double-escape
 
 
+PROFILE_TYPES = {"Banner", "Frame", "Chat", "Badge", "Star Skins"}
+
+
+def display_type(type_name):
+    return type_name[7:] if type_name.startswith("Game - ") else type_name
+
+
 def render_category(type_name, items, all_types, image_base, total_count):
     slug = slugify(type_name)
+    disp = display_type(type_name)
     url = f"{BASE_URL}categories/{slug}.html"
     stats = category_stats(items)
     top = top_items(items)
-    title = f"{type_name} items ({stats['count']:,}) | Plato Catalog"
+    title = f"{disp} items ({stats['count']:,}) | Plato Catalog"
     price_bits = []
     if stats["min_coins"] is not None:
         lo, hi = stats["min_coins"], stats["max_coins"]
@@ -148,11 +161,13 @@ def render_category(type_name, items, all_types, image_base, total_count):
         lo, hi = stats["min_pips"], stats["max_pips"]
         price_bits.append(f"{lo:,} Pips" if lo == hi else f"{lo:,}-{hi:,} Pips")
     description = (
-        f"Browse all {stats['count']:,} Plato {type_name} items with prices"
+        f"Browse all {stats['count']:,} Plato {disp} items with prices"
         + (f" ({'; '.join(price_bits)})" if price_bits else "")
-        + f", colors and animated previews. Part of the fan-made Plato "
-          f"Catalog of {total_count:,} items.")
-    og_image = (image_base + top[0][6]) if top and top[0][6] \
+        + (", colors and animated previews. " if stats["animated"]
+           else ", colors and details. ")
+        + f"Part of the fan-made Plato Catalog of {total_count:,} items.")
+    og_item = next((i for i in top if i[6] and not i[8]), None)
+    og_image = (image_base + og_item[6]) if og_item \
         else BASE_URL + "assets/social-preview.png"
     item_list = {
         "@context": "https://schema.org",
@@ -174,31 +189,35 @@ def render_category(type_name, items, all_types, image_base, total_count):
         ],
     }
     cards = []
-    for i in top:
+    for pos, i in enumerate(top):
         tags = "".join(f'<span class="tag">{t}</span> '
                        for t, bit in (("New", 1), ("Rare", 4),
                                       ("Animated", None))
                        if (i[8] if bit is None else i[5] & bit))
+        prio = ' fetchpriority="high"' if pos == 0 else ''
+        lazy = '' if pos < 4 else ' loading="lazy"'
+        anim = (f' data-anim="{html.escape(image_base + i[6], quote=True)}"'
+                if i[8] else '')
         cards.append(
             f'<a class="card" href="../#item={html.escape(i[0], quote=True)}">'
-            f'<img loading="lazy" alt="{html.escape(i[1], quote=True)}" '
+            f'<img{lazy}{prio} decoding="async"{anim} '
+            f'alt="{html.escape(i[1], quote=True)}" '
             f'src="{html.escape(image_base + i[6], quote=True)}">'
-            f'<span class="name">{html.escape(i[1])}</span>'
+            f'<span class="name"><bdi>{html.escape(i[1])}</bdi></span>'
             f'<span class="price">{html.escape(price_label(i))}</span>'
             f'{tags}</a>')
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
         f'{" aria-current=\"page\"" if t == type_name else ""}>'
-        f'{html.escape(t)}</a>' for t in all_types)
-    stat_cells = [
-        (f"{stats['count']:,}", "items"),
-        (f"{stats['coins']:,}", "priced in Coins"),
-        (f"{stats['pips']:,}", "priced in Pips"),
-        (f"{stats['animated']:,}", "animated"),
-        (f"{stats['rare']:,}", "rare"),
-    ]
-    if stats["dual"]:
-        stat_cells.append((f"{stats['dual']:,}", "dual-currency"))
+        f'{html.escape(display_type(t))}</a>' for t in all_types)
+    stat_cells = [(f"{stats['count']:,}", "items")]
+    for key, label in (("coins", "priced in Coins"),
+                       ("pips", "priced in Pips"),
+                       ("not_for_sale", "not for sale"),
+                       ("animated", "animated"), ("rare", "rare"),
+                       ("dual", "dual-currency")):
+        if stats.get(key):
+            stat_cells.append((f"{stats[key]:,}", label))
     stats_html = "".join(
         f'<div class="stat"><b>{v}</b><span>{label}</span></div>'
         for v, label in stat_cells)
@@ -210,6 +229,9 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description, quote=True)}">
 <link rel="canonical" href="{url}">
+<link rel="preconnect" href="https://profile.platocdn.com">
+<link rel="icon" href="../assets/logo.jpg">
+<meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plato Catalog">
 <meta property="og:title" content="{html.escape(title, quote=True)}">
@@ -225,24 +247,39 @@ def render_category(type_name, items, all_types, image_base, total_count):
 </head>
 <body>
 <div class="wrap">
-<header><nav><a href="../">Plato Catalog</a> / {html.escape(type_name)}</nav></header>
+<header><nav aria-label="Breadcrumb"><a href="../">Plato Catalog</a> / {html.escape(disp)}</nav></header>
 <main>
-<h1>Plato {html.escape(type_name)} items</h1>
+<h1>Plato {html.escape(disp)} items</h1>
 <p class="lede">{html.escape(description)} Search, filter by color and
-price, and save items to a cart or try them in the profile builder.</p>
-<a class="cta" href="../">Open the full catalog</a>
+price, and save items to a cart{", or try them in the profile builder" if type_name in PROFILE_TYPES else ""}.</p>
+<a class="cta" href="../#type={slug}">Open in the catalog</a>
 <div class="stats">{stats_html}</div>
-<h2>Top {html.escape(type_name)} items</h2>
+<h2>Top {html.escape(disp)} items</h2>
 <div class="grid">
 {''.join(cards)}
 </div>
 <h2>All categories</h2>
-<div class="cats">{nav}</div>
+<nav class="cats" aria-label="All categories">{nav}</nav>
 </main>
 <footer>Plato Catalog is an independent, fan-made project, not affiliated
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>
+<script>
+(()=>{{const imgs=[...document.querySelectorAll('img[data-anim]')];
+if(!imgs.length||!('IntersectionObserver' in window))return;
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sd=!!(navigator.connection&&navigator.connection.saveData);
+const io=new IntersectionObserver(es=>{{for(const e of es){{const im=e.target;
+if(e.isIntersecting&&!document.hidden){{
+ if(!im.getAttribute('src'))im.src=im.dataset.anim;
+ if(rm||sd){{im.crossOrigin='anonymous';im.onload=()=>{{try{{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}}catch(_e){{}}}}}}
+}}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');
+}}}} ,{{rootMargin:'100px 0px'}});
+imgs.forEach(im=>{{im.removeAttribute('src');io.observe(im)}});
+document.addEventListener('visibilitychange',()=>{{imgs.forEach(im=>{{if(document.hidden)im.removeAttribute('src');else{{io.unobserve(im);io.observe(im)}}}})}});
+}})();
+</script>
 </body>
 </html>
 """
@@ -275,6 +312,8 @@ def sync_hardcoded_counts(out_dir, count):
                      rf"{pretty}\g<1>", text)
         new = re.sub(r"(Search )[\d,]+( items)",
                      rf"\g<1>{pretty}\g<2>", new)
+        new = re.sub(r"(badge/items-)[\d%2C]+(-informational)",
+                     rf"\g<1>{pretty.replace(',', '%2C')}\g<2>", new)
         if new != text:
             atomic_write_many([(path, new, None)])
 

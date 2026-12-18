@@ -1,3 +1,5 @@
+> **Archived initial planning note (2026-12-17).** The shipped site is vanilla JS with no build step; see README.md.
+
 # Plato Catalog Rebuild Roadmap
 Date 2026-12-17. Data: 12,320 items, 33 types, Coins 10,968 Pips 1,352, visual tags all rows, images CDN profile.platocdn.com, local images 1.7GB do not host, hotlink CDN thumbnails.
 

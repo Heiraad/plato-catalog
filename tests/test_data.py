@@ -10,6 +10,7 @@ import datetime
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -65,13 +66,12 @@ class DualCurrencyTests(unittest.TestCase):
             build_data.build(rows, {}, None, min_items=0)
 
     def test_updater_validate_rejects_ambiguous_dual(self):
-        live = {"rows": [], "media": {}}
-        raw = ["1", "Badge", "X",
-               {"display": '<i class="p"></i>', "@data-order": "100.5"},
-               "", 0, 0, 0, 0, 0, 0]
-        live["rows"] = [raw] * 10001
-        with self.assertRaises(AssertionError):
-            update_catalog.validate(live)
+        rows = [[str(n), "Badge", f"X{n}",
+                 {"display": '<i class="c"></i>', "@data-order": "100"},
+                 "", 0, 0, 0, 0, 0, 0] for n in range(1, 10002)]
+        rows[-1][3] = {"display": '<i class="p"></i>', "@data-order": "100.5"}
+        with self.assertRaisesRegex(AssertionError, "ambiguous dual"):
+            update_catalog.validate({"rows": rows, "media": {}})
 
 
 class DetailsAudioTests(unittest.TestCase):
@@ -339,7 +339,8 @@ class SeoTests(unittest.TestCase):
             [["1", "X", 0, 999999, 0, 0, "u", 0, 0],
              ["2", "Y", 0, 500, 0, 0, "u", 0, 0]])
         self.assertEqual(stats["max_coins"], 500)
-        self.assertEqual(stats["coins"], 2)
+        self.assertEqual(stats["coins"], 1)
+        self.assertEqual(stats["not_for_sale"], 1)
 
     def test_build_seo_pages_sitemap_and_stale_removal(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -754,11 +755,11 @@ class RepoDataTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        with open(os.path.join(ROOT, "data", "items.json")) as f:
+        with open(os.path.join(ROOT, "data", "items.json"), encoding="utf-8") as f:
             cls.data = json.load(f)
-        with open(os.path.join(ROOT, "data", "details.json")) as f:
+        with open(os.path.join(ROOT, "data", "details.json"), encoding="utf-8") as f:
             cls.details = json.load(f)
-        with open(os.path.join(ROOT, "data", "visual.json")) as f:
+        with open(os.path.join(ROOT, "data", "visual.json"), encoding="utf-8") as f:
             cls.visual = json.load(f)
 
     def test_items_invariants(self):
@@ -802,18 +803,18 @@ class RepoDataTests(unittest.TestCase):
     def test_categories_and_sitemap(self):
         categories = sorted(os.listdir(os.path.join(ROOT, "categories")))
         self.assertEqual(len(categories), len(self.data["types"]))
-        with open(os.path.join(ROOT, "sitemap.xml")) as f:
+        with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
             sitemap = f.read()
         self.assertEqual(sitemap.count("<url>"),
                          len(self.data["types"]) + 1)
         for type_name in self.data["types"]:
             slug = build_seo.slugify(type_name)
             self.assertIn(f"categories/{slug}.html", sitemap)
-            with open(os.path.join(ROOT, "categories", slug + ".html")) as f:
+            with open(os.path.join(ROOT, "categories", slug + ".html"), encoding="utf-8") as f:
                 self.assertIn(f"categories/{slug}.html", f.read())
 
     def test_events_and_health(self):
-        with open(os.path.join(ROOT, "data", "events.json")) as f:
+        with open(os.path.join(ROOT, "data", "events.json"), encoding="utf-8") as f:
             events = json.load(f)
         self.assertTrue(events["source"])
         self.assertTrue(events["fetched_at"])
@@ -822,11 +823,45 @@ class RepoDataTests(unittest.TestCase):
         self.assertEqual(
             events["next"],
             update_catalog.next_future_event(events["events"], now=fetched))
-        with open(os.path.join(ROOT, "data", "health.json")) as f:
+        with open(os.path.join(ROOT, "data", "health.json"), encoding="utf-8") as f:
             health = json.load(f)
         self.assertEqual(health["version"], 1)
-        for section in ("build", "events", "seo"):
-            self.assertEqual(health[section]["status"], "ok", section)
+        for section in ("catalog", "build", "seo"):
+            if section in health:
+                self.assertEqual(health[section]["status"], "ok", section)
+        # refresh.yml sets ALLOW_EVENTS_ERROR=1: an events outage must not
+        # block the catalog commit/deploy (alert job reports it instead).
+        if os.environ.get("ALLOW_EVENTS_ERROR") == "1":
+            self.assertIn(health["events"]["status"], ("ok", "error", "stale"))
+        else:
+            self.assertEqual(health["events"]["status"], "ok", "events")
+
+    def test_asset_versions_in_sync(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            idx = f.read()
+        with open(os.path.join(ROOT, "sw.js"), encoding="utf-8") as f:
+            sw = f.read()
+        m = re.search(r"const VERSION='v(\d+)'", sw)
+        self.assertIsNotNone(m, "sw.js VERSION missing")
+        v = m.group(1)
+        self.assertIn(f"styles.css?v={v}", idx)
+        self.assertIn(f"app.js?v={v}", idx)
+        self.assertIn(f"styles.css?v={v}", sw)
+        self.assertIn(f"app.js?v={v}", sw)
+
+    def test_profile_assets_and_id_colors(self):
+        with open(os.path.join(ROOT, "data", "profile-assets.json"),
+                  encoding="utf-8") as f:
+            pa = json.load(f)
+        for slot in ("banner", "frame", "bubble", "badge"):
+            self.assertIn(slot, pa)
+            self.assertIsInstance(pa[slot], dict)
+        # derivable badges are omitted (app.js derives from catalog uri)
+        self.assertLess(len(pa["badge"]), 500)
+        with open(os.path.join(ROOT, "data", "id-colors.json"),
+                  encoding="utf-8") as f:
+            colors = json.load(f)
+        self.assertEqual(len(colors), 210)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-/* Plato Catalog service worker v160.
+/* Plato Catalog service worker v161.
    F28: required core is atomic (cache.addAll) - if any required file fails,
    install fails, this worker never activates and the old cache keeps serving.
    Old core caches are deleted only in activate, after the new core is
@@ -11,19 +11,16 @@
    fall back to their exact cached page offline, and otherwise get a
    self-contained offline page - never the home shell under a category URL,
    where its relative assets would resolve in the wrong directory.
-   CDN images: no-cors (opaque) and CORS-readable copies live in separate
-   runtime caches, because Cache Storage matches by URL, not request mode,
-   and an opaque response must never answer a CORS request (drawer
-   freeze-frame canvas, profile PNG download). */
-const VERSION='v160';
+   CDN images: only CORS-readable copies are ever stored (verified before
+   caching), so one runtime cache safely answers both no-cors and CORS
+   requests; an opaque response is never stored or replayed. */
+const VERSION='v161';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
-const CORS_IMG_CACHE='plato-catalog-runtime-images-cors-v1';
-const FONT_CACHE='plato-catalog-runtime-fonts-v1';
-const KEEP=new Set([C,IMG_CACHE,CORS_IMG_CACHE,FONT_CACHE]);
-const IMG_CAP=250, CORS_IMG_CAP=250, FONT_CAP=40;
-const REQUIRED=['index.html','styles.css?v=160','app.js?v=160','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
-const OPTIONAL=['data/events.json','data/details.json','data/profile-assets.json','data/id-colors.json','assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
+const KEEP=new Set([C,IMG_CACHE]);
+const IMG_CAP=300;
+const REQUIRED=['index.html','styles.css?v=161','app.js?v=161','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const OPTIONAL=['assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json','data/details.json','data/profile-assets.json','data/id-colors.json','assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
    domain. Home is exactly that root, the root without its trailing slash,
@@ -36,11 +33,17 @@ const SCOPE_PATH=(()=>{
 })();
 const isHomePath=p=>p===SCOPE_PATH||p===SCOPE_PATH+'index.html'||p===SCOPE_PATH.slice(0,-1);
 
+const PROTECTED=new Set([...REQUIRED,...OPTIONAL].map(u=>new URL(u,self.location.href).href));
 async function trim(cacheName,cap){
   try{
     const cache=await caches.open(cacheName);
     const keys=await cache.keys(); /* insertion order: oldest first */
-    for(let i=0;i<keys.length-cap;i++)await cache.delete(keys[i]);
+    let excess=keys.length-cap;
+    for(const k of keys){
+      if(excess<=0)break;
+      if(cacheName===C&&PROTECTED.has(k.url))continue; /* never evict the core */
+      await cache.delete(k); excess--;
+    }
   }catch(e){}
 }
 const cacheable=r=>!!r&&(r.ok||r.type==='opaque');
@@ -60,7 +63,8 @@ self.addEventListener('activate',e=>{
     const cache=await caches.open(C);
     /* Optional precache: never blocks or fails activation. If the network
        is gone, copy the file from an old cache before that cache is deleted. */
-    await Promise.allSettled(OPTIONAL.map(async u=>{
+    const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
+    await Promise.allSettled((saver?[]:OPTIONAL).map(async u=>{
       try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);await cache.put(u,r);}
       catch(err){
         const old=await caches.match(u,{ignoreSearch:true});
@@ -110,7 +114,7 @@ function offlinePage(){
 async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
   const cache=await caches.open(cacheName);
   const hit=await cache.match(e.request);
-  if(hit)return hit;
+  if(hit&&(!corsOnly||hit.type==='cors'))return hit;
   try{
     let r;
     if(corsOnly){
@@ -121,7 +125,7 @@ async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
          If CORS is unavailable, serve the original response uncached. */
       try{
         r=await fetch(e.request.url,{mode:'cors',credentials:'omit'});
-        if(!r.ok)throw new Error(r.status);
+        if(!r.ok)return r; /* real HTTP error: one fetch only, never cached */
       }catch(err){
         r=await fetch(e.request);
         return r;
@@ -141,18 +145,6 @@ async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
       return new Response(OFFLINE_IMG,{status:200,headers:{'Content-Type':'image/svg+xml'}});
     return Response.error();
   }
-}
-
-async function fontCss(e){
-  /* Google Fonts CSS: stale-while-revalidate so a font update still lands. */
-  const cache=await caches.open(FONT_CACHE);
-  const hit=await cache.match(e.request);
-  const net=fetch(e.request).then(async r=>{
-    if(cacheable(r)){await cache.put(e.request,r.clone()).catch(()=>{});trim(FONT_CACHE,FONT_CAP);}
-    return r;
-  });
-  if(hit){e.waitUntil(net.catch(()=>{}));return hit;}
-  try{return await net;}catch(err){return Response.error();}
 }
 
 async function navigation(e,url){
@@ -214,15 +206,13 @@ self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
 
   if(url.origin!==location.origin){
-    if(url.hostname==='fonts.googleapis.com'){e.respondWith(fontCss(e));return;}
-    if(url.hostname==='fonts.gstatic.com'){e.respondWith(runtimeCacheFirst(e,FONT_CACHE,FONT_CAP));return;}
     const isCdnImg=(url.hostname==='profile.platocdn.com'||url.hostname.endsWith('.platocdn.com'))&&
       (e.request.destination==='image'||/\.(?:png|jpe?g|webp|gif|svg|avif)$/i.test(url.pathname));
     if(isCdnImg&&e.request.mode==='cors'){
       /* Credentialed requests keep plain browser handling: a public cached
          copy must not answer them, and their response must not be cached. */
       if(e.request.credentials==='include')return;
-      e.respondWith(runtimeCacheFirst(e,CORS_IMG_CACHE,CORS_IMG_CAP,true));return;
+      e.respondWith(runtimeCacheFirst(e,IMG_CACHE,IMG_CAP,true));return;
     }
     if(isCdnImg&&(e.request.mode==='no-cors'||e.request.mode==='navigate')){
       e.respondWith(runtimeCacheFirst(e,IMG_CACHE,IMG_CAP));return;

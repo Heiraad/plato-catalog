@@ -471,7 +471,13 @@ class _CalendarParser(HTMLParser):
         self._buf = []
         self._stack = []
 
+    _VOID = frozenset({"area", "base", "br", "col", "embed", "hr", "img",
+                       "input", "link", "meta", "param", "source",
+                       "track", "wbr"})
+
     def handle_starttag(self, tag, attrs):
+        if tag in self._VOID:
+            return  # void elements have no end tag; never push them
         self._stack.append(tag)
         if self._capture is not None:
             return  # nested markup inside the captured element

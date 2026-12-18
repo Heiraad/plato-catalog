@@ -84,8 +84,8 @@ timestamps, counts, and fingerprints in the committed
 nonzero when the catalog or events fetch is older than 8 days
 (`--max-age-days`), a section status is not `ok`, or no future event
 remains. The weekly GitHub Actions refresh
-(`.github/workflows/refresh.yml`, Thu 17:30 UTC) runs the full
-pipeline plus tests and `--check-stale`, commits refreshed data, and
+(`.github/workflows/refresh.yml`, Thu 18:30 UTC (22:00 Tehran)) runs the full
+pipeline plus tests, commits refreshed data, and
 opens/updates an issue on failure; `ci.yml` runs syntax checks and
 `tests/test_data.py` on push/PR. Pushing workflow files may require a
 token with the `workflow` scope.

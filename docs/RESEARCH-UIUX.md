@@ -1,3 +1,5 @@
+> **Historical baseline (v16).** Current site is far ahead; see README.md.
+
 # UI/UX Research and Applied System
 
 Date: 2026-12-17. Scope: Plato Catalog (catalog grid, filters, collection, profile builder), 5 languages EN/FA/ES/FR/AR.

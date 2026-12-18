@@ -27,18 +27,6 @@ def find_chrome():
             return shutil.which(cand)
         if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
-    # Local audit-engine / puppeteer browser caches (not present in CI,
-    # where google-chrome is preinstalled and found above).
-    home = os.path.expanduser("~")
-    for pattern in (
-        os.path.join(home, "workspace/custom-skills/web_chess_engine_audit/"
-                           "tools/browsers/**/chrome-headless-shell"),
-        os.path.join(home, ".cache/puppeteer/**/chrome-headless-shell"),
-        os.path.join(home, ".cache/puppeteer/**/chrome"),
-    ):
-        for cand in sorted(glob.glob(pattern, recursive=True)):
-            if os.path.isfile(cand) and os.access(cand, os.X_OK):
-                return cand
     return None
 
 
@@ -49,6 +37,8 @@ def dump_dom(chrome, url):
            "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
            "--dump-dom", url]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+    if r.returncode != 0:
+        raise RuntimeError(f"chrome exited {r.returncode}: {r.stderr[-500:]}")
     return r.stdout
 
 
@@ -70,9 +60,10 @@ def main():
     checks = [
         # (route, must-contain markers, must-not-contain)
         ("", ["PLATO CATALOG", 'id="grid"'], ["Loading…"]),
-        ("#profile", ["Profile Builder"], []),
-        ("#events", ["Events"], []),
-        ("#item=32060", [], ["Item not found"]),
+        ("#profile", ['data-view="profile"', "Username"], []),
+        ("#events", ['data-view="events"', "Ranked"], []),
+        ("#item=32060", ['id="dName"'], ["Item not found"]),
+        ("#type=banner", ["Banner"], []),
     ]
     failures = []
     try:

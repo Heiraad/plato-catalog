@@ -110,12 +110,12 @@ python3 update_catalog.py --check-stale # nonzero if refresh data is stale
 
 After visual enrichment of new items, merge them into the sidecar with
 `python3 build_data.py --write-visual-sidecar` (merging can never wipe
-existing entries). Then commit and push; GitHub Pages redeploys from
-`main` root. When shipping code changes, bump the `?v=` versions in
+existing entries). Then commit and push; GitHub Pages redeploys via the
+Actions deploy workflow. When shipping code changes, bump the `?v=` versions in
 `index.html` and the cache name in `sw.js` together.
 
 GitHub Actions: `ci.yml` runs syntax checks and the data tests on push
-and pull requests. `refresh.yml` runs the weekly refresh Thu 17:30 UTC,
+and pull requests. `refresh.yml` runs the weekly refresh Thu 18:30 UTC (22:00 Tehran),
 commits refreshed data, and opens/updates a GitHub issue on failure
 (including an events-only failure, which exits nonzero). Note: pushing
 workflow files may be rejected for tokens without the `workflow`
