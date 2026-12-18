@@ -11,7 +11,7 @@ flags stay attached. Run after update_catalog.py + build_data.py.
 Compact output format (app.js pbAsset must normalise these):
   banner: entry OMITTED when its asset uri equals the catalog image
           (items.json it[6]); app.js falls back to the catalog image.
-          Only differing banners are stored, as [uri, preview].
+          Only differing banners are stored, as a plain "uri" string.
   frame:  "uri" for the common over layer, [uri, "u"] for under.
   bubble: [uri, preview, textColour] (unchanged).
   badge:  entry OMITTED when uri == catalog it[6] with "_preview."
@@ -33,7 +33,8 @@ SOURCES = [
 HERE = os.path.dirname(os.path.abspath(__file__))
 ITEMS = os.path.join(HERE, "data", "items.json")
 OUT = os.path.join(HERE, "data", "profile-assets.json")
-UA = {"User-Agent": "plato-catalog-updater (fan-made; +https://github.com/Heiraad/plato-catalog)"}
+UA = {"User-Agent": "plato-catalog-updater (fan-made; +https://github.com/Heiraad/plato-catalog)",
+      "Cache-Control": "no-cache"}
 SLOTS = [("banner", "banner", "Banner"), ("frame", "frame", "Frame"),
          ("bubble", "chat", "Chat"), ("badge", "badge", "Badge")]
 

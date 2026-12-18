@@ -111,7 +111,7 @@ python3 update_catalog.py --check-stale # nonzero if refresh data is stale
 After visual enrichment of new items, merge them into the sidecar with
 `python3 build_data.py --write-visual-sidecar` (merging can never wipe
 existing entries). Then commit and push; GitHub Pages redeploys via the
-Actions deploy workflow. When shipping code changes, bump the `?v=` versions in
+Actions deploy workflow (`deploy.yml`). When shipping code changes, bump the `?v=` versions in
 `index.html` and the cache name in `sw.js` together.
 
 GitHub Actions: `ci.yml` runs syntax checks and the data tests on push
@@ -127,6 +127,7 @@ scope; commit `.github/workflows/` with an account/token that has it.
 node --check app.js && node --check sw.js
 python3 -m py_compile build_data.py build_profile_assets.py build_seo.py catalog_common.py update_catalog.py
 python3 -m unittest discover -s tests -v
+python3 tests/e2e_smoke.py
 ```
 
 ## Contributing

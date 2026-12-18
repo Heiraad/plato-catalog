@@ -46,28 +46,37 @@ def fingerprint_of(obj):
     return sha256_hex(canonical_json(obj))[:16]
 
 
-def _stage(path, text):
-    """Write text to a temp file beside path, fsync, return temp path."""
+def _stage_bytes(path, data):
+    """Write raw bytes to a temp file beside path, fsync, return temp path."""
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=directory,
                                prefix="." + os.path.basename(path) + ".",
                                suffix=".tmp")
+    owned = False
     try:
         if hasattr(os, "fchmod"):  # POSIX only; Windows has no fchmod
             os.fchmod(fd, 0o644)  # mkstemp is 0600; site files must be readable
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
+        f = os.fdopen(fd, "wb")
+        owned = True
+        with f:
+            f.write(data)
             f.flush()
             os.fsync(f.fileno())
     except BaseException:
-        try:
-            os.close(fd)
-        except OSError:
-            pass  # fdopen already closed it
+        if not owned:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         _unlink(tmp)
         raise
     return tmp
+
+
+def _stage(path, text):
+    """Write UTF-8 text to a temp file beside path, fsync, return temp path."""
+    return _stage_bytes(path, text.encode("utf-8"))
 
 
 def _unlink(path):
@@ -125,7 +134,7 @@ def atomic_write_many(writes):
                 if old is None:
                     _unlink(path)
                 else:
-                    tmp = _stage(path, old.decode("utf-8"))
+                    tmp = _stage_bytes(path, old)
                     os.replace(tmp, path)
             except OSError:
                 pass

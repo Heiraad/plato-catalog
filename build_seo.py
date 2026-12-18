@@ -58,6 +58,9 @@ padding:12px;color:#f2f0e6;display:block}
 border-radius:9px}
 .card .name{display:block;margin-top:9px;font-weight:600;font-size:.95rem}
 .card .price{display:block;color:#d8c690;font-size:.88rem;margin-top:2px}
+.card .price.pips{color:#4db2ff}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.grid.wide .card img{aspect-ratio:750/330;object-fit:cover}
 .card .tag{display:inline-block;font-size:.7rem;letter-spacing:.04em;
 text-transform:uppercase;background:#2a2a33;border-radius:99px;
 padding:1px 8px;margin-top:6px;color:#cfc9b8}
@@ -166,7 +169,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
         + (", colors and animated previews. " if stats["animated"]
            else ", colors and details. ")
         + f"Part of the fan-made Plato Catalog of {total_count:,} items.")
-    og_item = next((i for i in top if i[6] and not i[8]), None)
+    og_item = next((i for i in top if i[6] and not i[8]), None) or next((i for i in items if i[6] and not i[8]), None)
     og_image = (image_base + og_item[6]) if og_item \
         else BASE_URL + "assets/social-preview.png"
     item_list = {
@@ -178,9 +181,9 @@ def render_category(type_name, items, all_types, image_base, total_count):
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Plato Catalog",
                  "item": BASE_URL},
-                {"@type": "ListItem", "position": 2, "name": type_name,
+                {"@type": "ListItem", "position": 2, "name": disp,
                  "item": url}]},
-            {"@type": "ItemList", "name": f"Top {type_name} items",
+            {"@type": "ItemList", "name": f"Top {disp} items",
              "numberOfItems": stats["count"],
              "itemListElement": [
                  {"@type": "ListItem", "position": n + 1,
@@ -204,7 +207,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
             f'alt="{html.escape(i[1], quote=True)}" '
             f'src="{html.escape(image_base + i[6], quote=True)}">'
             f'<span class="name"><bdi>{html.escape(i[1])}</bdi></span>'
-            f'<span class="price">{html.escape(price_label(i))}</span>'
+            f'<span class="price{" pips" if i[4] == 1 and not is_placeholder(i) else ""}">{html.escape(price_label(i))}</span>'
             f'{tags}</a>')
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
@@ -255,7 +258,7 @@ price, and save items to a cart{", or try them in the profile builder" if type_n
 <a class="cta" href="../#type={slug}">Open in the catalog</a>
 <div class="stats">{stats_html}</div>
 <h2>Top {html.escape(disp)} items</h2>
-<div class="grid">
+<div class="grid{" wide" if type_name == "Banner" else ""}">
 {''.join(cards)}
 </div>
 <h2>All categories</h2>
