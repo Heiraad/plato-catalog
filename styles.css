@@ -996,3 +996,10 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  [dir="rtl"] body[data-view="profile"] .langSel{padding:5px 13px 5px 26px!important}
 }
 @media(max-width:380px){.topbar .tab{padding-inline:5px!important;font-size:12.5px!important}.topbar .langSel{font-size:12.5px!important}}
+
+/* v120 ID color + star skin menus scroll internally, not with the page */
+#pbColorPop,#pbStarSkinPop{max-height:min(58dvh,460px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+#pbColorPop::-webkit-scrollbar,#pbStarSkinPop::-webkit-scrollbar{width:6px}
+#pbColorPop::-webkit-scrollbar-thumb,#pbStarSkinPop::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:999px}
+#pbColorPop #pbColorSearch{position:sticky;top:0;z-index:2}
+#pbStarSkinPop{max-height:min(46dvh,320px)}
