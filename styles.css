@@ -1045,3 +1045,12 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #0a0a0c inset!important;-
 .card .thumb,.drawer-img,.pb2-thumb,.cart-thumb{background:radial-gradient(220px 140px at 50% 30%,#232329,#101014)!important}
 aside,#toast{background:#101014!important}
 .drawer .close{background:#1c1c23e6!important}
+
+/* v130 pb2-actions 1+1+2 hierarchy */
+.pb2-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pb2-actions button{width:100%;height:46px;min-height:46px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:14px;font-weight:700;line-height:1}
+#shareProfile{grid-column:1/-1;height:48px;min-height:48px}
+#downloadProfile{grid-column:1/-1;background:#1b1f29;border-color:rgba(255,255,255,.14)}
+#pbUndo,#clearProfile{height:44px;min-height:44px;font-size:13px;font-weight:600;background:transparent;border-color:rgba(255,255,255,.1);color:var(--muted)}
+#clearProfile{color:#f87171;border-color:rgba(248,113,113,.24)}
+#clearProfile:hover{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.45)}
