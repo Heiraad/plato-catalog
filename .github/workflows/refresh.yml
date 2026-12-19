@@ -36,7 +36,7 @@ jobs:
       catalog_fingerprint: ${{ steps.final_fingerprints.outputs.catalog_fingerprint }}
       source_fingerprint: ${{ steps.final_fingerprints.outputs.source_fingerprint }}
       count: ${{ steps.final_fingerprints.outputs.count }}
-events_fingerprint: ${{ steps.final_fingerprints.outputs.events_fingerprint }}
+      events_fingerprint: ${{ steps.final_fingerprints.outputs.events_fingerprint }}
       app_js_sha256: ${{ steps.final_fingerprints.outputs.app_js_sha256 }}
       styles_css_sha256: ${{ steps.final_fingerprints.outputs.styles_css_sha256 }}
     steps:
