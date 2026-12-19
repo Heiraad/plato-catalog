@@ -1552,7 +1552,7 @@ function bind(){
   });
   $('#newWeekAll')?.addEventListener('click',()=>{
     const sec=$('#newWeek');
-    if(sec&&sec.dataset.collapsing)return;
+    if(sec&&sec.dataset.leaving)return;
     state.flags=new Set([1]);
     $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
     const y=scrollY;
@@ -1562,8 +1562,24 @@ function bind(){
        Never fade the grid. Apply at once with opaque cards, then
        collapse the emptied strip box so results slide up with it. */
     const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.hues.size&&!state.animated&&state.sort==='new'&&!state.sortRev;
-    const firstH=sec&&!sec.hidden?sec.getBoundingClientRect().height:0;
-    const firstM=sec?parseFloat(getComputedStyle(sec).marginBottom)||0:0;
+    /* v274 owner video frame proof: collapsing the strip in layout
+       dragged the whole result grid 260px upward for 380ms. On his
+       phone that moving grid smeared into a ghost. Clone the strip
+       as a fixed overlay instead: results take their final place in
+       the first painted frame and never move, only the overlay is
+       clipped away above them. No fade, no moving cards. */
+    let stripGhost=null;
+    if(sec&&!sec.hidden){
+      const r=sec.getBoundingClientRect();
+      if(r.height>2&&r.bottom>0&&r.top<innerHeight){
+        stripGhost=sec.cloneNode(true);
+        stripGhost.removeAttribute('id');stripGhost.removeAttribute('aria-labelledby');
+        stripGhost.classList.add('nw-leaving');stripGhost.setAttribute('aria-hidden','true');
+        stripGhost.inert=true;
+        Object.assign(stripGhost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+        document.body.appendChild(stripGhost);sec.dataset.leaving='1';
+      }
+    }
     /* v272 owner videos: rebuilding every card restarted each thumb
        at opacity 0, so loaded images went black for a beat and read
        as ghost overlap. Detach the live strip/grid cards first and
@@ -1587,16 +1603,11 @@ function bind(){
     for(const w of reusePool.values())unwatchImgs(w);
     reusePool=null;
     scrollTo(0,y);
-    if(sec&&firstH>2){
-      sec.dataset.collapsing='1';sec.classList.remove('nw-none');
-      sec.classList.add('nw-collapsing');sec.hidden=false;
-      sec.style.height=firstH+'px';sec.style.marginBottom=firstM+'px';
-      const anim=sec.animate(
-        [{height:firstH+'px',marginBottom:firstM+'px'},{height:'0px',marginBottom:'0px'}],
-        {duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
-      const done=()=>{sec.hidden=true;sec.classList.add('nw-none');
-        sec.classList.remove('nw-collapsing');sec.style.height='';
-        sec.style.marginBottom='';delete sec.dataset.collapsing;scrollTo(0,y)};
+    if(stripGhost){
+      const done=()=>{stripGhost.remove();if(sec)delete sec.dataset.leaving};
+      const anim=stripGhost.animate(
+        [{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 100% 0)'}],
+        {duration:320,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
       anim.onfinish=done;anim.oncancel=done;
     }
     $('#resultCount')?.focus({preventScroll:true});

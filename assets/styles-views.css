@@ -1825,8 +1825,6 @@ button,select,a,input,label{-webkit-tap-highlight-color:transparent}
    strip collapses as a clipped spacer, cards stay fully opaque. */
 .new-week,#grid{transition:none}
 body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
-.new-week.nw-collapsing{overflow:hidden;contain:layout paint;pointer-events:none}
-.new-week.nw-collapsing>*{visibility:hidden}
 
 /* v271 audit: active chips stay on the balanced result line but every
    chip is reachable by swipe or keyboard focus on narrow phones. */
@@ -1843,3 +1841,7 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
 
 /* v273 owner video: card thumb opacity fade read as ghost on See all for items not already painted. Thumbs paint full or placeholder, never semi transparent. */
 .card .thumb img{opacity:1!important;transition:transform .45s cubic-bezier(.22,1,.36,1)!important}
+
+/* v274 See all ghost root: fixed strip clone clips away while the
+   result grid stays at its final position from the first frame. */
+.new-week.nw-leaving{position:fixed;z-index:40;margin:0;overflow:hidden;pointer-events:none;background:var(--bg,#0a0a0c);contain:layout paint}

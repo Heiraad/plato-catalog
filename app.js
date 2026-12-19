@@ -511,7 +511,17 @@ function applyFilters(keepScroll){
   if(exactId)out=matches(exactId)?[[1000,exactId]]:[]; /* exact ID: no 12k scan */
   else{out=(state.q.trim()&&!q)?[]:run(false);if(q&&out.length<10){allowSub=true;out=run(true)}}
   facetCtx={q,allowSub,parts,emptyQuery:!!(state.q.trim()&&!q)};
+  const stripWasHidden=$('#newWeek')?.hidden;
   const railIds=renderNewWeek();
+  /* v274 return path: strip reappears in its final layout space and
+     the grid below it is already final. Reveal the strip by clip
+     only, so returning never pushes or smears the grid either. */
+  if(stripWasHidden&&railIds&&!firstFilter&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const sec=$('#newWeek'),r=sec?.getBoundingClientRect();
+    if(sec&&r&&r.bottom>0&&r.top<innerHeight&&sec.animate)
+      sec.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],
+        {duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
   const dedupRail=railIds&&railIds.size>0&&state.sort==='new'&&!state.sortRev;
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
