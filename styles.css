@@ -2344,3 +2344,11 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:.35;transform:translateY(4
    all cards and languages, badge baseline alignment kept. */
 .card .sub{margin-bottom:8px}
 .new-week.is-compact .card .sub{margin-bottom:4px}
+
+/* v206 owner high quality Coin/Pip icons: transparent trimmed art.
+   No circular crop (it would cut the Pip diamond), contain only.
+   Optical balance: Pip art is narrower than the round Coin, so it
+   scales a touch larger inside the same layout box everywhere. */
+img.curIcon{border-radius:0!important;object-fit:contain!important;flex:none}
+img.curIcon[src$="pip.png"]{transform:scale(1.08)}
+img.curIcon[src$="coin.png"]{transform:scale(.97)}
