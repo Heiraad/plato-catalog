@@ -567,12 +567,100 @@ reduceMotion.addEventListener?.('change',()=>{
   if(state.view==='profile')renderProfile();
 });
 
+/* v211 adaptive smart titles (owner: full text, adaptive and smart).
+   Every card title is measured with canvas at its real rendered width
+   and given the largest readable size that shows the FULL name inside
+   the fixed title box: short names stay at base size, long names step
+   down in quarter pixels and may use a third line inside the same box
+   height, so card heights and badge baselines never move. Minimums
+   stay readable (11 classic, 10 compact/picker); ellipsis is only a
+   safety net if a future name cannot fit even at the minimum.
+   A length tier is inlined at creation so first paint is already
+   close, then exact fit runs batched in rAF for added cards, on
+   resize, on compact/classic toggle and when fonts arrive. */
+const titleFitCache=new Map();
+const titleMeasure=document.createElement('canvas').getContext('2d');
+function titleTier(name){
+  let w=0; for(const ch of name) w+=/[MW@%]/.test(ch)?1.35:/[iljtf.,'’:|]/.test(ch)?.55:1;
+  return w<=27?15:w<=33?13.5:w<=39?12.5:w<=45?11.75:11;
+}
+function titleLines(text,size,width){
+  const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
+  titleMeasure.font=`700 ${size}px ${fam},system-ui,sans-serif`;
+  const space=titleMeasure.measureText(' ').width*.92;
+  let lines=1,line=0;
+  for(const word of text.split(/\s+/).filter(Boolean)){
+    let ww=titleMeasure.measureText(word).width*.99; /* letter-spacing -.01em */
+    if(ww>width){ /* one very long word: break it across lines */
+      if(line>0){lines++;line=0}
+      const per=Math.max(1,Math.floor(word.length*width/ww));
+      lines+=Math.ceil(word.length/per)-1;
+      line=ww%width||width; continue;
+    }
+    if(line>0&&line+space+ww>width){lines++;line=ww}
+    else line+=line>0?space+ww:ww;
+    if(lines>3)return lines;
+  }
+  return lines;
+}
+function fitTitle(el){
+  const width=el.clientWidth, boxH=el.clientHeight;
+  if(width<40||!boxH)return;
+  const text=el.textContent.trim(); if(!text)return;
+  const picker=el.classList.contains('pb2-item-name');
+  const compact=!!el.closest('.new-week.is-compact');
+  const base=picker?12:compact?12.5:15;
+  const min=picker||compact?10:11;
+  const rtlScript=/[\u0600-\u06FF]/.test(text);
+  const key=lang+'|'+text+'|'+Math.round(width)+'|'+base+'|'+boxH;
+  let hit=titleFitCache.get(key);
+  if(!hit){
+    hit={size:min,ratio:rtlScript?1.4:1.18,lines:3};
+    for(let size=base;size>=min-.001;size-=.25){
+      const lines=titleLines(text,size,width);
+      const ratio=rtlScript?1.45:lines>=3?1.2:1.3;
+      if(lines<=3&&lines*size*ratio<=boxH+.5){hit={size,ratio,lines};break}
+    }
+    if(titleFitCache.size>2000)titleFitCache.clear();
+    titleFitCache.set(key,hit);
+  }
+  el.style.setProperty('--fit',hit.size+'px');
+  el.style.lineHeight=String(hit.ratio);
+  /* self-correct against real layout (font metrics differ per
+     language, Arabic Latin glyphs run wider/taller than canvas) */
+  let size=hit.size;
+  while(size>min&&el.scrollHeight>boxH+1){size-=.5;
+    el.style.setProperty('--fit',size+'px')}
+  if(size!==hit.size){hit={...hit,size};titleFitCache.set(key,hit)}
+  el.dataset.lines=String(hit.lines);
+}
+const fitQueue=new Set(); let fitRaf=0;
+function queueFitTitles(root){
+  if(!root)return;
+  if(root.nodeType===1){
+    if(root.matches?.('.card .name,.pb2-item-name'))fitQueue.add(root);
+    root.querySelectorAll?.('.card .name,.pb2-item-name').forEach(el=>fitQueue.add(el));
+  }
+  if(fitQueue.size&&!fitRaf)fitRaf=requestAnimationFrame(()=>{
+    fitRaf=0; const els=[...fitQueue]; fitQueue.clear();
+    for(const el of els)if(el.isConnected)fitTitle(el);
+  });
+}
+new MutationObserver(records=>{
+  for(const r of records)for(const n of r.addedNodes)queueFitTitles(n);
+}).observe(document.body,{childList:true,subtree:true});
+let fitResizeT=0;
+addEventListener('resize',()=>{clearTimeout(fitResizeT);
+  fitResizeT=setTimeout(()=>queueFitTitles(document.body),120)},{passive:true});
+if(document.fonts&&document.fonts.ready)
+  document.fonts.ready.then(()=>queueFitTitles(document.body));
+
 function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card'; b.type='button';
   b.dataset.id=it[0];
   b.innerHTML=`<span class="thumb"><img ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]&&(!prio||saveData()||reduceMotion.matches)?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"${it[8]?' class="anim" data-anim-src="'+esc(imgUrl(it))+'"':''}`} onerror="this.style.opacity=.15"></span>
-    <span class="body"><span class="name">${esc(it[1])}</span>
+    <span class="body"><span class="name" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}">${esc(it[1])}</span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
     <span class="price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></span>`;
@@ -1328,7 +1416,7 @@ function pbTile(slot,it){
   const thumb=pbThumb(slot,it), animated=it[8]||thumb.includes('_anim');
   return `<button type="button" class="pb2-item ${profile[slot]===it[0]?'selected':''}" data-slot="${slot}" data-id="${esc(it[0])}" title="${esc(it[1])}" aria-pressed="${profile[slot]===it[0]}">
     <span class="pb2-thumb pb2-thumb-${slot}"><img loading="lazy" decoding="async" ${animated?`class="anim anim-paused" data-anim-src="${esc(thumb)}"`:`src="${esc(thumb)}"`} alt="" onerror="this.style.opacity=.15">${animated?'<em class="pb2-video">VIDEO</em>':''}</span>
-    <span class="pb2-item-name">${esc(it[1])}</span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
+    <span class="pb2-item-name" style="--fit:${titleTier(it[1])}px">${esc(it[1])}</span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></button>`;
 }
 function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?t('removedToast',{name:it[1]}):t('slotCleared'))}else pbSetSlot(slot,id)})}
@@ -1903,7 +1991,7 @@ function bind(){
     const rowX=row?row.scrollLeft:0;
     newWeekLayout=newWeekLayout==='compact'?'classic':'compact';
     try{localStorage.setItem('plato-new-week-layout',newWeekLayout)}catch{}
-    syncNewWeekLayout(); scrollTo(0,y); if(row)row.scrollLeft=rowX;
+    syncNewWeekLayout(); queueFitTitles(sec); scrollTo(0,y); if(row)row.scrollLeft=rowX;
     if(reduceMotion.matches)return;
     const lastH=sec.getBoundingClientRect().height;
     if(Math.abs(lastH-firstH)<2)return;
