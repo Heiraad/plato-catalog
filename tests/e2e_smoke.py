@@ -62,8 +62,18 @@ def main():
     with open(os.path.join(ROOT, "data", "items.json"),
               encoding="utf-8") as f:
         catalog = json.load(f)
-    item = next(i for i in catalog["items"] if i[0] == "32060")
+    # Pick live data, never a hardcoded id/type/event that a refresh can
+    # legitimately remove. Prefer a plain ASCII name for DOM matching.
+    item = next((i for i in catalog["items"]
+                 if i[1].isascii() and "<" not in i[1] and "&" not in i[1]),
+                catalog["items"][0])
     total = f"{catalog['meta']['count']:,}"
+    type_name = catalog["types"][item[2]]
+    type_slug = re.sub(r"[^a-z0-9]+", "-", type_name.lower()).strip("-")
+    with open(os.path.join(ROOT, "data", "events.json"),
+              encoding="utf-8") as f:
+        events = json.load(f).get("events", [])
+    event_marker = events[0]["title"] if events else "Events"
     checks = [
         # (route, must-contain markers, must-not-contain)
         ("", ["PLATO CATALOG", 'id="grid"', f"{total} items",
@@ -73,11 +83,12 @@ def main():
           "filterSheetToggle"]),
         ("#profile", ['data-view="profile"', "Username"],
          ["adaptive-toggle"]),
-        ("#events", ['data-view="events"', "Ranked"], []),
+        ("#events", ['data-view="events"', event_marker], []),
         # Real state, not shell ids: the drawer must show this item.
-        ("#item=32060", [f'id="dName">{item[1]}<', "#32060"],
+        (f"#item={item[0]}", [f'id="dName" dir="auto">{item[1]}<',
+                              f"#{item[0]}"],
          ["Item not found"]),
-        ("#type=banner", ["Banner"], []),
+        (f"#type={type_slug}", [type_name.replace("Game - ", "")], []),
         ("#assistant", ["PLATO CATALOG"], ["assistantBtn", "pbAssistantBtn", "Smart Set Assistant"]),
     ]
     failures = []
@@ -100,12 +111,12 @@ def main():
                 tag = re.search(r'<div id="drawer"[^>]*>', dom)
                 if not tag or "hidden" in tag.group(0):
                     failures.append("item: drawer is not open")
-            if route == "#type=banner":
+            if route.startswith("#type="):
                 rc = re.search(r'id="resultCount"[^>]*>([^<]*)<', dom)
                 if not rc or rc.group(1).strip() == f"{total} items":
-                    failures.append("type=banner: filter did not narrow")
+                    failures.append("type filter did not narrow")
                 if dom.count("quick-add") < 10:
-                    failures.append("type=banner: fewer than 10 cards")
+                    failures.append("type filter: fewer than 10 cards")
             print(f"E2E {route or '/'}: {len(dom)}B DOM")
     finally:
         srv.shutdown()

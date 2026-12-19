@@ -176,7 +176,7 @@ def validate(live, min_rows=10000):
           "duplicate/malformed item ids")
     for r in rows:
         check(isinstance(r, list) and len(r) >= 11, f"short row: {r!r}")
-        check(isinstance(r[0], str) and r[0].isdigit(), f"bad id: {r[0]!r}")
+        check(isinstance(r[0], str) and r[0].isdigit() and len(r[0]) <= 12, f"bad id: {r[0]!r}")
         check(isinstance(r[1], str) and r[1].strip()
               and isinstance(r[2], str) and r[2].strip(),
               f"missing type/name: {r[0]}")
@@ -185,14 +185,14 @@ def validate(live, min_rows=10000):
         check(r[4] is None or (isinstance(r[4], str) and len(r[4]) <= 4000),
               f"bad info: {r[0]}")
         parsed = parse_row(r)
-        check(isinstance(parsed["price"], int) and parsed["price"] >= 0, \
+        check(isinstance(parsed["price"], int) and 0 <= parsed["price"] <= 100_000_000, \
             f"bad price: {r[0]}")
         check(parsed["currency"] in ("Coins", "Pips"), f"bad currency: {r[0]}")
         # Dual currency is defined as primary Coins + secondary Pips
         # (build_data tuple index 9). Primary Pips + price_pips is
         # ambiguous source data: fail loudly, never guess.
         check(parsed["price_pips"] is None or (
-            parsed["currency"] == "Coins" and parsed["price_pips"] >= 0), \
+            parsed["currency"] == "Coins" and 0 <= parsed["price_pips"] <= 100_000_000), \
             f"ambiguous dual price (primary {parsed['currency']}): {r[0]}")
         check(all(v in (0, 1) for v in parsed["flags"].values()), \
             f"bad flags: {r[0]}")
@@ -343,7 +343,7 @@ def baseline_from_committed(items_data, details=None, visual=None):
         if not (isinstance(item, list) and len(item) in (9, 10)):
             raise ValueError(f"data/items.json: bad item tuple {item!r}")
         item_id, name, type_idx, price, currency_idx, mask, uri = item[:7]
-        if not isinstance(item_id, str) or not item_id.isdigit() \
+        if not isinstance(item_id, str) or not item_id.isdigit() or len(item_id) > 12 \
                 or item_id in seen:
             raise ValueError(f"data/items.json: bad/duplicate id {item_id!r}")
         seen.add(item_id)
@@ -351,14 +351,14 @@ def baseline_from_committed(items_data, details=None, visual=None):
             raise ValueError(f"data/items.json: typeIdx out of range "
                              f"for {item_id}")
         if type(currency_idx) is not int or currency_idx not in (0, 1) \
-                or type(price) is not int or price < 0 \
+                or type(price) is not int or not 0 <= price <= 100_000_000 \
                 or type(mask) is not int or not 0 <= mask < 64 \
                 or not isinstance(name, str) or not name \
                 or not (uri == "" or safe_uri(uri)) \
                 or type(item[8]) is not int or item[8] not in (0, 1) \
                 or (len(item) == 10 and (currency_idx != 0
                                          or type(item[9]) is not int
-                                         or item[9] < 0)):
+                                         or not 0 <= item[9] <= 100_000_000)):
             raise ValueError(f"data/items.json: bad price/currency/flags "
                              f"for {item_id}")
         entry = details.get(item_id)
@@ -715,6 +715,21 @@ def events_payload(events, now=None):
     }
 
 
+def _valid_events(events):
+    if not isinstance(events, list) or len(events) > 200:
+        return False
+    for e in events:
+        if not isinstance(e, dict) or not isinstance(e.get("date"), str) \
+                or not isinstance(e.get("title"), str) \
+                or not e["title"].strip() or len(e["title"]) > 200:
+            return False
+        try:
+            datetime.date.fromisoformat(e["date"])
+        except ValueError:
+            return False
+    return True
+
+
 def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
                   fetcher=None, now=None):
     """Refresh data/events.json. Returns a result dict; caller decides
@@ -724,13 +739,12 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
     if not isinstance(old_payload, dict):
         old_payload = {}
     old = old_payload.get("events", [])
-    if not isinstance(old, list) or any(
-            not isinstance(e, dict)
-            or not isinstance(e.get("date"), str)
-            or not isinstance(e.get("title"), str) for e in old):
+    if not _valid_events(old):
         old = []
     try:
         events = fetcher()
+        if not _valid_events(events):
+            raise ValueError("events payload is malformed")
         problem = events_drop_problem(old, events, now=now)
         if problem:
             raise ValueError(problem)
@@ -841,6 +855,10 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
         "events_fingerprint": events.get("fingerprint"),
         "app_js_sha256": file_sha("app.js"),
         "styles_css_sha256": file_sha("styles.css"),
+        "index_html_sha256": file_sha("index.html"),
+        "app_views_js_sha256": file_sha("assets/app-views.js"),
+        "styles_views_css_sha256": file_sha("assets/styles-views.css"),
+        "sw_js_sha256": file_sha("sw.js"),
     }
 
 
@@ -858,7 +876,16 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
     nonzero exit + alert."""
     fetcher = fetcher or fetch
     sleeper = sleeper or time.sleep
-    expected = expected or {}
+    if not isinstance(expected, dict):
+        return {"ok": False, "attempts": 0,
+                "mismatches": ["expected fingerprints must be an object"]}
+    if type(attempts) is not int or attempts < 1:
+        return {"ok": False, "attempts": 0,
+                "mismatches": ["verify attempts must be a positive integer"]}
+    if not isinstance(base_url, str) or not base_url.startswith(
+            ("https://", "http://")):
+        return {"ok": False, "attempts": 0,
+                "mismatches": ["live base URL must be http(s)"]}
     if not expected.get("catalog_fingerprint") or not expected.get("count"):
         # Never pass vacuously: without a concrete expectation there is
         # nothing to verify against.
@@ -873,10 +900,12 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
         live = {}
         for name in ("data/items.json", "data/details.json",
                      "data/health.json", "data/events.json",
-                     "app.js", "styles.css"):
+                     "app.js", "styles.css", "index.html",
+                     "assets/app-views.js", "assets/styles-views.css",
+                     "sw.js"):
             try:
                 raw = fetcher(base + name + bust)
-                live[name] = raw if name.endswith((".js", ".css")) \
+                live[name] = raw if name.endswith((".js", ".css", ".html")) \
                     else json.loads(raw)
             except Exception as e:  # noqa: BLE001 - mismatch, keep polling
                 mismatches.append(
@@ -892,6 +921,10 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 meta = {}
                 mismatches.append("items.meta: not an object")
             health = live["data/health.json"]
+            for section in ("build", "catalog", "events"):
+                if not isinstance(health.get(section, {}), dict):
+                    health[section] = {}
+                    mismatches.append(f"health.{section}: not an object")
             checks = [
                 ("items.meta.catalog_fingerprint",
                  meta.get("catalog_fingerprint"),
@@ -914,10 +947,6 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                  live["data/events.json"].get("fingerprint"),
                  expected.get("events_fingerprint")),
             ]
-            for section in ("build", "catalog", "events"):
-                if not isinstance(health.get(section, {}), dict):
-                    health[section] = {}
-                    mismatches.append(f"health.{section}: not an object")
             for label, got, want in checks:
                 if want is not None and got != want:
                     mismatches.append(f"{label}: live={got!r} "
@@ -939,7 +968,8 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                         f"items.items length: live={len(rows)} "
                         f"expected={expected.get('count')!r}")
                 ids = [r[0] for r in rows
-                       if isinstance(r, list) and r]
+                       if isinstance(r, list) and r
+                       and isinstance(r[0], str)]
                 if len(ids) != len(rows) or len(set(ids)) != len(ids):
                     mismatches.append("items.items: malformed/duplicate ids")
                 recomputed = fingerprint_of({
@@ -952,7 +982,13 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                         f"recomputed catalog_fingerprint: live={recomputed} "
                         f"expected={expected.get('catalog_fingerprint')!r}")
             for name, key in (("app.js", "app_js_sha256"),
-                              ("styles.css", "styles_css_sha256")):
+                              ("styles.css", "styles_css_sha256"),
+                              ("index.html", "index_html_sha256"),
+                              ("assets/app-views.js",
+                               "app_views_js_sha256"),
+                              ("assets/styles-views.css",
+                               "styles_views_css_sha256"),
+                              ("sw.js", "sw_js_sha256")):
                 want = expected.get(key)
                 if want is not None:
                     got = sha256_hex(live[name])
@@ -1105,6 +1141,10 @@ def main(argv=None):
     ap.add_argument("--expect-events-fingerprint", default=None)
     ap.add_argument("--expect-app-js-sha256", default=None)
     ap.add_argument("--expect-styles-css-sha256", default=None)
+    ap.add_argument("--expect-index-html-sha256", default=None)
+    ap.add_argument("--expect-app-views-js-sha256", default=None)
+    ap.add_argument("--expect-styles-views-css-sha256", default=None)
+    ap.add_argument("--expect-sw-js-sha256", default=None)
     ap.add_argument("--now", default=None,
                     help="ISO timestamp override (testing --check-stale)")
     args = ap.parse_args(argv)
@@ -1126,7 +1166,12 @@ def main(argv=None):
                 ("count", args.expect_count),
                 ("events_fingerprint", args.expect_events_fingerprint),
                 ("app_js_sha256", args.expect_app_js_sha256),
-                ("styles_css_sha256", args.expect_styles_css_sha256)):
+                ("styles_css_sha256", args.expect_styles_css_sha256),
+                ("index_html_sha256", args.expect_index_html_sha256),
+                ("app_views_js_sha256", args.expect_app_views_js_sha256),
+                ("styles_views_css_sha256",
+                 args.expect_styles_views_css_sha256),
+                ("sw_js_sha256", args.expect_sw_js_sha256)):
             if value is not None:
                 expected[key] = value
         result = verify_live(args.live_base, expected=expected,

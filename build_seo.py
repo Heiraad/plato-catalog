@@ -165,7 +165,7 @@ def display_type(type_name):
     return type_name[7:] if type_name.startswith("Game - ") else type_name
 
 
-ANIM_SCRIPT = "(()=>{const imgs=[...document.querySelectorAll('img[data-anim]')];\nif(!imgs.length||!('IntersectionObserver' in window))return;\nconst rm=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst sd=!!(navigator.connection&&navigator.connection.saveData);\nconst io=new IntersectionObserver(es=>{for(const e of es){const im=e.target;\nif(e.isIntersecting&&!document.hidden){\n if(!im.getAttribute('src'))im.src=im.dataset.anim;\n if(rm||sd){im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}catch(_e){}}}\n}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');\n}} ,{rootMargin:'100px 0px'});\nimgs.forEach(im=>{im.removeAttribute('src');io.observe(im)});\ndocument.addEventListener('visibilitychange',()=>{imgs.forEach(im=>{if(document.hidden)im.removeAttribute('src');else{io.unobserve(im);io.observe(im)}})});\n})();\n"
+ANIM_SCRIPT = "(()=>{document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.dataset.orig&&im.src!==im.dataset.orig){im.src=im.dataset.orig}},true);const imgs=[...document.querySelectorAll('img[data-anim]')];\nif(!imgs.length||!('IntersectionObserver' in window))return;\nconst rm=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst sd=!!(navigator.connection&&navigator.connection.saveData);\nconst io=new IntersectionObserver(es=>{for(const e of es){const im=e.target;\nif(e.isIntersecting&&!document.hidden){\n if(!im.getAttribute('src'))im.src=im.dataset.anim;\n if(rm||sd){im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}catch(_e){}}}\n}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');\n}} ,{rootMargin:'100px 0px'});\nimgs.forEach(im=>{im.removeAttribute('src');io.observe(im)});\ndocument.addEventListener('visibilitychange',()=>{imgs.forEach(im=>{if(document.hidden)im.removeAttribute('src');else{io.unobserve(im);io.observe(im)}})});\n})();\n"
 ANIM_SCRIPT_HASH = "sha256-" + base64.b64encode(
     hashlib.sha256(ANIM_SCRIPT.encode("utf-8")).digest()).decode("ascii")
 def _image_origin(image_base):
@@ -181,7 +181,7 @@ def _image_origin(image_base):
 def category_csp(image_base):
     origin = _image_origin(image_base)
     return (
-        f"default-src 'self'; img-src 'self' {origin} data: blob:; "
+        f"default-src 'self'; img-src 'self' {origin} https://images.weserv.nl data: blob:; "
         f"connect-src 'self' {origin}; "
         "style-src 'self' 'unsafe-inline'; "
         f"script-src 'self' '{ANIM_SCRIPT_HASH}'; font-src 'self'; "
@@ -246,13 +246,24 @@ def render_category(type_name, items, all_types, image_base, total_count):
                        if (i[8] if bit is None else i[5] & bit))
         prio = ' fetchpriority="high"' if pos == 0 else ''
         lazy = '' if pos < 4 else ' loading="lazy"'
-        img_src = image_base + i[6] if i[6] else "../assets/logo.jpg"
+        orig_src = image_base + i[6] if i[6] else "../assets/logo.jpg"
+        if i[6]:
+            width = 720 if type_name == "Banner" else 480
+            img_src = ("https://images.weserv.nl/?url="
+                       + urllib.parse.quote(orig_src.removeprefix("https://"),
+                                            safe="")
+                       + f"&w={width}&we&output=webp&q=80"
+                       + ("&n=-1" if i[8] else ""))
+        else:
+            img_src = orig_src
         anim = (f' data-anim="{html.escape(img_src, quote=True)}"'
                 if i[8] and i[6] else '')
+        orig = (f' data-orig="{html.escape(orig_src, quote=True)}"'
+                if i[6] else '')
         cards.append(
             f'<a class="card" href="../#item='
             f'{urllib.parse.quote(str(i[0]), safe="")}">'
-            f'<img{lazy}{prio} decoding="async"{anim} '
+            f'<img{lazy}{prio} decoding="async"{anim}{orig} '
             f'alt="{html.escape(i[1], quote=True)}" '
             f'src="{html.escape(img_src, quote=True)}">'
             f'<span class="name"><bdi>{html.escape(i[1])}</bdi></span>'
@@ -283,6 +294,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description, quote=True)}">
 <link rel="canonical" href="{url}">
+<link rel="preconnect" href="https://images.weserv.nl">
 <link rel="preconnect" href="https://profile.platocdn.com">
 <link rel="icon" href="../assets/logo.jpg" type="image/jpeg" sizes="512x512">
 <meta name="theme-color" content="#0a0a0c">
@@ -396,18 +408,18 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
     by_type = collections.defaultdict(list)
     for item in items:
         if not (isinstance(item, list) and len(item) in (9, 10)
-                and isinstance(item[0], str) and item[0].isdigit()
+                and isinstance(item[0], str) and item[0].isdigit() and len(item[0]) <= 12
                 and item[0] not in seen_ids
                 and isinstance(item[1], str) and item[1]
                 and type(item[2]) is int and 0 <= item[2] < len(types)
-                and type(item[3]) is int and item[3] >= 0
+                and type(item[3]) is int and 0 <= item[3] <= 100_000_000
                 and type(item[4]) is int and item[4] in (0, 1)
                 and type(item[5]) is int and 0 <= item[5] < 64
                 and (item[6] == "" or safe_uri(item[6]))
                 and type(item[8]) is int and item[8] in (0, 1)
                 and (len(item) == 9 or (item[4] == 0
                                         and type(item[9]) is int
-                                        and item[9] >= 0))):
+                                        and 0 <= item[9] <= 100_000_000))):
             raise ValueError(f"bad item tuple: {item!r}")
         seen_ids.add(item[0])
         by_type[types[item[2]]].append(item)
@@ -472,6 +484,8 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
                 shutil.rmtree(categories_dir, ignore_errors=True)
                 os.replace(backup, categories_dir)
                 backup = None
+            elif not backup:
+                shutil.rmtree(categories_dir, ignore_errors=True)
             raise
     finally:
         if staging and os.path.isdir(staging):
@@ -479,15 +493,20 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
         if backup and os.path.isdir(backup):
             shutil.rmtree(backup, ignore_errors=True)
 
+    health_error = None
     if health_path:
-        update_health("seo", {
-            "status": "ok", "built_at": iso_now(),
-            "categories": len(types), "sitemap_urls": len(types) + 1,
-            "items": meta["count"],
-            "catalog_fingerprint": meta.get("catalog_fingerprint"),
-        }, path=health_path)
+        try:
+            update_health("seo", {
+                "status": "ok", "built_at": iso_now(),
+                "categories": len(types), "sitemap_urls": len(types) + 1,
+                "items": meta["count"],
+                "catalog_fingerprint": meta.get("catalog_fingerprint"),
+            }, path=health_path)
+        except (OSError, ValueError) as e:
+            health_error = str(e)
     return {"categories": len(types), "slugs": slugs,
-            "sitemap_urls": len(types) + 1, "lastmod": lastmod}
+            "sitemap_urls": len(types) + 1, "lastmod": lastmod,
+            "health_error": health_error}
 
 
 def main(argv=None):
@@ -509,6 +528,9 @@ def main(argv=None):
     print(f"wrote {result['categories']} category pages under "
           f"{os.path.join(args.out_dir, 'categories')}/ and sitemap.xml "
           f"({result['sitemap_urls']} urls, lastmod {result['lastmod']})")
+    if result.get("health_error"):
+        print("WARNING: SEO pages were written, but health update failed: "
+              f"{result['health_error']}", file=sys.stderr)
     return 0
 
 

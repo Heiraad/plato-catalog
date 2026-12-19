@@ -283,7 +283,7 @@ def build(rows, source_meta, sidecar, min_items=10000,
     resolved = {}
     for r in rows:
         rid = r.get("id")
-        if not isinstance(rid, str) or not rid.isdigit():
+        if not isinstance(rid, str) or not rid.isdigit() or len(rid) > 12:
             errors.append(f"bad id: {rid!r}")
             continue
         if not isinstance(r.get("name"), str) or not r["name"].strip() \
@@ -295,11 +295,11 @@ def build(rows, source_meta, sidecar, min_items=10000,
                 not isinstance(r["info"], str) or len(r["info"]) > 4000):
             errors.append(f"bad info: {rid}")
         if r.get("currency") not in ("Coins", "Pips") \
-                or not _is_int(r.get("price")) or r["price"] < 0:
+                or not _is_int(r.get("price")) or not 0 <= r["price"] <= 100_000_000:
             errors.append(f"invalid price/currency: {rid}")
         price_pips = r.get("price_pips")
         if price_pips is not None:
-            if not _is_int(price_pips) or price_pips < 0:
+            if not _is_int(price_pips) or not 0 <= price_pips <= 100_000_000:
                 errors.append(f"invalid price_pips: {rid}={price_pips!r}")
             elif r.get("currency") != "Coins":
                 errors.append(f"dual price with primary {r.get('currency')} "
@@ -434,15 +434,19 @@ def validate_payload(payload, details):
     check(meta.get("count") == len(items), "meta.count != items length")
     check(meta.get("image_base") == IMAGE_BASE
           and meta.get("audio_base") == AUDIO_BASE, "bad media base")
-    check(len({i[0] for i in items}) == len(items), "duplicate item ids")
+    check(all(isinstance(i, list) and len(i) in (9, 10) for i in items),
+          "bad item tuple")
+    check(len({i[0] for i in items
+               if isinstance(i[0], str)}) == len(items),
+          "duplicate/malformed item ids")
     check(hues[:len(KNOWN_HUES)] == KNOWN_HUES, "hue indices shifted")
     check(len(hues) in (len(KNOWN_HUES), len(KNOWN_HUES) + 1), "bad hues")
     dual = 0
     for i in items:
         check(isinstance(i, list) and len(i) in (9, 10),
               f"bad tuple {i!r}")
-        check(isinstance(i[0], str) and i[0].isdigit()
-              and isinstance(i[1], str) and i[1],
+        check(isinstance(i[0], str) and i[0].isdigit() and len(i[0]) <= 12
+              and isinstance(i[1], str) and i[1] and len(i[1]) <= 200,
               f"bad id/name {i[0]!r}")
         check(_is_int(i[2]) and 0 <= i[2] < len(types),
               f"typeIdx out of range {i[0]}")
@@ -453,10 +457,10 @@ def validate_payload(payload, details):
             f"bad currency/animated {i[0]}")
         check(_is_int(i[5]) and 0 <= i[5] < 64, f"bad flagsMask {i[0]}")
         check(i[6] == "" or safe_uri(i[6]), f"bad image uri {i[0]}")
-        check(_is_int(i[3]) and i[3] >= 0, f"bad price {i[0]}")
+        check(_is_int(i[3]) and 0 <= i[3] <= 100_000_000, f"bad price {i[0]}")
         if len(i) == 10:
             dual += 1
-            check(i[4] == 0 and _is_int(i[9]) and i[9] >= 0, \
+            check(i[4] == 0 and _is_int(i[9]) and 0 <= i[9] <= 100_000_000, \
                 f"index9 must be Pips amount with primary Coins: {i[0]}")
     check(meta.get("dual") == dual, "meta.dual mismatch")
     check(meta.get("animated") == sum(i[8] for i in items), \
@@ -480,8 +484,9 @@ def validate_payload(payload, details):
     for item_id, entry in details.items():
         check(item_id in item_ids, f"details for unknown id {item_id}")
         if isinstance(entry, list):
-            check(len(entry) == 2 and isinstance(entry[0], str) \
-                and isinstance(entry[1], list) and entry[1], \
+            check(len(entry) == 2 and isinstance(entry[0], str)
+                and len(entry[0]) <= 4000
+                and isinstance(entry[1], list) and 0 < len(entry[1]) <= 40, \
                 f"bad details entry {item_id}")
             for audio in entry[1]:
                 check(isinstance(audio, list) and len(audio) == 2 \
@@ -490,7 +495,7 @@ def validate_payload(payload, details):
                     f"bad audio in details {item_id}")
             audios += len(entry[1])
         else:
-            check(isinstance(entry, str) and entry, f"bad details {item_id}")
+            check(isinstance(entry, str) and entry and len(entry) <= 4000, f"bad details {item_id}")
     check(meta.get("audios") == audios, "meta.audios mismatch")
     check(meta.get("details") == len(details), "meta.details mismatch")
     return True
@@ -560,7 +565,17 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
             if preserved:
                 payload["meta"]["source_fingerprint"] = preserved
     if existing and not force:
-        old_count = len(existing.get("items", []))
+        old_items = existing.get("items", [])
+        old_meta = existing.get("meta", {})
+        meta_count = old_meta.get("count") if isinstance(old_meta, dict) else None
+        if any(not isinstance(i, list) or len(i) not in (9, 10)
+               or not isinstance(i[0], str) or not i[0].isdigit()
+               for i in old_items):
+            raise BuildError("existing items.json has corrupt item tuples; "
+                             "refusing to bypass the shrink guard "
+                             "(inspect it or pass --force)")
+        old_count = max(len(old_items),
+                        meta_count if type(meta_count) is int else 0)
         if old_count and payload["meta"]["count"] < 0.95 * old_count:
             raise BuildError(
                 f"refusing shrink: {old_count} -> {payload['meta']['count']} "

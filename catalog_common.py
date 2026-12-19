@@ -143,7 +143,8 @@ def atomic_write_many(writes):
                     os.close(dfd)
             except OSError:
                 pass
-    except BaseException:
+    except BaseException as exc:
+        rollback_errors = []
         for path in replaced:  # roll back to previous bytes
             old = backups.get(path)
             try:
@@ -152,8 +153,11 @@ def atomic_write_many(writes):
                 else:
                     tmp = _stage_bytes(path, old)
                     os.replace(tmp, path)
-            except OSError:
-                pass
+            except OSError as rollback_exc:
+                rollback_errors.append(f"{path}: {rollback_exc}")
+        if rollback_errors and hasattr(exc, "add_note"):
+            exc.add_note("rollback also failed for " +
+                         "; ".join(rollback_errors))
         raise
     finally:
         for tmp, _path in staged:

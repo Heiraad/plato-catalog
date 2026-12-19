@@ -54,11 +54,11 @@ const PB_DEFAULT_USER='Username';
 function pbStoredUser(){
   const v=store.get('plato-pb-user',null);
   if(!store.get('plato-pb-default-user-v160',false)){
-    const user=(typeof v!=='string'||v==='Heiraad')?PB_DEFAULT_USER:v;
+    const user=(typeof v!=='string'||v==='Heiraad')?PB_DEFAULT_USER:v.slice(0,24);
     store.set('plato-pb-user',user);store.set('plato-pb-default-user-v160',true);
     return user;
   }
-  return typeof v==='string'?v:PB_DEFAULT_USER;
+  return typeof v==='string'?v.slice(0,24):PB_DEFAULT_USER;
 }
 let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
@@ -115,7 +115,7 @@ const typeLabel=name=>{if(typeof lang==='undefined')return name;
   return v?v.charAt(0).toUpperCase()+v.slice(1):name};
 const typeNameDisplay=it=>typeLabel(typeName(it)).replace(/^Game - /,'');
 const HUE_FA={white:'سفید',black:'مشکی',grey:'خاکستری',red:'قرمز',orange:'نارنجی',yellow:'زرد','yellow-green':'سبز زرد',green:'سبز',cyan:'فیروزه‌ای',blue:'آبی',purple:'بنفش',pink:'صورتی',unknown:'نامشخص'};
-const hueLabel=h=>(typeof lang!=='undefined'&&lang==='fa'&&HUE_FA[h])||h;
+const hueLabel=h=>{if(typeof lang==='undefined')return h;if(lang==='fa')return HUE_FA[h]||h;const map=lang==='ar'?HUE_AR:lang==='es'?HUE_ES:lang==='fr'?HUE_FR:null;const v=map&&map[h]&&map[h][0];return v?v.charAt(0).toUpperCase()+v.slice(1):h};
 
 /* Search aliases, all 5 languages: canonical English type/hue -> words a
    user may type in that language (plurals + gender variants included).
@@ -168,6 +168,11 @@ Object.assign(I18N.fa,{skipResults:'رفتن به نتایج'});
 Object.assign(I18N.es,{skipResults:'Ir a resultados'});
 Object.assign(I18N.fr,{skipResults:'Aller aux résultats'});
 Object.assign(I18N.ar,{skipResults:'تخطي إلى النتائج'});
+Object.assign(I18N.en,{catBanners:'Banners',catFrames:'Frames',catChats:'Chat Bubbles',catBadges:'Badges',video:'VIDEO',removeCart:'Remove from cart',nwLayout:'New this week layout: {mode}. Switch to {target}',updateReady:'A new version is ready. Refresh to update.'});
+Object.assign(I18N.fa,{catBanners:'بنرها',catFrames:'قابها',catChats:'تم چتها',catBadges:'نشانها',video:'ویدیو',removeCart:'حذف از سبد',nwLayout:'چیدمان جدیدهای این هفته: {mode}. تغییر به {target}',updateReady:'نسخه تازه آماده است. برای آپدیت صفحه رو تازه کن.'});
+Object.assign(I18N.es,{catBanners:'Banners',catFrames:'Marcos',catChats:'Burbujas de chat',catBadges:'Insignias',video:'VIDEO',removeCart:'Quitar del carrito',nwLayout:'Diseño de novedades: {mode}. Cambiar a {target}',updateReady:'Hay una versión nueva. Actualiza la página.'});
+Object.assign(I18N.fr,{catBanners:'Bannières',catFrames:'Cadres',catChats:'Bulles de chat',catBadges:'Badges',video:'VIDÉO',removeCart:'Retirer du panier',nwLayout:'Affichage des nouveautés : {mode}. Passer à {target}',updateReady:'Une nouvelle version est prête. Actualisez la page.'});
+Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات',catChats:'فقاعات الدردشة',catBadges:'الشارات',video:'فيديو',removeCart:'إزالة من السلة',nwLayout:'تخطيط جديد هذا الأسبوع: {mode}. التبديل إلى {target}',updateReady:'إصدار جديد جاهز. حدّث الصفحة.'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
@@ -242,7 +247,7 @@ function applyLang(saveChoice){
 
 let toastTimer=0,toastClearTimer=0;
 function hideToast(){const el=$('#toast');if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.remove('show');el.textContent=''}
-function toast(msg){const el=$('#toast');if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.textContent=msg;el.classList.add('show');toastTimer=setTimeout(()=>{el.classList.remove('show');toastClearTimer=setTimeout(()=>{el.textContent=''},300)},1800)}
+function toast(msg){const el=$('#toast');if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.textContent=msg;el.classList.add('show');toastTimer=setTimeout(()=>{el.classList.remove('show');toastClearTimer=setTimeout(()=>{el.textContent=''},300)},Math.min(6500,Math.max(2200,1800+String(msg).length*35)))}
 
 let metaCounts=null,metaCountsKey='';
 function renderMetaLine(){const el=$('#metaLine');if(!el||!DATA)return;
@@ -548,9 +553,12 @@ function applyFilters(keepScroll){
       else if(label===flagLbl){state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false)}
       else{state.hues.clear();$$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')})}
     }
-    applyFilters();
+    const chipIndex=+ch.dataset.chip;applyFilters();
+    const chips=$$('#activeFilters .filter-chip');const next=chips[Math.min(chipIndex,chips.length-1)];
+    if(next)next.focus({preventScroll:true});else $('#resultCount')?.focus({preventScroll:true});
   });
   const fb=$('#filterBtn'); if(fb){fb.dataset.active=bits.length||'';fb.classList.toggle('has-filters',bits.length>0)}
+  const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
@@ -569,9 +577,10 @@ function syncNewWeekLayout(){
   const compact=newWeekLayout==='compact';
   sec.classList.toggle('is-compact',compact);
   sec.classList.toggle('is-classic',!compact);
-  if(btn){btn.textContent=compact?t('nwClassic'):t('nwCompact');
-    btn.setAttribute('aria-pressed',String(compact));
-    btn.title=compact?t('nwClassic'):t('nwCompact')}
+  if(btn){const target=compact?t('nwClassic'):t('nwCompact');btn.textContent=target;
+    btn.removeAttribute('aria-pressed');
+    btn.setAttribute('aria-label',t('nwLayout',{mode:compact?t('nwCompact'):t('nwClassic'),target}));
+    btn.title=target}
 }
 function renderNewWeek(){
   const sec=$('#newWeek'); if(!sec||!DATA){newWeekVisible=false;return null}
@@ -630,7 +639,7 @@ function badges(it){
 }
 const CART_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 function syncQuickAdd(){
-  const cartSet=new Set(cart);$$('.quick-add').forEach(b=>{const inC=cartSet.has(b.dataset.id);b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('inCart'):t('addCart'))+(it?': '+it[1]:''))});
+  const cartSet=new Set(cart);$$('.quick-add').forEach(b=>{const inC=cartSet.has(b.dataset.id);b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+(it?': '+it[1]:''))});
 }
 function latestCart(){return [...new Set(arrStore('plato-cart'))].slice(0,CART_MAX)}
 function toggleCart(it){
@@ -905,14 +914,14 @@ function card(it,prio){
   const b=document.createElement('button'); b.className='card'; b.type='button';
   b.dataset.id=it[0];
   b.innerHTML=`<span class="thumb"><img crossorigin="anonymous" ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"${prio?' data-prio="1"':''}`:`src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"`}></span>
-    <span class="body"><span class="name" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}">${esc(it[1])}</span>
+    <span class="body"><span class="name" dir="auto" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}"><bdi>${esc(it[1])}</bdi></span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
     <span class="price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></span>`;
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
   wrap.appendChild(b); wrap.appendChild(q); if(it[8])watchAnim(wrap);
   const inC=cart.includes(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
-  q.setAttribute('aria-pressed',String(inC)); q.setAttribute('aria-label',(inC?t('inCart'):t('addCart'))+': '+it[1]);
+  q.setAttribute('aria-pressed',String(inC)); q.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+it[1]);
   return wrap;
 }
 /* Windowed grid: DOM stays capped however deep the user scrolls.
@@ -1037,7 +1046,7 @@ function similar(it){
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge','Star Skins':'starskin'}[typeName(it)]||null}
 let lastFocus=null, drawerStack=[], drawerDeep=false;
 const closeTimers=new WeakMap();
-function syncDialogInert(){const open=!$('#drawer').hidden||!$('#cartDrawer').hidden;for(const sel of ['.topbar','.layout']){const n=$(sel);if(n){if(open)n.setAttribute('inert','');else n.removeAttribute('inert')}}}
+function syncDialogInert(){const modal=!$('#drawer').hidden||!$('#cartDrawer').hidden;const sheet=!!document.querySelector('#sidebar.open')&&innerWidth<=860;const top=$('.topbar');if(top){if(modal||sheet||top.classList.contains('hide'))top.setAttribute('inert','');else top.removeAttribute('inert')}const layout=$('.layout');if(layout){if(modal)layout.setAttribute('inert','');else layout.removeAttribute('inert')}const main=$('#mainContent');if(main&&!modal){if(sheet)main.setAttribute('inert','');else main.removeAttribute('inert')}}
 function showDrawer(el){if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','true');const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}closeCallbacks.delete(el);el.classList.remove('closing');el.hidden=false;
   syncDialogInert();
   if(wasClosing&&!reduceMotion.matches){/* reopened mid-close: restart the soft open instead of snapping */
@@ -1067,7 +1076,7 @@ function restoreLastFocus(fallbackSel){
   if(!$('#cartDrawer').hidden&&!$('#cartDrawer').classList.contains('closing')){$('#cartDrawer .close')?.focus({preventScroll:true});return}
   if(!$('#drawer').hidden&&!$('#drawer').classList.contains('closing')){$('#dBack')?.focus({preventScroll:true});return}
   const el=lastFocus;
-  const reveal=target=>{if(target?.closest?.('.topbar'))$('.topbar')?.classList.remove('hide')};
+  const reveal=target=>{if(target?.closest?.('.topbar')){$('.topbar')?.classList.remove('hide');syncDialogInert()}};
   if(el&&el!==document.body&&document.contains(el)&&!el.disabled&&!el.closest('#drawer,#cartDrawer')){reveal(el);el.focus({preventScroll:true});if(document.activeElement===el)return}
   if(fallbackSel){const fb=$(fallbackSel);reveal(fb);fb?.focus({preventScroll:true})}
 }
@@ -1128,7 +1137,7 @@ function closeDrawer(){
 
 /* ---------- cart ---------- */
 function saveCart(){return store.set('plato-cart',cart)}
-function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;const inC=cart.includes(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC))}
+function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;const inC=cart.includes(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+current[1])}
 function cartItems(){return cart.map(id=>byId.get(id)).filter(Boolean)}
 function renderCart(){
   if(byId.size){const pruned=cart.filter(id=>byId.has(id));if(pruned.length!==cart.length){cart=pruned;saveCart()}}
@@ -1141,7 +1150,7 @@ function renderCart(){
   for(const it of items){
     const row=document.createElement('div');row.className='cart-row';
     row.dataset.id=it[0];
-    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img crossorigin="anonymous" loading="eager" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
+    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img crossorigin="anonymous" loading="eager" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     list.appendChild(row); if(it[8])watchAnim(row);
   }
   /* v265 cart blank thumbs root: thumbs stay opacity 0 until the
@@ -1186,7 +1195,7 @@ function renderCartImport(){
   $('#cartImportTitle').textContent=t('cartImportTitle');
   $('#cartImportText').textContent=tp('cartImportText',ids.length,{n:fmt(ids.length),new:fmt(ids.length-already),already:fmt(already),
     dup:dup?t('cartImportDup',{n:fmt(dup)}):'',invalid:invalid?t('cartImportInvalid',{n:fmt(invalid)}):''});
-  $('#cartImportList').innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong>${esc(it[1])}</strong>${cart.includes(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
+  $('#cartImportList').innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cart.includes(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
   $('#cartImportMerge').textContent=t('cartImportMerge');
   $('#cartImportReplace').textContent=t('cartImportReplace');
   $('#cartImportCancel').textContent=t('cartImportCancel');
