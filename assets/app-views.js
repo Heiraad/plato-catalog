@@ -157,7 +157,7 @@ function pbTrimHistory(){
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbTrimHistory()}
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return;
-  try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?s.pbUser.slice(0,24):pbUser);pbSharedView=false;pbSharedLeft=false;
+  try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':s.pbUser.slice(0,24)):pbUser);pbSharedView=false;pbSharedLeft=false;
     if('pbAvatarToken' in s)setPbAvatar(s.pbAvatarToken?(pbAvatarRegistry.get(s.pbAvatarToken)??pbAvatar):'');
     else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return}
   pbPruneAvatarRegistry();
@@ -1982,7 +1982,7 @@ function applyHash(){
       pbSharedView=true; pbSharedLeft=false; pbHistory.length=0;
       syncUndoBtn();
       profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
-      pbUser=PB_DEFAULT_USER;
+      pbUser=''; /* empty field, placeholder shows; preview falls back to Username */
       for(const k of ['banner','frame','bubble','badge']){const id=toLatinDigits(q.get(k)||'');const it=byId.get(id);if(it&&slotType[k]===typeName(it))profile[k]=id}
       if(q.get('user'))pbUser=q.get('user').slice(0,24);
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+toLatinDigits(q.get('stars'))||0));

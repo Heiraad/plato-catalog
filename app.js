@@ -47,18 +47,20 @@ if(!store.get('plato-pb-defaults-v127',false)){
   store.set('plato-profile',profile);store.set('plato-pb-defaults-v127',true);
 }
 const PB_DEFAULT_USER='Username';
-/* One-time migration: the old default 'Heiraad' was auto-saved on devices
-   that never typed a name, so a plain default change would not show there.
-   Convert only that exact legacy value once; a name typed later (even
-   'Heiraad') is kept, and any other saved name is untouched. */
+/* The username field itself starts empty and shows Username as its
+   placeholder. PB_DEFAULT_USER is only the preview, PNG and share
+   fallback. One-time migration clears the exact auto-saved defaults
+   ('Heiraad' from before v160 and 'Username' from v160 to v284) so
+   existing devices get the empty field too. A custom name typed later,
+   including Username itself, is kept after this migration. */
 function pbStoredUser(){
   const v=store.get('plato-pb-user',null);
-  if(!store.get('plato-pb-default-user-v160',false)){
-    const user=(typeof v!=='string'||v==='Heiraad')?PB_DEFAULT_USER:v.slice(0,24);
-    store.set('plato-pb-user',user);store.set('plato-pb-default-user-v160',true);
+  if(!store.get('plato-pb-empty-user-v285',false)){
+    const user=(typeof v!=='string'||v==='Heiraad'||v===PB_DEFAULT_USER)?'':v.slice(0,24);
+    store.set('plato-pb-user',user);store.set('plato-pb-empty-user-v285',true);
     return user;
   }
-  return typeof v==='string'?v.slice(0,24):PB_DEFAULT_USER;
+  return typeof v==='string'?v.slice(0,24):'';
 }
 let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */

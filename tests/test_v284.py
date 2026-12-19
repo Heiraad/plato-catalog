@@ -10,6 +10,6 @@ class V284(unittest.TestCase):
   self.assertIn('requestAnimationFrame(()=>requestAnimationFrame(()=>{if(DATA&&!filtersBuilt)buildFilters()}))',js)
   self.assertIn('requestIdleCallback(run,{timeout:700})',js)
   self.assertIn('setTimeout(focusClose,520)',js)
-  self.assertIn('?v=284',index)
-  self.assertIn("VERSION='v284'",(R/'sw.js').read_text())
+  self.assertIn('?v=285',index)
+  self.assertIn("VERSION='v285'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

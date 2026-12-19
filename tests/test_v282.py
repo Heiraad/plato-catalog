@@ -8,6 +8,6 @@ class V282(unittest.TestCase):
   self.assertIn('blur(28px) saturate(175%)',css)
   self.assertNotIn('filterGlassToggle',js)
   self.assertNotIn('dataset.filterGlass',index)
-  self.assertIn('?v=284',index)
-  self.assertIn("VERSION='v284'",(R/'sw.js').read_text())
+  self.assertIn('?v=285',index)
+  self.assertIn("VERSION='v285'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()
