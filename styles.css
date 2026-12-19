@@ -2190,3 +2190,57 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   padding-inline:10px 22px!important;background-position:right 8px center!important}
  [dir="rtl"] .topbar #langSel{padding-inline:10px 22px!important;background-position:left 8px center!important}
 }
+
+/* v193 exact circle search + true glass capsule (owner screenshot).
+   Search was 42x40, an oval. Now 42x42 aspect-ratio 1, icon centred
+   optically. Capsule alpha .86 hid everything behind it; now .46
+   with blur+saturate so colourful cards read through the glass,
+   one surface only, text stays white on a dark tint. */
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:rgba(14,15,22,.46)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.55)!important;
+  backdrop-filter:blur(18px) saturate(1.55)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.06)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools{padding-block:3px!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  aspect-ratio:1/1!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  background-color:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle svg{
+  display:block!important;width:19px!important;height:19px!important;margin:0!important;
+  transform:translate(.5px,0)}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  height:42px!important;min-height:42px!important;line-height:42px!important;
+  background-color:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-close{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  aspect-ratio:1/1!important;flex:0 0 42px!important;border-radius:50%!important;padding:0!important}
+ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ @media(prefers-reduced-transparency:reduce){
+  body.pb-compact .pb-bar{background:#0e0e12!important;
+   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ }
+}
+@media(max-width:860px){
+ /* v193 New pill balance: pill shrinks to its label so text+chevron
+    group is centred with equal 10px outer padding and 8px gap,
+    instead of short text stranded left in a 112px pill. */
+ body.pb-compact .pb-bar .pb2-picker-tools{width:fit-content!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  padding-inline:11px 30px!important;text-align:start!important;text-align-last:start!important;
+  line-height:40px!important;padding-block:0!important;
+  background-position:right 9px center!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:80px!important}
+ html[lang="fa"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:94px!important}
+ html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:94px!important}
+ html[lang="fr"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:126px!important}
+ html[lang="ar"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:90px!important}
+}
+/* v193 cart optical centre: glyph mass sits right/down of its box
+   (handle left, basket right, wheels low). Shifted left/up. */
+.topbar-cart svg{width:19px;height:19px;transform:translate(-1px,-.5px)!important}
