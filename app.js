@@ -638,9 +638,10 @@ function prependGrid(){
   if(gridStart===0)grid.style.paddingTop='0px';
   capGridBottom(); syncLoadMore();
 }
+let renderCap=0; /* v204 See all only: first paint small, rest chunked */
 function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
-  const end=Math.min(shown+pageSize(),filtered.length);
+  const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
   const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<prioN)); /* first viewport: LCP priority */
   grid.appendChild(frag); shown=end;
   capGrid();
@@ -648,7 +649,7 @@ function renderMore(){
   /* Tall viewport / no scroll yet: keep filling until past the fold.
      This replaces the old sentinel observer, which duplicated this
      append path and could stall when it stayed intersecting. */
-  if(state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+900)renderMore();
+  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+900)renderMore();
 }
 let gridRaf=0;
 addEventListener('scroll',()=>{
@@ -1919,10 +1920,32 @@ function bind(){
     state.flags=new Set([1]);
     $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
     const y=scrollY;
-    if(reduceMotion.matches){applyFilters();scrollTo(0,y)}
-    else{document.body.classList.add('nw-fading');
-      setTimeout(()=>{applyFilters();scrollTo(0,y);
-        requestAnimationFrame(()=>document.body.classList.remove('nw-fading'))},180)}
+    if(reduceMotion.matches){applyFilters();scrollTo(0,y);return}
+    /* v204 See all smoothness only: fade on compositor, first paint
+       12 cards, remaining page appended 14 per frame after fade-in.
+       Same final grid, no long frame mid-animation. */
+    const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.hues.size&&!state.animated&&state.sort==='new'&&!state.sortRev;
+    document.body.classList.add('nw-fading');
+    setTimeout(()=>{
+      if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan/facets mid-fade */
+        ensureNameRank();
+        filtered=ITEMS.filter(it=>it[5]&1).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
+        shown=0;gridStart=0;newWeekVisible=false;const sec=$('#newWeek');if(sec)sec.hidden=true;
+        $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
+        const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
+        af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters()};
+        const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
+        facetCtx={q:'',allowSub:false,emptyQuery:false,matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
+        (window.requestIdleCallback||setTimeout)(()=>updateFacetCounts(),600);
+        const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
+        renderCap=12;renderMore();renderCap=0;
+      }else{renderCap=12;applyFilters();renderCap=0}
+      scrollTo(0,y);
+      requestAnimationFrame(()=>{document.body.classList.remove('nw-fading');
+        const target=Math.min(pageSize(),filtered.length);
+        const step=()=>{if(shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
+        requestAnimationFrame(step)});
+    },160);
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));
