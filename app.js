@@ -2413,7 +2413,7 @@ async function renderEvents(){
    is remembered. */
 const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
-let viewRenderToken=0;
+let viewRenderToken=0;let morphAnims=[];
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
@@ -2421,7 +2421,7 @@ function switchView(v,fromHistory){
   if(prevView!==v)viewScroll[prevView]=scrollY;
   if(v!=='profile'&&pbSharedView)pbSharedLeft=true;
   if(v==='profile'&&pbSharedView&&pbSharedLeft)pbRestoreOwnProfile(); /* shared link was left behind: own saved set, not the shared lock */
-  state.view=v;document.body.dataset.view=v;
+  state.view=v;document.body.dataset.view=v;document.documentElement.dataset.bootView=v;
   $$('.tab').forEach(el=>{const on=el.dataset.view===v;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on));el.tabIndex=on?0:-1});
   moveTopPill(); /* pill starts now, before the heavy render below */
   if(viewBooted&&prevView!==v&&!fromHistory){
@@ -2446,6 +2446,7 @@ function switchView(v,fromHistory){
     const bar=$('.topbar'),main=$('#mainContent'),search=$('.topbar .searchwrap');
     const newH=bar.getBoundingClientRect().height,delta=headerBefore.height-newH;
     if(Math.abs(delta)>.5&&bar.animate&&main){
+      morphAnims.forEach(a=>{try{a.cancel()}catch(e){}});morphAnims=[];
       const leaving=delta>0;
       bar.classList.add('header-morph');
       if(leaving){bar.style.height=headerBefore.height+'px';if(search){search.style.display='grid';search.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'both'})}}
@@ -2453,7 +2454,8 @@ function switchView(v,fromHistory){
       const opt={duration:340,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
       const clipAnim=bar.animate(leaving?[{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${delta}px 0)`}]:[{clipPath:`inset(0 0 ${-delta}px 0)`},{clipPath:'inset(0 0 0 0)'}],opt);
       const mainAnim=main.animate(leaving?[{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-delta}px,0)`}]:[{transform:`translate3d(0,${delta}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
-      const cleanup=()=>{bar.classList.remove('header-morph');bar.style.height='';if(search)search.style.display='';try{clipAnim.cancel();mainAnim.cancel()}catch(e){}moveTopPill()};
+      morphAnims=[clipAnim,mainAnim];
+      const cleanup=()=>{if(morphAnims[0]!==clipAnim)return;morphAnims=[];bar.classList.remove('header-morph');bar.style.height='';if(search)search.style.display='';try{clipAnim.cancel();mainAnim.cancel()}catch(e){}moveTopPill()};
       Promise.allSettled([clipAnim.finished,mainAnim.finished]).then(cleanup);
       setTimeout(cleanup,450);
     }
@@ -2467,8 +2469,8 @@ function switchView(v,fromHistory){
       sec.getAnimations().forEach(a=>a.cancel());
       sec.style.willChange='transform,opacity';
       const anim=sec.animate(
-        [{opacity:0,transform:'scale(.982)',transformOrigin:'50% 120px',offset:0},
-         {opacity:.55,transform:'scale(.991)',transformOrigin:'50% 120px',offset:.45},
+        [{opacity:.35,transform:'scale(.99)',transformOrigin:'50% 120px',offset:0},
+         {opacity:.75,transform:'scale(.996)',transformOrigin:'50% 120px',offset:.45},
          {opacity:1,transform:'scale(1)',transformOrigin:'50% 120px',offset:1}],
         {duration:340,easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
       const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};

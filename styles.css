@@ -2825,3 +2825,13 @@ body[data-view="events"] .layout{min-height:0}
  #view-catalog .resultbar strong{font-size:16px}
  #view-catalog .data-sync{font-size:10.5px}
 }
+
+/* v246 refresh ghost fix: correct view from first paint, footer at
+   page bottom with no empty band below it. Events sections keep
+   their v243 spacing, nothing is spread. */
+html[data-boot-view="profile"] #view-catalog,html[data-boot-view="profile"] #view-events,html[data-boot-view="events"] #view-catalog,html[data-boot-view="events"] #view-profile{display:none!important}
+html[data-boot-view="profile"] #view-profile,html[data-boot-view="events"] #view-events{display:block!important}
+body{display:flex;flex-direction:column;min-height:100svh}
+body>.layout{flex:1 0 auto;width:100%}
+#mainContent{display:flex;flex-direction:column}
+#mainContent>.footer-categories{margin-top:auto}
