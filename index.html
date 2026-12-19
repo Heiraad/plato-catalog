@@ -34,7 +34,7 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=213">
+<link rel="stylesheet" href="styles.css?v=214">
 </head>
 <body data-view="catalog">
 <noscript><div class="noscript-msg" role="alert">Plato Catalog needs JavaScript to load items, the profile builder and events. Please enable JavaScript, or browse the data on <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a>.</div></noscript>
@@ -87,7 +87,7 @@
         <div class="new-week-head"><h2 id="newWeekTitle" data-i18n="newWeek">New this week</h2><span id="newWeekCount" class="new-week-count"></span><button type="button" id="newWeekLayout" class="ghost small nw-layout" aria-pressed="true"></button><button type="button" id="newWeekAll" class="ghost small" data-i18n="seeAll">See all</button></div>
         <div id="newWeekRow" class="new-week-row"></div>
       </section>
-      <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span></div>
+      <div class="resultbar"><strong id="resultCount" aria-live="polite"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span><button type="button" id="imgExpToggle" class="ghost small img-exp-toggle" aria-pressed="true"></button></div>
       <div id="priceWarn" class="warn" role="alert" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden data-i18n="empty">No items match. Try clearing a filter.</div>
       <p id="loadError" class="warn load-error" role="alert" hidden>Could not load the catalog. Check your connection and try again.</p>
@@ -219,6 +219,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=213"></script>
+<script defer src="app.js?v=214"></script>
 </body>
 </html>

@@ -1,0 +1,340 @@
+{
+  "url": "http://127.0.0.1:8137/",
+  "startedAt": "2026-12-19T05:24:52.630Z",
+  "widths": [
+    {
+      "title": "Plato Catalog — Items, Profile Builder & Events",
+      "lang": "en",
+      "dir": "ltr",
+      "domNodes": 1401,
+      "images": 119,
+      "imagesLoaded": 88,
+      "brokenImages": 0,
+      "oversizedImages": 63,
+      "heapMB": 9.5,
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "scrollHeight": 6537,
+      "smallTapTargets": 46,
+      "tinyTapTargets": 0,
+      "bodyText": "PLATO CATALOG Catalog Profile Events FA EN AR ES FR Filters New this week 42 items Classic See all Festive Fuzz Badge NE",
+      "bodyTextLen": 2641,
+      "imgNoAlt": 0,
+      "imgNoDims": 118,
+      "headings": "H1,H2,H3,H3,H3,H3,H3,H3,H2,H3,H3,H3,H3,H2,H3,H2,H3",
+      "landmarks": 6,
+      "dupIds": 0,
+      "brokenAria": 0,
+      "unnamedButtons": 0,
+      "unnamedLinks": 0,
+      "unlabelledInputs": 0,
+      "smallInputFont": 0,
+      "iframesNoTitle": 0,
+      "renderBlocking": 0,
+      "ttfbMs": 6,
+      "domContentLoadedMs": 178,
+      "loadMs": 179,
+      "resources": 36,
+      "thirdPartyReq": 27,
+      "thirdPartyKB": 0,
+      "largestResourceKB": 1074,
+      "storageKeys": 4,
+      "visual": {
+        "baseline": "/tmp/v214vis3/shot-390.png",
+        "updated": true
+      },
+      "cwv": {
+        "lcpMs": 640,
+        "cls": 0,
+        "longTaskMs": 372,
+        "longTasks": 3,
+        "inpMs": 224,
+        "lcpEl": {
+          "tag": "IMG",
+          "cls": "",
+          "src": "https://profile.platocdn.com/gameupgrades/diceparty/iap_game_diceparty_blossombowler_preview.webp",
+          "loading": "eager",
+          "fetchpriority": "high"
+        },
+        "clsSources": [
+          "DIV.grid",
+          "DIV.resultbar"
+        ]
+      },
+      "width": 390,
+      "consoleErrors": [],
+      "network": {
+        "requests": 40,
+        "transferKB": 1563,
+        "bytesByTypeKB": {
+          "Document": 21,
+          "Image": 39,
+          "Stylesheet": 173,
+          "Other": 1074,
+          "Font": 47,
+          "Script": 209
+        },
+        "failed": []
+      },
+      "keyboardStops": 12,
+      "screenshot": "/home/hatch/workspace/plato-catalog-rebuild/audit-out/shot-390.png"
+    }
+  ],
+  "cacheSync": {
+    "htmlAssetVersions": [
+      "214",
+      "214"
+    ],
+    "swCacheVersion": "ERSION",
+    "swCoreVersions": [
+      "214",
+      "214"
+    ],
+    "inSync": true
+  },
+  "scrollTest": null,
+  "lighthouse": null,
+  "verdicts": [
+    {
+      "level": "pass",
+      "msg": "Cache versions in sync at v214",
+      "cat": "general"
+    },
+    {
+      "level": "warn",
+      "msg": "Security headers missing: CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, frame protection (host may not allow setting them; meta CSP/referrer cover part)",
+      "cat": "security"
+    },
+    {
+      "level": "pass",
+      "msg": "Third-party origins in HTML: https://profile.platocdn.com, https://heiraad.github.io",
+      "cat": "privacy"
+    },
+    {
+      "level": "pass",
+      "msg": "Sitemap 34 URLs, sample all 200",
+      "cat": "seo"
+    },
+    {
+      "level": "pass",
+      "msg": "PWA manifest installable shape: Plato Catalog, display=standalone, 3 icons",
+      "cat": "pwa"
+    },
+    {
+      "level": "warn",
+      "msg": "Cross-engine risk features used: :has(), color-mix/oklch, backdrop-filter, dynamic viewport units, text-wrap balance, 100vh (iOS Safari toolbar jump, prefer dvh), standard scrollbar styling (WebKit lag) (@supports fallbacks present) — verify in real Safari/Firefox, Chromium-only audit cannot prove these",
+      "cat": "compat"
+    },
+    {
+      "level": "pass",
+      "msg": "No known tracker/analytics origins",
+      "cat": "privacy"
+    },
+    {
+      "level": "pass",
+      "msg": "No eval/Function/document.write; innerHTML assignments=45 (escape audit + XSS canary decide)",
+      "cat": "security"
+    },
+    {
+      "level": "fail",
+      "msg": "Exposed file served: .git/config",
+      "cat": "security"
+    },
+    {
+      "level": "pass",
+      "msg": "Third-party requests 27 (0KB), largest resource 1074KB",
+      "cat": "perf"
+    },
+    {
+      "level": "warn",
+      "msg": "390px: 92 controls under 44px design target",
+      "cat": "a11y"
+    },
+    {
+      "level": "warn",
+      "msg": "390px: 63 images served >2.5x display size (wasted bytes)",
+      "cat": "perf"
+    },
+    {
+      "level": "pass",
+      "msg": "390px: LCP element IMG fetchpriority=high",
+      "cat": "perf"
+    },
+    {
+      "level": "warn",
+      "msg": "390px: visual baseline missing, created at /tmp/v214vis3/shot-390.png",
+      "cat": "visual"
+    },
+    {
+      "level": "pass",
+      "msg": "SW registered scope=/ state=activated controlled=true, 2 caches/22 entries",
+      "cat": "pwa"
+    },
+    {
+      "level": "pass",
+      "msg": "Chrome installability: no errors",
+      "cat": "pwa"
+    }
+  ],
+  "securityHeaders": {
+    "hsts": false,
+    "csp": false,
+    "xContentType": null,
+    "referrer": null,
+    "frame": null
+  },
+  "seo": {
+    "title": "Plato Catalog — Items, Profile Builder & Events",
+    "metaDescription": "Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.",
+    "canonical": "https://heiraad.github.io/plato-catalog/",
+    "ogTitle": "Plato Catalog",
+    "ogImage": "https://heiraad.github.io/plato-catalog/assets/social-preview.png",
+    "twitterCard": "summary_large_image",
+    "structuredData": 1,
+    "h1": 1,
+    "lang": "en",
+    "robots.txt": 200,
+    "sitemap.xml": 200,
+    "titleLen": 47,
+    "descLen": 145,
+    "hreflang": [],
+    "jsonLd": [
+      "WebSite+WebPage+WebApplication"
+    ],
+    "ogImageStatus": 200,
+    "ogImageType": "image/png",
+    "robotsSitemapDirective": true,
+    "sitemapUrls": 34
+  },
+  "security": {
+    "hsts": null,
+    "csp": null,
+    "cspReportOnly": null,
+    "xcto": null,
+    "referrer": null,
+    "frame": null,
+    "permissions": null,
+    "coop": null,
+    "coep": null,
+    "corp": null,
+    "server": "SimpleHTTP/0.6 Python/3.12.3",
+    "poweredBy": null,
+    "contentEncoding": null,
+    "cacheControl": null,
+    "metaCsp": false,
+    "metaReferrer": null,
+    "cookies": []
+  },
+  "thirdPartyOrigins": [
+    "https://profile.platocdn.com",
+    "https://heiraad.github.io"
+  ],
+  "themeColor": "#0a0a0c",
+  "colorScheme": "dark",
+  "internalLinksChecked": 6,
+  "pwa": {
+    "name": "Plato Catalog",
+    "display": "standalone",
+    "startUrl": ".",
+    "icons": 3,
+    "maskable": true,
+    "screenshots": 1,
+    "shortcuts": 0,
+    "themeColor": "#0a0a0c",
+    "id": "."
+  },
+  "featureRisk": {
+    "assetsScanned": 2,
+    "features": [
+      ":has()",
+      "color-mix/oklch",
+      "backdrop-filter",
+      "dynamic viewport units",
+      "text-wrap balance",
+      "100vh (iOS Safari toolbar jump, prefer dvh)",
+      "standard scrollbar styling (WebKit lag)"
+    ],
+    "hasSupportsFallbacks": true
+  },
+  "sinks": {
+    "eval": 0,
+    "Function": 0,
+    "documentWrite": 0,
+    "innerHTML": 45,
+    "insertAdjacentHTML": 2
+  },
+  "pwaRuntime": {
+    "swScope": "http://127.0.0.1:8137/",
+    "swState": "activated",
+    "controlled": true,
+    "cacheNames": [
+      "plato-catalog-v214",
+      "plato-catalog-runtime-images-v1"
+    ],
+    "cacheEntries": 22,
+    "storageUsageMB": 2.8,
+    "storageQuotaMB": 1027,
+    "localStorageKeys": 4,
+    "lsBytes": 190,
+    "suspiciousKeys": [],
+    "cookies": 0
+  },
+  "installabilityErrors": [],
+  "budgets": {
+    "domNodes": 1500,
+    "heapMB": 80,
+    "lcpMs": 2500,
+    "cls": 0.1,
+    "longTaskMs": 500,
+    "transferKB": 3000,
+    "axeSerious": 0
+  },
+  "categorySummary": {
+    "general": {
+      "pass": 1,
+      "warn": 0,
+      "fail": 0
+    },
+    "security": {
+      "pass": 1,
+      "warn": 1,
+      "fail": 1
+    },
+    "privacy": {
+      "pass": 2,
+      "warn": 0,
+      "fail": 0
+    },
+    "seo": {
+      "pass": 1,
+      "warn": 0,
+      "fail": 0
+    },
+    "pwa": {
+      "pass": 3,
+      "warn": 0,
+      "fail": 0
+    },
+    "compat": {
+      "pass": 0,
+      "warn": 1,
+      "fail": 0
+    },
+    "perf": {
+      "pass": 2,
+      "warn": 1,
+      "fail": 0
+    },
+    "a11y": {
+      "pass": 0,
+      "warn": 1,
+      "fail": 0
+    },
+    "visual": {
+      "pass": 0,
+      "warn": 1,
+      "fail": 0
+    }
+  }
+}
