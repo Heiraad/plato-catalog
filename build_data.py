@@ -48,7 +48,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, atomic_write_many, fingerprint_of,
-                            image_fingerprint, iso_now, read_json,
+                            image_fingerprint, iso_now, read_json, safe_uri,
                             update_health)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,18 +83,29 @@ def visual_entry_from_row(row):
     v = row.get("visual")
     if not v:
         return None
+    if not isinstance(v, dict):
+        raise BuildError(f"bad visual for {row.get('id')}: {v!r}")
     hi = {h: i for i, h in enumerate(KNOWN_HUES)}
     dominant = []
-    for c in v.get("dominant_colors") or []:
+    colors = v.get("dominant_colors") or []
+    if not isinstance(colors, list) or len(colors) > 16:
+        raise BuildError(f"bad dominant colors for {row.get('id')}")
+    for c in colors:
+        if not isinstance(c, dict):
+            raise BuildError(f"bad dominant color for {row.get('id')}: {c!r}")
         family, pct = c.get("family"), c.get("pct")
-        if family not in hi or not isinstance(pct, (int, float)):
+        if family not in hi or isinstance(pct, bool) \
+                or not isinstance(pct, (int, float)) \
+                or not 0 <= pct <= 100:
             raise BuildError(f"bad dominant color for {row.get('id')}: {c!r}")
         dominant.append([hi[family], round(pct * 10)])
     hue_family = v.get("hue_family")
     if hue_family not in hi:
         raise BuildError(f"bad hue_family for {row.get('id')}: {hue_family!r}")
-    uri = (row.get("images") or [""])[0]
-    return [image_fingerprint(uri), 1 if v.get("animated") else 0,
+    images = row.get("images")
+    uri = images[0] if isinstance(images, list) and images else ""
+    return [image_fingerprint(uri if isinstance(uri, str) else ""),
+            1 if v.get("animated") is True or v.get("animated") == 1 else 0,
             dominant, hi[hue_family]]
 
 
@@ -125,14 +136,19 @@ def validate_sidecar(sidecar):
     if not isinstance(items, dict):
         raise BuildError("visual sidecar: items is not an object")
     for item_id, entry in items.items():
-        ok = (isinstance(entry, list) and len(entry) == 4
+        ok = (isinstance(item_id, str) and item_id.isdigit()
+              and isinstance(entry, list) and len(entry) == 4
               and isinstance(entry[0], str) and len(entry[0]) == 16
-              and entry[1] in (0, 1)
+              and all(c in "0123456789abcdef" for c in entry[0])
+              and _is_int(entry[1]) and entry[1] in (0, 1)
               and isinstance(entry[2], list)
               and all(isinstance(d, list) and len(d) == 2
                       and _is_int(d[0]) and 0 <= d[0] < len(KNOWN_HUES)
                       and _is_int(d[1]) and 0 <= d[1] <= 1000
                       for d in entry[2])
+              # pct tenths are rounded per colour, so the sum may
+              # exceed 1000 by up to one tenth per entry (real data: 1001)
+              and sum(d[1] for d in entry[2]) <= 1000 + len(entry[2])
               and _is_int(entry[3]) and 0 <= entry[3] < len(KNOWN_HUES))
         if not ok:
             raise BuildError(f"visual sidecar: bad entry for {item_id}: {entry!r}")
@@ -172,8 +188,17 @@ def merge_sidecar(existing, rows, source_meta):
     Returns (sidecar, stats). Rows without `visual` keep their existing
     entry; rows with `visual` refresh theirs (new fingerprint included).
     """
+    if existing is not None:
+        validate_sidecar(existing)
+    if not isinstance(rows, list) or any(
+            not isinstance(r, dict)
+            or not isinstance(r.get("id"), str) or not r["id"].isdigit()
+            for r in rows):
+        raise BuildError("sidecar merge: rows must be objects with digit ids")
+    if len({r["id"] for r in rows}) != len(rows):
+        raise BuildError("sidecar merge: duplicate ids")
     items = dict((existing or {}).get("items", {}))
-    current_ids = {row["id"] for row in rows if isinstance(row, dict)}
+    current_ids = {row["id"] for row in rows}
     pruned = len(items) - len(current_ids & set(items))
     items = {k: v for k, v in items.items() if k in current_ids}
     added = updated = kept = 0
@@ -216,7 +241,10 @@ def resolve_visual(row, sidecar):
     stale: the image changed, so its colors/animated must not be reused,
     and a `visual` dict the updater preserved by id is equally suspect.
     """
-    uri = (row.get("images") or [""])[0]
+    images = row.get("images")
+    uri = images[0] if isinstance(images, list) and images else ""
+    if not isinstance(uri, str):
+        uri = ""
     entry = (sidecar or {}).get("items", {}).get(row["id"])
     if entry is not None:
         if entry[0] == image_fingerprint(uri):
@@ -240,7 +268,12 @@ def build(rows, source_meta, sidecar, min_items=10000,
             f"< min_items={min_items}")
     if any(not isinstance(r, dict) for r in rows):
         raise BuildError("source rows must all be objects")
-    ids = [r.get("id") for r in rows]
+    if not isinstance(source_meta, dict):
+        raise BuildError("source meta must be an object")
+    if sidecar is not None:
+        validate_sidecar(sidecar)
+    ids = [r.get("id") for r in rows
+           if isinstance(r.get("id"), str)]
     if len(set(ids)) != len(ids):
         dup = [i for i, n in collections.Counter(ids).items() if n > 1]
         errors.append(f"duplicate ids: {dup[:10]}")
@@ -250,11 +283,17 @@ def build(rows, source_meta, sidecar, min_items=10000,
     resolved = {}
     for r in rows:
         rid = r.get("id")
-        if not isinstance(rid, str) or not rid:
+        if not isinstance(rid, str) or not rid.isdigit():
             errors.append(f"bad id: {rid!r}")
             continue
-        if not r.get("name") or not r.get("type"):
-            errors.append(f"missing name/type: {rid}")
+        if not isinstance(r.get("name"), str) or not r["name"].strip() \
+                or len(r["name"]) > 200 \
+                or not isinstance(r.get("type"), str) \
+                or not r["type"].strip() or len(r["type"]) > 80:
+            errors.append(f"missing/bad name/type: {rid}")
+        if r.get("info") is not None and (
+                not isinstance(r["info"], str) or len(r["info"]) > 4000):
+            errors.append(f"bad info: {rid}")
         if r.get("currency") not in ("Coins", "Pips") \
                 or not _is_int(r.get("price")) or r["price"] < 0:
             errors.append(f"invalid price/currency: {rid}")
@@ -268,19 +307,26 @@ def build(rows, source_meta, sidecar, min_items=10000,
             else:
                 dual_ids.append(rid)
         images = r.get("images") or []
-        if not isinstance(images, list):
+        if not isinstance(images, list) or len(images) > 20:
             errors.append(f"images not a list: {rid}")
             images = []
         if not images or not images[0]:
             missing_image_ids.append(rid)
-        elif not isinstance(images[0], str):
-            errors.append(f"bad image uri: {rid}")
-        for audio in r.get("audios") or []:
+        elif not safe_uri(images[0]):
+            errors.append(f"bad image uri: {rid} {images[0]!r}")
+        audios = r.get("audios") or []
+        if not isinstance(audios, list) or len(audios) > 40:
+            errors.append(f"audios not a list: {rid}")
+            audios = []
+        for audio in audios:
             if not (isinstance(audio, (list, tuple)) and len(audio) == 2
-                    and isinstance(audio[0], str)
-                    and isinstance(audio[1], str) and audio[1]):
+                    and isinstance(audio[0], str) and 0 < len(audio[0]) <= 40
+                    and safe_uri(audio[1])):
                 errors.append(f"bad audio entry: {rid} {audio!r}")
-        if not isinstance(r.get("flags") or {}, dict):
+        flags = r.get("flags") or {}
+        if not isinstance(flags, dict) or any(
+                flags.get(k) not in (0, 1, True, False, None)
+                for k, _bit in FLAG_BITS):
             errors.append(f"bad flags: {rid}")
         resolved[rid] = resolve_visual(r, sidecar)
         origins[resolved[rid][2]] += 1
@@ -333,8 +379,11 @@ def build(rows, source_meta, sidecar, min_items=10000,
 
     meta = {
         "count": len(items),
-        "coins": sum(1 for i in items if i[4] == 0 and i[3] not in (99999, 999999)),
-        "pips": sum(1 for i in items if i[4] == 1 and i[3] != 999),
+        "coins": sum(1 for i in items
+                     if (i[4] == 0 and i[3] not in (99999, 999999))),
+        "pips": sum(1 for i in items
+                    if (i[4] == 1 and i[3] != 999)
+                    or (len(i) == 10 and i[9] != 999)),
         "dual": len(dual_ids),
         "animated": sum(i[8] for i in items),
         "visual_known": len(items) - unknown,
@@ -373,28 +422,59 @@ def _check(condition, message="validation failed"):
 def validate_payload(payload, details):
     """Cross-check a built payload (also used on staged files pre-replace)."""
     check = _check
-    meta, types, hues, items = (payload["meta"], payload["types"],
-                                payload["hues"], payload["items"])
-    check(meta["count"] == len(items), "meta.count != items length")
+    check(isinstance(payload, dict) and isinstance(details, dict),
+          "payload/details must be objects")
+    meta, types, hues, items = (payload.get("meta"), payload.get("types"),
+                                payload.get("hues"), payload.get("items"))
+    check(isinstance(meta, dict) and isinstance(types, list)
+          and isinstance(hues, list) and isinstance(items, list),
+          "payload meta/types/hues/items have bad types")
+    check(all(isinstance(t, str) and t for t in types)
+          and len(set(types)) == len(types), "bad/duplicate types")
+    check(meta.get("count") == len(items), "meta.count != items length")
+    check(meta.get("image_base") == IMAGE_BASE
+          and meta.get("audio_base") == AUDIO_BASE, "bad media base")
     check(len({i[0] for i in items}) == len(items), "duplicate item ids")
     check(hues[:len(KNOWN_HUES)] == KNOWN_HUES, "hue indices shifted")
     check(len(hues) in (len(KNOWN_HUES), len(KNOWN_HUES) + 1), "bad hues")
     dual = 0
     for i in items:
-        check(len(i) in (9, 10), f"tuple length {len(i)} for {i[0]}")
-        check(0 <= i[2] < len(types), f"typeIdx out of range {i[0]}")
-        check(0 <= i[7] < len(hues), f"hueIdx out of range {i[0]}")
-        check(i[4] in (0, 1) and i[8] in (0, 1), \
+        check(isinstance(i, list) and len(i) in (9, 10),
+              f"bad tuple {i!r}")
+        check(isinstance(i[0], str) and i[0].isdigit()
+              and isinstance(i[1], str) and i[1],
+              f"bad id/name {i[0]!r}")
+        check(_is_int(i[2]) and 0 <= i[2] < len(types),
+              f"typeIdx out of range {i[0]}")
+        check(_is_int(i[7]) and 0 <= i[7] < len(hues),
+              f"hueIdx out of range {i[0]}")
+        check(_is_int(i[4]) and i[4] in (0, 1)
+              and _is_int(i[8]) and i[8] in (0, 1), \
             f"bad currency/animated {i[0]}")
+        check(_is_int(i[5]) and 0 <= i[5] < 64, f"bad flagsMask {i[0]}")
+        check(i[6] == "" or safe_uri(i[6]), f"bad image uri {i[0]}")
         check(_is_int(i[3]) and i[3] >= 0, f"bad price {i[0]}")
         if len(i) == 10:
             dual += 1
             check(i[4] == 0 and _is_int(i[9]) and i[9] >= 0, \
                 f"index9 must be Pips amount with primary Coins: {i[0]}")
-    check(meta["dual"] == dual, "meta.dual mismatch")
-    check(meta["animated"] == sum(i[8] for i in items), \
+    check(meta.get("dual") == dual, "meta.dual mismatch")
+    check(meta.get("animated") == sum(i[8] for i in items), \
         "meta.animated mismatch")
-    check(meta["visual_known"] + meta["visual_unknown"] == len(items))
+    check(meta.get("coins") == sum(
+        1 for i in items if i[4] == 0 and i[3] not in (99999, 999999)),
+        "meta.coins mismatch")
+    check(meta.get("pips") == sum(
+        1 for i in items if (i[4] == 1 and i[3] != 999)
+        or (len(i) == 10 and i[9] != 999)), "meta.pips mismatch")
+    check(_is_int(meta.get("visual_known"))
+          and _is_int(meta.get("visual_unknown"))
+          and meta["visual_known"] + meta["visual_unknown"] == len(items))
+    check(_is_int(meta.get("images_present"))
+          and _is_int(meta.get("images_missing"))
+          and meta["images_present"] + meta["images_missing"] == len(items)
+          and meta["images_missing"] == sum(1 for i in items if not i[6]),
+          "meta image counts mismatch")
     item_ids = {i[0] for i in items}
     audios = 0
     for item_id, entry in details.items():
@@ -405,21 +485,19 @@ def validate_payload(payload, details):
                 f"bad details entry {item_id}")
             for audio in entry[1]:
                 check(isinstance(audio, list) and len(audio) == 2 \
-                    and all(isinstance(x, str) for x in audio) and audio[1], \
+                    and isinstance(audio[0], str) and audio[0]
+                    and safe_uri(audio[1]), \
                     f"bad audio in details {item_id}")
             audios += len(entry[1])
         else:
             check(isinstance(entry, str) and entry, f"bad details {item_id}")
-    check(meta["audios"] == audios, "meta.audios mismatch")
-    check(meta["details"] == len(details), "meta.details mismatch")
+    check(meta.get("audios") == audios, "meta.audios mismatch")
+    check(meta.get("details") == len(details), "meta.details mismatch")
     return True
 
 
 def detail_shard_index(item_id):
-    try:
-        return int(item_id) % DETAIL_SHARDS
-    except (TypeError, ValueError):
-        return sum(str(item_id).encode()) % DETAIL_SHARDS
+    return int(item_id) % DETAIL_SHARDS  # ids are digit strings (validated)
 
 
 def detail_shards(details):
@@ -435,6 +513,10 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
               write_visual_sidecar=False):
     with open(src, encoding="utf-8") as f:
         source = json.load(f)
+    if not isinstance(source, dict) or not isinstance(
+            source.get("rows"), list) \
+            or not isinstance(source.get("meta", {}), dict):
+        raise BuildError("source catalog must be {meta: {...}, rows: [...]}")
     rows, source_meta = source["rows"], source.get("meta", {})
 
     sidecar = load_sidecar(visual_path)
@@ -453,6 +535,12 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
     items_path = os.path.join(out_dir, "items.json")
     details_path = os.path.join(out_dir, "details.json")
     existing = read_json(items_path, default=None)
+    if existing is not None and not (
+            isinstance(existing, dict)
+            and isinstance(existing.get("items"), list)
+            and isinstance(existing.get("meta", {}), dict)):
+        raise BuildError("existing items.json is malformed; refusing to "
+                         "overwrite it blind (inspect or remove it first)")
     # Older source catalogs may lack source_fingerprint. Preserve the
     # recorded one only when the rebuilt catalog is byte-for-byte the
     # same content, so the fingerprint never labels different data.
@@ -463,10 +551,12 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
             preserved = old_meta.get("source_fingerprint")
             if not preserved and health_path:
                 health = read_json(health_path, default={}) or {}
-                if (health.get("build", {}).get("catalog_fingerprint") ==
-                        payload["meta"].get("catalog_fingerprint")):
-                    preserved = health.get("catalog", {}).get(
-                        "source_fingerprint")
+                if isinstance(health, dict) and isinstance(
+                        health.get("build"), dict) and \
+                        health["build"].get("catalog_fingerprint") == \
+                        payload["meta"].get("catalog_fingerprint") \
+                        and isinstance(health.get("catalog"), dict):
+                    preserved = health["catalog"].get("source_fingerprint")
             if preserved:
                 payload["meta"]["source_fingerprint"] = preserved
     if existing and not force:

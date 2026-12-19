@@ -74,7 +74,7 @@ from html.parser import HTMLParser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, TEHRAN, atomic_write_many,
                             fingerprint_of, image_fingerprint, iso_now,
-                            read_json, sha256_hex, update_health)
+                            read_json, safe_uri, sha256_hex, update_health)
 
 SOURCES = [
     "https://platopedia.com/docs/assets/data/items.json",
@@ -101,42 +101,61 @@ DEFAULT_CDN_LIMIT = 50
 
 
 MAX_FETCH_BYTES = 25 * 1024 * 1024
-URI_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_./-]*(\.(webp|png|jpg|jpeg|gif|mp3|ogg|wav|m4a))?$")
 
 
 def fetch(url):
     headers = dict(UA, **{"Cache-Control": "no-cache"})
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
+        # A redirect must never downgrade a fixed https source to http.
+        if not r.geturl().startswith("https://"):
+            raise ValueError(f"non-https redirect from {url}: {r.geturl()}")
         body = r.read(MAX_FETCH_BYTES + 1)
         if len(body) > MAX_FETCH_BYTES:
             raise ValueError(f"response too large: {url}")
         return body
 
 
-def safe_uri(uri):
-    return (isinstance(uri, str) and 0 < len(uri) <= 300
-            and ".." not in uri and "//" not in uri
-            and URI_RE.match(uri) is not None)
+_ORDER_RE = re.compile(r"^(\d+)(?:\.(\d+))?$")
+_CLASS_RE = re.compile(r'class="([^"]*)"')
 
 
 def parse_row(r):
-    price = r[3] or {}
-    disp, order = price.get("display", ""), str(price.get("@data-order", ""))
+    """Parse one Platopedia row. Malformed price/currency/flags yield
+    None values so validate() rejects the row (and the mirror is tried)
+    instead of a dual price or flag being silently dropped/truncated."""
+    if not isinstance(r, list) or len(r) < 11:
+        raise ValueError(f"short row: {r!r}")
+    price = r[3] if isinstance(r[3], dict) else {}
+    disp = price.get("display", "")
+    order = price.get("@data-order", "")
     price_val = price_pips = None
-    if "." in order:
-        a, b = order.split(".", 1)
-        price_val = int(a) if a.lstrip("-").isdigit() else None
-        price_pips = int(b) if b.isdigit() else None
-    elif order.lstrip("-").isdigit():
-        price_val = int(order)
+    if type(order) is int:
+        order = str(order)
+    match = _ORDER_RE.match(order) if isinstance(order, str) else None
+    if match and len(order) <= 20:
+        price_val = int(match.group(1))
+        if match.group(2) is not None:
+            price_pips = int(match.group(2))
+    classes = set()
+    if isinstance(disp, str):
+        for attr in _CLASS_RE.findall(disp):
+            classes.update(attr.split())
+    currency = None
+    if ("c" in classes) != ("p" in classes):
+        currency = "Coins" if "c" in classes else "Pips"
+    def flag(value):
+        return value if type(value) is int and value in (0, 1) else None
     return {
-        "id": r[0], "type": r[1], "name": html.unescape(r[2]),
+        "id": r[0], "type": r[1],
+        "name": html.unescape(r[2]) if isinstance(r[2], str) else None,
         "price": price_val, "price_pips": price_pips,
-        "currency": "Coins" if 'class="c"' in disp else ("Pips" if 'class="p"' in disp else None),
-        "info": html.unescape(r[4] or ""),
-        "flags": {"new": int(r[5]), "discounted": int(r[6]), "rare": int(r[7]),
-                  "tournament": int(r[8]), "ranked": int(r[9]), "event": int(r[10])},
+        "currency": currency,
+        "info": html.unescape(r[4]) if isinstance(r[4], str) else
+                ("" if r[4] is None else None),
+        "flags": {"new": flag(r[5]), "discounted": flag(r[6]),
+                  "rare": flag(r[7]), "tournament": flag(r[8]),
+                  "ranked": flag(r[9]), "event": flag(r[10])},
     }
 
 
@@ -150,16 +169,21 @@ def validate(live, min_rows=10000):
     check(isinstance(live, dict) and "rows" in live and "media" in live, \
         "unexpected schema: no rows/media")
     rows = live["rows"]
+    check(isinstance(rows, list), "rows is not a list")
     check(len(rows) > min_rows, f"suspiciously few rows: {len(rows)}")
-    ids = [r[0] for r in rows]
-    check(len(set(ids)) == len(ids), "duplicate item ids")
+    ids = [r[0] for r in rows if isinstance(r, list) and r]
+    check(len(ids) == len(rows) and len(set(ids)) == len(ids),
+          "duplicate/malformed item ids")
     for r in rows:
-        check(len(r) >= 11, f"short row: {r!r}")
+        check(isinstance(r, list) and len(r) >= 11, f"short row: {r!r}")
         check(isinstance(r[0], str) and r[0].isdigit(), f"bad id: {r[0]!r}")
-        check(r[1] and r[2], f"missing type/name: {r[0]}")
-        check(len(str(r[1])) <= 80 and len(str(r[2])) <= 200, \
+        check(isinstance(r[1], str) and r[1].strip()
+              and isinstance(r[2], str) and r[2].strip(),
+              f"missing type/name: {r[0]}")
+        check(len(r[1]) <= 80 and len(r[2]) <= 200, \
             f"type/name too long: {r[0]}")
-        check(len(str(r[4] or "")) <= 4000, f"info too long: {r[0]}")
+        check(r[4] is None or (isinstance(r[4], str) and len(r[4]) <= 4000),
+              f"bad info: {r[0]}")
         parsed = parse_row(r)
         check(isinstance(parsed["price"], int) and parsed["price"] >= 0, \
             f"bad price: {r[0]}")
@@ -170,7 +194,7 @@ def validate(live, min_rows=10000):
         check(parsed["price_pips"] is None or (
             parsed["currency"] == "Coins" and parsed["price_pips"] >= 0), \
             f"ambiguous dual price (primary {parsed['currency']}): {r[0]}")
-        check(all(int(r[i]) in (0, 1) for i in range(5, 11)), \
+        check(all(v in (0, 1) for v in parsed["flags"].values()), \
             f"bad flags: {r[0]}")
     return rows
 
@@ -213,7 +237,7 @@ def convert_live(live, min_rows=10000):
         for audio in audios:
             if not isinstance(audio, dict) \
                     or not isinstance(audio.get("type"), str) \
-                    or len(audio.get("type", "")) > 40 \
+                    or not 0 < len(audio.get("type", "")) <= 40 \
                     or not safe_uri(audio.get("uri")):
                 raise ValueError(
                     f"media {row['id']}: audio record missing type/uri: "
@@ -271,17 +295,18 @@ def _visual_dict(entry, hues, uri):
     if entry is None:
         return None
     if not (isinstance(entry, list) and len(entry) == 4
-            and isinstance(entry[0], str) and entry[1] in (0, 1)
+            and isinstance(entry[0], str)
+            and type(entry[1]) is int and entry[1] in (0, 1)
             and isinstance(entry[2], list)
-            and isinstance(entry[3], int)):
+            and type(entry[3]) is int):
         raise ValueError(f"visual sidecar: bad entry {entry!r}")
     if entry[0] != image_fingerprint(uri):
         return None
     dominant = []
     for pair in entry[2]:
         if not (isinstance(pair, list) and len(pair) == 2
-                and isinstance(pair[0], int) and isinstance(pair[1], int)
-                and 0 <= pair[0] < len(hues)):
+                and type(pair[0]) is int and type(pair[1]) is int
+                and 0 <= pair[0] < len(hues) and 0 <= pair[1] <= 1000):
             raise ValueError(f"visual sidecar: bad dominant color {pair!r}")
         dominant.append({"pct": pair[1] / 10, "family": hues[pair[0]]})
     if not 0 <= entry[3] < len(hues):
@@ -318,14 +343,22 @@ def baseline_from_committed(items_data, details=None, visual=None):
         if not (isinstance(item, list) and len(item) in (9, 10)):
             raise ValueError(f"data/items.json: bad item tuple {item!r}")
         item_id, name, type_idx, price, currency_idx, mask, uri = item[:7]
-        if not isinstance(item_id, str) or item_id in seen:
+        if not isinstance(item_id, str) or not item_id.isdigit() \
+                or item_id in seen:
             raise ValueError(f"data/items.json: bad/duplicate id {item_id!r}")
         seen.add(item_id)
-        if not (isinstance(type_idx, int) and 0 <= type_idx < len(types)):
+        if not (type(type_idx) is int and 0 <= type_idx < len(types)):
             raise ValueError(f"data/items.json: typeIdx out of range "
                              f"for {item_id}")
-        if currency_idx not in (0, 1) or not isinstance(price, int) \
-                or not isinstance(mask, int):
+        if type(currency_idx) is not int or currency_idx not in (0, 1) \
+                or type(price) is not int or price < 0 \
+                or type(mask) is not int or not 0 <= mask < 64 \
+                or not isinstance(name, str) or not name \
+                or not (uri == "" or safe_uri(uri)) \
+                or type(item[8]) is not int or item[8] not in (0, 1) \
+                or (len(item) == 10 and (currency_idx != 0
+                                         or type(item[9]) is not int
+                                         or item[9] < 0)):
             raise ValueError(f"data/items.json: bad price/currency/flags "
                              f"for {item_id}")
         entry = details.get(item_id)
@@ -416,7 +449,13 @@ def load_old_catalog(out_path, local_catalog=None, items_path=ITEMS_OUT,
         if not path:
             continue
         data = read_json(path, default=None)
-        if isinstance(data, dict) and data.get("rows"):
+        rows = data.get("rows") if isinstance(data, dict) else None
+        if isinstance(rows, list) and rows and all(
+                isinstance(r, dict)
+                and isinstance(r.get("id"), str) and r["id"].isdigit()
+                and isinstance(r.get("images", []), list)
+                for r in rows) \
+                and len({r["id"] for r in rows}) == len(rows):
             old, label = data, _baseline_label(path)
             break
         if os.path.exists(path):
@@ -429,11 +468,18 @@ def load_old_catalog(out_path, local_catalog=None, items_path=ITEMS_OUT,
             visual = _read_json_strict(visual_path)
         except (OSError, ValueError) as e:
             raise ValueError(f"visual sidecar unreadable: {e}") from e
+        if not isinstance(visual, dict):
+            raise ValueError("visual sidecar is not an object")
         hues = visual.get("hues") or []
         visual_items = visual.get("items") or {}
+        if not isinstance(hues, list) or not isinstance(visual_items, dict):
+            raise ValueError("visual sidecar hues/items have bad types")
         for row in old.get("rows", []):
             if row.get("visual") is None:
-                uri = (row.get("images") or [""])[0]
+                images = row.get("images")
+                uri = images[0] if isinstance(images, list) and images else ""
+                if not isinstance(uri, str):
+                    uri = ""
                 visual_dict = _visual_dict(
                     visual_items.get(row.get("id")), hues, uri)
                 if visual_dict is not None:
@@ -450,8 +496,12 @@ def diff_catalog(old_rows, rows):
     for row in rows:
         old_row = old_by_id.get(row["id"], {})
         if old_row.get("visual") is not None:
-            if (old_row.get("images") or [""])[0] == \
-                    (row.get("images") or [""])[0]:
+            old_images = old_row.get("images")
+            new_images = row.get("images")
+            if (old_images[0] if isinstance(old_images, list)
+                    and old_images else "") == \
+                    (new_images[0] if isinstance(new_images, list)
+                     and new_images else ""):
                 row["visual"] = old_row["visual"]
                 visual_preserved += 1
             else:
@@ -572,8 +622,8 @@ def parse_events_page(page):
         if day is None:
             problems.append(f"unparseable date: {date_text!r} ({title!r})")
             continue
-        if not title:
-            problems.append(f"empty title for date: {date_text!r}")
+        if not title or len(title) > 300:
+            problems.append(f"empty/overlong title for date: {date_text!r}")
             continue
         key = (day.isoformat(), title)
         if key not in seen:
@@ -651,10 +701,13 @@ def events_drop_problem(old_events, new_events, now=None):
 
 def events_payload(events, now=None):
     nxt = next_future_event(events, now=now)
+    stamp = now.astimezone(TEHRAN) if now is not None else None
     return {
         "source": EVENTS_URL,
-        "fetched_at": iso_now(),
-        "updated": datetime.datetime.now(TEHRAN).strftime("%Y-%m-%d"),
+        "fetched_at": stamp.isoformat(timespec="seconds")
+                      if stamp else iso_now(),
+        "updated": (stamp or datetime.datetime.now(TEHRAN)
+                    ).strftime("%Y-%m-%d"),
         "releaseHourUtc": EVENTS_RELEASE_HOUR_UTC,
         "fingerprint": fingerprint_of(events),
         "next": nxt,
@@ -668,7 +721,14 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
     the exit code (events-only: failure is nonzero; full run: warn)."""
     fetcher = fetcher or fetch_events
     old_payload = read_json(events_out, default={})
+    if not isinstance(old_payload, dict):
+        old_payload = {}
     old = old_payload.get("events", [])
+    if not isinstance(old, list) or any(
+            not isinstance(e, dict)
+            or not isinstance(e.get("date"), str)
+            or not isinstance(e.get("title"), str) for e in old):
+        old = []
     try:
         events = fetcher()
         problem = events_drop_problem(old, events, now=now)
@@ -759,19 +819,28 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
                                events_path=EVENTS_OUT,
                                health_path=HEALTH_PATH):
     """Expected deployed fingerprints from the local data files."""
-    meta = read_json(items_path, default={}).get("meta", {})
+    items = read_json(items_path, default={})
+    meta = items.get("meta", {}) if isinstance(items, dict) else {}
+    if not isinstance(meta, dict):
+        meta = {}
     events = read_json(events_path, default={})
+    if not isinstance(events, dict):
+        events = {}
+
+    def file_sha(name):
+        path = os.path.join(HERE, name)
+        if not os.path.exists(path):
+            return None
+        with open(path, "rb") as f:
+            return sha256_hex(f.read())
+
     return {
         "catalog_fingerprint": meta.get("catalog_fingerprint"),
         "source_fingerprint": meta.get("source_fingerprint"),
         "count": meta.get("count"),
         "events_fingerprint": events.get("fingerprint"),
-        "app_js_sha256": sha256_hex(open(os.path.join(
-            HERE, "app.js"), "rb").read()) if os.path.exists(
-            os.path.join(HERE, "app.js")) else None,
-        "styles_css_sha256": sha256_hex(open(os.path.join(
-            HERE, "styles.css"), "rb").read()) if os.path.exists(
-            os.path.join(HERE, "styles.css")) else None,
+        "app_js_sha256": file_sha("app.js"),
+        "styles_css_sha256": file_sha("styles.css"),
     }
 
 
@@ -812,8 +881,16 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
             except Exception as e:  # noqa: BLE001 - mismatch, keep polling
                 mismatches.append(
                     f"{name}: fetch failed ({type(e).__name__}: {e})")
+        if not mismatches and not all(
+                isinstance(live[name], dict) for name in
+                ("data/items.json", "data/details.json",
+                 "data/health.json", "data/events.json")):
+            mismatches.append("live data payload is not a JSON object")
         if not mismatches:
             meta = live["data/items.json"].get("meta", {})
+            if not isinstance(meta, dict):
+                meta = {}
+                mismatches.append("items.meta: not an object")
             health = live["data/health.json"]
             checks = [
                 ("items.meta.catalog_fingerprint",
@@ -837,6 +914,10 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                  live["data/events.json"].get("fingerprint"),
                  expected.get("events_fingerprint")),
             ]
+            for section in ("build", "catalog", "events"):
+                if not isinstance(health.get(section, {}), dict):
+                    health[section] = {}
+                    mismatches.append(f"health.{section}: not an object")
             for label, got, want in checks:
                 if want is not None and got != want:
                     mismatches.append(f"{label}: live={got!r} "
@@ -915,15 +996,23 @@ def check_stale(health, events_data, items_meta=None, now=None,
     if now.tzinfo is None:
         now = now.replace(tzinfo=datetime.timezone.utc)
     problems = []
-    health = health or {}
+    if not isinstance(health, dict):
+        health = {}
+        problems.append("health: not an object")
     for section in ("catalog", "events", "build", "seo"):
-        status = (health.get(section) or {}).get("status")
+        entry = health.get(section)
+        if entry is not None and not isinstance(entry, dict):
+            problems.append(f"health.{section}: not an object")
+            continue
+        status = (entry or {}).get("status")
         if status and status != "ok":
             problems.append(f"health.{section} status={status}")
-    catalog = health.get("catalog") or {}
+    catalog = health.get("catalog")
+    if not isinstance(catalog, dict):
+        catalog = {}
     fetched = _parse_time(catalog.get("fetched_at")
                           or catalog.get("checked_at"))
-    if fetched is None and items_meta:
+    if fetched is None and isinstance(items_meta, dict):
         fetched = _parse_time(items_meta.get("source_fetched")
                               or items_meta.get("site_last_updated"))
     if fetched is None:
@@ -932,15 +1021,30 @@ def check_stale(health, events_data, items_meta=None, now=None,
         problems.append(
             f"catalog stale: fetched {fetched.isoformat()} "
             f"(> {max_age_days} days ago)")
-    events = (events_data or {}).get("events", [])
+    if not isinstance(events_data, dict):
+        events_data = {}
+    events = events_data.get("events", [])
+    valid_events = [e for e in events if isinstance(e, dict)
+                    and isinstance(e.get("date"), str)
+                    and isinstance(e.get("title"), str)] \
+        if isinstance(events, list) else []
+    if len(valid_events) != (len(events) if isinstance(events, list) else -1):
+        problems.append("events: malformed event entries")
+    events = valid_events
     if not events:
         problems.append("events: no events data")
-    elif next_future_event(events, now=now) is None:
-        last = max(events, key=lambda e: str(e.get("date") or ""))
-        problems.append("events stale: no future event "
-                        f"(last: {last.get('date')} {last.get('title')})")
-    events_fetched = _parse_time((events_data or {}).get("fetched_at")
-                                 or (events_data or {}).get("updated"))
+    else:
+        try:
+            has_future = next_future_event(events, now=now) is not None
+        except ValueError:
+            has_future = False
+            problems.append("events: unparseable event date")
+        if not has_future and not any("unparseable" in p for p in problems):
+            last = max(events, key=lambda e: str(e.get("date") or ""))
+            problems.append("events stale: no future event "
+                            f"(last: {last.get('date')} {last.get('title')})")
+    events_fetched = _parse_time(events_data.get("fetched_at")
+                                 or events_data.get("updated"))
     if events_fetched is not None and \
             (now - events_fetched).total_seconds() > max_age_days * 86400:
         problems.append(
@@ -1004,7 +1108,13 @@ def main(argv=None):
     ap.add_argument("--now", default=None,
                     help="ISO timestamp override (testing --check-stale)")
     args = ap.parse_args(argv)
+    if args.cdn_limit < 0 or args.max_age_days < 0 \
+            or args.verify_attempts < 1 or args.verify_delay < 0:
+        ap.error("limits/attempts/delay must be non-negative "
+                 "(verify-attempts at least 1)")
     now = _parse_time(args.now) if args.now else None
+    if args.now and now is None:
+        ap.error(f"--now is not an ISO timestamp: {args.now!r}")
 
     if args.verify_live:
         expected = expected_live_fingerprints(

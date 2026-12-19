@@ -4,8 +4,9 @@
 The harness loads the real sw.js in a vm with mocked Cache Storage, fetch
 and service-worker globals, then drives fetch/install/activate events:
 home-shell fallback only for the home path, network-first exact pages for
-categories, a self-contained offline page, separate opaque vs CORS CDN
-image caches, and the atomic install / runtime-cache-preserving activate.
+categories, a self-contained offline page, one verified CORS image cache
+(opaque responses are never stored), content-type guards on every stored
+response, and the atomic install / runtime-cache-preserving activate.
 
 Run: python3 -m unittest discover -s tests -v
 Skips (rather than fails) when node is not available.
@@ -66,6 +67,16 @@ const html = (body, init = {}) => new FakeResponse(body, {
   headers: { 'content-type': 'text/html; charset=utf-8' }, ...init,
 });
 const opaque = body => new FakeResponse(body, { status: 0, type: 'opaque' });
+const typedOk = req => {
+  const u = req.url;
+  const type = u.endsWith('.css') || u.includes('.css?') ? 'text/css'
+    : u.endsWith('.js') || u.includes('.js?') ? 'text/javascript'
+    : u.endsWith('.json') || u.endsWith('.webmanifest') ? 'application/json'
+    : u.endsWith('.woff2') ? 'font/woff2'
+    : /\.(?:png|jpe?g|webp)$/.test(u) ? 'image/png'
+    : 'text/html; charset=utf-8';
+  return new FakeResponse('OK', { headers: { 'content-type': type } });
+};
 const corsImg = (body, init = {}) => new FakeResponse(body, {
   type: 'cors', headers: { 'content-type': 'image/png' }, ...init,
 });
@@ -363,22 +374,22 @@ const offline = () => { throw new Error('offline'); };
 
   /* --- install stays atomic; activate keeps every runtime cache --- */
   {
-    const env = makeEnv({}, { fn: () => html('OK') });
+    const env = makeEnv({}, { fn: typedOk });
     await env.lifecycle('install');
     ok(env.self.skipped, 'install skipWaiting after the atomic core precache');
-    ok(env.stores.get(CORE).size >= 11, 'required core precached');
+    ok(env.stores.get(CORE).size >= 9, 'required core precached (install icon + default avatar runtime-cache on use)');
   }
   {
     const env = makeEnv({}, {
       fn: req => { if (req.url.includes('app.js')) throw new Error('boom');
-                   return html('OK'); },
+                   return typedOk(req); },
     });
     const e = await env.lifecycle('install');
     let rejected = false;
     try { await e.waits[0]; } catch (err) { rejected = true; }
     ok(rejected && !env.self.skipped,
        'one failed required file fails install (old worker keeps serving)');
-    ok(env.stores.get(CORE).size === 0, 'failed install leaves no partial core');
+    ok(!env.stores.has(CORE), 'failed install leaves no partial core cache');
   }
   {
     const env = makeEnv({
@@ -387,12 +398,64 @@ const offline = () => { throw new Error('offline'); };
       [IMG]: { [CDN]: opaque('OPAQUE') },
       [CORS_IMG]: { [CDN]: corsImg('CORS-PNG') },
       [FONT]: { 'https://fonts.gstatic.com/x.woff2': corsImg('FONT') },
-    }, { fn: () => html('OPTIONAL') });
+    }, { fn: typedOk });
     await env.lifecycle('activate');
     ok(!env.stores.has('plato-catalog-v0-old'), 'activate deletes the old core cache');
     ok(env.stores.has(IMG) && !env.stores.has(CORS_IMG) && !env.stores.has(FONT),
        'activate keeps the image cache, purges legacy CORS/font caches');
     ok(env.self.claimed, 'activate claims clients');
+  }
+
+  /* --- content-type guards: a 200 HTML error page poisons nothing --- */
+  {
+    const h = { fn: () => html('ERROR PAGE') };
+    const env = makeEnv({}, h);
+    let e = await env.fetchEvent(SCOPE + 'data/items.json',
+      { mode: 'cors', destination: '' });
+    await bodyIs(e.response, 'ERROR PAGE', 'wrong-type data still served online');
+    ok(!env.stores.get(CORE) || env.stores.get(CORE).size === 0,
+       'HTML response is not cached as JSON data');
+    h.fn = offline;
+    e = await env.fetchEvent(SCOPE + 'data/items.json',
+      { mode: 'cors', destination: '' });
+    ok(e.response.status === 503, 'poisoned data entry never replayed offline');
+  }
+  {
+    /* pre-poisoned cache entry is ignored and refetched */
+    const env = makeEnv(
+      { [CORE]: { 'data/items.json': html('POISON') } },
+      { fn: () => new FakeResponse('{"ok":1}',
+          { headers: { 'content-type': 'application/json' } }) });
+    const e = await env.fetchEvent(SCOPE + 'data/items.json',
+      { mode: 'cors', destination: '' });
+    await bodyIs(e.response, '{"ok":1}', 'poisoned cached data is refetched');
+  }
+  {
+    const h = { fn: () => new FakeResponse('NOT AN IMAGE',
+      { type: 'cors', headers: { 'content-type': 'text/html' } }) };
+    const env = makeEnv({}, h);
+    const e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
+    await bodyIs(e.response, 'NOT AN IMAGE', 'wrong-type CDN body served online');
+    ok(!env.stores.has(IMG) || env.stores.get(IMG).size === 0,
+       'non-image CDN response is not cached as an image');
+  }
+  {
+    /* redirected navigation must not store another page under this key */
+    const env = makeEnv({ [CORE]: { 'index.html': html('HOME') } },
+      { fn: () => html('OTHER PAGE', { url: SCOPE + 'categories/frame.html' }) });
+    const e = await env.fetchEvent(CAT);
+    await bodyIs(e.response, 'OTHER PAGE', 'redirected page served as-is online');
+    ok(!env.stores.get(CORE).has(CAT),
+       'redirected page not stored under the requested category key');
+  }
+  {
+    /* arbitrary same-origin paths are served, never stored */
+    const env = makeEnv({}, { fn: () => html('RANDOM') });
+    const url = SCOPE + 'some/random/path?x=1';
+    const e = await env.fetchEvent(url, { mode: 'cors', destination: '' });
+    await bodyIs(e.response, 'RANDOM', 'arbitrary same-origin fetch served');
+    ok(!env.stores.get(CORE) || env.stores.get(CORE).size === 0,
+       'arbitrary same-origin response is not runtime-cached');
   }
 
   console.log('SW-HARNESS-PASS ' + passed + ' assertions');

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-18T15:02:09+03:30",
+ "updated_at": "2026-12-19T14:46:55+03:30",
  "build": {
   "status": "ok",
   "built_at": "2026-12-18T15:02:09+03:30",
@@ -19,12 +19,12 @@
  },
  "seo": {
   "status": "ok",
-  "built_at": "2026-12-18T15:02:09+03:30",
+  "built_at": "2026-12-19T14:46:55+03:30",
   "categories": 33,
   "sitemap_urls": 34,
   "items": 12320,
   "catalog_fingerprint": "50c4c3d27db773ea",
-  "checked_at": "2026-12-18T15:02:09+03:30"
+  "checked_at": "2026-12-19T14:46:55+03:30"
  },
  "events": {
   "status": "ok",

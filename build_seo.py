@@ -17,7 +17,9 @@ for removed types disappear with the swap.
 Usage: python3 build_seo.py [--items data/items.json] [--out-dir .]
 """
 import argparse
+import base64
 import collections
+import hashlib
 import html
 import json
 import os
@@ -25,9 +27,11 @@ import re
 import shutil
 import sys
 import tempfile
+import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_common import HEALTH_PATH, atomic_write_many, iso_now, update_health
+from catalog_common import (HEALTH_PATH, atomic_write_many, iso_now,
+                            safe_uri, update_health)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://heiraad.github.io/plato-catalog/"
@@ -82,9 +86,19 @@ def slugify(type_name):
     return slug or "category"
 
 
+def _valid_prices(item):
+    """[(price, currency)] with placeholders removed, like app.js:
+    99999/999999 Coins and 999 Pips are not-for-sale markers, and a
+    dual item stays buyable through its other currency."""
+    prices = [(item[3], item[4])]
+    if len(item) > 9:
+        prices.append((item[9], 1 if item[4] == 0 else 0))
+    return [(price, cur) for price, cur in prices
+            if not (price in (99999, 999999) if cur == 0 else price == 999)]
+
+
 def is_placeholder(item):
-    """99999/999999 Coins and 999 Pips mean not-for-sale in the app."""
-    return item[3] in (99999, 999999) or (item[4] == 1 and item[3] == 999)
+    return not _valid_prices(item)
 
 
 def _unit(n, singular, plural):
@@ -92,20 +106,20 @@ def _unit(n, singular, plural):
 
 
 def price_label(item):
-    if is_placeholder(item):
+    prices = _valid_prices(item)
+    if not prices:
         return "Not for sale"
-    if item[4] == 1:
-        return _unit(item[3], "Pip", "Pips")
-    if len(item) > 9:
-        return f"{_unit(item[3], 'Coin', 'Coins')} / {_unit(item[9], 'Pip', 'Pips')}"
-    return _unit(item[3], "Coin", "Coins")
+    return " / ".join(
+        _unit(price, "Pip", "Pips") if cur == 1
+        else _unit(price, "Coin", "Coins") for price, cur in prices)
 
 
 def _sort_value(item):
-    if is_placeholder(item):
+    prices = _valid_prices(item)
+    if not prices:
         return -1  # never "top" by fake price
-    coins = item[3] if item[4] == 0 else item[3] * PIP_IN_COINS
-    return coins
+    return min(price if cur == 0 else price * PIP_IN_COINS
+               for price, cur in prices)
 
 
 def top_items(items, limit=TOP_ITEMS):
@@ -119,8 +133,10 @@ def top_items(items, limit=TOP_ITEMS):
 
 
 def category_stats(items):
-    coins = [i[3] for i in items if i[4] == 0 and not is_placeholder(i)]
-    pips = [i[3] for i in items if i[4] == 1 and not is_placeholder(i)]
+    coins = [price for i in items for price, cur in _valid_prices(i)
+             if cur == 0]
+    pips = [price for i in items for price, cur in _valid_prices(i)
+            if cur == 1]
     return {
         "count": len(items),
         "coins": len(coins),
@@ -149,6 +165,29 @@ def display_type(type_name):
     return type_name[7:] if type_name.startswith("Game - ") else type_name
 
 
+ANIM_SCRIPT = "(()=>{const imgs=[...document.querySelectorAll('img[data-anim]')];\nif(!imgs.length||!('IntersectionObserver' in window))return;\nconst rm=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst sd=!!(navigator.connection&&navigator.connection.saveData);\nconst io=new IntersectionObserver(es=>{for(const e of es){const im=e.target;\nif(e.isIntersecting&&!document.hidden){\n if(!im.getAttribute('src'))im.src=im.dataset.anim;\n if(rm||sd){im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}catch(_e){}}}\n}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');\n}} ,{rootMargin:'100px 0px'});\nimgs.forEach(im=>{im.removeAttribute('src');io.observe(im)});\ndocument.addEventListener('visibilitychange',()=>{imgs.forEach(im=>{if(document.hidden)im.removeAttribute('src');else{io.unobserve(im);io.observe(im)}})});\n})();\n"
+ANIM_SCRIPT_HASH = "sha256-" + base64.b64encode(
+    hashlib.sha256(ANIM_SCRIPT.encode("utf-8")).digest()).decode("ascii")
+def _image_origin(image_base):
+    parsed = urllib.parse.urlparse(image_base or "")
+    if parsed.scheme != "https" or not parsed.netloc \
+            or parsed.username or parsed.password \
+            or parsed.query or parsed.fragment \
+            or not parsed.path.endswith("/"):
+        raise ValueError(f"bad image_base: {image_base!r}")
+    return f"https://{parsed.netloc}"
+
+
+def category_csp(image_base):
+    origin = _image_origin(image_base)
+    return (
+        f"default-src 'self'; img-src 'self' {origin} data: blob:; "
+        f"connect-src 'self' {origin}; "
+        "style-src 'self' 'unsafe-inline'; "
+        f"script-src 'self' '{ANIM_SCRIPT_HASH}'; font-src 'self'; "
+        "base-uri 'self'; form-action 'self'; object-src 'none'")
+
+
 def render_category(type_name, items, all_types, image_base, total_count):
     slug = slugify(type_name)
     disp = display_type(type_name)
@@ -169,9 +208,11 @@ def render_category(type_name, items, all_types, image_base, total_count):
         + (", colors and animated previews. " if stats["animated"]
            else ", colors and details. ")
         + f"Part of the fan-made Plato Catalog of {total_count:,} items.")
-    og_item = next((i for i in top if i[6] and not i[8]), None) or next((i for i in items if i[6] and not i[8]), None)
-    og_image = (image_base + og_item[6]) if og_item \
-        else BASE_URL + "assets/social-preview.png"
+    # Social cards use the committed preview image, whose type and
+    # 1280x640 size are known. Remote item images have varying sizes,
+    # so claiming width/height for them would be a guess.
+    og_image = BASE_URL + "assets/social-preview.png"
+    og_image_alt = f"Plato Catalog: {disp} items"
     item_list = {
         "@context": "https://schema.org",
         "@graph": [
@@ -184,10 +225,16 @@ def render_category(type_name, items, all_types, image_base, total_count):
                 {"@type": "ListItem", "position": 2, "name": disp,
                  "item": url}]},
             {"@type": "ItemList", "name": f"Top {disp} items",
-             "numberOfItems": stats["count"],
+             "description": (
+                 f"The {_unit(len(top), 'item', 'items')} listed here, "
+                 f"out of {_unit(stats['count'], disp + ' item', disp + ' items')} "
+                 "in total."),
+             "numberOfItems": len(top),
              "itemListElement": [
                  {"@type": "ListItem", "position": n + 1,
-                  "name": i[1], "url": f"{BASE_URL}#item={i[0]}"}
+                  "name": i[1],
+                  "url": f"{BASE_URL}#item="
+                         f"{urllib.parse.quote(str(i[0]), safe='')}"}
                  for n, i in enumerate(top)]},
         ],
     }
@@ -199,15 +246,17 @@ def render_category(type_name, items, all_types, image_base, total_count):
                        if (i[8] if bit is None else i[5] & bit))
         prio = ' fetchpriority="high"' if pos == 0 else ''
         lazy = '' if pos < 4 else ' loading="lazy"'
-        anim = (f' data-anim="{html.escape(image_base + i[6], quote=True)}"'
-                if i[8] else '')
+        img_src = image_base + i[6] if i[6] else "../assets/logo.jpg"
+        anim = (f' data-anim="{html.escape(img_src, quote=True)}"'
+                if i[8] and i[6] else '')
         cards.append(
-            f'<a class="card" href="../#item={html.escape(i[0], quote=True)}">'
+            f'<a class="card" href="../#item='
+            f'{urllib.parse.quote(str(i[0]), safe="")}">'
             f'<img{lazy}{prio} decoding="async"{anim} '
             f'alt="{html.escape(i[1], quote=True)}" '
-            f'src="{html.escape(image_base + i[6], quote=True)}">'
+            f'src="{html.escape(img_src, quote=True)}">'
             f'<span class="name"><bdi>{html.escape(i[1])}</bdi></span>'
-            f'<span class="price{" pips" if i[4] == 1 and not is_placeholder(i) else ""}">{html.escape(price_label(i))}</span>'
+            f'<span class="price{" pips" if _valid_prices(i) and all(cur == 1 for _p, cur in _valid_prices(i)) else ""}">{html.escape(price_label(i))}</span>'
             f'{tags}</a>')
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
@@ -229,11 +278,13 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="{category_csp(image_base)}">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description, quote=True)}">
 <link rel="canonical" href="{url}">
 <link rel="preconnect" href="https://profile.platocdn.com">
-<link rel="icon" href="../assets/logo.jpg">
+<link rel="icon" href="../assets/logo.jpg" type="image/jpeg" sizes="512x512">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plato Catalog">
@@ -241,10 +292,15 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <meta property="og:description" content="{html.escape(description, quote=True)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{html.escape(og_image, quote=True)}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="{html.escape(og_image_alt, quote=True)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{html.escape(title, quote=True)}">
 <meta name="twitter:description" content="{html.escape(description, quote=True)}">
 <meta name="twitter:image" content="{html.escape(og_image, quote=True)}">
+<meta name="twitter:image:alt" content="{html.escape(og_image_alt, quote=True)}">
 <script type="application/ld+json">{_json_ld(item_list)}</script>
 <style>{CSS}</style>
 </head>
@@ -268,21 +324,7 @@ price, and save items to a cart{", or try them in the profile builder" if type_n
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>
-<script>
-(()=>{{const imgs=[...document.querySelectorAll('img[data-anim]')];
-if(!imgs.length||!('IntersectionObserver' in window))return;
-const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sd=!!(navigator.connection&&navigator.connection.saveData);
-const io=new IntersectionObserver(es=>{{for(const e of es){{const im=e.target;
-if(e.isIntersecting&&!document.hidden){{
- if(!im.getAttribute('src'))im.src=im.dataset.anim;
- if(rm||sd){{im.crossOrigin='anonymous';im.onload=()=>{{try{{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}}catch(_e){{}}}}}}
-}}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');
-}}}} ,{{rootMargin:'100px 0px'}});
-imgs.forEach(im=>{{im.removeAttribute('src');io.observe(im)}});
-document.addEventListener('visibilitychange',()=>{{imgs.forEach(im=>{{if(document.hidden)im.removeAttribute('src');else{{io.unobserve(im);io.observe(im)}}}})}});
-}})();
-</script>
+<script>{ANIM_SCRIPT}</script>
 </body>
 </html>
 """
@@ -301,10 +343,12 @@ def render_sitemap(slugs, lastmod):
             f"{body}\n</urlset>\n")
 
 
-def sync_hardcoded_counts(out_dir, count):
-    """Keep the marketing count in index.html/manifest in step with data,
-    so the weekly refresh never leaves a stale item count behind."""
+def _count_writes(out_dir, count):
+    """(path, old_text, new_text) for files carrying the marketing count."""
+    if type(count) is not int or count < 0:
+        raise ValueError(f"bad item count: {count!r}")
     pretty = f"{count:,}"
+    writes = []
     for name in ("index.html", "manifest.webmanifest", "README.md"):
         path = os.path.join(out_dir, name)
         if not os.path.isfile(path):
@@ -318,15 +362,54 @@ def sync_hardcoded_counts(out_dir, count):
         new = re.sub(r"(badge/items-)[\d%2C]+(-informational)",
                      rf"\g<1>{pretty.replace(',', '%2C')}\g<2>", new)
         if new != text:
-            atomic_write_many([(path, new, None)])
+            writes.append((path, text, new))
+    return writes
+
+
+def sync_hardcoded_counts(out_dir, count):
+    """Keep the marketing count in index.html/manifest/README in step
+    with data, so the weekly refresh never leaves a stale count behind.
+    One atomic multi-file write: all files change or none do."""
+    writes = _count_writes(out_dir, count)
+    if writes:
+        atomic_write_many([(path, new, None)
+                           for path, _old, new in writes])
+    return writes
 
 
 def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
     with open(items_path, encoding="utf-8") as f:
         data = json.load(f)
+    if not isinstance(data, dict) \
+            or not isinstance(data.get("types"), list) \
+            or not isinstance(data.get("items"), list) \
+            or not isinstance(data.get("meta"), dict):
+        raise ValueError("items data must be {meta, types, items}")
     types, items, meta = data["types"], data["items"], data["meta"]
+    if not types or any(not isinstance(t, str) or not t for t in types) \
+            or len(set(types)) != len(types):
+        raise ValueError("bad/duplicate types")
+    if meta.get("count") != len(items):
+        raise ValueError("meta count mismatch")
+    _image_origin(meta.get("image_base"))
+    seen_ids = set()
     by_type = collections.defaultdict(list)
     for item in items:
+        if not (isinstance(item, list) and len(item) in (9, 10)
+                and isinstance(item[0], str) and item[0].isdigit()
+                and item[0] not in seen_ids
+                and isinstance(item[1], str) and item[1]
+                and type(item[2]) is int and 0 <= item[2] < len(types)
+                and type(item[3]) is int and item[3] >= 0
+                and type(item[4]) is int and item[4] in (0, 1)
+                and type(item[5]) is int and 0 <= item[5] < 64
+                and (item[6] == "" or safe_uri(item[6]))
+                and type(item[8]) is int and item[8] in (0, 1)
+                and (len(item) == 9 or (item[4] == 0
+                                        and type(item[9]) is int
+                                        and item[9] >= 0))):
+            raise ValueError(f"bad item tuple: {item!r}")
+        seen_ids.add(item[0])
         by_type[types[item[2]]].append(item)
     slugs = [slugify(t) for t in types]
     if len(set(slugs)) != len(slugs):
@@ -346,12 +429,25 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
     match = re.match(r"(\d{4}-\d{2}-\d{2})",
                      str(meta.get("site_last_updated") or ""))
     lastmod = match.group(1) if match else iso_now()[:10]
+    # Never move lastmod backwards: the committed sitemap can be newer
+    # than the catalog timestamp (pages changed after the data drop).
+    existing_sitemap = os.path.join(out_dir, "sitemap.xml")
+    if os.path.isfile(existing_sitemap):
+        with open(existing_sitemap, encoding="utf-8") as f:
+            previous = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>",
+                                  f.read())
+        if previous:
+            lastmod = max(lastmod, max(previous))
     sitemap = render_sitemap(slugs, lastmod)
     if sitemap.count("<url>") != len(types) + 1:
         raise ValueError("sitemap URL count mismatch")
 
+    count_writes = _count_writes(out_dir, meta["count"])
     categories_dir = os.path.join(out_dir, "categories")
+    if os.path.exists(categories_dir) and not os.path.isdir(categories_dir):
+        raise ValueError("categories exists and is not a directory")
     staging = tempfile.mkdtemp(prefix=".categories-", dir=out_dir)
+    os.chmod(staging, 0o755)  # mkdtemp is 0700; site files must be readable
     backup = None
     try:
         for name, page in pages.items():
@@ -365,8 +461,12 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
         try:
             os.replace(staging, categories_dir)
             staging = None
-            atomic_write_many([(os.path.join(out_dir, "sitemap.xml"),
-                                sitemap, None)])
+            # Sitemap + count files in one atomic write with the swap:
+            # a failure here rolls the category pages back too, so the
+            # site never mixes new pages with a stale sitemap/count.
+            atomic_write_many(
+                [(os.path.join(out_dir, "sitemap.xml"), sitemap, None)]
+                + [(path, new, None) for path, _old, new in count_writes])
         except BaseException:
             if backup and os.path.isdir(backup):
                 shutil.rmtree(categories_dir, ignore_errors=True)
@@ -379,7 +479,6 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
         if backup and os.path.isdir(backup):
             shutil.rmtree(backup, ignore_errors=True)
 
-    sync_hardcoded_counts(out_dir, meta["count"])
     if health_path:
         update_health("seo", {
             "status": "ok", "built_at": iso_now(),

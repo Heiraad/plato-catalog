@@ -10,12 +10,23 @@ previous bytes. A failed build therefore never leaves half-new data.
 import hashlib
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timedelta, timezone
 
 TEHRAN = timezone(timedelta(hours=3, minutes=30), "Asia/Tehran")
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEALTH_PATH = os.path.join(HERE, "data", "health.json")
+# One URI contract for every pipeline stage: a relative CDN path made of
+# plain segments only. No scheme, host, query, fragment, dot segment,
+# empty segment, whitespace or markup characters can reach the site data.
+_URI_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*$")
+
+
+def safe_uri(uri):
+    return (isinstance(uri, str) and 0 < len(uri) <= 300
+            and ".." not in uri and _URI_RE.match(uri) is not None)
 
 
 def now_tehran():
@@ -95,6 +106,11 @@ def atomic_write_many(writes):
     replaced are rolled back from in-memory copies of their old bytes
     (or removed if they did not exist before).
     """
+    paths = [os.path.abspath(path) for path, _text, _v in writes]
+    if len(set(paths)) != len(paths):
+        # Two staged payloads for one destination would make the
+        # backup/rollback bookkeeping lie about the previous bytes.
+        raise ValueError("atomic_write_many: duplicate destination path")
     staged = []          # (tmp, path)
     backups = {}         # path -> old bytes or None
     replaced = []
@@ -148,10 +164,6 @@ def _json_validator(text):
     json.loads(text)
 
 
-def atomic_write_text(path, text):
-    atomic_write_many([(path, text, None)])
-
-
 def atomic_write_json(path, payload, indent=None):
     if indent is None:
         text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
@@ -176,6 +188,10 @@ def update_health(section, values, path=HEALTH_PATH):
     is committed so a stale or failed refresh is visible in the repo, and
     `update_catalog.py --check-stale` turns it into an exit code.
     """
+    if section not in ("catalog", "events", "build", "seo"):
+        raise ValueError(f"unknown health section: {section!r}")
+    if not isinstance(values, dict):
+        raise ValueError("health values must be an object")
     health = read_json(path, default={})
     if not isinstance(health, dict):
         health = {}

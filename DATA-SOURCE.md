@@ -86,8 +86,11 @@ nonzero when the catalog or events fetch is older than 8 days
 remains. The weekly GitHub Actions refresh
 (`.github/workflows/refresh.yml`, Thu 18:30 UTC (22:00 Tehran)) runs the full
 pipeline plus tests, commits refreshed data, and
-opens/updates an issue on failure; `ci.yml` runs syntax checks and
-`tests/test_data.py` on push/PR. Pushing workflow files may require a
+opens/updates an issue on failure; `ci.yml` runs JavaScript and
+Python syntax checks (`py_compile` on every root and test module),
+the full unit test suite (`python3 -m unittest discover -s tests`)
+and the headless-Chrome smoke test (`tests/e2e_smoke.py`) on push
+and pull requests. Pushing workflow files may require a
 token with the `workflow` scope.
 
 ## Events (`data/events.json`)

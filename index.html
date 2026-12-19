@@ -6,7 +6,7 @@
 <script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';localStorage.removeItem('plato-adaptive-exp');document.documentElement.dataset.nwlayout=localStorage.getItem('plato-new-week-layout')==='classic'?'classic':'compact';var f=document.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='anonymous';f.href='assets/fonts/'+(l==='fa'?'vazirmatn-arabic':l==='ar'?'notosansarabic-arabic':'inter-latin')+'.woff2';document.head.appendChild(f);if(l==='fa'||l==='ar'){var f2=document.createElement('link');f2.rel='preload';f2.as='font';f2.type='font/woff2';f2.crossOrigin='anonymous';f2.href='assets/fonts/'+(l==='fa'?'vazirmatn-latin':'notosansarabic-latin')+'.woff2';document.head.appendChild(f2)}}catch(e){}</script>
 <link rel="preconnect" href="https://profile.platocdn.com">
 <link rel="preconnect" href="https://images.weserv.nl">
-<link rel="icon" href="assets/logo.jpg">
+<link rel="icon" href="assets/logo.jpg" type="image/jpeg" sizes="512x512">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
 <link rel="canonical" href="https://heiraad.github.io/plato-catalog/">
@@ -25,7 +25,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://images.weserv.nl https://profile.platocdn.com https://game-assets-prod.platocdn.com data: blob:; media-src 'self' https://profile.platocdn.com https://game-assets-prod.platocdn.com data: blob:; connect-src 'self' https://profile.platocdn.com https://game-assets-prod.platocdn.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<link rel="apple-touch-icon" href="assets/logo-icon.png">
+<link rel="apple-touch-icon" href="assets/logo-icon.png" sizes="512x512">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plato Catalog">
 <meta name="twitter:description" content="Browse 12,320 Plato items, build your in-game profile and track upcoming events.">
@@ -37,7 +37,7 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=235">
+<link rel="stylesheet" href="styles.css?v=236">
 </head>
 <body data-view="catalog">
 <a class="skip-link" href="#mainContent" data-i18n="skipResults">Skip to results</a>
@@ -78,7 +78,7 @@
     <section><h3 data-i18n="currency">Currency</h3><div class="seg" id="currencySeg" role="group" aria-label="Currency" data-i18n-aria="currency"><span class="seg-thumb" aria-hidden="true"></span>
       <button type="button" data-cur="" class="active" aria-pressed="true" data-i18n="all">All</button><button type="button" data-cur="0" aria-pressed="false"><img class="curIcon" src="assets/coin.png" alt=""> <span data-i18n="coins">Coins</span></button><button type="button" data-cur="1" aria-pressed="false"><img class="curIcon" src="assets/pip.png" alt=""> <span data-i18n="pips">Pips</span></button></div></section>
     <section><h3 data-i18n="price">Price</h3>
-      <div class="price-row"><input id="priceMin" type="text" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min" aria-label="Min price" data-i18n-aria="priceMin"><span aria-hidden="true">–</span><input id="priceMax" type="text" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max" aria-label="Max price" data-i18n-aria="priceMax"></div></section>
+      <div class="price-row"><input id="priceMin" type="text" maxlength="15" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min" aria-label="Min price" data-i18n-aria="priceMin"><span aria-hidden="true">–</span><input id="priceMax" type="text" maxlength="15" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max" aria-label="Max price" data-i18n-aria="priceMax"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist" role="group" aria-label="Flags" data-i18n-aria="flags"></div>
       <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid" role="group" aria-label="Color" data-i18n-aria="color"></div></section>
@@ -155,7 +155,7 @@
                 <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div id="pbColorPop" class="pb2-color-pop" hidden>
-                <input id="pbColorSearch" type="search" placeholder="Search 211 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color" data-i18n-aria="searchColors" autocomplete="off">
+                <input id="pbColorSearch" type="search" maxlength="200" placeholder="Search 211 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color" data-i18n-aria="searchColors" autocomplete="off">
                 <div class="pb2-colors" id="pbColors"></div>
               </div>
             </div>
@@ -225,6 +225,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=235"></script>
+<script defer src="app.js?v=236"></script>
 </body>
 </html>

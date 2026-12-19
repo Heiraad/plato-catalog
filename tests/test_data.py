@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import build_data
+import build_profile_assets
 import build_seo
 import catalog_common
 import update_catalog
@@ -359,6 +360,8 @@ class SeoTests(unittest.TestCase):
             os.makedirs(os.path.join(tmp, "categories"))
             with open(os.path.join(tmp, "categories", "stale.html"), "w") as f:
                 f.write("stale")
+            with open(os.path.join(tmp, "sitemap.xml"), "w") as f:
+                f.write("<lastmod>2026-12-18</lastmod>")
             result = build_seo.build_seo(items_path, tmp, health_path=None)
             self.assertEqual(result["categories"], 2)
             pages = sorted(os.listdir(os.path.join(tmp, "categories")))
@@ -369,12 +372,25 @@ class SeoTests(unittest.TestCase):
                           'github.io/plato-catalog/categories/badge.html">',
                           page)
             self.assertIn('property="og:title"', page)
+            self.assertIn('property="og:image:width" content="1280"', page)
+            self.assertIn('property="og:image:height" content="640"', page)
+            self.assertIn('property="og:image:alt" '
+                          'content="Plato Catalog: Badge items"', page)
+            self.assertIn('name="twitter:image:alt" '
+                          'content="Plato Catalog: Badge items"', page)
             self.assertIn("application/ld+json", page)
             ld = page.split("application/ld+json\">")[1].split("</script>")[0]
-            json.loads(ld.replace("<\\/", "</"))
+            graph = json.loads(ld.replace("<\\/", "</"))["@graph"]
+            item_list = next(n for n in graph if n["@type"] == "ItemList")
+            self.assertEqual(item_list["numberOfItems"],
+                             len(item_list["itemListElement"]))
+            self.assertIn("in total", item_list["description"])
             self.assertIn("../#item=1", page)
+            self.assertEqual(result["lastmod"], "2026-12-18")
             with open(os.path.join(tmp, "sitemap.xml")) as f:
-                self.assertEqual(f.read().count("<url>"), 3)
+                sitemap = f.read()
+            self.assertEqual(sitemap.count("<url>"), 3)
+            self.assertIn("<lastmod>2026-12-18</lastmod>", sitemap)
 
 
 def raw_live(specs):
@@ -885,12 +901,11 @@ class RepoDataTests(unittest.TestCase):
         for section in ("catalog", "build", "seo"):
             if section in health:
                 self.assertEqual(health[section]["status"], "ok", section)
-        # refresh.yml sets ALLOW_EVENTS_ERROR=1: an events outage must not
-        # block the catalog commit/deploy (alert job reports it instead).
-        if os.environ.get("ALLOW_EVENTS_ERROR") == "1":
-            self.assertIn(health["events"]["status"], ("ok", "error", "stale"))
-        else:
-            self.assertEqual(health["events"]["status"], "ok", "events")
+        # An events outage must not block the catalog commit/deploy:
+        # the site keeps serving the preserved events file, health and
+        # check-stale expose the failure, and the refresh alert job
+        # reports it. Structure above is still asserted either way.
+        self.assertIn(health["events"]["status"], ("ok", "error", "stale"))
 
     def test_asset_versions_in_sync(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -902,8 +917,10 @@ class RepoDataTests(unittest.TestCase):
         v = m.group(1)
         self.assertIn(f"styles.css?v={v}", idx)
         self.assertIn(f"app.js?v={v}", idx)
-        self.assertIn(f"styles.css?v={v}", sw)
-        self.assertIn(f"app.js?v={v}", sw)
+        # sw.js derives its versioned asset URLs from VERSION, so the
+        # precache list can never lag a version bump.
+        self.assertIn("'styles.css?v='+VERSION.slice(1)", sw)
+        self.assertIn("'app.js?v='+VERSION.slice(1)", sw)
 
     def test_adaptive_layout_is_permanent(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -931,6 +948,119 @@ class RepoDataTests(unittest.TestCase):
                   encoding="utf-8") as f:
             colors = json.load(f)
         self.assertEqual(len(colors), 210)
+
+
+class ValidationHardeningTests(unittest.TestCase):
+    """Malformed source/stored data must fail loudly, never be silently
+    dropped, truncated or coerced into a plausible-looking catalog."""
+
+    def test_safe_uri_contract(self):
+        for good in ("badges/x.webp", "iap_badge_no1fan_preview.webp",
+                     "a/b-c_d.e.webp"):
+            self.assertTrue(catalog_common.safe_uri(good), good)
+        for bad in ("", "../x.webp", "//evil/x", "a//b", "a/./b", "a/../b",
+                    "a/x.webp?q=1", "a/x y.webp", "/a/x.webp", "a/x.webp/",
+                    "https://evil.example/x.webp", 'a/"x".webp', None, 5):
+            self.assertFalse(catalog_common.safe_uri(bad), repr(bad))
+
+    def test_atomic_write_many_rejects_duplicate_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "x.txt")
+            with self.assertRaises(ValueError):
+                catalog_common.atomic_write_many(
+                    [(path, "a", None), (path, "b", None)])
+            self.assertFalse(os.path.exists(path))
+
+    def test_update_health_rejects_unknown_section(self):
+        with self.assertRaises(ValueError):
+            catalog_common.update_health("nope", {}, path="/dev/null")
+
+    def test_build_rejects_bad_rows(self):
+        cases = [
+            row("1", name=""), row("1", type=""),
+            row("1", info="x" * 4001),
+            row("1", images=["../evil.webp"]),
+            row("1", audios=[{"type": "hit", "uri": "https://evil/x.mp3"}]),
+            row("1", audios=[{"type": "", "uri": "a/x.mp3"}]),
+            row("1", flags={"rare": 2}),
+            row("x", name="Bad id"),
+        ]
+        for bad in cases:
+            with self.assertRaises(ValueError, msg=repr(bad)[:80]):
+                build_data.build([bad], {}, None, min_items=0)
+
+    def test_parse_row_never_silently_drops(self):
+        def raw(order, disp, flag=1):
+            return ["1", "Badge", "X",
+                    {"display": disp, "@data-order": order},
+                    "info", flag, 0, 0, 0, 0, 0]
+        self.assertEqual(
+            update_catalog.parse_row(raw("100.5", '<i class="c">'))["price_pips"], 5)
+        for order in ("100.x", "100.5.2", "x", ""):
+            self.assertIsNone(
+                update_catalog.parse_row(raw(order, '<i class="c">'))["price"],
+                order)
+        both = update_catalog.parse_row(raw("100", '<i class="c p">'))
+        self.assertIsNone(both["currency"])
+        neither = update_catalog.parse_row(raw("100", "<i>"))
+        self.assertIsNone(neither["currency"])
+        floated = update_catalog.parse_row(raw("100", '<i class="c">', 1.0))
+        self.assertIsNone(floated["flags"]["new"])
+
+    def test_seo_dual_placeholder_and_page_guards(self):
+        dual = ["1", "X", 0, 999999, 0, 0, "u.webp", 0, 0, 4]
+        self.assertFalse(build_seo.is_placeholder(dual))
+        self.assertEqual(build_seo.price_label(dual), "4 Pips")
+        page = build_seo.render_category(
+            "Badge", [["1", "NoImg", 0, 500, 0, 0, "", 0, 0]],
+            ["Badge"], "https://cdn.example/", 1)
+        self.assertIn("Content-Security-Policy", page)
+        self.assertIn("sha256-", page)
+        self.assertIn("../assets/logo.jpg", page)
+        with self.assertRaises(ValueError):
+            build_seo.category_csp("http://cdn.example/")
+        with self.assertRaises(ValueError):
+            build_seo.category_csp("https://cdn.example")
+
+    def _profile_payload(self, mutate=None):
+        types = ["Banner", "Frame", "Chat", "Badge"]
+        items, po = [], {}
+        for ti, type_name in enumerate(types):
+            key = {"Banner": "banner", "Frame": "frame",
+                   "Chat": "chat", "Badge": "badge"}[type_name]
+            po[key] = []
+            for n in range(100):
+                name = f"{type_name} {n}"
+                items.append([str(ti * 1000 + n), name, ti, 500, 0, 0,
+                              f"cat/{key}{n}.webp", 0, 0])
+                layer = "over" if key == "frame" else "#123456"
+                po[key].append([name, f"assets/{key}{n}.webp", None,
+                                f"prev/{key}{n}.webp", None, layer])
+        if mutate:
+            mutate(po)
+        return po, {"types": types, "items": items}
+
+    def test_profile_assets_happy_and_colour_fallback(self):
+        po, data = self._profile_payload(
+            lambda po: po["chat"][0].__setitem__(5, "red;evil"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            out = build_profile_assets.build(po, data)
+        self.assertEqual(out["bubble"]["2000"][2], "#ffffff")
+        self.assertEqual(len(out["frame"]), 100)
+
+    def test_profile_assets_rejects_bad_rows(self):
+        mutators = [
+            lambda po: po["badge"].append(list(po["badge"][0])),
+            lambda po: po["badge"][0].__setitem__(3, "../evil.webp"),
+            lambda po: po["frame"][0].__setitem__(5, "sideways"),
+            lambda po: po["badge"][0].__setitem__(1, "https://evil/x.webp"),
+        ]
+        for mutate in mutators:
+            po, data = self._profile_payload(mutate)
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(build_profile_assets.BuildError):
+                    build_profile_assets.build(po, data)
+
 
 
 if __name__ == "__main__":

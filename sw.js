@@ -1,11 +1,13 @@
-/* Plato Catalog service worker v162.
-   F28: required core is atomic (cache.addAll) - if any required file fails,
-   install fails, this worker never activates and the old cache keeps serving.
-   Old core caches are deleted only in activate, after the new core is
-   complete and optional files have been fetched or copied from the old cache.
-   F29: optional JSON precaches in the background of activation; CDN images
-   and fonts runtime-cache with entry caps; data falls back to cache (then a
-   JSON 503) when offline.
+/* Plato Catalog service worker.
+   Required core install is all-or-nothing: every required file is staged
+   (fetched fresh or copied from the previous cache) before any of it is
+   stored, so a failed install never activates and the old cache keeps
+   serving. Old core caches are deleted only in activate, after the new
+   core is complete and optional files have been fetched or copied over.
+   Optional files warm at activation; CDN images runtime-cache with entry
+   and byte caps; data falls back to cache (then a JSON 503) when offline.
+   Only responses with the expected content type are ever stored, so an
+   HTML error page served with status 200 cannot poison a JSON/image slot.
    Navigations: the home shell is a fallback only for the home path itself
    (scope root or its index.html). Category/other pages are network-first,
    fall back to their exact cached page offline, and otherwise get a
@@ -14,19 +16,21 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v235';
+const VERSION='v236';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
-const REQUIRED=['index.html','styles.css?v=235','app.js?v=235','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+/* logo-icon (101 KB, install/apple-touch only) and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
+const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'data/items.json','assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
-const OPTIONAL=['assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json','data/profile-assets.json','data/id-colors.json'];
-const DEFERRED=['assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
+const OPTIONAL=['assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json']; /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
+const DEFERRED=['assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
+const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:[]};
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
    domain. Home is exactly that root, the root without its trailing slash,
@@ -40,7 +44,21 @@ const SCOPE_PATH=(()=>{
 const isHomePath=p=>p===SCOPE_PATH||p===SCOPE_PATH+'index.html'||p===SCOPE_PATH.slice(0,-1);
 
 const PROTECTED=new Set([...REQUIRED,...OPTIONAL,...DEFERRED].map(u=>new URL(u,self.location.href).href));
+const typeOf=r=>(r.headers.get('content-type')||'').toLowerCase();
+const isJson=r=>typeOf(r).includes('json');
+const isImage=r=>typeOf(r).startsWith('image/');
+function expectedType(u,r){
+  const type=typeOf(r);
+  if(!type)return true; /* header absent: status already checked */
+  if(u==='index.html')return type.includes('text/html');
+  if(u.startsWith('styles.css'))return type.includes('text/css');
+  if(u.startsWith('app.js'))return type.includes('javascript')||type.includes('ecmascript');
+  if(u.endsWith('.json')||u.endsWith('.webmanifest'))return isJson(r);
+  if(u.endsWith('.woff2'))return type.includes('font')||type.includes('woff');
+  return isImage(r);
+}
 async function trim(cacheName,cap){
+  trim.puts=trim.puts||0;
   try{
     const cache=await caches.open(cacheName);
     const keys=await cache.keys(); /* insertion order: oldest first */
@@ -51,13 +69,17 @@ async function trim(cacheName,cap){
       await cache.delete(k); excess--;
     }
     if(cacheName!==C){
+      /* Byte-cap scan reads every entry header; running it on every
+         image put made scrolling O(n^2) in the worker. Entry cap runs
+         every put, byte cap every 25 puts or when over the entry cap. */
+      if(keys.length<=cap&&(++trim.puts%25)!==0)return;
       /* byte cap too: 300 animated images can be far heavier than
          300 badges. content-length is absent on opaque responses,
          those count as a conservative 250KB each. */
       const CAP=60*1024*1024; let total=0; const sized=[];
       for(const k of await cache.keys()){
         const r=await cache.match(k);
-        const len=r?Number(r.headers.get('content-length'))||250*1024:0;
+        const len=r?(Number.isFinite(Number(r.headers.get('content-length')))&&Number(r.headers.get('content-length'))>0?Number(r.headers.get('content-length')):250*1024):0;
         sized.push([k,len]); total+=len;
       }
       for(const [k,len] of sized){
@@ -69,25 +91,33 @@ async function trim(cacheName,cap){
 }
 
 self.addEventListener('install',e=>{
-  /* Atomic: addAll rejects if any required request fails or is not 2xx,
-     so a half-downloaded release can never replace a working one. */
+  /* All required files are staged before the first store, so a
+     half-downloaded release can never replace a working one. */
   e.waitUntil((async()=>{
+    const existed=(await caches.keys()).includes(C);
     const cache=await caches.open(C);
-    /* Unchanged heavy core (items data, fonts, icons, manifest) is
-       copied from the previous cache instead of re-downloaded on
-       every version bump; only shell/code is fetched fresh. If no
-       old copy exists it is fetched, so first install is complete. */
-    const fresh=new Set(['index.html','styles.css?v=235','app.js?v=235']);
-    const staged=await Promise.all(REQUIRED.map(async u=>{
-      if(!fresh.has(u)){
-        const old=await caches.match(u,{ignoreSearch:true});
-        if(old)return [u,old.clone()];
-      }
-      const r=await fetch(new Request(u,{cache:'reload'}));
-      if(!r.ok)throw new Error(u+' '+r.status);
-      return [u,r];
-    }));
-    for(const [u,r] of staged)await cache.put(u,r);
+    try{
+      /* Unchanged heavy core (items data, fonts, icons, manifest) is
+         copied from the previous cache instead of re-downloaded on
+         every version bump; only shell/code is fetched fresh. If no
+         old copy exists it is fetched, so first install is complete. */
+      const fresh=new Set(REQUIRED.slice(0,3));
+      const staged=await Promise.all(REQUIRED.map(async u=>{
+        if(!fresh.has(u)){
+          const old=await caches.match(u,{ignoreSearch:true});
+          if(old&&expectedType(u,old))return [u,old.clone()];
+        }
+        const r=await fetch(new Request(u,{cache:'reload'}));
+        if(!r.ok||!expectedType(u,r))throw new Error(u+' '+r.status+' '+typeOf(r));
+        return [u,r];
+      }));
+      for(const [u,r] of staged)await cache.put(u,r);
+    }catch(err){
+      /* A half-stored brand-new cache must not linger and shadow the
+         retry; a pre-existing cache of this version is left alone. */
+      if(!existed)await caches.delete(C).catch(()=>{});
+      throw err;
+    }
     await self.skipWaiting();
   })());
 });
@@ -99,7 +129,7 @@ self.addEventListener('activate',e=>{
        is gone, copy the file from an old cache before that cache is deleted. */
     const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
     const warm=async u=>{
-      try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);await cache.put(u,r);}
+      try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok||!expectedType(u,r))throw new Error(r.status);await cache.put(u,r);}
       catch(err){
         const old=await caches.match(u,{ignoreSearch:true});
         if(old)await cache.put(u,old.clone()).catch(()=>{});
@@ -113,7 +143,7 @@ self.addEventListener('activate',e=>{
       if(old)await cache.put(u,old.clone()).catch(()=>{});
     }));
     /* New core is complete: now, and only now, drop old core caches.
-       Runtime image/font caches (opaque and CORS alike) survive bumps. */
+       The runtime image cache survives version bumps. */
     const keys=await caches.keys();
     await Promise.all(keys.filter(k=>k.startsWith('plato-catalog-')&&!KEEP.has(k)).map(k=>caches.delete(k)));
     await self.clients.claim();
@@ -127,10 +157,10 @@ self.addEventListener('message',e=>{
     if(saver)return;
     e.waitUntil((async()=>{
       const cache=await caches.open(C);
-      for(const u of DEFERRED){ /* sequential idle warm, no burst */
+      for(const u of (LANG_FONTS[e.data.lang]||[])){ /* only the active language fonts, sequential idle warm */
         if(await cache.match(u))continue;
         try{const r=await fetch(u,{cache:'no-cache'});
-          if(r.ok)await cache.put(u,r)}catch(err){}
+          if(r.ok&&expectedType(u,r))await cache.put(u,r)}catch(err){}
       }
     })());
   }
@@ -184,7 +214,7 @@ async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
         return r;
       }
     }
-    const keep=r.ok&&r.type==='cors';
+    const keep=r.ok&&r.type==='cors'&&isImage(r);
     if(keep){
       const cl=r.clone();
       e.waitUntil(cache.put(e.request,cl).then(()=>trim(cacheName,cap)).catch(()=>{}));
@@ -213,8 +243,14 @@ async function navigation(e,url){
   const shell=home?(await cache.match('index.html')||exact):null;
   const store=async r=>{
     if(!r.ok||!url.pathname.startsWith(SCOPE_PATH))return;
-    const type=(r.headers.get('content-type')||'').toLowerCase();
+    const type=typeOf(r);
     if(type&&!type.includes('text/html'))return;
+    if(r.url){ /* a redirect must not store another page under this key */
+      try{
+        const finalPath=new URL(r.url).pathname;
+        if(finalPath!==url.pathname&&!(home&&isHomePath(finalPath)))return;
+      }catch(err){return}
+    }
     await cache.put(home?'index.html':key,r.clone()).catch(()=>{});
   };
 
@@ -241,9 +277,19 @@ async function data(e){
      Query variants share one entry: cache-bust params cannot pile up. */
   const cache=await caches.open(C);
   const key=new URL(e.request.url); key.search='';
-  const hit=await cache.match(key.href);
+  const cached=await cache.match(key.href);
+  const hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
+  /* Large data (items 1.1 MB, profile-assets, detail shards) updates
+     weekly: revalidating it on every single load burned the full
+     download + cache rewrite each visit. Serve the cached copy with
+     no network at all while it is under 6 hours old (Date header is
+     the fetch time); small files keep plain SWR freshness. */
+  if(hit&&/\/(?:items|profile-assets)\.json$|\/details\//.test(key.pathname)){
+    const age=Date.now()-Date.parse(hit.headers.get('date')||'');
+    if(age>=0&&age<6*60*60*1000)return hit;
+  }
   const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{
-    if(r.ok)await cache.put(key.href,r.clone()).catch(()=>{});
+    if(r.ok&&isJson(r))await cache.put(key.href,r.clone()).catch(()=>{});
     return r;
   });
   if(hit){e.waitUntil(net.catch(()=>{}));return hit;}
@@ -286,7 +332,12 @@ self.addEventListener('fetch',e=>{
     if(hit)return hit;
     try{
       const r=await fetch(e.request);
-      if(r.ok&&r.status===200){
+      const rel=url.pathname.startsWith(SCOPE_PATH)
+        ?url.pathname.slice(SCOPE_PATH.length):'';
+      const storable=rel.startsWith('assets/')||rel.startsWith('categories/')
+        ||['index.html','manifest.webmanifest','robots.txt','sitemap.xml',
+           'styles.css','app.js'].includes(rel);
+      if(r.ok&&r.status===200&&storable){
         const cl=r.clone();
         e.waitUntil(cache.put(e.request,cl).then(()=>trim(C,140)).catch(()=>{}));
       }
