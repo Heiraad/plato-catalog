@@ -2846,3 +2846,9 @@ body{min-height:100svh;display:flex;flex-direction:column}
 #eventsRoot{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between}
 #eventsRoot>.ev-group>.ev-h{margin-top:26px}
 #eventsRoot>.ev-footnote .ev-note{margin-top:20px}
+
+/* v245 Events heading (owner desktop screenshot): keep the visible
+   heading, flush with the content card edge at every width and in
+   RTL, with the same top/bottom rhythm as Profile Builder. */
+#view-events>.resultbar{width:100%;margin:2px 0 14px;padding-inline:0}
+#view-events>.resultbar .view-title{margin:0;padding-inline:0;text-align:start}
