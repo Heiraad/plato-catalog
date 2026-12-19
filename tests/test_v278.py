@@ -1,0 +1,14 @@
+import pathlib,unittest
+R=pathlib.Path(__file__).resolve().parents[1]
+class V278(unittest.TestCase):
+ def test_filter_design_reverted_scroll_kept(self):
+  index=(R/'index.html').read_text();css=(R/'assets/styles-views.css').read_text()
+  self.assertNotIn('--dm-target',index+css)
+  self.assertNotIn('html.dm-touch #sidebar .check{min-height:',css)
+  self.assertNotIn('html.dm-touch #sidebar .hue{width:',css)
+  self.assertIn('fit=screen.width?screen.width/innerWidth:1',index)
+  self.assertIn('#sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}',css)
+  self.assertIn('#sidebar,#sidebar *{touch-action:pan-y}',css)
+  self.assertIn('?v=278',index)
+  self.assertIn("VERSION='v278'",(R/'sw.js').read_text())
+if __name__=='__main__':unittest.main()

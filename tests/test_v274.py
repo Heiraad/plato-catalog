@@ -6,6 +6,6 @@ class SeeAllGhostTests(unittest.TestCase):
   self.assertIn('nw-leaving',views);self.assertIn("clipPath:'inset(0 0 100% 0)'",views)
   self.assertNotIn('nw-collapsing',views);self.assertNotIn('nw-collapsing',css)
   self.assertIn('stripWasHidden',app)
-  self.assertIn('?v=277',(R/'index.html').read_text())
-  self.assertIn("VERSION='v277'",(R/'sw.js').read_text())
+  self.assertIn('?v=278',(R/'index.html').read_text())
+  self.assertIn("VERSION='v278'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

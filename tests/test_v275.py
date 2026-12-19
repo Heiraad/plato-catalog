@@ -9,6 +9,6 @@ class DesktopModeTouchTests(unittest.TestCase):
   self.assertIn('html.dm-touch .topbar #search',css)
   self.assertIn('font-size:22px!important',css)
   self.assertIn('html.dm-touch #sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}',css)
-  self.assertIn('?v=277',index)
-  self.assertIn("VERSION='v277'",(R/'sw.js').read_text())
+  self.assertIn('?v=278',index)
+  self.assertIn("VERSION='v278'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

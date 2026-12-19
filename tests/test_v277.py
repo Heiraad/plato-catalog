@@ -7,6 +7,6 @@ class V277(unittest.TestCase):
   self.assertIn('fit<0.9',index)
   self.assertIn('@media(min-width:861px) and (pointer:coarse)',css)
   self.assertIn('#sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}',css)
-  self.assertIn('?v=277',index)
-  self.assertIn("VERSION='v277'",(R/'sw.js').read_text())
+  self.assertIn('?v=278',index)
+  self.assertIn("VERSION='v278'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()
