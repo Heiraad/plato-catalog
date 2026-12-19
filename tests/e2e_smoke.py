@@ -96,7 +96,8 @@ def main():
                 if not tag or "hidden" in tag.group(0):
                     failures.append("item: drawer is not open")
             if route == "#type=banner":
-                if f"{total} items" in dom:
+                rc = re.search(r'id="resultCount"[^>]*>([^<]*)<', dom)
+                if not rc or rc.group(1).strip() == f"{total} items":
                     failures.append("type=banner: filter did not narrow")
                 if dom.count("quick-add") < 10:
                     failures.append("type=banner: fewer than 10 cards")
