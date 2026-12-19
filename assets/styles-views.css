@@ -1637,9 +1637,9 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
 
 /* v257 Liquid Glass experiment, v259 profile only (owner). Catalog and Events return to normal glass.
    Default on for judgement, Previous returns exact v256 glass.
-   Material recipe: dark tint stays for readability, a white
-   specular gradient rides over it, edges catch light on every
-   side, backdrop blur 24 with saturate and slight brightness.
+   Material recipe v260: black tint, not white (owner). No white
+   specular wash and no brightness lift; a black gradient rides
+   over the blur, edges keep only a faint light line.
    Dark tint deepens toward the lower edge so card art and text
    scrolling under the header smear out instead of ghosting
    through it. Icon controls keep their own background image:
@@ -1652,9 +1652,9 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
  bottom:calc(14px + env(safe-area-inset-bottom));
  height:38px;min-width:96px;padding:0 14px;border-radius:999px;
  border:1px solid rgba(255,255,255,.24);color:#fff;
- background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.10)),linear-gradient(180deg,rgba(14,15,22,.52),rgba(14,15,22,.68));
+ background:linear-gradient(135deg,rgba(0,0,0,.34),rgba(0,0,0,.18) 45%,rgba(0,0,0,.28)),linear-gradient(180deg,rgba(5,5,8,.55),rgba(5,5,8,.72));
  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.10),0 12px 32px rgba(0,0,0,.34);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.34);
  font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 #liquidGlassToggle:hover{border-color:rgba(255,255,255,.38)}
 #liquidGlassToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1662,25 +1662,25 @@ html[data-liquid-glass="on"] body[data-view="profile"] .topbar,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-liquid-glass="on"] body.pb-compact .pb-bar{
- background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 38%,rgba(255,255,255,.01) 62%,rgba(255,255,255,.07)),linear-gradient(180deg,rgba(14,15,22,.72),rgba(14,15,22,.84))!important;
- -webkit-backdrop-filter:blur(24px) saturate(1.65) brightness(1.03)!important;
- backdrop-filter:blur(24px) saturate(1.65) brightness(1.03)!important;
- border-color:rgba(255,255,255,.28)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.12),0 16px 40px rgba(0,0,0,.28)!important}
+ background:linear-gradient(135deg,rgba(0,0,0,.30),rgba(0,0,0,.14) 38%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(5,5,8,.62),rgba(5,5,8,.80))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
+ backdrop-filter:blur(24px) saturate(1.5)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(0,0,0,.30),inset 0 -1px 0 rgba(0,0,0,.40),0 16px 40px rgba(0,0,0,.34)!important}
 html[data-liquid-glass="on"] body[data-view="profile"] .topbar .tabs,
 html[data-liquid-glass="on"] body[data-view="profile"] .topbar .topbar-cart,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-shuffle,
 html[data-liquid-glass="on"] .pb2-setvalue-pill{
- background-image:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 48%,rgba(255,255,255,.11))!important;
- background-color:rgba(255,255,255,.04)!important;
- border-color:rgba(255,255,255,.27)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.10),0 8px 22px rgba(0,0,0,.20)!important}
+ background-image:linear-gradient(135deg,rgba(0,0,0,.36),rgba(0,0,0,.20) 48%,rgba(0,0,0,.30))!important;
+ background-color:rgba(0,0,0,.22)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.26)!important}
 html[data-liquid-glass="on"] body[data-view="profile"] .topbar #langSel,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-search,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-sort{
- background-color:rgba(255,255,255,.04)!important;
- border-color:rgba(255,255,255,.27)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.10),0 8px 22px rgba(0,0,0,.20)!important}
+ background-color:rgba(0,0,0,.22)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.26)!important}
 html[data-liquid-glass="on"] body[data-view="profile"] .top-pill-text{
  background:linear-gradient(180deg,#ffffff,#e9f3ff)!important;
  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(120,160,220,.35),0 4px 14px rgba(0,0,0,.22)}
@@ -1737,11 +1737,26 @@ html[data-liquid-glass] body.view-switching #view-profile .pb2-picker-tools{
  background:linear-gradient(180deg,rgba(14,15,22,.94),rgba(14,15,22,.97))!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  transition:none!important}
-/* v258: a hidden header must never intercept taps while it is
-   translated away, and a shown header is always interactive. */
+/* v260: header hides on scroll down, returns on scroll up
+   (mobile catalog + events). Transform only, visibility never
+   toggles, so it can never freeze invisible or half moved.
+   While it slides, backdrop sampling is off and the tint goes
+   near-opaque: a transforming backdrop-filter surface is what
+   left the stale ghost snapshot on Android Chrome. Glass
+   returns the moment the slide settles. A hidden header never
+   intercepts taps; a shown header is always interactive. */
+.topbar{transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .28s ease,border-color .35s ease,box-shadow .35s ease!important}
 .topbar.hide{pointer-events:none!important}
 .topbar:not(.hide){pointer-events:auto}
-.topbar{transition:transform .22s cubic-bezier(.22,1,.36,1),visibility 0s,background-color .35s ease,border-color .35s ease,box-shadow .35s ease!important;will-change:transform}
-.topbar.hide{transition:transform .22s cubic-bezier(.22,1,.36,1),visibility 0s .22s,background-color .35s ease,border-color .35s ease,box-shadow .35s ease!important}
+.topbar.topbar-moving{background:rgba(14,15,22,.94)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ will-change:transform}
+@media(max-width:860px){
+ body[data-view="catalog"] .topbar.hide,
+ body[data-view="events"] .topbar.hide{
+  transform:translate3d(0,-110%,0)!important;visibility:visible!important}
+}
+@media(min-width:861px){
+ .topbar.hide{transform:none!important;visibility:visible!important;pointer-events:auto!important}
+}
 @media(prefers-reduced-motion:reduce){.topbar,.topbar.hide{transition:none!important}}
-.topbar.hide{transform:none!important;visibility:visible!important;pointer-events:auto!important}

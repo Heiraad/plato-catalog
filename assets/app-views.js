@@ -2012,20 +2012,69 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     else setTimeout(warm,2500);
   }).catch(()=>{});
 init();
-/* v258 header stuck root fix: catalog mobile was the only view
-   that hid its header on scroll, and the hide state could stick
-   half-translated or hidden until refresh when momentum, virtual
-   grid scroll anchoring and view switches raced the accumulator.
-   Header now stays sticky and visible in every view, exactly like
-   profile, events and desktop already behaved. Any stale hide
-   class from an older build is cleared on every lifecycle sync. */
-function syncTopbarScroll(){
-  document.querySelector('.topbar')?.classList.remove('hide');
+/* v260 header hide on scroll down, show on scroll up (owner order
+   2026-12-19, restoring the agreed behaviour v258 removed).
+   Why it used to stick, and why it cannot now:
+   - old thresholds (70px down / 45px up) meant a short pull up
+     never brought it back; now 28px down hides, 14px up shows.
+   - old code toggled visibility:hidden with a delayed transition,
+     so a view switch mid-slide froze it invisible or half moved;
+     now transform only, visibility never changes.
+   - programmatic scrolls (view switch restore, jump to top),
+     resize, rotation, bfcache restore and tab return all reset
+     the accumulator and show the header, so no stale state can
+     survive into the next gesture.
+   - scroll work is rAF-throttled and direction is accumulated
+     with sign flips resetting, so momentum and virtual-grid
+     scroll anchoring cannot fight it.
+   Mobile catalog + events only: profile header is static by
+   design and desktop keeps it visible. Never hides while focus
+   is inside it or a drawer, cart or filter sheet is open. */
+const topbarEl=document.querySelector('.topbar');
+const topbarMq=matchMedia('(max-width:860px)');
+let tbLastY=Math.max(0,scrollY),tbAcc=0,tbTicking=false,tbMoveTimer=0;
+function tbSetHidden(hidden){
+  if(!topbarEl||topbarEl.classList.contains('hide')===hidden)return;
+  topbarEl.classList.add('topbar-moving');
+  topbarEl.classList.toggle('hide',hidden);
+  if(hidden)topbarEl.setAttribute('inert','');else topbarEl.removeAttribute('inert');
+  clearTimeout(tbMoveTimer);
+  tbMoveTimer=setTimeout(()=>topbarEl.classList.remove('topbar-moving'),340);
 }
-addEventListener('scroll',syncTopbarScroll,{passive:true});
+topbarEl?.addEventListener('transitionend',e=>{
+  if(e.propertyName==='transform'){clearTimeout(tbMoveTimer);topbarEl.classList.remove('topbar-moving')}
+});
+function tbShow(){tbAcc=0;tbSetHidden(false)}
+function syncTopbarScroll(){
+  /* lifecycle reset: view switch, resize, rotation, pageshow,
+     hash change, tab return. Always land shown with a clean
+     accumulator anchored at the real scroll position. */
+  tbLastY=Math.max(0,scrollY);tbShow();
+}
+function tbOnScroll(){
+  if(tbTicking)return;tbTicking=true;
+  requestAnimationFrame(()=>{
+    tbTicking=false;
+    const y=Math.max(0,scrollY),dy=y-tbLastY;tbLastY=y;
+    if(!topbarEl)return;
+    const view=document.body.dataset.view;
+    const drawerEl=$('#drawer'),cartEl=$('#cartDrawer');
+    const modalOpen=Boolean((drawerEl&&!drawerEl.hidden)||(cartEl&&!cartEl.hidden)||
+      document.querySelector('#sidebar')?.classList.contains('open'));
+    if(!topbarMq.matches||(view!=='catalog'&&view!=='events')||
+       y<=8||modalOpen||topbarEl.contains(document.activeElement)||
+       document.body.classList.contains('view-switching')){tbShow();return}
+    if(!dy)return;
+    tbAcc=(tbAcc*dy<0)?dy:Math.max(-120,Math.min(120,tbAcc+dy));
+    if(tbAcc>28&&y>topbarEl.offsetHeight+24){tbAcc=0;tbSetHidden(true)}
+    else if(tbAcc<-14){tbAcc=0;tbSetHidden(false)}
+  });
+}
+addEventListener('scroll',tbOnScroll,{passive:true});
 addEventListener('resize',syncTopbarScroll,{passive:true});
 addEventListener('orientationchange',syncTopbarScroll,{passive:true});
 addEventListener('pageshow',syncTopbarScroll);
 addEventListener('hashchange',syncTopbarScroll);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTopbarScroll()});
+topbarEl?.addEventListener('focusin',tbShow);
 syncTopbarScroll();
