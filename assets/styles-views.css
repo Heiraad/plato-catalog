@@ -1861,5 +1861,32 @@ html.dm-touch .topbar #search,html.dm-touch #sidebar .price-row input{font-size:
 /* placeholder stays at the approved 16px so it never clips in the
    narrow desktop-mode search field; typed text is the 22px part */
 html.dm-touch .topbar #search::placeholder,html.dm-touch #sidebar .price-row input::placeholder{font-size:16px}
-html.dm-touch aside{max-height:calc(100dvh - 99px)}
-html.dm-touch #sidebar .side-scroll{touch-action:pan-y}
+html.dm-touch aside{max-height:calc(var(--dm-vvh,100dvh) - 99px)}
+html.dm-touch #sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}
+html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-y}
+
+/* v276 owner videos: in desktop mode the 980px layout is scaled to
+   about 0.37 on his phone, so the normal 44px filter rows read as
+   about 16px under his finger. Chrome tap adjustment then lands on
+   the neighbouring control (All instead of Coins, the row above a
+   checkbox) and the sticky hover left a ghost highlight on the
+   unchecked Rare row. Smart adaptive: --dm-target is 44px divided
+   by the live visual scale, capped, so filter controls stay about
+   44px on the glass in any scaled touch state and return to normal
+   on real desktop. The inner scroller also chains to the page at
+   its ends instead of swallowing the drag. */
+html.dm-touch #sidebar .check{min-height:var(--dm-target,88px);font-size:19px;flex-wrap:nowrap;white-space:nowrap;padding:10px 12px;gap:14px}
+html.dm-touch #sidebar .check input{width:36px;height:36px;min-height:36px}
+html.dm-touch #sidebar .check .n{font-size:17px}
+html.dm-touch #sidebar .seg button{min-height:calc(var(--dm-target,88px)*.72);font-size:19px}
+html.dm-touch #sidebar .seg button::after{inset:0}
+html.dm-touch #currencySeg .seg-thumb{top:4px;bottom:4px;border-radius:28px}
+html.dm-touch #sidebar #sort,html.dm-touch #sidebar .sort-rev,html.dm-touch #sidebar .price-row input{min-height:calc(var(--dm-target,88px)*.78)}
+html.dm-touch #sidebar .check span{white-space:nowrap}
+html.dm-touch #sidebar .hue{width:calc(var(--dm-target,88px)*.82);height:calc(var(--dm-target,88px)*.82)}
+html.dm-touch #sidebar .type-sec{min-height:var(--dm-target,88px);font-size:20px}
+html.dm-touch #sidebar .checklist{gap:6px}
+@media(hover:none){
+ .check:hover{background:transparent}
+ .check:active{background:var(--card)}
+}
