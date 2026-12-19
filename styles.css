@@ -2825,30 +2825,3 @@ body[data-view="events"] .layout{min-height:0}
  #view-catalog .resultbar strong{font-size:16px}
  #view-catalog .data-sync{font-size:10.5px}
 }
-
-/* v244 sticky footer (owner desktop Events screenshot): on tall
-   screens the short Events page ended mid-viewport and left a huge
-   blank band below the footer. The page shell now fills the small
-   viewport height and the footer block is pushed to the bottom;
-   long Catalog/Profile pages are unchanged because content taller
-   than the viewport simply grows the shell. 100svh (not dvh) so
-   mobile browser chrome showing/hiding never moves the footer. */
-body{min-height:100svh;display:flex;flex-direction:column}
-.layout{flex:1 0 auto;width:100%}
-#mainContent{display:flex;flex-direction:column;min-width:0}
-#categoryNav{margin-top:auto;padding-top:30px}
-
-/* Tall screens: Events groups share the extra height evenly
-   instead of leaving one huge blank band above the footer.
-   Headings stay attached to their lists; on normal-height
-   screens there is no extra space to distribute. */
-#view-events:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
-#eventsRoot{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between}
-#eventsRoot>.ev-group>.ev-h{margin-top:26px}
-#eventsRoot>.ev-footnote .ev-note{margin-top:20px}
-
-/* v245 Events heading (owner desktop screenshot): keep the visible
-   heading, flush with the content card edge at every width and in
-   RTL, with the same top/bottom rhythm as Profile Builder. */
-#view-events>.resultbar{width:100%;margin:2px 0 14px;padding-inline:0}
-#view-events>.resultbar .view-title{margin:0;padding-inline:0;text-align:start}
