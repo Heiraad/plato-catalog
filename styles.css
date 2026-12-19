@@ -2383,3 +2383,11 @@ html[lang="fa"] .card .name,html[lang="ar"] .card .name{line-height:1.5;height:c
 html[lang="fa"] .new-week.is-compact .card .name,html[lang="ar"] .new-week.is-compact .card .name{line-height:1.45;height:calc(2.9em + 5px);min-height:calc(2.9em + 5px)}
 .pb2-item-name{line-height:1.32;height:calc(2.64em + 5px);min-height:calc(2.64em + 5px);padding-bottom:4px}
 html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.5;height:calc(3em + 5px);min-height:calc(3em + 5px)}
+
+/* v209 price gap (owner: amount too far from currency icon).
+   Was flex gap 4 + icon margin 5 = 9px classic, 8px compact,
+   plus transparent edge in the art. Balanced 6px box gap both. */
+.card .price{gap:3px}
+.card .price img.curIcon{margin-inline-end:3px!important}
+.new-week.is-compact .card .price{gap:3px}
+.new-week.is-compact .card .price img.curIcon{margin-inline-end:3px!important}
