@@ -12,6 +12,6 @@ class V285(unittest.TestCase):
   self.assertIn("pbUser=''; /* empty field, placeholder shows; preview falls back to Username */",views)
   self.assertIn("$('#pbName').textContent=pbUser||PB_DEFAULT_USER",views)
   self.assertIn("const name=snapUser||PB_DEFAULT_USER",views)
-  self.assertIn('?v=287',index)
-  self.assertIn("VERSION='v287'",(R/'sw.js').read_text())
+  self.assertIn('?v=288',index)
+  self.assertIn("VERSION='v288'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

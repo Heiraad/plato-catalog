@@ -418,14 +418,13 @@ function updatePbCompact(){
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
-/* v286 owner video: opening the phone keyboard in Profile made the
-   glass Identity bar overlap the fields, text ghosted through the
-   blur, and the compact toggle plus preview shrink made the page
-   jump. While a profile text field is focused, compact state is
-   frozen, running bar animations are cancelled, and CSS unsticks
-   the tabs/tools and removes their blur. The opaque preview stays
-   sticky at its exact pre-keyboard size, and inputs reserve scroll
-   margin below it, so nothing can paint over the field. */
+/* v288 owner screenshots: v286 kept the preview sticky while the
+   tabs unstuck, so the keyboard scroll painted the Identity bar
+   across the avatar. While a profile text field is focused,
+   compact state is frozen and bar animations are cancelled. CSS
+   unsticks preview, tabs and tools together in expanded state so
+   the page scrolls in flow with no layer over another, and keeps
+   the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
 function setPbKeyboard(on){
   clearTimeout(pbKeyboardTimer);
@@ -445,8 +444,17 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   if(!pbKeyboard||!pbTextField(document.activeElement))return;
   requestAnimationFrame(()=>{
     const el=document.activeElement,r=el.getBoundingClientRect(),vh=visualViewport.height;
+    /* Compact keeps the sticky preview plus bar stack, so the field
+       must clear that stack, not just the viewport top. Expanded
+       has nothing sticky while editing, plain 12px is exact. A
+       field inside the bar itself is already in the stack. */
+    let floor=12;
+    if(document.body.classList.contains('pb-compact')&&!el.closest('.pb-bar')){
+      const bar=document.querySelector('#view-profile .pb-bar');
+      if(bar)floor=Math.max(floor,Math.round(bar.getBoundingClientRect().bottom)+12);
+    }
     if(r.bottom>vh-12)scrollBy(0,Math.round(r.bottom-(vh-12)));
-    else if(r.top<12)scrollBy(0,Math.round(r.top-12));
+    else if(r.top<floor)scrollBy(0,Math.round(r.top-floor));
   });
 });
 addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});
