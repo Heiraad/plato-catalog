@@ -67,7 +67,7 @@ def main():
     checks = [
         # (route, must-contain markers, must-not-contain)
         ("", ["PLATO CATALOG", 'id="grid"', f"{total} items",
-              "adaptive-toggle", "Content-Security-Policy",
+              "adaptive-toggle", "skip-link", "Content-Security-Policy",
               "object-src 'none'", "base-uri 'self'"],
          ["Loading…"]),
         ("#profile", ['data-view="profile"', "Username",

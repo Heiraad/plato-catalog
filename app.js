@@ -122,6 +122,11 @@ Object.assign(I18N.fa,{expSmart:'هوشمند',expPrev:'قبلی'});
 Object.assign(I18N.es,{expSmart:'Inteligente',expPrev:'Anterior'});
 Object.assign(I18N.fr,{expSmart:'Intelligent',expPrev:'Précédent'});
 Object.assign(I18N.ar,{expSmart:'ذكي',expPrev:'السابق'});
+Object.assign(I18N.en,{skipResults:'Skip to results'});
+Object.assign(I18N.fa,{skipResults:'رفتن به نتایج'});
+Object.assign(I18N.es,{skipResults:'Ir a resultados'});
+Object.assign(I18N.fr,{skipResults:'Aller aux résultats'});
+Object.assign(I18N.ar,{skipResults:'تخطي إلى النتائج'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
@@ -922,8 +927,9 @@ function restoreLastFocus(fallbackSel){
   if(!$('#cartDrawer').hidden&&!$('#cartDrawer').classList.contains('closing')){$('#cartDrawer .close')?.focus({preventScroll:true});return}
   if(!$('#drawer').hidden&&!$('#drawer').classList.contains('closing')){$('#dBack')?.focus({preventScroll:true});return}
   const el=lastFocus;
-  if(el&&el!==document.body&&document.contains(el)&&!el.disabled&&!el.closest('#drawer,#cartDrawer')){el.focus({preventScroll:true});if(document.activeElement===el)return}
-  if(fallbackSel)$(fallbackSel)?.focus({preventScroll:true});
+  const reveal=target=>{if(target?.closest?.('.topbar'))$('.topbar')?.classList.remove('hide')};
+  if(el&&el!==document.body&&document.contains(el)&&!el.disabled&&!el.closest('#drawer,#cartDrawer')){reveal(el);el.focus({preventScroll:true});if(document.activeElement===el)return}
+  if(fallbackSel){const fb=$(fallbackSel);reveal(fb);fb?.focus({preventScroll:true})}
 }
 function stopDrawerAudio(){$$('#dAudio audio').forEach(a=>{try{a.pause();a.currentTime=0}catch{}})}
 function renderDrawerAudio(it){
@@ -2091,6 +2097,7 @@ function bind(){
     const rem=e.target.closest('.cart-remove');
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
+  $('.skip-link')?.addEventListener('click',e=>{e.preventDefault();$('#mainContent')?.focus({preventScroll:false})});
   $$('.adaptive-toggle').forEach(b=>b.addEventListener('click',()=>{
     adaptiveExp=!adaptiveExp;
     try{localStorage.setItem('plato-adaptive-exp',adaptiveExp?'on':'off')}catch{}
@@ -2590,6 +2597,6 @@ init();
   /* accumulate: slow scrolls move <4px per event and never crossed
      the old per-event threshold, so the bar stayed hidden */
   acc=(acc*dy<0)?dy:acc+dy;
-  if(acc>70){bar.classList.add('hide');acc=0}
+  if(acc>70){if(!bar.contains(document.activeElement))bar.classList.add('hide');acc=0}
   else if(acc<-45){bar.classList.remove('hide');acc=0}
 },{passive:true})})();

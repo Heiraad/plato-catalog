@@ -36,9 +36,10 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=216">
+<link rel="stylesheet" href="styles.css?v=217">
 </head>
 <body data-view="catalog">
+<a class="skip-link" href="#mainContent" data-i18n="skipResults">Skip to results</a>
 <noscript><div class="noscript-msg" role="alert">Plato Catalog needs JavaScript to load items, the profile builder and events. Please enable JavaScript, or browse the data on <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a>.</div></noscript>
 <header class="topbar">
   <div class="brand"><img class="brandLogo" src="assets/logo.jpg" alt="Plato" width="44" height="44"><div><h1>PLATO CATALOG</h1><p id="metaLine">Loading…</p></div></div>
@@ -83,7 +84,7 @@
   <div class="apply-footer"><button type="button" id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></div></aside>
   <div id="scrim" hidden aria-hidden="true"></div>
 
-  <main>
+  <main id="mainContent" tabindex="-1">
     <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
       <section id="newWeek" class="new-week" hidden aria-labelledby="newWeekTitle">
         <div class="new-week-head"><h2 id="newWeekTitle" data-i18n="newWeek">New this week</h2><span id="newWeekCount" class="new-week-count"></span><button type="button" id="newWeekLayout" class="ghost small nw-layout" aria-pressed="true"></button><button type="button" id="newWeekAll" class="ghost small" data-i18n="seeAll">See all</button></div>
@@ -99,7 +100,7 @@
 
 
     <section id="view-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
-      <div class="resultbar"><strong data-i18n="profile">Profile Builder</strong><button type="button" class="ghost small adaptive-toggle" aria-pressed="true"></button></div>
+      <div class="resultbar"><h2 class="view-title" data-i18n="profile">Profile Builder</h2><button type="button" class="ghost small adaptive-toggle" aria-pressed="true"></button></div>
       <div id="pbSharedBar" class="pb-shared-bar" hidden><p id="pbSharedText"></p><button type="button" id="pbCopyEdit" class="primary" data-i18n="copyEdit">Copy and edit</button></div>
       <div class="pb2-layout">
         <div class="pb2-preview-wrap">
@@ -170,7 +171,7 @@
       </div>
     </section>
     <section id="view-events" role="tabpanel" aria-labelledby="tab-events" hidden>
-      <div class="resultbar"><strong data-i18n="events">Events</strong></div>
+      <div class="resultbar"><h2 class="view-title" data-i18n="events">Events</h2></div>
       <div id="eventsRoot"></div> <!-- no aria-live: 1s countdown would spam screen readers -->
     </section>
     <nav id="categoryNav" class="footer-categories" aria-label="Categories" data-i18n-aria="categories"><a href="categories/banner.html" data-category="Banner">Banners</a><a href="categories/frame.html" data-category="Frame">Frames</a><a href="categories/chat.html" data-category="Chat">Chat Bubbles</a><a href="categories/badge.html" data-category="Badge">Badges</a><a href="#profile">Profile Builder</a><a href="#events">Events</a></nav>
@@ -221,6 +222,6 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=216"></script>
+<script defer src="app.js?v=217"></script>
 </body>
 </html>

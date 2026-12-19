@@ -2495,3 +2495,37 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
  #pbUsername,#pbBio{font-size:16px!important}
  .topbar .langSel{font-size:16px!important}
 }
+
+/* v217 UI audit fixes: larger touch areas without changing the
+   approved visual sizes, skip link, real view headings, and a
+   forced-colors safe active tab. Pseudo areas only expand the
+   hit target; painted geometry stays exactly as before. */
+.skip-link{position:fixed;top:8px;inset-inline-start:8px;z-index:200;
+ transform:translateY(-160%);background:#f3f5f9;color:#111318;
+ padding:10px 14px;border-radius:999px;font-weight:700;text-decoration:none}
+.skip-link:focus{transform:none;outline:2px solid var(--gold);outline-offset:2px}
+#mainContent:focus{outline:none}
+.view-title{font-size:22px;line-height:1.15;margin:0;min-width:0}
+@media(max-width:860px){#view-profile>.resultbar .view-title{font-size:19px}}
+.quick-add::after{content:"";position:absolute;inset:-4px;border-radius:50%}
+.new-week.is-compact .quick-add::after{inset:-9px}
+.topbar .tab{position:relative}
+.topbar .tab::after{content:"";position:absolute;inset:-4px 0}
+.topbar-cart{position:relative}
+.topbar-cart::after{content:"";position:absolute;inset:-2px;border-radius:50%}
+.adaptive-toggle,.ghost.small{position:relative}
+.adaptive-toggle::after,.ghost.small::after{content:"";position:absolute;inset:-4px 0}
+.pb2-tabs button,.seg button{position:relative}
+.pb2-tabs button::after,.seg button::after{content:"";position:absolute;inset:-4px 0}
+.footer-categories a,.site-footer a{position:relative}
+.footer-categories a::after,.site-footer a::after{content:"";position:absolute;inset:-8px -2px}
+@media(forced-colors:active){
+ .topbar .tab{mix-blend-mode:normal!important;color:CanvasText!important}
+ .topbar .tab.active{background:CanvasText!important;color:Canvas!important}
+ .top-pill{display:none!important}
+}
+@media print{
+ .topbar .tab{mix-blend-mode:normal!important;color:#111!important}
+ .topbar .tab.active{background:#111!important;color:#fff!important}
+ .top-pill{display:none!important}
+}
