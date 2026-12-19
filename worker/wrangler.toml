@@ -1,0 +1,7 @@
+name = "plato-assistant-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+workers_dev = true
+
+# GEMINI_API_KEY is set as a Worker secret, never committed:
+#   wrangler secret put GEMINI_API_KEY

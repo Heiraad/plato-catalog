@@ -1146,7 +1146,7 @@ let pbCompact=false,pbCompactTick=false;
 function scrollActivePbTab(){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
-  const reserve=202,vis=Math.max(60,nav.clientWidth-reserve),c=act.offsetLeft+act.offsetWidth/2;
+  const reserve=document.body.classList.contains('pb-no-tools')?6:156,vis=Math.max(60,nav.clientWidth-reserve),c=act.offsetLeft+act.offsetWidth/2;
   const target=document.documentElement.dir==='rtl'?c-reserve-vis/2:c-vis/2;
   nav.scrollTo({left:target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
@@ -1179,6 +1179,7 @@ addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true})
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)});
 function syncPbTabs(){
+  document.body.classList.toggle('pb-no-tools',!['banner','frame','bubble','badge'].includes(pbActiveTab));
   $$('[data-pb-tab]').forEach(b=>{
     const on=b.dataset.pbTab===pbActiveTab;
     b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;
@@ -2182,8 +2183,8 @@ let assistantPromise=null;
 function loadAssistant(){
   if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
   if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=175';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='assets/assistant.js?v=175';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=176';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assets/assistant.js?v=176';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
     document.head.appendChild(js);
   });
   return assistantPromise;

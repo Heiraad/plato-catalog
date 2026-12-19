@@ -1865,3 +1865,27 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
 @media(prefers-reduced-motion:reduce){
  #view-catalog,#view-profile,#view-events,.pb2-panel{animation:none!important}
 }
+
+/* v176 compact bar polish (owner screenshot 2026-12-19): no Shuffle in
+   scrolled bar, sort text/chevron centered, tabs fade cleanly before
+   the opaque controls so no clipped tab text bleeds behind them. */
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools .pb2-shuffle{display:none!important}
+ body.pb-compact .pb2-picker-tools{width:142px;background:rgba(14,14,18,.94)}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:156px;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 168px),transparent calc(100% - 146px))!important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 168px),transparent calc(100% - 146px))!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 168px),transparent calc(100% - 146px))!important;
+  mask-image:linear-gradient(to left,#000 calc(100% - 168px),transparent calc(100% - 146px))!important}
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  display:flex;align-items:center;line-height:42px;padding-block:0!important;
+  background-position:right 10px center!important}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 10px center!important}
+}
+@media(max-width:860px){
+ /* Identity / Your set: no picker controls, compact bar is tabs only */
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  padding-inline-end:6px;-webkit-mask-image:none!important;mask-image:none!important}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs button{flex:1 0 auto}
+}

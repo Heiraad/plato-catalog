@@ -21,19 +21,19 @@ const has=(text,words)=>words.some(w=>text.includes(normText(w)));
 /* Theme dictionary: user words (FA/EN + basic AR/ES/FR) -> words matched
    against English item names, plus hues that usually carry the theme. */
 const THEMES={
- halloween:{user:['halloween','هالووین','هالوین','هالوين','pumpkin party'],names:['halloween','pumpkin','ghost','skeleton','vampire','witch','zombie','skull','spooky','haunted','graveyard','coffin','mummy','frankenstein','dracula','creepy','nightmare','bat','spider','monster','demon','goblin','reaper'],hues:['orange','black','purple']},
+ halloween:{user:['halloween','هالووین','هالوین','هالوين','pumpkin party','کدو','روح و جن','ترس و وحشت'],names:['halloween','pumpkin','ghost','skeleton','vampire','witch','zombie','skull','spooky','haunted','graveyard','coffin','mummy','frankenstein','dracula','creepy','nightmare','bat','spider','monster','demon','goblin','reaper'],hues:['orange','black','purple']},
  christmas:{user:['christmas','xmas','کریسمس','بابا نوئل','navidad','noel','عيد الميلاد','الكريسماس'],names:['christmas','xmas','santa','reindeer','gingerbread','candy cane','holly','ornament','snowman','elf','mistletoe','nutcracker'],hues:['red','green','white']},
  romantic:{user:['romantic','love','valentine','عاشقانه','عشق','ولنتاین','romantico','romantique','رومانسي','حب'],names:['love','heart','rose','valentine','kiss','cupid','sweetheart','romance','amour','lover'],hues:['pink','red']},
- luxury:{user:['luxury','royal','لوکس','لاکچری','سلطنتی','شاهانه','lujo','luxe','فاخر','ملكي'],names:['gold','golden','diamond','royal','crown','luxury','vip','premium','crystal','jewel','emerald','ruby','sapphire','platinum','king','queen','majestic','imperial'],hues:['yellow','purple','black']},
+ luxury:{user:['luxury','royal','لوکس','لاکچری','سلطنتی','شاهانه','شیک','با کلاس','لاکچری طور','elegant','classy','fancy','lujo','luxe','فاخر','ملكي'],names:['gold','golden','diamond','royal','crown','luxury','vip','premium','crystal','jewel','emerald','ruby','sapphire','platinum','king','queen','majestic','imperial'],hues:['yellow','purple','black']},
  gaming:{user:['gaming','gamer','گیمینگ','گیمر','بازی','juego','jeu','العاب','قيمنق'],names:['game','gamer','pixel','arcade','neon','cyber','robot','dragon','warrior','knight','quest','boss','level','retro','console','esport'],hues:['purple','cyan','blue']},
- cute:{user:['cute','kawaii','کیوت','بامزه','ناز','lindo','mignon','لطيف','كيوت'],names:['cute','kawaii','bunny','panda','strawberry','cupcake','rainbow','sweet','baby','kitty','bear','plush','pastel','candy'],hues:['pink','cyan','yellow']},
- dark:{user:['dark','scary','horror','تیره','ترسناک','وحشتناک','سیاه و ترسناک','oscuro','sombre','مظلم','مخيف'],names:['dark','shadow','night','horror','skull','ghost','demon','evil','nightmare','black','death','reaper','void','abyss','haunted','creepy'],hues:['black','purple','red']},
- space:{user:['space','galaxy','فضا','کهکشان','فضایی','espacio','espace','فضاء','مجرة'],names:['space','galaxy','star','moon','cosmic','planet','astronaut','nebula','alien','ufo','orbit','solar','lunar','meteor'],hues:['purple','blue','black']},
+ cute:{user:['cute','kawaii','کیوت','بامزه','ناز','ملوس','گوگولی','دخترونه','دخترانه','girly','lindo','mignon','لطيف','كيوت'],names:['cute','kawaii','bunny','panda','strawberry','cupcake','rainbow','sweet','baby','kitty','bear','plush','pastel','candy'],hues:['pink','cyan','yellow']},
+ dark:{user:['dark','scary','horror','تیره','ترسناک','وحشتناک','سیاه و ترسناک','خفن و ترسناک','مرموز','mysterious','oscuro','sombre','مظلم','مخيف'],names:['dark','shadow','night','horror','skull','ghost','demon','evil','nightmare','black','death','reaper','void','abyss','haunted','creepy'],hues:['black','purple','red']},
+ space:{user:['space','galaxy','فضا','کهکشان','فضایی','ستاره ای','ستاره','ماه و ستاره','starry','espacio','espace','فضاء','مجرة'],names:['space','galaxy','star','moon','cosmic','planet','astronaut','nebula','alien','ufo','orbit','solar','lunar','meteor'],hues:['purple','blue','black']},
  nature:{user:['nature','forest','طبیعت','جنگل','گل','naturaleza','naturel','طبيعة','غابة'],names:['nature','forest','leaf','flower','garden','jungle','butterfly','tree','bloom','petal','moss','fern'],hues:['green','yellow-green','pink']},
  ocean:{user:['ocean','sea','beach','دریا','اقیانوس','ساحل','oceano','mer','بحر','محيط'],names:['ocean','sea','beach','wave','coral','shell','mermaid','shark','whale','turtle','surf','lagoon'],hues:['blue','cyan']},
  winter:{user:['winter','snow','زمستان','برف','زمستونی','invierno','hiver','شتاء','ثلج'],names:['winter','snow','ice','frost','frozen','glacier','snowflake','arctic','polar'],hues:['white','cyan','blue']},
  summer:{user:['summer','تابستان','تابستونی','verano','ete','صيف'],names:['summer','sun','beach','tropical','palm','sunset','lemon','watermelon','surf'],hues:['yellow','orange','cyan']},
- birthday:{user:['birthday','تولد','cumpleanos','anniversaire','عيد ميلاد'],names:['birthday','cake','party','balloon','confetti','candle','celebration'],hues:['pink','yellow','cyan']},
+ birthday:{user:['birthday','تولد','جشن تولد','برای تولد','cumpleanos','anniversaire','عيد ميلاد'],names:['birthday','cake','party','balloon','confetti','candle','celebration'],hues:['pink','yellow','cyan']},
  neon:{user:['neon','نئون','neon','نيون'],names:['neon','glow','cyber','laser','electric','vaporwave','synth'],hues:['cyan','pink','purple']},
  music:{user:['music','موسیقی','موزیک','musica','musique','موسيقى'],names:['music','guitar','piano','dj','vinyl','melody','rhythm','headphone','microphone','rock','jazz'],hues:['purple','pink','black']},
  sport:{user:['sport','ورزش','فوتبال','deporte','sport','رياضة'],names:['sport','football','soccer','basketball','tennis','racing','champion','trophy','medal','stadium'],hues:['green','blue','red']},
@@ -73,22 +73,59 @@ function parseBudget(text){
   }
   return out;
 }
+const NEG_BEFORE=['بدون','نه','نباشه','نباشد','نمیخوام','نمی خوام','no ','not ','without ','sin ','sans ','بدون اینکه'];
+function negated(text,word){
+  const w=normText(word);let i=text.indexOf(w);
+  while(i>=0){
+    const before=text.slice(Math.max(0,i-18),i);
+    const after=text.slice(i+w.length,i+w.length+12);
+    if(NEG_BEFORE.some(n=>before.includes(normText(n)))||/^( نباشه| نباشد| نمیخوام| نه)/.test(after))return true;
+    i=text.indexOf(w,i+1);
+  }
+  return false;
+}
 function parseQuery(raw,prev){
   const text=normText(raw);
-  const q=Object.assign({themes:[],colors:[],coins:null,pips:null,mood:'',bestBuy:false,seed:0},prev||{});
+  const q=Object.assign({themes:[],colors:[],excludeColors:[],excludeThemes:[],coins:null,pips:null,mood:'',bestBuy:false,seed:0,rejectedIds:[],likedIds:[],busy:null,clarify:false},prev||{});
   q.themes=[...(q.themes||[])];q.colors=[...(q.colors||[])];
+  q.excludeColors=[...(q.excludeColors||[])];q.excludeThemes=[...(q.excludeThemes||[])];
+  q.rejectedIds=[...(q.rejectedIds||[])];q.likedIds=[...(q.likedIds||[])];
   const budget=parseBudget(raw);
   if(budget.coins!==null)q.coins=budget.coins;
   if(budget.pips!==null)q.pips=budget.pips;
-  for(const [key,def] of Object.entries(THEMES))if(has(text,def.user)&&!q.themes.includes(key))q.themes.push(key);
-  for(const [hue,words] of Object.entries(COLOR_WORDS))if(has(text,words)&&!q.colors.includes(hue))q.colors.push(hue);
-  if(has(text,['طلایی','gold','dorado','dore','ذهبي'])){if(!q.colors.includes('yellow'))q.colors.push('yellow');if(!q.themes.includes('luxury'))q.themes.push('luxury')}
+  for(const [key,def] of Object.entries(THEMES)){
+    const hit=def.user.find(w=>has(text,[w]));
+    if(!hit)continue;
+    if(negated(text,hit)){
+      if(!q.excludeThemes.includes(key))q.excludeThemes.push(key);
+      q.themes=q.themes.filter(t=>t!==key);
+    }else if(!q.themes.includes(key))q.themes.push(key);
+  }
+  for(const [hue,words] of Object.entries(COLOR_WORDS)){
+    const hit=words.find(w=>has(text,[w]));
+    if(!hit)continue;
+    if(negated(text,hit)){
+      if(!q.excludeColors.includes(hue))q.excludeColors.push(hue);
+      q.colors=q.colors.filter(c=>c!==hue);
+    }else if(!q.colors.includes(hue))q.colors.push(hue);
+  }
+  if(has(text,['طلایی','gold','dorado','dore','ذهبي'])&&!negated(text,'طلایی')){if(!q.colors.includes('yellow'))q.colors.push('yellow');if(!q.themes.includes('luxury'))q.themes.push('luxury')}
   if(has(text,['نقره ای','نقره','silver','plateado','argente','فضي'])&&!q.colors.includes('grey'))q.colors.push('grey');
-  if(has(text,['ارزون','ارزان','cheap','barato','pas cher','رخيص']))q.mood='cheap';
-  if(has(text,['خفن','گرون','گران','premium','expensive','caro','cher','غالي','فخم']))q.mood='premium';
-  if(has(text,['ترسناک','scary','scarier','مخيف'])){if(!q.themes.includes('dark'))q.themes.push('dark')}
-  if(has(text,['کیوت','cute'])){if(!q.themes.includes('cute'))q.themes.push('cute')}
+  /* comparatives and compound moods */
+  if(has(text,['ارزونتر','ارزانتر','ارزون','ارزان','cheap','cheaper','barato','pas cher','رخيص','کم خرج','اقتصادی']))q.mood='cheap';
+  if(has(text,['خفنتر','شیکتر','گرونتر','خفن','گرون','گران','premium','expensive','fancier','caro','cher','غالي','فخم','لاکچری تر']))q.mood='premium';
+  if(has(text,['ارزون ولی شیک','ارزان ولی شیک','cheap but fancy','cheap but classy'])){q.mood='cheap';if(!q.themes.includes('luxury'))q.themes.push('luxury')}
+  if(has(text,['ترسناکتر','scarier'])){if(!q.themes.includes('dark'))q.themes.push('dark');q.excludeThemes=q.excludeThemes.filter(t=>t!=='dark')}
+  if(has(text,['کمتر ترسناک','نه خیلی ترسناک','not too scary','less scary'])){q.excludeThemes.push('dark');q.themes=q.themes.filter(t=>t!=='dark')}
+  if(has(text,['قرمزتر','redder'])){if(!q.colors.includes('red'))q.colors.push('red')}
+  if(has(text,['کمتر شلوغ','خلوت','ساده تر','ساده','مینیمال','minimal','less busy','clean look']))q.busy='low';
+  else if(has(text,['شلوغ','پر جزئیات','busy','detailed']))q.busy='high';
+  if(has(text,['برای تولد دخترم','تولد دختر','دخترم'])){if(!q.themes.includes('birthday'))q.themes.push('birthday');if(!q.themes.includes('cute'))q.themes.push('cute');if(!q.colors.includes('pink'))q.colors.push('pink')}
+  if(has(text,['برای پسرم','تولد پسر'])){if(!q.themes.includes('birthday'))q.themes.push('birthday');if(!q.themes.includes('gaming'))q.themes.push('gaming')}
   if(has(text,['خرید','بخرم','بهترین خرید','best buy','what to buy','comprar','acheter','شراء','اشتري']))q.bestBuy=true;
+  /* vague request: ask instead of guessing */
+  const vague=has(text,['یه ست میخوام','یک ست میخوام','ست میخوام','یه چیزی','نمیدونم','نمی دونم','surprise me','i want a set','something nice','هر چی','هرچی']);
+  q.clarify=!!(vague&&!q.themes.length&&!q.colors.length&&q.coins===null&&q.pips===null);
   q.raw=String(raw||'');
   return q;
 }
@@ -112,6 +149,12 @@ function nameHas(it,phrase){
 function itemScore(it,q,ctx){
   const hue=HUES[it[7]]||'';
   let score=0;const reasons=[];
+  if((q.excludeColors||[]).includes(hue))score-=90;
+  for(const key of q.excludeThemes||[]){const def=THEMES[key];if(def&&def.names.some(w=>nameHas(it,w)))score-=70}
+  if(q.busy==='low'&&it[8])score-=8;
+  if(q.busy==='high'&&it[8])score+=8;
+  if((q.rejectedIds||[]).includes(it[0]))score-=200;
+  if((q.likedIds||[]).includes(it[0]))score+=25;
   for(const key of q.themes||[]){
     const def=THEMES[key];if(!def)continue;
     let hits=0;for(const w of def.names)if(nameHas(it,w))hits++;
@@ -317,7 +360,127 @@ function matchPhoto(items,types,visual,hist,opts){
   }
   return scored.sort((a,b)=>b.sim-a.sim).slice(0,opts.limit||12);
 }
-const ENGINE={parseQuery,parseBudget,buildSets,bestBuys,itemScore,rgbToHueFamily,histogramFromPixels,visualSimilarity,matchPhoto,THEMES,HUES,SLOTS,SLOT_TYPE,normText};
+
+/* Candidate retrieval for the AI proxy: top local matches per slot,
+   compact, owned/rejected excluded. AI never sees the whole catalog. */
+function retrieveCandidates(items,types,q,opts){
+  opts=opts||{};const owned=opts.owned||new Set(),perSlot=opts.perSlot||25;
+  const out=[];
+  for(const slot of SLOTS){
+    const ti=types.indexOf(SLOT_TYPE[slot]);
+    const pool=items.filter(it=>it[2]===ti&&pricesOf(it).length&&!owned.has(it[0])&&!(q.rejectedIds||[]).includes(it[0]));
+    const scored=pool.map(it=>({it,score:itemScore(it,q,{variant:q.mood==='cheap'?'cheap':q.mood==='premium'?'premium':'balanced'}).score,price:choosePrice(it,q)}))
+      .filter(x=>x.price).sort((a,b)=>b.score-a.score);
+    const seen=new Set(),picked=[];
+    for(const x of scored){ /* diversity: cap same hue */
+      const hue=HUES[x.it[7]]||'';
+      const sameHue=picked.filter(y=>(HUES[y.it[7]]||'')===hue).length;
+      if(sameHue>=Math.ceil(perSlot/2)&&picked.length<perSlot)continue;
+      picked.push(x);seen.add(x.it[0]);
+      if(picked.length>=perSlot)break;
+    }
+    for(const x of scored){if(picked.length>=perSlot)break;if(!seen.has(x.it[0]))picked.push(x)}
+    for(const x of picked)out.push({id:x.it[0],name:x.it[1],slot,price:x.price.price,cur:x.price.cur,hue:HUES[x.it[7]]||''});
+  }
+  return out;
+}
+/* Validate AI sets against the real catalog. Hallucinated ids, wrong
+   slot types, owned items and over-budget sets are discarded/fixed.
+   Returns sets in buildSets shape, or [] if nothing survives. */
+function validateAiSets(items,types,q,aiSets,opts){
+  opts=opts||{};const owned=opts.owned||new Set();
+  const byId=new Map(items.map(it=>[it[0],it]));
+  const caps={coins:q.coins,pips:q.pips};
+  if(caps.coins!==null&&caps.pips===null)caps.pips=0;
+  if(caps.pips!==null&&caps.coins===null)caps.coins=0;
+  const out=[];
+  for(const raw of (aiSets||[]).slice(0,3)){
+    if(!Array.isArray(raw)||raw.length!==4)continue;
+    const picks=[];let ok=true,coins=0,pips=0;
+    SLOTS.forEach((slot,i)=>{
+      const it=byId.get(String(raw[i]));
+      if(!it||types[it[2]]!==SLOT_TYPE[slot]||owned.has(it[0])){ok=false;return}
+      const price=choosePrice(it,q);
+      if(!price){ok=false;return}
+      if(price.cur===0)coins+=price.price;else pips+=price.price;
+      picks.push({it,slot,price,score:0,reasons:[],owned:false});
+    });
+    if(!ok||picks.length!==4)continue;
+    if(caps.coins!==null&&coins>caps.coins)continue;
+    if(caps.pips!==null&&pips>caps.pips)continue;
+    if(new Set(picks.map(p=>p.it[0])).size!==4)continue;
+    out.push({variant:['balanced','cheap','premium'][out.length]||'balanced',picks,coins,pips,over:false,ai:true});
+  }
+  return out;
+}
+/* Visual fingerprint matching (data/fingerprints.bin, build_fingerprints.py).
+   Record: 4x4 RGB grid + dHash + aHash, aligned with items order. */
+function fingerprintFromPixels(data,w,h){
+  /* data: RGBA pixels of an already-resized image; caller supplies
+     variants (full frame, center crops). Grid + hashes computed here. */
+  const grid=new Float32Array(48),counts=new Float32Array(16);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4,a=data[i+3];
+    if(a<16)continue;
+    const cx=Math.min(3,Math.floor(x/w*4)),cy=Math.min(3,Math.floor(y/h*4));
+    const cell=cy*4+cx,weight=a/255;
+    grid[cell*3]+=data[i]*weight;grid[cell*3+1]+=data[i+1]*weight;grid[cell*3+2]+=data[i+2]*weight;
+    counts[cell]+=weight;
+  }
+  for(let c=0;c<16;c++){
+    if(counts[c]>0){grid[c*3]/=counts[c];grid[c*3+1]/=counts[c];grid[c*3+2]/=counts[c]}
+    else{grid[c*3]=grid[c*3+1]=grid[c*3+2]=128}
+  }
+  const lumAt=(fx,fy)=>{
+    const x=Math.min(w-1,Math.floor(fx*w)),y=Math.min(h-1,Math.floor(fy*h));
+    const i=(y*w+x)*4;
+    if(data[i+3]<16)return 128;
+    return 0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
+  };
+  let dhash=0n;
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++)
+    dhash=(dhash<<1n)|(lumAt(x/9,(y+0.5)/8)>lumAt((x+1)/9,(y+0.5)/8)?1n:0n);
+  const cells=[];
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++)cells.push(lumAt((x+0.5)/8,(y+0.5)/8));
+  const avg=cells.reduce((a,b)=>a+b,0)/64;
+  let ahash=0n;
+  for(const v of cells)ahash=(ahash<<1n)|(v>=avg?1n:0n);
+  return{grid,dhash,ahash};
+}
+function popcount64(x){let n=0;while(x){n+=Number(x&1n);x>>=1n}return n}
+function parseFingerprints(buffer){
+  const view=new DataView(buffer);
+  const magic=String.fromCharCode(...new Uint8Array(buffer,0,4));
+  if(magic!=='PLFP')throw new Error('bad fingerprint file');
+  const recordSize=view.getUint8(5),count=view.getUint32(6,true);
+  const fp=new TextDecoder().decode(new Uint8Array(buffer,10,16)).trim();
+  return{recordSize,count,catalogFingerprint:fp,bytes:new Uint8Array(buffer,26)};
+}
+function matchFingerprints(items,parsed,variants,opts){
+  opts=opts||{};
+  const {recordSize,count,bytes}=parsed;
+  const n=Math.min(count,items.length);
+  const scored=[];
+  for(let idx=0;idx<n;idx++){
+    const off=idx*recordSize;
+    let best=0;
+    for(const v of variants){
+      let gridErr=0;
+      for(let i=0;i<48;i++)gridErr+=Math.abs(bytes[off+i]-v.grid[i]);
+      gridErr/=48; /* 0..255 */
+      let dh=0n,ah=0n;
+      for(let i=0;i<8;i++){dh=(dh<<8n)|BigInt(bytes[off+48+i]);ah=(ah<<8n)|BigInt(bytes[off+56+i])}
+      const hashSim=1-(popcount64(dh^v.dhash)+popcount64(ah^v.ahash))/128;
+      const gridSim=Math.max(0,1-gridErr/110);
+      const sim=Math.round(100*(0.62*gridSim+0.38*hashSim));
+      if(sim>best)best=sim;
+    }
+    scored.push({it:items[idx],sim:best});
+  }
+  return scored.sort((a,b)=>b.sim-a.sim).slice(0,opts.limit||12);
+}
+
+const ENGINE={parseQuery,parseBudget,buildSets,bestBuys,itemScore,rgbToHueFamily,histogramFromPixels,visualSimilarity,matchPhoto,retrieveCandidates,validateAiSets,fingerprintFromPixels,parseFingerprints,matchFingerprints,negated,THEMES,HUES,SLOTS,SLOT_TYPE,normText};
 if(typeof module!=='undefined'&&module.exports)module.exports=ENGINE;
 global.PlatoAssistantEngine=ENGINE;
 })(typeof window!=='undefined'?window:globalThis);
@@ -337,6 +500,8 @@ fr:{title:'Assistant de sets',sub:'Dis-moi thème, couleurs et budget. Je compos
 };
 const S=()=>STR[B().lang()]||STR.en;
 let root=null,query=null,locked={},lastSets=[],photoColors=[],visualCache=null;
+const AI_ENDPOINT=''; /* Cloudflare Worker URL, set after deploy. Empty = local engine only. Key never lives here. */
+let chatHistory=[];
 const ownedSet=()=>new Set(B().store.get('plato-owned',[]).filter(x=>typeof x==='string'));
 const saveOwned=s=>B().store.set('plato-owned',[...s].slice(0,2000));
 function el(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
@@ -372,7 +537,7 @@ function renderSets(sets){
       });
       row.querySelector('[data-act="swap"]').addEventListener('click',()=>{
         delete locked[p.slot];
-        if(query){query.seed=(query.seed||0)+1;runQuery(null,true)}
+        if(query){query.rejectedIds=[...new Set([...(query.rejectedIds||[]),p.it[0]])];query.seed=(query.seed||0)+1;runQuery(null,true)}
       });
       row.querySelector('[data-act="have"]').addEventListener('click',()=>{
         const o=ownedSet();o.add(p.it[0]);saveOwned(o);
@@ -442,11 +607,39 @@ function runQuery(text,silent){
   }
   if(!query)query=E.parseQuery('',null);
   const q=Object.assign({},query,{colors:[...new Set([...(query.colors||[]),...photoColors])]});
+  if(text)chatHistory.push({role:'user',text});
+  if(q.clarify&&text){
+    const ask=B().lang()==='fa'?'حس و حالش چی باشه، ترسناک، کیوت، لوکس یا گیمینگ؟ بودجه ات هم بگو، چند سکه و پیپ داری؟':'What vibe, scary, cute, luxury or gaming? And your budget in coins and pips?';
+    msg(ask);chatHistory.push({role:'assistant',text:ask});return;
+  }
   if(q.bestBuy&&(q.coins!==null||q.pips!==null)){
     renderBest(E.bestBuys(B().items(),B().types(),q,{owned:ownedSet()}));
     return;
   }
-  const sets=E.buildSets(B().items(),B().types(),q,{owned:ownedSet(),locked});
+  const localSets=()=>E.buildSets(B().items(),B().types(),q,{owned:ownedSet(),locked});
+  if(AI_ENDPOINT&&text){
+    msg('…');
+    const candidates=E.retrieveCandidates(B().items(),B().types(),q,{owned:ownedSet(),perSlot:25});
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),14000);
+    fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({message:text,history:chatHistory.slice(-7,-1),state:{themes:q.themes,colors:q.colors,excludeColors:q.excludeColors,coins:q.coins,pips:q.pips,mood:q.mood,rejectedIds:q.rejectedIds},candidates})})
+      .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(ai=>{
+        clearTimeout(timer);
+        if(ai.reply){msg(ai.reply);chatHistory.push({role:'assistant',text:ai.reply})}
+        if(ai.intent){
+          if(Array.isArray(ai.intent.themes))query.themes=[...new Set([...query.themes,...ai.intent.themes])];
+          if(typeof ai.intent.coins==='number')query.coins=ai.intent.coins;
+          if(typeof ai.intent.pips==='number')query.pips=ai.intent.pips;
+        }
+        const sets=E.validateAiSets(B().items(),B().types(),q,ai.sets,{owned:ownedSet()});
+        renderSets(sets.length?sets:localSets());
+        renderRefineChips();
+      })
+      .catch(()=>{clearTimeout(timer);if(!silent)msg(s.done);renderSets(localSets());renderRefineChips()});
+    return;
+  }
+  const sets=localSets();
   if(!silent)msg(s.done);
   renderSets(sets);
   renderRefineChips();
@@ -518,7 +711,22 @@ async function readImage(file){
     const x=cv.getContext('2d',{willReadFrequently:true});
     x.drawImage(im,0,0,cv.width,cv.height);
     const data=x.getImageData(0,0,cv.width,cv.height).data;
-    return{aspect:im.naturalWidth/Math.max(1,im.naturalHeight),...E.histogramFromPixels(data)};
+    /* fingerprint variants: full frame + center crops, screenshot tolerant */
+    const variants=[];
+    for(const frac of [1,0.8,0.62]){
+      const c2=document.createElement('canvas');c2.width=48;c2.height=48;
+      const x2=c2.getContext('2d',{willReadFrequently:true});
+      const sw=im.naturalWidth*frac,sh=im.naturalHeight*frac;
+      x2.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,48,48);
+      const d2=x2.getImageData(0,0,48,48).data;
+      /* drop near-uniform border background (screenshot frame) */
+      const bg=[d2[0],d2[1],d2[2]];
+      for(let i=0;i<d2.length;i+=4){
+        if(Math.abs(d2[i]-bg[0])+Math.abs(d2[i+1]-bg[1])+Math.abs(d2[i+2]-bg[2])<36)d2[i+3]=0;
+      }
+      variants.push(E.fingerprintFromPixels(d2,48,48));
+    }
+    return{aspect:im.naturalWidth/Math.max(1,im.naturalHeight),variants,...E.histogramFromPixels(data)};
   }finally{URL.revokeObjectURL(url)}
 }
 async function onPhotoColors(file){
@@ -534,13 +742,19 @@ async function onFindPhoto(file){
   const s=S();
   try{
     const r=await readImage(file);
-    if(!visualCache){
-      msg('…');
+    msg('…');
+    let matches=null;
+    try{
+      const res=await fetch('data/fingerprints.bin');
+      if(!res.ok)throw new Error(res.status);
+      const parsed=E.parseFingerprints(await res.arrayBuffer());
+      matches=E.matchFingerprints(B().items(),parsed,r.variants,{limit:12});
+    }catch(e){
       const res=await fetch('data/visual.json');
       visualCache=await res.json();
+      matches=E.matchPhoto(B().items(),B().types(),visualCache,r.hist,{aspect:r.aspect,limit:12});
+      visualCache=null;
     }
-    const matches=E.matchPhoto(B().items(),B().types(),visualCache,r.hist,{aspect:r.aspect,limit:12});
-    visualCache=null; /* free the fingerprint table after matching */
     const box=root.querySelector('.as-msgs');
     const wrap=el(`<div class="as-best"><h3>${B().esc(s.similar)}</h3><p class="hint">${B().esc(s.similarNote)}</p></div>`);
     for(const m of matches){
