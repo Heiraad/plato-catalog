@@ -1356,35 +1356,11 @@ function switchView(v,fromHistory){
 }
 
 /* ---------- filters UI ---------- */
-/* v267 smart adaptive filter sheet experiment (owner): on by
-   default so he can judge it live, Previous in the sheet head
-   returns the exact v266 accordion behaviour, choice remembered.
-   Root of the v266 defect, measured at 390x844: closing Games
-   while scrolled to its header shrank the sheet 776 to the 320px
-   floor, dragged the clicked header 78 to 671px, then the scroll
-   range ran out and the browser clamped scrollTop 1067 to 931
-   against the hold-scroll loop, pinning a faded rows sliver above
-   Apply. The smart model below adapts sheet height and scrollTop
-   to the final content on one clock instead. */
-const filterSheetBtn=document.getElementById('filterSheetToggle');
-function syncFilterSheetBtn(){if(!filterSheetBtn)return;const on=document.documentElement.dataset.filterSheet!=='off';filterSheetBtn.textContent=on?'Previous':'Smart';filterSheetBtn.setAttribute('aria-pressed',String(on));filterSheetBtn.setAttribute('aria-label',on?'Smart filter sheet experiment, revert to previous':'Try smart filter sheet experiment')}
-if(filterSheetBtn){syncFilterSheetBtn();filterSheetBtn.addEventListener('click',()=>{
-  const on=document.documentElement.dataset.filterSheet==='off';
-  document.documentElement.dataset.filterSheet=on?'on':'off';
-  try{localStorage.setItem('plato-filter-sheet-exp',on?'on':'off')}catch{}
-  /* Mode switch settles any in-flight accordion to its aria state
-     and releases the explicit sheet height to natural sizing, so
-     neither model inherits the other model geometry. */
-  const sheet=$('#sidebar');
-  if(sheet){if(sheet._hAnim){sheet._hAnim.cancel();sheet._hAnim=null}sheet.style.height=''}
-  $$('#typeList .type-sec').forEach(b=>{const rows=b.nextElementSibling;if(!rows)return;
-    rows._animToken=(rows._animToken||0)+1;
-    if(rows._anim){rows._anim.cancel();rows._anim=null}
-    if(rows._smartRaf){cancelAnimationFrame(rows._smartRaf);rows._smartRaf=0}
-    rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';
-    rows.hidden=b.getAttribute('aria-expanded')!=='true';rows.inert=rows.hidden});
-  syncFilterSheetBtn();
-})}
+/* v269 smart adaptive filter sheet and reveal, finalized by
+   owner. Rows height, sheet height and scrollTop share one clock
+   below, so closing Games while scrolled cannot shrink or jump
+   the sheet, and opening a section glides just enough to reveal
+   its first options. */
 let filtersBuilt=false, filtersTimer=0;
 function scheduleFilters(){
   if(filtersBuilt||filtersTimer)return;
@@ -1427,7 +1403,7 @@ function buildFilters(){
      section heading. A token now owns each animation, rows stay fully
      opaque and clipped inside their own box, and motion starts from
      the current height. 180 to 260ms, chevron on the same curve. */
-  /* v267 smart adaptive model: rows height, sheet height and
+  /* Smart adaptive model: rows height, sheet height and
      scrollTop share one rAF clock and one eased progress, so the
      scroll range and the scroll position reach their final values
      together and the browser never clamps mid-flight. Final sheet
@@ -1443,7 +1419,8 @@ function buildFilters(){
     if(rows._anim){rows._anim.cancel();rows._anim=null}
     if(rows._smartRaf){cancelAnimationFrame(rows._smartRaf);rows._smartRaf=0}
     if(sheet&&sheet._hAnim){sheet._hAnim.cancel();sheet._hAnim=null}
-    const currentH=rows.hidden?0:rows.getBoundingClientRect().height;
+    const wasHidden=rows.hidden;
+    const currentH=wasHidden?0:rows.getBoundingClientRect().height;
     if(open)rows.hidden=false;
     const fullH=rows.scrollHeight;
     const fromH=open?currentH:currentH||fullH,toH=open?fullH:0;
@@ -1451,7 +1428,16 @@ function buildFilters(){
     const startSheetH=sheet?sheet.getBoundingClientRect().height:0;
     const startClient=aside?aside.clientHeight:0;
     const chrome=Math.max(0,startSheetH-startClient);
-    const finalScrollH=aside?Math.max(0,aside.scrollHeight+(toH-fromH)):0;
+    /* Games rows carry a 12px top margin against the header 8px
+       bottom margin. That net 4px appears on open and disappears
+       when hidden on close, so include it in final scroll height.
+       Without it the browser clamped scrollTop by 4px at settle
+       and the header jumped after the animation. */
+    const externalGap=Math.max(0,
+      (parseFloat(getComputedStyle(rows).marginTop)||0)-
+      (parseFloat(getComputedStyle(b).marginBottom)||0));
+    const gapDelta=open?(wasHidden?externalGap:0):-externalGap;
+    const finalScrollH=aside?Math.max(0,aside.scrollHeight+(toH-fromH)+gapDelta):0;
     let sheetMax=startSheetH;
     if(sheet){const mh=getComputedStyle(sheet).maxHeight;
       sheetMax=(/dvh|vh$/.test(mh)?innerHeight*parseFloat(mh)/100:parseFloat(mh))||startSheetH}
@@ -1459,11 +1445,10 @@ function buildFilters(){
     const finalClient=Math.max(0,finalSheetH-chrome);
     const finalMaxScroll=Math.max(0,finalScrollH-finalClient);
     const baseTargetScroll=startScroll+(finalSheetH-startSheetH);
-    /* v268 smart reveal experiment (owner): opening a section
-       glides the sheet down just enough to show its first options
-       when they would land below the fold. The header never moves
-       above a 64px context line, the glide is capped at 160px,
-       closing never auto scrolls, and Previous mode is untouched. */
+    /* Smart reveal: opening a section glides the sheet down just
+       enough to show its first options when they would land below
+       the fold. The header never moves above a 64px context line,
+       the glide is capped at 160px, and closing never auto scrolls. */
     let revealScroll=0;
     if(open&&aside){
       const asideRect=aside.getBoundingClientRect(),headRect=b.getBoundingClientRect();
@@ -1511,95 +1496,7 @@ function buildFilters(){
   $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',()=>{
     const rows=b.nextElementSibling,open=b.getAttribute('aria-expanded')!=='true';
     b.setAttribute('aria-expanded',String(open));
-    if(document.documentElement.dataset.filterSheet!=='off'){smartToggle(b,rows,open);return}
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const token=(rows._animToken||0)+1; rows._animToken=token;
-    const currentH=rows.hidden?0:rows.getBoundingClientRect().height;
-    if(rows._anim){rows._anim.cancel();rows._anim=null}
-    /* v226 no auto scroll (owner): closing Games or the other
-       sections used to scroll the sheet up by itself. Two causes:
-       a per-frame header anchor that rewrote scrollTop, and a
-       padding-release glide that animated scrollTop upward after
-       a tall section closed. Both are gone. The exact scrollTop
-       captured at tap time is restored every frame unless the
-       user scrolls, and when closing would shrink the sheet below
-       the current scroll position a bottom spacer keeps the
-       scroll range intact so the browser never clamps scrollTop
-       and the clicked header stays on its line. The spacer is
-       kept, not released, because releasing it is the auto scroll
-       the owner rejected. */
-    const aside=$('#sidebar .side-scroll')||$('#sidebar'); /* v227: the inner scroller owns scrollTop now */
-    const keepTop=aside?aside.scrollTop:0;
-    let userScrolled=false;
-    const markUser=()=>{userScrolled=true};
-    if(aside){aside.addEventListener('wheel',markUser,{once:true,passive:true});aside.addEventListener('touchmove',markUser,{once:true,passive:true})}
-    const holdScroll=()=>{
-      if(rows._animToken!==token||userScrolled||!aside)return;
-      if(Math.abs(aside.scrollTop-keepTop)>.25)aside.scrollTop=keepTop;
-      if(rows._anim)requestAnimationFrame(holdScroll);
-    };
-    /* v230 root fix: no spacer at all. When closing a tall section
-       would clamp scrollTop, the sheet itself shrinks by exactly
-       that amount, in sync with the rows. Scroll range, scrollTop
-       and the clicked header stay fixed, Apply glides up with the
-       sheet, and no empty area is left. Opening grows the sheet
-       back toward its max height the same way. */
-    const sheet=$('#sidebar');
-    const sheetMaxH=()=>{const mh=getComputedStyle(sheet).maxHeight;return (/dvh|vh$/.test(mh)?innerHeight*parseFloat(mh)/100:parseFloat(mh))||innerHeight};
-    const sheetTarget=(shrink,grow)=>{
-      if(!aside||!sheet)return null;
-      const startH=sheet.getBoundingClientRect().height;
-      if(shrink>0){
-        const predictedMax=aside.scrollHeight-shrink-aside.clientHeight;
-        const need=Math.max(0,keepTop-predictedMax+8);
-        return Math.max(320,startH-need);
-      }
-      if(grow>0)return Math.min(sheetMaxH(),startH+grow);
-      return null;
-    };
-    const animateSheet=(target,dur)=>{
-      if(target==null||!sheet)return;
-      const startH=sheet.getBoundingClientRect().height;
-      if(Math.abs(target-startH)<1){sheet.style.height=target+'px';return}
-      if(sheet._hAnim)sheet._hAnim.cancel();
-      const a=sheet.animate([{height:startH+'px'},{height:target+'px'}],{duration:dur,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
-      sheet._hAnim=a;
-      a.onfinish=()=>{sheet.style.height=target+'px';a.cancel();sheet._hAnim=null};
-    };
-    if(reduce){
-      const shrink=rows.hidden?0:rows.getBoundingClientRect().height;
-      const target=open?sheetTarget(0,rows.scrollHeight):sheetTarget(shrink,0);
-      rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';
-      if(target!=null&&sheet)sheet.style.height=target+'px';
-      if(aside&&!userScrolled)aside.scrollTop=keepTop;
-      return;
-    }
-    if(open)rows.hidden=false;
-    const fullH=rows.scrollHeight;
-    const fromH=open?currentH:currentH||fullH;
-    const toH=open?fullH:0;
-    const target=open?sheetTarget(0,toH-fromH):sheetTarget(fromH-toH,0);
-    rows.inert=!open;
-    rows.classList.add('animating');
-    rows.style.height=fromH+'px';
-    const dist=Math.abs(toH-fromH);
-    const dur=Math.round(Math.min(560,Math.max(340,300+dist*.28)));
-    animateSheet(target,dur);
-    const anim=rows.animate([
-      {height:fromH+'px',opacity:open?.82:1},
-      {height:toH+'px',opacity:open?1:.82}
-    ],{duration:dur,easing:'cubic-bezier(.45,0,.2,1)'});
-    rows._anim=anim;
-    requestAnimationFrame(holdScroll);
-    const settle=()=>{
-      if(rows._animToken!==token)return;
-      rows._anim=null;
-      rows.classList.remove('animating');
-      rows.style.height=''; rows.style.opacity='';
-      if(!open)rows.hidden=true;
-      if(aside&&!userScrolled&&Math.abs(aside.scrollTop-keepTop)>.25)aside.scrollTop=keepTop;
-    };
-    anim.onfinish=settle; anim.oncancel=settle;
+    smartToggle(b,rows,open);
   }));
   $('#flagList').innerHTML=FLAG_DEFS.map(([bit,label])=>
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(flagCounts.get(bit)||0)}</span></label>`).join('');

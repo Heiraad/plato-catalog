@@ -935,6 +935,30 @@ class RepoDataTests(unittest.TestCase):
         self.assertIn("localStorage.removeItem('plato-adaptive-exp')", idx)
         self.assertIn("localStorage.removeItem('plato-adaptive-exp')", app)
 
+    def test_smart_filter_sheet_is_permanent(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            idx = f.read()
+        with open(os.path.join(ROOT, "assets", "app-views.js"),
+                  encoding="utf-8") as f:
+            app = f.read()
+        with open(os.path.join(ROOT, "assets", "styles-views.css"),
+                  encoding="utf-8") as f:
+            css = f.read()
+        self.assertNotIn("filterSheetToggle", idx + app + css)
+        self.assertNotIn("data-filter-sheet", idx + app + css)
+        self.assertNotIn("dataset.filterSheet", idx + app)
+        self.assertIn(
+            "localStorage.removeItem('plato-filter-sheet-exp')", idx)
+        self.assertIn("smartToggle(b,rows,open)", app)
+        # Games first-label margin must not collapse differently
+        # while animating, or its text jumps when motion settles.
+        self.assertIn(
+            "#typeList .type-rows:has(>.type-sub:first-child)"
+            "{margin-top:12px}", css)
+        self.assertIn(
+            "#typeList .type-rows>.type-sub:first-child{margin-top:0}",
+            css)
+
     def test_profile_assets_and_id_colors(self):
         with open(os.path.join(ROOT, "data", "profile-assets.json"),
                   encoding="utf-8") as f:

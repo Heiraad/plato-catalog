@@ -1807,12 +1807,16 @@ button,select,a,input,label{-webkit-tap-highlight-color:transparent}
  body:not(.data-ready) aside{transition:none!important}
 }
 
-/* v267 smart adaptive filter sheet experiment: Previous button in
-   the sheet head reverts to v266. Smart rows stay opaque with no
-   paint containment layer, so closing a tall section while
-   scrolled cannot leave a faded sliver above Apply. */
-#filterSheetToggle{white-space:nowrap;flex:none}
+/* v269 smart adaptive filter sheet, finalized by owner.
+   Games starts with a subgroup label whose 12px top margin used
+   to collapse through the rows box when settled, but overflow
+   clipping stopped that collapse while animating. The label and
+   first row therefore jumped 8px when the roughly one second
+   animation settled, and the moving text looked doubled. Put
+   that same 12px on the rows box and zero it on the first label,
+   so settled and animating geometry are identical. */
 #sidebar .side-head{gap:6px}
 #sidebar .side-head h2{min-width:0}
-html[data-filter-sheet="on"] #typeList .type-rows.animating{contain:none;will-change:auto;opacity:1!important}
-@media(max-width:420px){#filterSheetToggle{padding-inline:10px}}
+#typeList .type-rows:has(>.type-sub:first-child){margin-top:12px}
+#typeList .type-rows>.type-sub:first-child{margin-top:0}
+#typeList .type-rows.animating{contain:none;will-change:auto;opacity:1!important}

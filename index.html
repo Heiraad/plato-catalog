@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';localStorage.removeItem('plato-adaptive-exp');document.documentElement.dataset.bootView=location.hash==='#events'?'events':(location.hash==='#profile'||location.hash.startsWith('#profile?'))?'profile':'catalog';localStorage.removeItem('plato-liquid-glass-exp');document.documentElement.dataset.liquidGlass='on';document.documentElement.dataset.filterSheet=localStorage.getItem('plato-filter-sheet-exp')==='off'?'off':'on';document.documentElement.dataset.nwlayout=localStorage.getItem('plato-new-week-layout')==='classic'?'classic':'compact';var f=document.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='anonymous';f.href='assets/fonts/'+(l==='fa'?'vazirmatn-arabic':l==='ar'?'notosansarabic-arabic':'inter-latin')+'.woff2';document.head.appendChild(f);if(l==='fa'||l==='ar'){var f2=document.createElement('link');f2.rel='preload';f2.as='font';f2.type='font/woff2';f2.crossOrigin='anonymous';f2.href='assets/fonts/'+(l==='fa'?'vazirmatn-latin':'notosansarabic-latin')+'.woff2';document.head.appendChild(f2)}}catch(e){}</script>
+<script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';localStorage.removeItem('plato-adaptive-exp');document.documentElement.dataset.bootView=location.hash==='#events'?'events':(location.hash==='#profile'||location.hash.startsWith('#profile?'))?'profile':'catalog';localStorage.removeItem('plato-liquid-glass-exp');document.documentElement.dataset.liquidGlass='on';localStorage.removeItem('plato-filter-sheet-exp');document.documentElement.dataset.nwlayout=localStorage.getItem('plato-new-week-layout')==='classic'?'classic':'compact';var f=document.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='anonymous';f.href='assets/fonts/'+(l==='fa'?'vazirmatn-arabic':l==='ar'?'notosansarabic-arabic':'inter-latin')+'.woff2';document.head.appendChild(f);if(l==='fa'||l==='ar'){var f2=document.createElement('link');f2.rel='preload';f2.as='font';f2.type='font/woff2';f2.crossOrigin='anonymous';f2.href='assets/fonts/'+(l==='fa'?'vazirmatn-latin':'notosansarabic-latin')+'.woff2';document.head.appendChild(f2)}}catch(e){}</script>
 <style>html[data-boot-view="profile"] #view-catalog,html[data-boot-view="profile"] #view-events,html[data-boot-view="events"] #view-catalog,html[data-boot-view="events"] #view-profile{display:none!important}html[data-boot-view="profile"] #view-profile,html[data-boot-view="events"] #view-events{display:block!important}</style>
 <link rel="preconnect" href="https://profile.platocdn.com">
 <link rel="preconnect" href="https://images.weserv.nl">
@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=268">
-<link rel="stylesheet" href="assets/styles-views.css?v=268">
+<link rel="stylesheet" href="styles.css?v=269">
+<link rel="stylesheet" href="assets/styles-views.css?v=269">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -66,7 +66,7 @@
 
 <div class="layout">
   <aside id="sidebar" aria-label="Filters" data-i18n-aria="filters">
-    <div class="side-head"><h2 data-i18n="filters">Filters</h2><button type="button" id="filterSheetToggle" class="ghost small" aria-pressed="true" aria-label="Smart filter sheet experiment, revert to previous">Previous</button><button type="button" id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <div class="side-head"><h2 data-i18n="filters">Filters</h2><button type="button" id="clearFilters" class="ghost small" data-i18n="clear">Clear all</button><button id="closeSidebar" class="ghost small mobile-only" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
     <div class="side-scroll">
     
     <section><h3 data-i18n="sort">Sort</h3><div class="sort-row"><select id="sort" aria-label="Sort" data-i18n-aria="sort">
@@ -229,7 +229,7 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=268"></script>
-<script defer src="assets/app-views.js?v=268"></script>
+<script defer src="app.js?v=269"></script>
+<script defer src="assets/app-views.js?v=269"></script>
 </body>
 </html>
