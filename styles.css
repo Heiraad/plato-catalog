@@ -2391,3 +2391,18 @@ html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.5;he
 .card .price img.curIcon{margin-inline-end:3px!important}
 .new-week.is-compact .card .price{gap:3px}
 .new-week.is-compact .card .price img.curIcon{margin-inline-end:3px!important}
+
+/* v210 title clamp root fix (owner: third line fragments under
+   ellipsis). Root: v208 added +5px height and 4px padding-bottom
+   inside the -webkit-box clamp box, giving the third line a visible
+   strip. Title box is now exactly two line-heights, no extra height,
+   no bottom padding, hard overflow hidden. Descenders live inside
+   the 1.35 line-height. Bundle gap comes from sub margin only. */
+.card .name{line-height:1.35;height:2.7em;min-height:2.7em;max-height:2.7em;padding-bottom:0;overflow:hidden}
+.new-week.is-compact .card .name{line-height:1.32;height:2.64em;min-height:2.64em;max-height:2.64em;padding-bottom:0;overflow:hidden}
+html[lang="fa"] .card .name,html[lang="ar"] .card .name{line-height:1.55;height:3.1em;min-height:3.1em;max-height:3.1em}
+html[lang="fa"] .new-week.is-compact .card .name,html[lang="ar"] .new-week.is-compact .card .name{line-height:1.5;height:3em;min-height:3em;max-height:3em}
+.pb2-item-name{line-height:1.35;height:2.7em;min-height:2.7em;max-height:2.7em;padding-bottom:0;overflow:hidden}
+html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.55;height:3.1em;min-height:3.1em;max-height:3.1em}
+.card .sub{margin-top:5px}
+.new-week.is-compact .card .sub{margin-top:4px}
