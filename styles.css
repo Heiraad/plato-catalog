@@ -2427,3 +2427,25 @@ html[lang="ar"] .new-week.is-compact .card .name{
  -webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
  height:40px;min-height:40px;max-height:40px}
+
+
+/* v212 experimental adaptive cards (owner: short title empty space,
+   badge wrap makes card tall). Experiment on by default, toggle in
+   New this week head reverts to v211 layout, choice stored.
+   One line title: box shrinks to one line, type and badges move up
+   and group with title, price stays pinned to card bottom so row
+   cards stay balanced. Badges: one smart row, smaller when 3+,
+   never wraps to a second row that stretches the card. */
+body.exp-cards .card .name[data-lines="1"]{height:1.3em;min-height:1.3em;max-height:1.3em}
+html[lang="fa"] body.exp-cards .card .name[data-lines="1"],
+html[lang="ar"] body.exp-cards .card .name[data-lines="1"]{height:1.45em;min-height:1.45em;max-height:1.45em}
+body.exp-cards .card .badges{margin-top:0;flex-wrap:nowrap;min-height:24px;overflow:hidden}
+body.exp-cards .card .price{margin-top:auto}
+body.exp-cards .card .badge{white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+body.exp-cards .card .badges:has(>.badge:nth-child(3)){gap:4px}
+body.exp-cards .card .badges:has(>.badge:nth-child(3)) .badge{font-size:9px;padding:3px 7px;letter-spacing:.02em}
+body.exp-cards .new-week.is-compact .card .badges{min-height:18px}
+body.exp-cards .new-week.is-compact .card .badges:has(>.badge:nth-child(3)) .badge{font-size:8px;padding:2px 5px}
+.new-week-head h2{white-space:nowrap}
+.new-week-head .ghost{white-space:nowrap}
+@media(max-width:560px){.new-week-head{gap:6px}.new-week-head h2{font-size:15px}.new-week-count{display:none}.new-week-head .ghost{padding:0 9px;font-size:12px}}
