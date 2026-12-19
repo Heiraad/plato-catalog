@@ -2015,3 +2015,65 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   width:100%;border-inline-end:1px solid rgba(255,255,255,.20);
   border-start-end-radius:18px;border-end-end-radius:18px}
 }
+
+/* v186 single unified capsule (external solution verified against v185:
+   two glass boxes, two backdrop-filters, mask on the tab box itself
+   punching a hole in its background, tools protruding -15px, no start
+   fade were all real. Sort-menu clipping was not: menu is position
+   fixed. Adapted to real classes: the capsule is one sticky pseudo
+   surface behind tabs+tools, exactly one backdrop-filter, tabs rail
+   and tools fully transparent, mask fades only tab text. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor::before{
+  content:"";display:block;position:sticky;top:var(--pb-preview-h,340px);z-index:33;
+  height:56px;margin-bottom:-56px;border-radius:999px;pointer-events:none;
+  background:rgba(16,16,20,.82);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5);box-sizing:border-box}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  width:calc(100% - 148px);height:56px;padding:6px 20px 6px 12px;box-sizing:border-box;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:999px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important;
+  mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  padding:6px 12px 6px 20px;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important;
+  mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important}
+ body.pb-compact .pb2-picker-tools{
+  width:148px;height:56px;margin-inline-end:0;padding:7px 6px;gap:6px;box-sizing:border-box;
+  background:transparent!important;border:0!important;border-inline-start:1px solid rgba(255,255,255,.10)!important;
+  border-radius:0;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  height:40px;background-color:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(255,255,255,.08);box-shadow:none;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  width:100%;border:0!important;border-radius:999px}
+ body.pb-compact .pb2-picker-tools.search-open{
+  width:100%;background:transparent!important;border-inline-start:0!important}
+ html[data-saver="on"] body.pb-compact #view-profile .pb2-editor::before{
+  background:rgba(16,16,20,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+ html[data-saver="on"] body.pb-compact #view-profile .pb2-editor .pb2-tabs,
+ html[data-saver="on"] body.pb-compact .pb2-picker-tools{background:transparent!important}
+ @media(prefers-reduced-transparency:reduce){
+  body.pb-compact #view-profile .pb2-editor::before{background:#0e0e12;-webkit-backdrop-filter:none;backdrop-filter:none}
+ }
+}
+@media(max-width:860px){
+ /* align tools exactly with capsule end, same top as tabs */
+ body.pb-compact .pb2-picker-tools{transform:translateX(15px);margin-top:-80px}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools{transform:translateX(-15px)}
+ body.pb-compact .pb2-picker-tools.search-open{transform:none}
+}
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools{top:var(--pb-preview-h,340px)}
+}
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools{border-inline-start:0!important;
+  background-image:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10))!important;
+  background-size:1px calc(100% - 16px);background-position:left center;background-repeat:no-repeat}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools{background-position:right center}
+}

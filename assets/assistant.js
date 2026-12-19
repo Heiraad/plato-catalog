@@ -531,8 +531,17 @@ function renderSets(sets){
   sets.forEach((set,idx)=>{
     const bannerPick=set.picks.find(p=>p.slot==='banner');
     const framePick=set.picks.find(p=>p.slot==='frame');
-    const card=el(`<article class="as-set"><div class="as-preview"><img class="as-preview-banner" loading="lazy" alt="" src="${bannerPick?B().esc(B().imgUrl(bannerPick.it)):''}"><img class="as-preview-frame" loading="lazy" alt="" src="${framePick?B().esc(B().imgUrl(framePick.it)):''}"><span class="as-preview-avatar"></span><span class="as-preview-name">Username ★★★★★</span><span class="as-preview-bubble">Hey! This is my profile, what do you think?</span></div><header><strong>${B().esc(s[set.variant]||set.variant)}</strong><span>${set.over?B().esc(s.over):B().esc((query&&(query.coins!==null||query.pips!==null))?s.within:(s.noBudget||s.within))}</span></header><div class="as-items"></div><p class="as-why">${B().esc(whyText(set))}</p><div class="as-total"><span>${B().esc(s.total)}</span><b>${set.coins?priceHtml({price:set.coins,cur:0}):''} ${set.pips?priceHtml({price:set.pips,cur:1}):''}${!set.coins&&!set.pips?'0':''}</b></div><div class="as-actions"><button type="button" class="primary" data-act="apply">${B().esc(s.apply)}</button><button type="button" class="ghost small" data-act="share">${B().esc(s.share)}</button></div></article>`);
+    const bubblePick=set.picks.find(p=>p.slot==='bubble');
+    const card=el(`<article class="as-set"><div class="as-preview"><img class="as-preview-banner" loading="lazy" alt="" src="${bannerPick?B().esc(B().imgUrl(bannerPick.it)):''}"><img class="as-preview-frame" loading="lazy" alt="" src="${framePick?B().esc(B().imgUrl(framePick.it)):''}"><span class="as-preview-avatar"></span><span class="as-preview-name">Username ★★★★★</span><span class="as-preview-bubble"><img class="as-preview-bubble-art" loading="lazy" alt="" src="${bubblePick?B().esc(B().imgUrl(bubblePick.it)):''}"><b>Hey! This is my profile, what do you think?</b></span></div><header><strong>${B().esc(s[set.variant]||set.variant)}</strong><span>${set.over?B().esc(s.over):B().esc((query&&(query.coins!==null||query.pips!==null))?s.within:(s.noBudget||s.within))}</span></header><div class="as-items"></div><p class="as-why">${B().esc(whyText(set))}</p><div class="as-total"><span>${B().esc(s.total)}</span><b>${set.coins?priceHtml({price:set.coins,cur:0}):''} ${set.pips?priceHtml({price:set.pips,cur:1}):''}${!set.coins&&!set.pips?'0':''}</b></div><div class="as-actions"><button type="button" class="primary" data-act="apply">${B().esc(s.apply)}</button><button type="button" class="ghost small" data-act="share">${B().esc(s.share)}</button></div></article>`);
     const items=card.querySelector('.as-items');
+    if(B().profileAsset){for(const pick of [bannerPick,framePick,bubblePick]){if(!pick)continue;
+      B().profileAsset(pick.slot,pick.it[0]).then(a=>{if(!a||!a.url)return;
+        if(pick.slot==='banner')card.querySelector('.as-preview-banner').src=a.url;
+        if(pick.slot==='frame'){const f=card.querySelector('.as-preview-frame');f.src=a.url;f.classList.toggle('under',a.layer==='under')}
+        if(pick.slot==='bubble'){const art=card.querySelector('.as-preview-bubble-art');art.src=a.url;
+          const bub=card.querySelector('.as-preview-bubble');bub.classList.add('has-art');
+          if(a.color)bub.querySelector('b').style.color=a.color}
+      }).catch(()=>{})}}
     for(const p of set.picks){
       const isLocked=locked[p.slot]===p.it[0];
       const row=el(`<div class="as-item as-item-compact"><img loading="lazy" decoding="async" alt="" src="${B().esc(B().imgUrl(p.it))}"><div class="as-item-main"><b dir="auto">${B().esc(p.it[1])}</b><small>${B().esc(s.slot[p.slot])}${p.owned?' · '+B().esc(s.ownedTag):''}</small></div><span class="as-item-price">${p.owned?'':priceHtml(p.price)}</span><button type="button" class="ghost small as-overflow" aria-haspopup="menu" aria-expanded="false" aria-label="•••">•••</button><div class="as-item-menu" role="menu" hidden><button type="button" data-act="lock" aria-pressed="${isLocked}">${B().esc(isLocked?s.unlock:s.lock)}</button><button type="button" data-act="swap">${B().esc(s.swap)}</button><button type="button" data-act="have">${B().esc(s.have)}</button></div></div>`);
@@ -582,6 +591,14 @@ function renderSets(sets){
         row.querySelector('.as-item-price').innerHTML=priceHtml(p.price);
         if(p.slot==='banner')card.querySelector('.as-preview-banner').src=url;
         if(p.slot==='frame')card.querySelector('.as-preview-frame').src=url;
+        if(p.slot==='bubble')card.querySelector('.as-preview-bubble-art').src=url;
+        if(B().profileAsset)B().profileAsset(p.slot,it[0]).then(a=>{if(!a||!a.url)return;
+          if(p.slot==='banner')card.querySelector('.as-preview-banner').src=a.url;
+          if(p.slot==='frame'){const f=card.querySelector('.as-preview-frame');f.src=a.url;f.classList.toggle('under',a.layer==='under')}
+          if(p.slot==='bubble'){card.querySelector('.as-preview-bubble-art').src=a.url;
+            const bub=card.querySelector('.as-preview-bubble');bub.classList.add('has-art');
+            bub.querySelector('b').style.color=a.color||''}
+        }).catch(()=>{});
         card.querySelector('.as-total b').innerHTML=`${set.coins?priceHtml({price:set.coins,cur:0}):''} ${set.pips?priceHtml({price:set.pips,cur:1}):''}${!set.coins&&!set.pips?'0':''}`;
         row.classList.remove('as-swap-fade');
         box.scrollTop=st;

@@ -2252,8 +2252,8 @@ let assistantPromise=null;
 function loadAssistant(){
   if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
   if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=185';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='assets/assistant.js?v=185';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=186';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assets/assistant.js?v=186';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
     document.head.appendChild(js);
   });
   return assistantPromise;
@@ -2265,6 +2265,14 @@ async function openAssistant(){
 window.__platoBridge={
   lang:()=>lang,store,esc,fmt,toast,copy,imgUrl,typeName,typeLabel,
   items:()=>ITEMS,types:()=>DATA?DATA.types:[],byId:id=>byId.get(id),
+  /* real profile art for assistant mini preview: transparent frame
+     (no baked avatar/nameplate like Megan), bubble 9-slice + colour */
+  profileAsset:async(slot,id)=>{
+    await loadPbAssets();
+    const a=pbAsset(slot,id),it=byId.get(id);
+    if(!a)return it?{url:imgUrl(it),layer:'over',color:''}:null;
+    return {url:cdn(a[0]),layer:a[2]||'over',color:a[2]&&slot==='bubble'?a[2]:''};
+  },
   openItem:id=>{const it=byId.get(id);if(it)openDrawer(it)},
   applySet:ids=>{
     if(pbGuardShared())return false;
