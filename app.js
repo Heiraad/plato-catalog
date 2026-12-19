@@ -1350,7 +1350,9 @@ function renderPbBubble(){
    image alone (natural + 900x100) and CSS scales it, so box resizes
    never needed a rebuild. */
 /* --- slot tabs: one panel at a time, preview stays in view --- */
+let pbTabJustChanged=false;
 function setPbTab(tab){
+  if(tab!==pbActiveTab)pbTabJustChanged=true;
   pbActiveTab=tab;
   if(PB_SLOTS.some(([k])=>k===tab))pbOpenSlot=tab;
   syncPbTabs();
@@ -1366,11 +1368,28 @@ function movePbPill(){
   if(!nav||!act||!act.offsetWidth)return;
   let pill=nav.querySelector('.pb-pill');
   if(!pill){pill=document.createElement('span');pill.className='pb-pill';pill.setAttribute('aria-hidden','true');nav.prepend(pill)}
+  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
+  const w=act.offsetWidth,h=act.offsetHeight;
   const first=!pill.dataset.ready;
-  if(first)pill.style.transition='none';
-  pill.style.width=act.offsetWidth+'px';pill.style.height=act.offsetHeight+'px';
-  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();pill.style.transform=`translate(${ar.left-nr.left-nav.clientLeft+nav.scrollLeft}px,${act.offsetTop}px)`;
-  if(first){void pill.offsetWidth;pill.style.transition='';pill.dataset.ready='1'}
+  const px=parseFloat(pill.dataset.x||'NaN'),py=parseFloat(pill.dataset.y||'NaN');
+  const pw=parseFloat(pill.dataset.w||'NaN'),ph=parseFloat(pill.dataset.h||'NaN');
+  if(!first&&Math.abs(px-x)<.5&&Math.abs(py-y)<.5&&Math.abs(pw-w)<.5&&Math.abs(ph-h)<.5)return;
+  /* v225: transform-only pill motion. Width/height are set to final
+     once, old size is replayed with scale, so no layout/paint width
+     animation and no ghost copy of tab labels under the pill. */
+  if(pill._pbPillAnim){pill._pbPillAnim.cancel();pill._pbPillAnim=null}
+  pill.style.width=w+'px';pill.style.height=h+'px';
+  pill.style.transform=`translate3d(${x}px,${y}px,0)`;
+  pill.dataset.x=x;pill.dataset.y=y;pill.dataset.w=w;pill.dataset.h=h;pill.dataset.ready='1';
+  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!Number.isFinite(px))return;
+  const anim=pill.animate([
+    {transform:`translate3d(${px}px,${py}px,0) scale(${pw/w},${ph/h})`},
+    {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}
+  ],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+  pill._pbPillAnim=anim;
+  anim.onfinish=()=>{if(pill._pbPillAnim===anim)pill._pbPillAnim=null};
+  anim.oncancel=()=>{if(pill._pbPillAnim===anim)pill._pbPillAnim=null};
 }
 addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)},{passive:true});
 /* v175 compact sticky bar (owner experiment 2026-12-19): on mobile the
@@ -1442,8 +1461,26 @@ function syncPbTabs(){
     if(panel){if(!panel.id)panel.id='pb-panel-'+b.dataset.pbTab;b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id)}
   });
   requestAnimationFrame(()=>{movePbPill();if(pbCompact)scrollActivePbTab()});
-  $$('[data-pb-panel]').forEach(sec=>{sec.hidden=sec.dataset.pbPanel!==pbActiveTab});
+  /* v225: outgoing panel is hard-hidden and its animations cancelled
+     in the same frame the incoming panel shows. No crossfade layer,
+     no semi-transparent copy under the glass tab bar. */
+  $$('[data-pb-panel]').forEach(sec=>{
+    const show=sec.dataset.pbPanel===pbActiveTab;
+    if(!show&&sec.getAnimations)sec.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    sec.hidden=!show;
+  });
   updatePbTabsFade();
+  if(pbTabJustChanged){
+    pbTabJustChanged=false;
+    /* New panel starts below the sticky glass tabs, never underneath
+       them. Without this, a shorter panel (Your set) left its first
+       gold button ghosting through the translucent tab bar. */
+    const nav=$('.pb2-tabs'),panel=document.querySelector(`[data-pb-panel="${pbActiveTab}"]`);
+    if(nav&&panel&&state.view==='profile'){
+      const delta=panel.getBoundingClientRect().top-nav.getBoundingClientRect().bottom-8;
+      if(delta<-2)scrollBy({top:delta,behavior:'auto'});
+    }
+  }
   syncPbBar();
   syncPbPickers();
 }
@@ -1683,55 +1720,75 @@ function renderPbIdentity(){
       requestAnimationFrame(()=>requestAnimationFrame(()=>starsEl0.classList.remove('pb2-stars-init')));
     }
     const prev=+starsEl0.dataset.count||0, up=stars>=prev;
-    /* v224: username and stars recentre as one unit. Only the star
-       group width eases (360ms); each changed star fades/scales in
-       place (320ms, 10ms stagger). The username width is locked for
-       that moment so its letters never squeeze, overlap or ghost. */
-    const nameEl=$('#pbName');
+    /* v225 root fix (owner videos): no width or margin animation
+       anywhere in the name row. Final layout is applied in one frame,
+       then the whole username + stars + badge unit is FLIP-translated
+       rigidly to its new centre. Username box and glyphs never resize,
+       squeeze, reflow or paint a second copy, so letters cannot
+       overlap. Removed stars become an absolute overlay in their old
+       slots and only fade/scale; added stars fade/scale in place. */
+    const nameEl=$('#pbName'), rowEl=nameEl&&nameEl.parentElement;
     const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const animateStars=prev!==stars&&!reduceMotion&&starsEl0.isConnected;
-    const oldW=starsEl0.getBoundingClientRect().width;
-    const oldMargin=parseFloat(getComputedStyle(starsEl0).marginInlineStart)||0;
+    const animateStars=prev!==stars&&!reduceMotion&&starsEl0.isConnected&&rowEl;
+    /* FLIP from the username's old left edge: the centred unit's
+       centre is identical before and after, so centre math gives
+       dx=0 and no motion. Name-left delta is the real travel. */
+    const oldNameLeft=animateStars&&nameEl?nameEl.getBoundingClientRect().left:null;
     const starGap=parseFloat(getComputedStyle(starsEl0).columnGap)||0;
+    const starW=starsEl0.getBoundingClientRect().height||(starsEl0.children[0]?starsEl0.children[0].getBoundingClientRect().width:0);
+    if(rowEl&&rowEl._pbStarAnim){rowEl._pbStarAnim.cancel();rowEl._pbStarAnim=null;rowEl.style.transform=''}
     if(starsEl0._pbStarAnim){starsEl0._pbStarAnim.cancel();starsEl0._pbStarAnim=null}
     starsEl0.style.width=''; starsEl0.style.marginInlineStart='';
+    if(nameEl){nameEl.classList.remove('pb2-name-locked');nameEl.style.width=''}
     starsEl0.dataset.count=String(stars);
     [...starsEl0.children].forEach((img,i)=>{
       const on=i<stars, was=i<prev;
       const src=cdn(starUri); if(img.getAttribute('src')!==src)img.src=src;
       img.title=skin?skin[1]:'Gold Star';
       img.style.setProperty('--d',(on!==was?(up?Math.max(0,i-prev)*10:Math.max(0,prev-1-i)*10):0)+'ms');
+      img.style.insetInlineStart=(!on&&animateStars&&starW)?(i*(starW+starGap))+'px':'';
+      if(animateStars&&on!==was){
+        /* Seed the exact starting paint, including 0 to any count:
+           full slot width from frame one, only opacity/scale move,
+           so a star can never appear half-clipped while expanding. */
+        img.style.opacity=on?'0':'1';
+        img.style.transform=on?'translateY(1px) scale(.55)':'none';
+      }
       img.classList.toggle('pb2-star-off',!on);
       img.setAttribute('aria-hidden',String(!on));
     });
     if(animateStars){
-      const starW=stars?starsEl0.children[0].getBoundingClientRect().width:0;
-      const newW=stars?stars*starW+(stars-1)*starGap:0;
-      const newMargin=stars?(parseFloat(getComputedStyle(starsEl0).marginInlineStart)||0):0;
       const token=(starsEl0._pbStarToken||0)+1; starsEl0._pbStarToken=token;
-      if(nameEl&&!nameEl.classList.contains('pb2-name-locked')){
-        nameEl.style.width=nameEl.getBoundingClientRect().width+'px';
-        nameEl.classList.add('pb2-name-locked');
-      }
       starsEl0.classList.add('pb2-stars-animating');
-      starsEl0.style.width=oldW+'px';
-      starsEl0.style.marginInlineStart=oldMargin+'px';
-      const anim=starsEl0.animate([
-        {width:oldW+'px',marginInlineStart:oldMargin+'px'},
-        {width:newW+'px',marginInlineStart:newMargin+'px'}
-      ],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
-      starsEl0._pbStarAnim=anim;
+      rowEl.classList.add('pb2-name-row-animating');
+      void starsEl0.offsetWidth; /* commit seeded star paint */
+      [...starsEl0.children].forEach(img=>{img.style.opacity='';img.style.transform=''});
+      const dx=oldNameLeft!==null&&nameEl?oldNameLeft-nameEl.getBoundingClientRect().left:0;
       const settle=()=>{
         if(starsEl0._pbStarToken!==token)return;
-        starsEl0._pbStarAnim=null;
+        rowEl._pbStarAnim=null; rowEl.style.transform='';
+        rowEl.classList.remove('pb2-name-row-animating');
         starsEl0.classList.remove('pb2-stars-animating');
-        starsEl0.style.width=''; starsEl0.style.marginInlineStart='';
-        if(nameEl){nameEl.classList.remove('pb2-name-locked');nameEl.style.width=''}
+        [...starsEl0.children].forEach(img=>{img.style.insetInlineStart='';img.style.opacity='';img.style.transform=''});
       };
-      anim.onfinish=settle; anim.oncancel=settle;
-    }else{
+      if(Math.abs(dx)>.25){
+        const anim=rowEl.animate([
+          {transform:`translate3d(${dx}px,0,0)`},
+          {transform:'translate3d(0,0,0)'}
+        ],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
+        rowEl._pbStarAnim=anim;
+        anim.onfinish=settle; anim.oncancel=settle;
+      }else{
+        const anim=starsEl0.animate([{opacity:1},{opacity:1}],{duration:360});
+        starsEl0._pbStarAnim=anim;
+        anim.onfinish=settle; anim.oncancel=settle;
+      }
+    }else if(prev!==stars||!starsEl0.classList.contains('pb2-stars-animating')){
+      /* A same-count re-render during the animation must not cancel
+         it or snap removed stars to width 0 mid-fade. */
       starsEl0.classList.remove('pb2-stars-animating');
-      if(nameEl){nameEl.classList.remove('pb2-name-locked');nameEl.style.width=''}
+      if(rowEl){rowEl.classList.remove('pb2-name-row-animating');rowEl.style.transform=''}
+      [...starsEl0.children].forEach(img=>{img.style.insetInlineStart='';img.style.opacity='';img.style.transform=''});
     }
     starsEl0.setAttribute('aria-label',stars+' '+t('stars'));
   }
@@ -2187,65 +2244,66 @@ function buildFilters(){
     const token=(rows._animToken||0)+1; rows._animToken=token;
     const currentH=rows.hidden?0:rows.getBoundingClientRect().height;
     if(rows._anim){rows._anim.cancel();rows._anim=null}
-    /* Games specifically: Chrome scroll anchoring dragged the whole
-       sheet when the tall Games rows expanded, so the Games header
-       jumped from the bottom to the top and colour chips ghosted
-       under the sticky Filters head. Lock the sheet scroll for the
-       260ms move (user wheel/touch releases the lock), and when a
-       close would clamp the scroll, hold the lost height as bottom
-       padding, then release it smoothly instead of jumping. */
+    /* v225 accordion smoothness (owner): tall sections (Games) used
+       to move in 260ms with a fast-out curve, so the sticky Filters
+       header, Apply footer and every heading below lurched. Motion
+       is now height-proportional (340 to 560ms) on an ease-in-out
+       curve with gentle start and landing, the clicked header is
+       anchored to its exact viewport line every frame, and the
+       scroll-clamp padding release shares one easing clock with the
+       scroll position. No sudden jump, no ghost layer. */
     const aside=$('#sidebar');
     if(aside&&aside._accPadAnim){aside._accPadAnim.cancel();aside._accPadAnim=null;aside.style.paddingBottom=''}
-    if(reduce){rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';return}
+    if(reduce){rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';return}
     if(open)rows.hidden=false;
     const fullH=rows.scrollHeight;
     const fromH=open?currentH:currentH||fullH;
     const toH=open?fullH:0;
-    const lockedTop=aside?aside.scrollTop:0;
+    const headerTop=b.getBoundingClientRect().top;
     let extraPad=0,basePad=0;
     if(aside&&!open){
       const predictedMax=aside.scrollHeight-(fromH-toH)-aside.clientHeight;
-      extraPad=Math.max(0,lockedTop-predictedMax);
+      extraPad=Math.max(0,aside.scrollTop-predictedMax);
       if(extraPad){basePad=parseFloat(getComputedStyle(aside).paddingBottom)||0;aside.style.paddingBottom=(basePad+extraPad)+'px'}
     }
     let lockReleased=false;
     const releaseLock=()=>{lockReleased=true};
     if(aside){aside.addEventListener('wheel',releaseLock,{once:true,passive:true});aside.addEventListener('touchmove',releaseLock,{once:true,passive:true})}
-    const holdScroll=()=>{
+    const anchorHeader=()=>{
       if(rows._animToken!==token||lockReleased||!aside)return;
-      if(Math.abs(aside.scrollTop-lockedTop)>.5)aside.scrollTop=lockedTop;
-      if(rows._anim)requestAnimationFrame(holdScroll);
+      const delta=b.getBoundingClientRect().top-headerTop;
+      if(Math.abs(delta)>.25)aside.scrollTop+=delta;
+      if(rows._anim)requestAnimationFrame(anchorHeader);
     };
     rows.inert=!open;
     rows.classList.add('animating');
     rows.style.height=fromH+'px';
-    const dur=Math.round(Math.min(260,Math.max(180,160+Math.abs(toH-fromH)*.12)));
-    const anim=rows.animate([{height:fromH+'px'},{height:toH+'px'}],
-      {duration:dur,easing:'cubic-bezier(.22,1,.36,1)'});
+    const dist=Math.abs(toH-fromH);
+    const dur=Math.round(Math.min(560,Math.max(340,300+dist*.28)));
+    const anim=rows.animate([
+      {height:fromH+'px',opacity:open?.82:1},
+      {height:toH+'px',opacity:open?1:.82}
+    ],{duration:dur,easing:'cubic-bezier(.45,0,.2,1)'});
     rows._anim=anim;
-    requestAnimationFrame(holdScroll);
+    requestAnimationFrame(anchorHeader);
     const settle=()=>{
       if(rows._animToken!==token)return;
       rows._anim=null;
       rows.classList.remove('animating');
-      rows.style.height='';
+      rows.style.height=''; rows.style.opacity='';
       if(!open)rows.hidden=true;
       if(aside&&extraPad&&!lockReleased){
-        const padAnim=aside.animate([
-          {paddingBottom:(basePad+extraPad)+'px'},
-          {paddingBottom:basePad+'px'}
-        ],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
-        aside._accPadAnim=padAnim;
-        const t0=performance.now();
-        const glide=()=>{
-          if(aside._accPadAnim!==padAnim||lockReleased)return;
-          const k=Math.min(1,(performance.now()-t0)/220);
-          aside.scrollTop=lockedTop-extraPad*k;
+        const startTop=aside.scrollTop,t0=performance.now(),padDur=340;
+        const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+        const glide=now=>{
+          if(rows._animToken!==token||lockReleased){aside.style.paddingBottom='';return}
+          const k=ease(Math.min(1,(now-t0)/padDur));
+          aside.style.paddingBottom=(basePad+extraPad*(1-k))+'px';
+          aside.scrollTop=startTop-extraPad*k;
           if(k<1)requestAnimationFrame(glide);
+          else aside.style.paddingBottom='';
         };
         requestAnimationFrame(glide);
-        const donePad=()=>{if(aside._accPadAnim===padAnim){aside._accPadAnim=null;aside.style.paddingBottom=''}};
-        padAnim.onfinish=donePad; padAnim.oncancel=donePad;
       }else if(aside&&extraPad){aside.style.paddingBottom=''}
     };
     anim.onfinish=settle; anim.oncancel=settle;

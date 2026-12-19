@@ -14,12 +14,12 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v224';
+const VERSION='v225';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
-const REQUIRED=['index.html','styles.css?v=224','app.js?v=224','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html','styles.css?v=225','app.js?v=225','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
@@ -77,7 +77,7 @@ self.addEventListener('install',e=>{
        copied from the previous cache instead of re-downloaded on
        every version bump; only shell/code is fetched fresh. If no
        old copy exists it is fetched, so first install is complete. */
-    const fresh=new Set(['index.html','styles.css?v=224','app.js?v=224']);
+    const fresh=new Set(['index.html','styles.css?v=225','app.js?v=225']);
     const staged=await Promise.all(REQUIRED.map(async u=>{
       if(!fresh.has(u)){
         const old=await caches.match(u,{ignoreSearch:true});

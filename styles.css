@@ -2630,3 +2630,52 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
  #currencySeg .seg-thumb{background:Highlight}
  #currencySeg button.active{color:HighlightText!important}
 }
+
+/* v225 root fix (owner videos): username letters overlapped during
+   star animation and profile tab panels ghosted. Star recentring is
+   now a rigid transform of the whole name row in app.js; no width,
+   margin or flex animation touches the username. Removed stars are
+   an absolute fading overlay in their old slots. Tab panels switch
+   hard with no opacity/transform entrance layer, and the tab pill
+   moves by transform only. */
+#view-profile .pb2-name-row{isolation:isolate}
+#view-profile .pb2-name-row.pb2-name-row-animating{will-change:transform}
+#view-profile #pbName{transition:none!important}
+#view-profile .pb2-stars.pb2-stars-animating{overflow:visible!important;will-change:auto}
+#view-profile .pb2-stars.pb2-stars-animating .pb2-starskin-img.pb2-star-off{
+ position:absolute;top:0;visibility:visible;pointer-events:none}
+#view-profile .pb2-panel:not([hidden]){
+ animation:none!important;opacity:1!important;transform:none!important;isolation:isolate}
+#view-profile .pb2-panel[hidden]{display:none!important;visibility:hidden!important}
+#view-profile .pb-bar{isolation:isolate}
+#view-profile .pb2-editor .pb2-tabs{
+ transform:translateZ(0);backface-visibility:hidden;isolation:isolate}
+#view-profile .pb-pill{
+ transition:none!important;transform-origin:0 0;will-change:transform;
+ backface-visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ #view-profile .pb2-name-row.pb2-name-row-animating{will-change:auto}
+}
+/* v225 single-star slot: explicit reserved width for every count,
+   derived from the same star size and gap. One star always owns a
+   full 4.75cqw slot and can never be half-clipped by the username,
+   badge, or an animating neighbour. */
+#view-profile .pb2-stars{
+ --pb-star-size:4.75cqw;--pb-star-gap:.25cqw;
+ width:calc(var(--pb-star-size)*5 + var(--pb-star-gap)*4);
+ height:var(--pb-star-size);overflow:visible!important}
+#view-profile .pb2-stars[data-count="0"]{width:0}
+#view-profile .pb2-stars[data-count="1"]{width:var(--pb-star-size)}
+#view-profile .pb2-stars[data-count="2"]{width:calc(var(--pb-star-size)*2 + var(--pb-star-gap))}
+#view-profile .pb2-stars[data-count="3"]{width:calc(var(--pb-star-size)*3 + var(--pb-star-gap)*2)}
+#view-profile .pb2-stars[data-count="4"]{width:calc(var(--pb-star-size)*4 + var(--pb-star-gap)*3)}
+#view-profile .pb2-stars[data-count="5"]{width:calc(var(--pb-star-size)*5 + var(--pb-star-gap)*4)}
+#view-profile .pb2-starskin-img{
+ width:var(--pb-star-size)!important;height:var(--pb-star-size)!important;flex:none}
+#view-profile .pb2-name-row{overflow:visible}
+#view-profile .pb2-editor .pb2-tabs button{transition:color .18s ease!important}
+/* v225 filter accordions: chevron shares the gentle ease-in-out
+   clock; rows are opaque and clipped, never a ghost layer. */
+#typeList .type-sec .chev{transition:transform .42s cubic-bezier(.45,0,.2,1)!important}
+#typeList .type-rows.animating{overflow:hidden!important;contain:layout paint;background:#101014}
+@media(prefers-reduced-motion:reduce){#typeList .type-sec .chev{transition:none!important}}
