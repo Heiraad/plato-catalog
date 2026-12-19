@@ -1968,6 +1968,10 @@ function bind(){
     switchView('catalog'); applyFilters();
   }));
   $('#langSel').addEventListener('change',e=>{lang=e.target.value;applyLang(true);toast(e.target.options[e.target.selectedIndex].text);e.target.blur()});
+  /* v203 owner: EN ring only. Tapping anywhere outside the language
+     select (an item included) blurs it so its pretty single ring goes
+     away once done. Card focus/ring styles are untouched. */
+  document.addEventListener('pointerdown',e=>{const sel=$('#langSel');if(sel&&document.activeElement===sel&&e.target!==sel)sel.blur()},true);
   /* infinite scroll: one mechanism only, the rAF scroll listener (prepend + append + tall-viewport fill in renderMore) */
   const mainTabs=$$('.tab');
   mainTabs.forEach((tab,i)=>{
