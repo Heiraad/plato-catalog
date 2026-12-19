@@ -2131,3 +2131,34 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  [dir="rtl"] .topbar #langSel{padding-inline:8px 26px!important;background-position:left 8px center!important}
  .topbar-cart{width:40px!important;height:40px!important}
 }
+
+/* v191 sort pill full label (owner screenshot 2026-12-19).
+   Measured at 390px before: picker sort width 82px, padding 14+26,
+   content box 42px, but Name A-Z text is 76px at 16px font, so A
+   and Z clipped under the chevron. Sort is now 118px (136px in
+   Spanish, Nombre A-Z), label starts 10px in, chevron 9px from the
+   end, so text+chevron group is centred with no overlap. Compact
+   bar tools widen by the same amount, tabs keep the rest. */
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 112px!important;width:112px!important;
+  padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
+  background-position:right 9px center!important}
+ [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ html[lang="es"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{flex-basis:130px!important;width:130px!important}
+ body.pb-compact .pb-bar .pb2-picker-tools{width:170px}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  width:112px!important;flex:none!important;
+  padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
+  background-position:right 9px center!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools{width:188px}
+ html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{width:130px!important}
+ #sort{padding-inline:12px 32px;text-align:start;text-align-last:start}
+}
+@media(max-width:860px){
+ /* keep Search banners placeholder full beside wider sort */
+ body:not(.pb-compact) .pb2-picker-tools{padding-inline:10px!important;gap:4px!important}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{padding-inline-start:30px!important}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{flex-basis:40px!important;width:40px!important}
+}
