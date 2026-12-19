@@ -208,28 +208,6 @@ Object.assign(I18N.fa,{cartImportMore:'+{n} مورد دیگر',itemsShowingOne:'
 Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
-Object.assign(I18N.en,{glassPrev:'Previous',motionCalm:'Calm'});
-Object.assign(I18N.fa,{glassPrev:'قبلی',motionCalm:'آرام'});
-Object.assign(I18N.es,{glassPrev:'Anterior',motionCalm:'Calma'});
-Object.assign(I18N.fr,{glassPrev:'Précédent',motionCalm:'Calme'});
-Object.assign(I18N.ar,{glassPrev:'السابق',motionCalm:'هادئ'});
-/* v234 experiment (owner): calm currency/tab motion. No directional
-   slide; incoming views and grids crossfade from scale .99 to 1 in
-   280ms, cards stagger only a few ms. Previous restores the exact
-   v233 directional model. Choice is stored on this device. */
-let motionExpOn=true;
-try{motionExpOn=localStorage.getItem('plato-motion-exp')!=='off'}catch{}
-function syncMotionExp(){
-  document.documentElement.dataset.motionExp=motionExpOn?'calm':'previous';
-  const b=$('#motionExpToggle');
-  if(b){b.textContent=t(motionExpOn?'glassPrev':'motionCalm');b.setAttribute('aria-pressed',String(motionExpOn))}
-}
-document.addEventListener('click',e=>{
-  if(!e.target.closest||!e.target.closest('#motionExpToggle'))return;
-  motionExpOn=!motionExpOn;
-  try{localStorage.setItem('plato-motion-exp',motionExpOn?'on':'off')}catch{}
-  syncMotionExp();
-});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
@@ -250,7 +228,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncMotionExp();
+  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -288,26 +266,22 @@ function syncCurrencyThumb(instant){
   thumb.style.transform='translateX('+(br.left-sr.left-1)+'px)';
   if(instant)requestAnimationFrame(()=>thumb.classList.remove('no-anim'));
 }
-/* v234 calm experiment / v232 previous: the item grid fades out,
-   rebuilds while invisible, then crossfades back from scale .99
-   with a tiny card stagger. Previous keeps the desktop-only v232
-   rise. Outgoing and incoming cards never paint together (no
-   ghost), scroll is kept, rapid clicks restart via a token, and
-   reduced motion is instant everywhere. */
+/* Calm currency motion, finalized by the owner: the item grid
+   fades out, rebuilds while invisible, then crossfades back from
+   scale .99 with a tiny card stagger. Outgoing and incoming cards
+   never paint together (no ghost), scroll is kept, rapid clicks
+   restart via a token, and reduced motion is instant everywhere. */
 let curGridToken=0;
 function animateCurrencyGrid(){
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const desktop=matchMedia('(min-width:861px)').matches;
-  if(reduce||!grid||!grid.animate||(!motionExpOn&&!desktop)){applyFilters();return}
+  if(reduce||!grid||!grid.animate){applyFilters();return}
   const token=++curGridToken,y=scrollY;
   const visible=()=>[grid,rail&&!rail.hidden?rail:null].filter(Boolean);
   for(const el of visible()){
     el.getAnimations().forEach(a=>a.cancel());
-    el.animate(motionExpOn
-      ?[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.99)'}]
-      :[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px) scale(.997)'}],
-      {duration:motionExpOn?110:150,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.99)'}],
+      {duration:110,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
   }
   setTimeout(()=>{
     if(token!==curGridToken)return;
@@ -316,20 +290,16 @@ function animateCurrencyGrid(){
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
     for(const el of visible()){
       el.getAnimations().forEach(a=>a.cancel());
-      el.animate(motionExpOn
-        ?[{opacity:0,transform:'scale(.985)'},{opacity:.55,transform:'scale(.993)',offset:.45},{opacity:1,transform:'scale(1)'}]
-        :[{opacity:0,transform:'translateY(10px) scale(.997)'},{opacity:1,transform:'none'}],
-        {duration:motionExpOn?320:300,easing:'cubic-bezier(.22,1,.36,1)'});
+      el.animate([{opacity:0,transform:'scale(.985)'},{opacity:.55,transform:'scale(.993)',offset:.45},{opacity:1,transform:'scale(1)'}],
+        {duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
     }
     [...grid.children].slice(0,18).forEach((c,i)=>{
       const r=c.getBoundingClientRect();
       if(r.bottom<0||r.top>innerHeight||!c.animate)return;
-      c.animate(motionExpOn
-        ?[{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}]
-        :[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],
-        {duration:motionExpOn?320:340,delay:motionExpOn?i*6:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+      c.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],
+        {duration:320,delay:i*6,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
     });
-  },motionExpOn?120:160);
+  },120);
 }
 addEventListener('resize',()=>syncCurrencyThumb(true));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncCurrencyThumb(true));
@@ -2439,9 +2409,8 @@ async function renderEvents(){
    the same frame the view unhides, before any render work, and the
    calm model is clearly visible: 340ms, opacity held low through
    the middle, scale .982 to 1 around the top of the viewport, no
-   directional slide. Previous restores the v233 directional model.
-   Outgoing view hard-hides (no ghost); scroll is remembered. */
-const VIEW_ORDER={catalog:0,profile:1,events:2};
+   directional slide. Outgoing view hard-hides (no ghost); scroll
+   is remembered. */
 const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
 let viewRenderToken=0;
@@ -2496,16 +2465,12 @@ function switchView(v,fromHistory){
     const sec=$('#view-'+v);
     if(sec&&sec.animate){
       sec.getAnimations().forEach(a=>a.cancel());
-      const dirSign=document.documentElement.dir==='rtl'?-1:1;
-      const dx=Math.sign(VIEW_ORDER[v]-VIEW_ORDER[prevView])*44*dirSign;
       sec.style.willChange='transform,opacity';
-      const anim=sec.animate(motionExpOn
-        ?[{opacity:0,transform:'scale(.982)',transformOrigin:'50% 120px',offset:0},
-          {opacity:.55,transform:'scale(.991)',transformOrigin:'50% 120px',offset:.45},
-          {opacity:1,transform:'scale(1)',transformOrigin:'50% 120px',offset:1}]
-        :[{opacity:0,transform:`translate3d(${dx}px,14px,0) scale(.985)`},
-          {opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
-        {duration:motionExpOn?340:380,easing:motionExpOn?'cubic-bezier(.25,.1,.25,1)':'cubic-bezier(.33,0,.2,1)',fill:'both'});
+      const anim=sec.animate(
+        [{opacity:0,transform:'scale(.982)',transformOrigin:'50% 120px',offset:0},
+         {opacity:.55,transform:'scale(.991)',transformOrigin:'50% 120px',offset:.45},
+         {opacity:1,transform:'scale(1)',transformOrigin:'50% 120px',offset:1}],
+        {duration:340,easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
       const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};
       anim.finished.then(done).catch(done);
     }
@@ -2750,7 +2715,7 @@ function bind(){
     },150);
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
-  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,motionExpOn?60:(matchMedia('(min-width:861px)').matches?120:430)) /* calm: grid moves with the pill, no dead wait */ /* pill glides, grid eases out and back on desktop */}));
+  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
   requestAnimationFrame(()=>syncCurrencyThumb(true));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
     $(id).addEventListener('input',e=>{

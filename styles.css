@@ -2690,10 +2690,6 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
    viewIn175 entrance fought it and made the motion nearly invisible. */
 #view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){animation:none!important}
 
-/* v234 calm motion experiment toggle: stays in the catalog result
-   row, exact 44px touch height, never squeezes the count. */
-#motionExpToggle{flex:none;align-self:center}
-
 /* v236 audit fixes (owner desktop check): FR tab label fits at 320px,
    data-sync never ellipsizes on narrow phones (own line, aligned end),
    filter close hit width 44px. EN ring untouched. */
@@ -2704,7 +2700,6 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
  #view-catalog .resultbar{flex-wrap:wrap}
  #view-catalog .data-sync{order:3;flex:1 1 100%;text-align:end}
  #view-catalog #activeFilters{order:2}
- #motionExpToggle{order:2}
 }
 #closeSidebar{min-width:44px}
 
@@ -2811,3 +2806,22 @@ body[data-view="events"] .layout{min-height:0}
 
 /* v242 toast sits low, just above the safe-area bottom edge. */
 #toast{bottom:calc(18px + env(safe-area-inset-bottom))!important}
+
+/* v243 calm motion finalized (owner): experiment toggle removed.
+   Result row is one balanced line at every width: count at the
+   start, active filters beside it, update date at the far end,
+   all optically centred on the same axis. No reserved second
+   line, so no empty band above the grid on phones. */
+#view-catalog .resultbar{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-height:36px;margin:2px 0 12px}
+#view-catalog .resultbar strong{flex:none;white-space:nowrap;line-height:1.2}
+#view-catalog #activeFilters{flex:0 1 auto;min-width:0}
+#view-catalog .data-sync{margin-inline-start:auto;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:end;line-height:1.2}
+@media(max-width:700px){
+ #view-catalog .resultbar{gap:8px;min-height:36px}
+ #view-catalog .resultbar strong{font-size:17px}
+ #view-catalog .data-sync{font-size:11px}
+}
+@media(max-width:380px){
+ #view-catalog .resultbar strong{font-size:16px}
+ #view-catalog .data-sync{font-size:10.5px}
+}
