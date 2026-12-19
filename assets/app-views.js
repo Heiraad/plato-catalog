@@ -1568,7 +1568,7 @@ function bind(){
        at opacity 0, so loaded images went black for a beat and read
        as ghost overlap. Detach the live strip/grid cards first and
        move them into the result grid; only missing items are built. */
-    reusePool=new Map();
+    reusePool=new Map();newWeekSig=''; /* v273 strip cards move to grid, next render must rebuild strip */
     for(const root of [$('#newWeekRow'),$('#grid')])root?.querySelectorAll('.card-wrap').forEach(w=>{const id=w.querySelector('.card')?.dataset.id;if(id&&!reusePool.has(id)){reusePool.set(id,w);w.remove()}});
     if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
       ensureNameRank();

@@ -31,8 +31,8 @@ class UiContractTests(unittest.TestCase):
 
     def test_version_refs_match(self):
         versions = set(re.findall(r"\?v=(\d+)", self.index))
-        self.assertEqual(versions, {"272"})
-        self.assertIn("const VERSION='v272';", self.sw)
+        self.assertEqual(versions, {"273"})
+        self.assertIn("const VERSION='v273';", self.sw)
 
     def test_inert_has_one_owner(self):
         self.assertIn("function syncDialogInert()", self.app)

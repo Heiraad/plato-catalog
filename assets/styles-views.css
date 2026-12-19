@@ -1840,3 +1840,6 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
 #resultCount:focus{outline:none}
 #resultCount:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 #emptyClear{margin-inline-start:8px;vertical-align:middle}
+
+/* v273 owner video: card thumb opacity fade read as ghost on See all for items not already painted. Thumbs paint full or placeholder, never semi transparent. */
+.card .thumb img{opacity:1!important;transition:transform .45s cubic-bezier(.22,1,.36,1)!important}

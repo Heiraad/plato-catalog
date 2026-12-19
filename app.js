@@ -592,7 +592,7 @@ function renderNewWeek(){
   const sig=lang+'|'+state.currency+'|'+fresh.length+'|'+fresh.slice(0,16).map(x=>x[0]).join(',');
   sec.hidden=false; newWeekVisible=true;
   $('#newWeekCount').textContent=fmt(fresh.length)+' '+itemWord(fresh.length);
-  if(sig===newWeekSig)return new Set(fresh.slice(0,16).map(x=>x[0])); newWeekSig=sig;
+  if(sig===newWeekSig&&$('#newWeekRow').children.length)return new Set(fresh.slice(0,16).map(x=>x[0])); newWeekSig=sig; /* v273 See all steals strip cards: empty row must rebuild, sig alone lied */
   const row=$('#newWeekRow'); unwatchImgs(row); row.innerHTML='';
   const frag=document.createDocumentFragment();
   fresh.slice(0,16).forEach((it,i)=>frag.appendChild(card(it,i<4)));
