@@ -546,9 +546,45 @@ function renderSets(sets){
         if(locked[p.slot]===p.it[0])delete locked[p.slot];else locked[p.slot]=p.it[0];
         runQuery(null,true);
       });
-      row.querySelector('[data-act="swap"]').addEventListener('click',()=>{
+      row.querySelector('[data-act="swap"]').addEventListener('click',async()=>{
+        /* v185 in-place change: no rerender, no scroll jump, preload
+           then crossfade only this row (and preview if banner/frame). */
         delete locked[p.slot];
-        if(query){query.rejectedIds=[...new Set([...(query.rejectedIds||[]),p.it[0]])];query.seed=(query.seed||0)+1;runQuery(null,true)}
+        row.querySelector('.as-item-menu').hidden=true;
+        if(!query)return;
+        query.rejectedIds=[...new Set([...(query.rejectedIds||[]),p.it[0]])];
+        const implicit={cheap:{coins:6000,pips:6},balanced:{coins:20000,pips:15},premium:{coins:60000,pips:40}}[set.variant]||{coins:20000,pips:15};
+        const capCoins=query.coins!==null?query.coins:implicit.coins;
+        const capPips=query.pips!==null?query.pips:implicit.pips;
+        const used=new Set(lastSets.flatMap(x=>x.picks.map(y=>y.it[0])));
+        const cands=E.retrieveCandidates(B().items(),B().types(),query,{owned:ownedSet(),perSlot:60})
+          .filter(c=>c.slot===p.slot&&!used.has(c.id))
+          .filter(c=>{
+            const coins=set.coins-(p.owned||p.price.cur?0:p.price.price)+(c.cur?0:c.price);
+            const pips=set.pips-(p.owned||!p.price.cur?0:p.price.price)+(c.cur?c.price:0);
+            return coins<=capCoins&&pips<=capPips;
+          });
+        if(!cands.length)return;
+        const pick=cands[Math.floor(Math.random()*Math.min(8,cands.length))];
+        const it=B().byId(pick.id);if(!it)return;
+        const url=B().imgUrl(it);
+        const pre=new Image();pre.src=url;
+        try{await (pre.decode?pre.decode():new Promise(r=>{pre.onload=r;pre.onerror=r}))}catch(e){}
+        const box=root.querySelector('.as-msgs'),st=box.scrollTop;
+        row.classList.add('as-swap-fade');
+        await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:140));
+        if(!p.owned){if(p.price.cur)set.pips-=p.price.price;else set.coins-=p.price.price}
+        p.it=it;p.price={price:pick.price,cur:pick.cur};p.owned=false;
+        if(p.price.cur)set.pips+=p.price.price;else set.coins+=p.price.price;
+        row.querySelector('img').src=url;
+        row.querySelector('.as-item-main b').textContent=it[1];
+        row.querySelector('.as-item-main small').textContent=s.slot[p.slot];
+        row.querySelector('.as-item-price').innerHTML=priceHtml(p.price);
+        if(p.slot==='banner')card.querySelector('.as-preview-banner').src=url;
+        if(p.slot==='frame')card.querySelector('.as-preview-frame').src=url;
+        card.querySelector('.as-total b').innerHTML=`${set.coins?priceHtml({price:set.coins,cur:0}):''} ${set.pips?priceHtml({price:set.pips,cur:1}):''}${!set.coins&&!set.pips?'0':''}`;
+        row.classList.remove('as-swap-fade');
+        box.scrollTop=st;
       });
       row.querySelector('[data-act="have"]').addEventListener('click',()=>{
         const o=ownedSet();o.add(p.it[0]);saveOwned(o);

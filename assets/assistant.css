@@ -128,3 +128,7 @@
 .as-item-compact{display:flex;width:100%;overflow:visible}
 .as-item-menu{inset-inline-end:0;max-width:calc(100vw - 48px)}
 .as-overflow{flex:none;margin-inline-end:0}
+
+.as-item-compact{transition:opacity .14s ease}
+.as-item-compact.as-swap-fade{opacity:.25}
+@media(prefers-reduced-motion:reduce){.as-item-compact{transition:none}}
