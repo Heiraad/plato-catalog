@@ -276,17 +276,17 @@ function animateCurrencyGrid(){
     for(const el of visible()){
       el.getAnimations().forEach(a=>a.cancel());
       el.animate(motionExpOn
-        ?[{opacity:0,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}]
+        ?[{opacity:0,transform:'scale(.985)'},{opacity:.55,transform:'scale(.993)',offset:.45},{opacity:1,transform:'scale(1)'}]
         :[{opacity:0,transform:'translateY(10px) scale(.997)'},{opacity:1,transform:'none'}],
-        {duration:motionExpOn?280:300,easing:'cubic-bezier(.22,1,.36,1)'});
+        {duration:motionExpOn?320:300,easing:'cubic-bezier(.22,1,.36,1)'});
     }
     [...grid.children].slice(0,18).forEach((c,i)=>{
       const r=c.getBoundingClientRect();
       if(r.bottom<0||r.top>innerHeight||!c.animate)return;
       c.animate(motionExpOn
-        ?[{opacity:0,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}]
+        ?[{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}]
         :[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],
-        {duration:motionExpOn?280:340,delay:motionExpOn?i*6:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+        {duration:motionExpOn?320:340,delay:motionExpOn?i*6:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
     });
   },motionExpOn?120:160);
 }
@@ -2257,11 +2257,15 @@ async function renderEvents(){
  eventsTick=tick; if(!document.hidden){tick(); if(eventsTick)eventsTimer=setInterval(tick,1000)}
 }
 
-/* v234 calm experiment / v233 previous view transitions: outgoing
-   view hard-hides in the same frame (no ghost over the incoming
-   one). Calm crossfades scale .99 to 1 with no directional slide;
-   Previous restores the v233 directional entrance. Each view
-   remembers its scroll position and returns to it. */
+/* v235 root fix (owner: tab animation invisible): the entrance used
+   to start AFTER the heavy profile/events render, so on a real phone
+   the main thread was busy building the view and the fade was mostly
+   over before the first painted frame. The entrance now starts in
+   the same frame the view unhides, before any render work, and the
+   calm model is clearly visible: 340ms, opacity held low through
+   the middle, scale .982 to 1 around the top of the viewport, no
+   directional slide. Previous restores the v233 directional model.
+   Outgoing view hard-hides (no ghost); scroll is remembered. */
 const VIEW_ORDER={catalog:0,profile:1,events:2};
 const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
@@ -2284,14 +2288,7 @@ function switchView(v){
   }
   if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null}
   if(v!=='profile'&&pbBubbleCanvas){pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc=''} /* free 9-slice canvas RAM outside builder */
-  let rebuilt=false;
-  if(v==='profile')openProfile();
-  else if(v==='events'){renderEvents();history.replaceState(null,'',location.pathname+location.search+'#events')}
-  else{
-    if(location.hash.startsWith('#profile')||location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
-    if(catalogStale&&DATA){buildFilters();applyFilters(true);rebuilt=true} /* deferred language-change rebuild */
-  }
-  window.scrollTo({top:viewScroll[v]||0,behavior:'auto'}); /* restore this view's place, never a smooth ride */
+  /* Entrance FIRST, render second (v235 root fix above). */
   if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const sec=$('#view-'+v);
     if(sec&&sec.animate){
@@ -2300,15 +2297,24 @@ function switchView(v){
       const dx=Math.sign(VIEW_ORDER[v]-VIEW_ORDER[prevView])*44*dirSign;
       sec.style.willChange='transform,opacity';
       const anim=sec.animate(motionExpOn
-        ?[{opacity:0,transform:'scale(.99)'},
-          {opacity:1,transform:'scale(1)'}]
+        ?[{opacity:0,transform:'scale(.982)',transformOrigin:'50% 120px',offset:0},
+          {opacity:.55,transform:'scale(.991)',transformOrigin:'50% 120px',offset:.45},
+          {opacity:1,transform:'scale(1)',transformOrigin:'50% 120px',offset:1}]
         :[{opacity:0,transform:`translate3d(${dx}px,14px,0) scale(.985)`},
           {opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
-        {duration:motionExpOn?280:380,easing:'cubic-bezier(.33,0,.2,1)',fill:'both'});
+        {duration:motionExpOn?340:380,easing:motionExpOn?'cubic-bezier(.25,.1,.25,1)':'cubic-bezier(.33,0,.2,1)',fill:'both'});
       const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};
       anim.finished.then(done).catch(done);
     }
   }
+  let rebuilt=false;
+  if(v==='profile')openProfile();
+  else if(v==='events'){renderEvents();history.replaceState(null,'',location.pathname+location.search+'#events')}
+  else{
+    if(location.hash.startsWith('#profile')||location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
+    if(catalogStale&&DATA){buildFilters();applyFilters(true);rebuilt=true} /* deferred language-change rebuild */
+  }
+  window.scrollTo({top:viewScroll[v]||0,behavior:'auto'}); /* restore this view's place, never a smooth ride */
   requestAnimationFrame(()=>{moveTopPill();updatePbCompact()});
   return rebuilt;
 }
@@ -2530,7 +2536,7 @@ function bind(){
     },150);
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
-  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,matchMedia('(min-width:861px)').matches?120:430) /* pill glides, grid eases out and back on desktop */}));
+  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,motionExpOn?60:(matchMedia('(min-width:861px)').matches?120:430)) /* calm: grid moves with the pill, no dead wait */ /* pill glides, grid eases out and back on desktop */}));
   requestAnimationFrame(()=>syncCurrencyThumb(true));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
     $(id).addEventListener('input',e=>{
