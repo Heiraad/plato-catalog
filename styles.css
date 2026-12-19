@@ -2104,3 +2104,30 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact.pb-no-tools .pb-bar .pb2-tabs{flex:1 1 auto}
  html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(16,16,20,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* v190 header balance (owner screenshot 2026-12-19).
+   Measured at 390px before: tabs/lang/cart heights 38/38/38 in
+   catalog+events but 38/36/38 in profile, active pill sat 1px right
+   of its tab (nav border counted twice in JS, fixed in app.js),
+   tab text 11px against EN 16px, and the EN+chevron group sat
+   about 4px right of the pill centre. One height token now: every
+   header control is 40px, gaps 8px, tab text 12px, language group
+   optically centred as a unit, cart icon optically centred. */
+.topbar .tabs,.topbar #langSel,.topbar-cart{height:40px!important;min-height:40px!important;box-sizing:border-box!important}
+.topbar-cart{width:40px!important;min-width:40px!important}
+.topbar-cart svg{display:block;transform:translateY(.5px)}
+.topbar .tab{height:32px!important;min-height:32px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding-block:0!important;line-height:1!important}
+@media(max-width:860px){
+ .topbar,body[data-view="profile"] .topbar,body[data-view="events"] .topbar{
+  grid-template-columns:minmax(0,1fr) 64px 40px!important;gap:8px!important;
+  padding:10px!important;align-items:center!important}
+ .topbar .tabs{height:40px!important;padding:3px!important;gap:2px!important}
+ .topbar .tab{font-size:12px!important;font-weight:650!important;letter-spacing:-.01em;padding-inline:3px!important}
+ [dir="rtl"] .topbar .tab{letter-spacing:0}
+ .topbar #langSel{width:64px!important;min-width:64px!important;max-width:64px!important;
+  padding-block:0!important;padding-inline:8px 26px!important;line-height:38px!important;
+  text-align:start!important;text-align-last:start!important;
+  background-position:right 8px center!important}
+ [dir="rtl"] .topbar #langSel{padding-inline:8px 26px!important;background-position:left 8px center!important}
+ .topbar-cart{width:40px!important;height:40px!important}
+}
