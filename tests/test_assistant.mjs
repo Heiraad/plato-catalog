@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const E=require('../assistant.js');
+const E=require('../assets/assistant.js');
 
 /* parser: FA digits, هزار multiplier, both budgets, theme + color */
 let q=E.parseQuery('هالووین ترسناک قرمز تا ۵هزار سکه و ۱۰ پیپ');

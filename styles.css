@@ -1694,7 +1694,7 @@ body{font-synthesis-weight:none}
 #view-profile .pb2-bubble.has-art b{padding-block:3cqw}
 #view-profile .pb2-starskin-img{background:radial-gradient(circle,#ffcf3f 0 32%,rgba(255,207,63,.25) 55%,transparent 72%);border-radius:50%}
 
-/* v173 smart assistant entry points (panel styles lazy in assistant.css) */
+/* v173 smart assistant entry points (panel styles lazy in assets/assistant.css) */
 .topbar-assistant{order:4;flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #6b5716;background:linear-gradient(135deg,#2a2110,#171106);color:var(--gold2);font-weight:750;cursor:pointer;transition:border-color .2s ease,transform .2s ease}
 .topbar-assistant:hover{border-color:var(--gold);transform:translateY(-1px)}
 .pb-assistant-btn{margin-inline-start:auto;padding:8px 16px}

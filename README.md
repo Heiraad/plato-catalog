@@ -79,7 +79,7 @@ Opening `index.html` via `file://` will not load the JSON data
 ## Architecture
 
 - `index.html` + `styles.css` + `app.js`: single-page app, no framework.
-  `assistant.js` + `assistant.css`: smart set assistant, lazy-loaded on
+  `assets/assistant.js` + `assets/assistant.css`: smart set assistant, lazy-loaded on
   first open; its pure engine is unit-tested in `tests/test_assistant.mjs`.
   Windowed rendering keeps DOM and RAM bounded while scrolling the full
   catalog, and animated items only play near the viewport.
@@ -143,7 +143,7 @@ scope; commit `.github/workflows/` with an account/token that has it.
 ## Development Checks
 
 ```bash
-node --check app.js && node --check sw.js && node --check assistant.js
+node --check app.js && node --check sw.js && node --check assets/assistant.js
 node tests/test_assistant.mjs
 python3 -m py_compile build_data.py build_profile_assets.py build_seo.py catalog_common.py update_catalog.py
 python3 -m unittest discover -s tests -v

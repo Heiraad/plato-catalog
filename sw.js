@@ -25,7 +25,7 @@ const REQUIRED=['index.html','styles.css?v=173','app.js?v=173','data/items.json'
    cache at activation if present, network-warmed only on idle via
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
-const OPTIONAL=['assistant.js?v=173','assistant.css?v=173','assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json','data/profile-assets.json','data/id-colors.json'];
+const OPTIONAL=['assets/assistant.js?v=173','assets/assistant.css?v=173','assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json','data/profile-assets.json','data/id-colors.json'];
 const DEFERRED=['assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
