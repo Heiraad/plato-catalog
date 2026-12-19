@@ -2384,10 +2384,10 @@ async function renderEvents(){
    </div>`}</article>`;
  }else hero=`<div class="empty">${t('noUpcoming')}</div>`;
  root.innerHTML=hero
-  +(upcoming.length?`<h3 class="ev-h">${t('upcoming')}</h3><div class="ev-list">${upcoming.map(e=>evCard(e,hourUtc,false)).join('')}</div>`:'')
-  +(past.length?`<h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div>`:'')
-  +`<p class="ev-note">${esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>`
-  +(data.updated?`<p class="ev-sync">${esc(t('eventsSync',{date:fmtSyncDate(data.updated)}))}</p>`:'');
+  +(upcoming.length?`<section class="ev-group"><h3 class="ev-h">${t('upcoming')}</h3><div class="ev-list">${upcoming.map(e=>evCard(e,hourUtc,false)).join('')}</div></section>`:'')
+  +(past.length?`<section class="ev-group"><h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div></section>`:'')
+  +`<div class="ev-footnote"><p class="ev-note">${esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>`
+  +(data.updated?`<p class="ev-sync">${esc(t('eventsSync',{date:fmtSyncDate(data.updated)}))}</p>`:'')+'</div>';
  const dayKey=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:lang==='fa'?'Asia/Tehran':undefined,year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now())}catch{return new Date().toDateString()}};
  const renderedDay=dayKey();
  const tick=()=>{
