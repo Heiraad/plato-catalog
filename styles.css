@@ -2679,3 +2679,20 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
 #typeList .type-sec .chev{transition:transform .42s cubic-bezier(.45,0,.2,1)!important}
 #typeList .type-rows.animating{overflow:hidden!important;contain:layout paint;background:#101014}
 @media(prefers-reduced-motion:reduce){#typeList .type-sec .chev{transition:none!important}}
+
+/* v227 root fix (owner phone check): the Apply bar floated at about
+   60 percent of the screen and expanded filter rows scrolled under
+   it, with a large empty area below. Cause: the whole sheet was the
+   scroll box and Apply was a sticky child at the end of its content,
+   so sticky never pinned it to the sheet bottom. The sheet is now a
+   flex column: fixed head, one inner scroller for the sections, and
+   Apply as a real footer pinned to the bottom. Content can never
+   pass under Apply, and a short sheet shrinks to its content with
+   no empty area. Desktop keeps the same structure, Apply hidden. */
+#sidebar{display:flex;flex-direction:column;overflow:hidden;padding:0!important}
+#sidebar .side-head{position:static;flex:none;margin:0!important;padding:16px 21px 12px}
+#sidebar .side-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 21px 21px;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#sidebar .apply-footer{position:static;flex:none;margin:0;padding:12px 21px calc(12px + env(safe-area-inset-bottom));box-shadow:none}
+@media(min-width:861px){
+ #sidebar .side-scroll{padding-bottom:21px}
+}

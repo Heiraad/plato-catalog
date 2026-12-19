@@ -2256,7 +2256,7 @@ function buildFilters(){
        and the clicked header stays on its line. The spacer is
        kept, not released, because releasing it is the auto scroll
        the owner rejected. */
-    const aside=$('#sidebar');
+    const aside=$('#sidebar .side-scroll')||$('#sidebar'); /* v227: the inner scroller owns scrollTop now */
     const keepTop=aside?aside.scrollTop:0;
     let userScrolled=false;
     const markUser=()=>{userScrolled=true};
