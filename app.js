@@ -16,7 +16,7 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
-let cart=[...new Set(arrStore('plato-cart'))];
+let cart=[...new Set(arrStore('plato-cart'))].slice(0,CART_MAX);
 const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
@@ -117,6 +117,11 @@ Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',pric
 Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',sortNew:'Nuevos',seeAll:'Ver todo',nwCompact:'Compacto',nwClassic:'Clásico',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
 Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',sortNew:'Nouveautés',seeAll:'Tout voir',nwCompact:'Compact',nwClassic:'Classique',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
 Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',sortNew:'الجديد',seeAll:'عرض الكل',nwCompact:'مضغوط',nwClassic:'كلاسيكي',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
+Object.assign(I18N.en,{expSmart:'Smart',expPrev:'Previous'});
+Object.assign(I18N.fa,{expSmart:'هوشمند',expPrev:'قبلی'});
+Object.assign(I18N.es,{expSmart:'Inteligente',expPrev:'Anterior'});
+Object.assign(I18N.fr,{expSmart:'Intelligent',expPrev:'Précédent'});
+Object.assign(I18N.ar,{expSmart:'ذكي',expPrev:'السابق'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
@@ -183,7 +188,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar();
+  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptive();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -638,12 +643,17 @@ const fitQueue=new Set(); let fitRaf=0;
 function queueFitTitles(root){
   if(!root)return;
   if(root.nodeType===1){
-    if(root.matches?.('.card .name,.pb2-item-name'))fitQueue.add(root);
-    root.querySelectorAll?.('.card .name,.pb2-item-name').forEach(el=>fitQueue.add(el));
+    if(root.matches?.('.card .name,.pb2-item-name,.card .sub,.card .price,.pb2-item-price,.card .badges'))fitQueue.add(root);
+    root.querySelectorAll?.('.card .name,.pb2-item-name,.card .sub,.card .price,.pb2-item-price,.card .badges').forEach(el=>fitQueue.add(el));
   }
   if(fitQueue.size&&!fitRaf)fitRaf=requestAnimationFrame(()=>{
     fitRaf=0; const els=[...fitQueue]; fitQueue.clear();
-    for(const el of els)if(el.isConnected)fitTitle(el);
+    for(const el of els)if(el.isConnected){
+      if(el.classList.contains('badges'))fitBadges(el);
+      else if(el.classList.contains('sub'))fitSub(el);
+      else if(el.classList.contains('price')||el.classList.contains('pb2-item-price'))fitPrice(el);
+      else fitTitle(el);
+    }
   });
 }
 new MutationObserver(records=>{
@@ -651,15 +661,111 @@ new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true});
 let fitResizeT=0;
 addEventListener('resize',()=>{clearTimeout(fitResizeT);
-  fitResizeT=setTimeout(()=>queueFitTitles(document.body),120)},{passive:true});
+  fitResizeT=setTimeout(()=>{queueFitTitles(document.body);syncSortWidths()},120)},{passive:true});
 if(document.fonts&&document.fonts.ready)
   document.fonts.ready.then(()=>queueFitTitles(document.body));
 
+
+/* v216 adaptive experiment batch (owner: smart adaptive, experiment
+   first, finalize only if good). One master toggle reverts all:
+   1. Badge row: 3 badges shrink stepwise and stay one row instead
+      of wrapping and stretching the card (115 items have 3).
+   2. Type line: long type names shrink to fit one line instead of
+      ellipsis, minimum stays readable.
+   3. Price: long/dual prices shrink to fit before the cart button.
+   4. Profile picker sort: pill width follows the real selected
+      label + language, search keeps the rest, placeholder stays full.
+   Rejected experiments are not redone: image stage and short-title
+   card layout stay as they were. Header language untouched (v192
+   balance is owner-approved). Choice stored locally. */
+let adaptiveExp=true;
+try{adaptiveExp=localStorage.getItem('plato-adaptive-exp')!=='off'}catch{}
+function syncAdaptive(){
+  document.documentElement.dataset.adaptive=adaptiveExp?'on':'off';
+  $$('.adaptive-toggle').forEach(b=>{b.textContent=adaptiveExp?t('expPrev'):t('expSmart');
+    b.setAttribute('aria-pressed',String(adaptiveExp));
+    b.title=adaptiveExp?t('expPrev'):t('expSmart');
+    b.setAttribute('aria-label',t('expSmart')+' / '+t('expPrev'))});
+  if(!adaptiveExp){
+    $$('.card .sub,.card .price,.pb2-item-price,.card .badge').forEach(el=>el.style.fontSize='');
+    $$('.pb2-picker-tools').forEach(el=>el.style.removeProperty('--sort-w'));
+  }else{queueFitTitles(document.body);syncSortWidths()}
+}
+const fitCache=new Map();
+function fitOneLine(el,base,min,weight){
+  if(!adaptiveExp){el.style.fontSize='';return}
+  const width=el.clientWidth; if(width<30)return;
+  const text=el.textContent.trim(); if(!text)return;
+  const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
+  titleMeasure.font=`${weight} ${base}px ${fam},system-ui,sans-serif`;
+  const key='s|'+lang+'|'+text+'|'+width+'|'+base;
+  let size=fitCache.get(key);
+  if(size===undefined){
+    const tw=titleMeasure.measureText(text).width;
+    size=Math.max(min,Math.min(base,base*width/Math.max(tw,1)));
+    if(fitCache.size>2000)fitCache.clear();
+    fitCache.set(key,size);
+  }
+  el.style.fontSize=size<base-.1?(Math.round(size*4)/4)+'px':'';
+  el.style.textOverflow=size<=min+.01&&width<text.length*min*.45?'ellipsis':'clip';
+}
+function fitSub(el){
+  const compact=!!el.closest('.new-week.is-compact');
+  fitOneLine(el,compact?11:12,compact?9.5:10,400);
+}
+function fitPrice(el){
+  if(!adaptiveExp){el.style.fontSize='';return}
+  const picker=el.classList.contains('pb2-item-price');
+  const compact=!!el.closest('.new-week.is-compact');
+  const base=picker?12:compact?11.5:15, min=picker?10.5:compact?10:12;
+  /* available = content box minus cart reserve padding; icons and
+     gaps are fixed, only the digits scale */
+  const padEnd=picker?0:compact?30:46;
+  const avail=el.clientWidth-padEnd;
+  if(avail<30)return;
+  const icons=el.querySelectorAll('img.curIcon').length;
+  const iconW=icons*((picker?16:compact?14:21)+3+3);
+  const text=[...el.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim();
+  const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
+  titleMeasure.font=`800 ${base}px ${fam},system-ui,sans-serif`;
+  const tw=titleMeasure.measureText(text).width;
+  const room=avail-iconW;
+  const size=tw>room?Math.max(min,base*room/Math.max(tw,1)):base;
+  el.style.fontSize=size<base-.1?(Math.round(size*4)/4)+'px':'';
+}
+function fitBadges(el){
+  const badges=[...el.children];
+  badges.forEach(b=>b.style.fontSize='');
+  if(!adaptiveExp||badges.length<3)return;
+  const avail=el.clientWidth; if(avail<40)return;
+  const compact=!!el.closest('.new-week.is-compact');
+  const base=8.5,min=compact?6:6.5;
+  const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
+  titleMeasure.font=`800 ${base}px ${fam},system-ui,sans-serif`;
+  const gap=3,total=badges.reduce((a,b)=>a+titleMeasure.measureText(b.textContent.trim().toUpperCase()).width*1.14+10,0)+gap*(badges.length-1);
+  if(total<=avail)return;
+  const size=Math.max(min,base*avail/total);
+  badges.forEach(b=>b.style.fontSize=(Math.round(size*4)/4)+'px');
+}
+function syncSortWidths(){
+  if(!adaptiveExp)return;
+  $$('.pb2-picker-tools').forEach(tools=>{
+    const sel=tools.querySelector('.pb2-sort'); if(!sel)return;
+    const label=sel.options[sel.selectedIndex]?.text||'';
+    const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
+    titleMeasure.font=`600 16px ${fam},system-ui,sans-serif`;
+    const tw=titleMeasure.measureText(label).width;
+    /* label + start pad 11 + chevron zone 30, clamped readable */
+    const desk=innerWidth>860;
+    const w=Math.round(Math.max(80,Math.min(desk?170:150,tw+(desk?52:41))));
+    tools.style.setProperty('--sort-w',w+'px');
+  });
+}
 function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card'; b.type='button';
   b.dataset.id=it[0];
-  b.innerHTML=`<span class="thumb"><img ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]&&(!prio||saveData()||reduceMotion.matches)?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"${it[8]?' class="anim" data-anim-src="'+esc(imgUrl(it))+'"':''}`} onerror="this.style.opacity=.15"></span>
+  b.innerHTML=`<span class="thumb"><img ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]&&(!prio||saveData()||reduceMotion.matches)?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"${it[8]?' class="anim" data-anim-src="'+esc(imgUrl(it))+'"':''}`} data-img-fallback="dim"></span>
     <span class="body"><span class="name" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}">${esc(it[1])}</span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
@@ -889,7 +995,7 @@ function renderCart(){
   for(const it of items){
     const row=document.createElement('div');row.className='cart-row';
     row.dataset.id=it[0];
-    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} onerror="this.style.opacity=.15"></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
+    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(imgUrl(it))}"`} data-img-fallback="dim"></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     list.appendChild(row); if(it[8])watchAnim(row);
   }
   const tt=totals(new Set(cart));
@@ -1352,8 +1458,9 @@ function buildPbPickers(){
     clearTimeout(deb);
     deb=setTimeout(()=>{pbQuery[inp.dataset.slot]=inp.value;pbShown[inp.dataset.slot]=PB_PAGE;pbStart[inp.dataset.slot]=0;const r=$('#results-'+inp.dataset.slot);if(r){r.scrollTop=0;r.style.paddingTop='0px'}renderPicker(inp.dataset.slot)},130);
   }));
-  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);sel.blur()}));
+  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);syncSortWidths();sel.blur()}));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
+  syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
     tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus();
@@ -1415,7 +1522,7 @@ function syncPbPickers(){
 function pbTile(slot,it){
   const thumb=pbThumb(slot,it), animated=it[8]||thumb.includes('_anim');
   return `<button type="button" class="pb2-item ${profile[slot]===it[0]?'selected':''}" data-slot="${slot}" data-id="${esc(it[0])}" title="${esc(it[1])}" aria-pressed="${profile[slot]===it[0]}">
-    <span class="pb2-thumb pb2-thumb-${slot}"><img loading="lazy" decoding="async" ${animated?`class="anim anim-paused" data-anim-src="${esc(thumb)}"`:`src="${esc(thumb)}"`} alt="" onerror="this.style.opacity=.15">${animated?'<em class="pb2-video">VIDEO</em>':''}</span>
+    <span class="pb2-thumb pb2-thumb-${slot}"><img loading="lazy" decoding="async" ${animated?`class="anim anim-paused" data-anim-src="${esc(thumb)}"`:`src="${esc(thumb)}"`} alt="" data-img-fallback="dim">${animated?'<em class="pb2-video">VIDEO</em>':''}</span>
     <span class="pb2-item-name" style="--fit:${titleTier(it[1])}px">${esc(it[1])}</span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></button>`;
 }
@@ -1536,10 +1643,10 @@ function renderPbIdentity(){
   if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const starUri=(skin&&skin[2])||PB_GOLD_STAR;
-  $('#pbStars').innerHTML=Array.from({length:stars},()=>`<img class="pb2-starskin-img" src="${cdn(starUri)}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
+  $('#pbStars').innerHTML=Array.from({length:stars},()=>`<img class="pb2-starskin-img" src="${esc(cdn(starUri))}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
   const starPicker=$('#pbStarPicker');
   if(starPicker){
-    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}"><span class="pb2-star-preview">${n===0?`<span class="pb2-star-none">${t('none')}</span>`:Array.from({length:n},()=>`<img src="${cdn(starUri)}" alt="">`).join('')}</span><span class="pb2-star-count">${n}</span></button>`).join('');
+    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}"><span class="pb2-star-preview">${n===0?`<span class="pb2-star-none">${t('none')}</span>`:Array.from({length:n},()=>`<img src="${esc(cdn(starUri))}" alt="">`).join('')}</span><span class="pb2-star-count">${n}</span></button>`).join('');
     starPicker.querySelectorAll('.pb2-star-btn').forEach(b=>b.onclick=()=>{const n=+b.dataset.stars;if(n===profile.stars||pbGuardShared())return;pbPushHistory();profile.stars=n;renderProfile()});
   }
   const skinPicker=$('#pbStarSkinPicker');
@@ -1970,6 +2077,10 @@ function buildFilters(){
 function bind(){
   /* One delegated listener for every card/quick-add/cart row, however deep
      the windowed grid scrolls: listeners stay flat instead of 2 per card. */
+  document.addEventListener('error',e=>{
+    const im=e.target;
+    if(im&&im.tagName==='IMG'&&im.dataset.imgFallback==='dim')im.style.opacity=.15;
+  },true);
   document.addEventListener('click',e=>{
     const q=e.target.closest('.quick-add');
     if(q){e.stopPropagation();const it=byId.get(q.dataset.id);if(it)toggleCart(it);return}
@@ -1980,6 +2091,11 @@ function bind(){
     const rem=e.target.closest('.cart-remove');
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
+  $$('.adaptive-toggle').forEach(b=>b.addEventListener('click',()=>{
+    adaptiveExp=!adaptiveExp;
+    try{localStorage.setItem('plato-adaptive-exp',adaptiveExp?'on':'off')}catch{}
+    syncAdaptive(); b.blur();
+  }));
   $('#newWeekLayout')?.addEventListener('click',()=>{
     /* v207 no ghost: never scale cards (scaled text collided with
        neighbours) and never translate the grid over the section.
@@ -2230,14 +2346,18 @@ function bind(){
       if(f.size>10*1024*1024){toast(t('avatarTooBig'));return}
       const rd=new FileReader();
       rd.onload=()=>{if(req!==pbAvatarReq)return;const im=new Image();
-        im.onload=async()=>{if(req!==pbAvatarReq)return;pbPushHistory();setPbAvatar(rd.result);pbTrimHistory();
+        im.onload=async()=>{if(req!==pbAvatarReq)return;
+          if(im.naturalWidth>4096||im.naturalHeight>4096||im.naturalWidth*im.naturalHeight>16000000){toast(t('avatarTooBig'));return}
+          pbPushHistory();setPbAvatar(rd.result);pbTrimHistory();
           const saved=await saveAvatar();if(req!==pbAvatarReq)return;renderProfile();
           toast(saved?t('avatarUpdated'):t('avatarSaveFailed'))};
         im.onerror=()=>{if(req===pbAvatarReq)toast(t('downloadFailed'))};im.src=rd.result};
       rd.onerror=()=>{if(req===pbAvatarReq)toast(t('downloadFailed'))};rd.readAsDataURL(f);return;
     }
+    if(f.size>15*1024*1024){toast(t('avatarTooBig'));return}
     const url=URL.createObjectURL(f), im=new Image();
     im.onload=async()=>{if(req!==pbAvatarReq){URL.revokeObjectURL(url);return}
+      if(im.naturalWidth>8192||im.naturalHeight>8192||im.naturalWidth*im.naturalHeight>40000000){URL.revokeObjectURL(url);toast(t('avatarTooBig'));return}
       const size=320,cv=document.createElement('canvas'); /* display size is ~110px; 320 covers 3x screens, far less RAM/storage than 512 */cv.width=size;cv.height=size;
       const x=cv.getContext('2d'),side=Math.min(im.naturalWidth,im.naturalHeight);
       x.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,size,size);
@@ -2429,7 +2549,7 @@ async function init(){
   const retry=$('#loadRetry'); if(retry)retry.hidden=true; const le=$('#loadError'); if(le)le.hidden=true;
   try{
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json');if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status);
-    DATA=await res.json(); dbg('data loaded '+DATA.items.length); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
+    DATA=await res.json(); document.body.classList.add('data-ready'); dbg('data loaded '+DATA.items.length); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
     /* Direct #events/#profile entry: preset the view so applyLang does not

@@ -365,47 +365,53 @@ def build(rows, source_meta, sidecar, min_items=10000,
     return payload, details, stats
 
 
+def _check(condition, message="validation failed"):
+    if not condition:
+        raise ValueError(message)
+
+
 def validate_payload(payload, details):
     """Cross-check a built payload (also used on staged files pre-replace)."""
+    check = _check
     meta, types, hues, items = (payload["meta"], payload["types"],
                                 payload["hues"], payload["items"])
-    assert meta["count"] == len(items), "meta.count != items length"
-    assert len({i[0] for i in items}) == len(items), "duplicate item ids"
-    assert hues[:len(KNOWN_HUES)] == KNOWN_HUES, "hue indices shifted"
-    assert len(hues) in (len(KNOWN_HUES), len(KNOWN_HUES) + 1), "bad hues"
+    check(meta["count"] == len(items), "meta.count != items length")
+    check(len({i[0] for i in items}) == len(items), "duplicate item ids")
+    check(hues[:len(KNOWN_HUES)] == KNOWN_HUES, "hue indices shifted")
+    check(len(hues) in (len(KNOWN_HUES), len(KNOWN_HUES) + 1), "bad hues")
     dual = 0
     for i in items:
-        assert len(i) in (9, 10), f"tuple length {len(i)} for {i[0]}"
-        assert 0 <= i[2] < len(types), f"typeIdx out of range {i[0]}"
-        assert 0 <= i[7] < len(hues), f"hueIdx out of range {i[0]}"
-        assert i[4] in (0, 1) and i[8] in (0, 1), \
-            f"bad currency/animated {i[0]}"
-        assert _is_int(i[3]) and i[3] >= 0, f"bad price {i[0]}"
+        check(len(i) in (9, 10), f"tuple length {len(i)} for {i[0]}")
+        check(0 <= i[2] < len(types), f"typeIdx out of range {i[0]}")
+        check(0 <= i[7] < len(hues), f"hueIdx out of range {i[0]}")
+        check(i[4] in (0, 1) and i[8] in (0, 1), \
+            f"bad currency/animated {i[0]}")
+        check(_is_int(i[3]) and i[3] >= 0, f"bad price {i[0]}")
         if len(i) == 10:
             dual += 1
-            assert i[4] == 0 and _is_int(i[9]) and i[9] >= 0, \
-                f"index9 must be Pips amount with primary Coins: {i[0]}"
-    assert meta["dual"] == dual, "meta.dual mismatch"
-    assert meta["animated"] == sum(i[8] for i in items), \
-        "meta.animated mismatch"
-    assert meta["visual_known"] + meta["visual_unknown"] == len(items)
+            check(i[4] == 0 and _is_int(i[9]) and i[9] >= 0, \
+                f"index9 must be Pips amount with primary Coins: {i[0]}")
+    check(meta["dual"] == dual, "meta.dual mismatch")
+    check(meta["animated"] == sum(i[8] for i in items), \
+        "meta.animated mismatch")
+    check(meta["visual_known"] + meta["visual_unknown"] == len(items))
     item_ids = {i[0] for i in items}
     audios = 0
     for item_id, entry in details.items():
-        assert item_id in item_ids, f"details for unknown id {item_id}"
+        check(item_id in item_ids, f"details for unknown id {item_id}")
         if isinstance(entry, list):
-            assert len(entry) == 2 and isinstance(entry[0], str) \
+            check(len(entry) == 2 and isinstance(entry[0], str) \
                 and isinstance(entry[1], list) and entry[1], \
-                f"bad details entry {item_id}"
+                f"bad details entry {item_id}")
             for audio in entry[1]:
-                assert isinstance(audio, list) and len(audio) == 2 \
+                check(isinstance(audio, list) and len(audio) == 2 \
                     and all(isinstance(x, str) for x in audio) and audio[1], \
-                    f"bad audio in details {item_id}"
+                    f"bad audio in details {item_id}")
             audios += len(entry[1])
         else:
-            assert isinstance(entry, str) and entry, f"bad details {item_id}"
-    assert meta["audios"] == audios, "meta.audios mismatch"
-    assert meta["details"] == len(details), "meta.details mismatch"
+            check(isinstance(entry, str) and entry, f"bad details {item_id}")
+    check(meta["audios"] == audios, "meta.audios mismatch")
+    check(meta["details"] == len(details), "meta.details mismatch")
     return True
 
 
@@ -447,6 +453,22 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
     items_path = os.path.join(out_dir, "items.json")
     details_path = os.path.join(out_dir, "details.json")
     existing = read_json(items_path, default=None)
+    # Older source catalogs may lack source_fingerprint. Preserve the
+    # recorded one only when the rebuilt catalog is byte-for-byte the
+    # same content, so the fingerprint never labels different data.
+    if not payload["meta"].get("source_fingerprint") and existing:
+        old_meta = existing.get("meta", {})
+        if old_meta.get("catalog_fingerprint") == \
+                payload["meta"].get("catalog_fingerprint"):
+            preserved = old_meta.get("source_fingerprint")
+            if not preserved and health_path:
+                health = read_json(health_path, default={}) or {}
+                if (health.get("build", {}).get("catalog_fingerprint") ==
+                        payload["meta"].get("catalog_fingerprint")):
+                    preserved = health.get("catalog", {}).get(
+                        "source_fingerprint")
+            if preserved:
+                payload["meta"]["source_fingerprint"] = preserved
     if existing and not force:
         old_count = len(existing.get("items", []))
         if old_count and payload["meta"]["count"] < 0.95 * old_count:

@@ -43,10 +43,16 @@ class BuildError(ValueError):
     pass
 
 
+MAX_FETCH_BYTES = 25 * 1024 * 1024
+
+
 def fetch(url):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+        body = r.read(MAX_FETCH_BYTES + 1)
+        if len(body) > MAX_FETCH_BYTES:
+            raise BuildError(f"response too large: {url}")
+        return body
 
 
 def build(po, data):
@@ -83,8 +89,11 @@ def build(po, data):
         matched = 0
         for r in rows:
             if not (isinstance(r, list) and len(r) >= 6
-                    and isinstance(r[0], str) and r[0]
-                    and isinstance(r[1], str) and r[1]):
+                    and isinstance(r[0], str) and 0 < len(r[0]) <= 200
+                    and isinstance(r[1], str) and 0 < len(r[1]) <= 300
+                    and ".." not in r[1] and "//" not in r[1]
+                    and '"' not in r[1] and "'" not in r[1]
+                    and "<" not in r[1] and ">" not in r[1]):
                 raise BuildError(f"bad {src_key} row: {r!r}")
             it = by_name.get((type_name, r[0].strip()))
             if not it:

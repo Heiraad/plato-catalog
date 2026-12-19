@@ -70,7 +70,7 @@ class DualCurrencyTests(unittest.TestCase):
                  {"display": '<i class="c"></i>', "@data-order": "100"},
                  "", 0, 0, 0, 0, 0, 0] for n in range(1, 10002)]
         rows[-1][3] = {"display": '<i class="p"></i>', "@data-order": "100.5"}
-        with self.assertRaisesRegex(AssertionError, "ambiguous dual"):
+        with self.assertRaisesRegex(ValueError, "ambiguous dual"):
             update_catalog.validate({"rows": rows, "media": {}})
 
 
@@ -586,6 +586,14 @@ class FailoverTests(unittest.TestCase):
         self.assertEqual(len(result["rows"]), 1)
         self.assertEqual(result["errors"][0]["error_type"], "ValueError")
         self.assertIn("missing uri", result["errors"][0]["error"])
+
+    def test_unsafe_media_uri_is_conversion_error(self):
+        for uri in ("../secret.webp", "//evil.example/x.webp",
+                    "bad uri.webp", "x.webp?y=1", "a" * 301):
+            bad = self._good()
+            bad["media"]["1"]["med"]["images"] = [{"uri": uri}]
+            with self.assertRaises(ValueError, msg=uri):
+                update_catalog.convert_live(bad, min_rows=0)
 
     def test_audio_missing_type_is_conversion_error(self):
         bad = self._good()

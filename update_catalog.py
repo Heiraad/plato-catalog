@@ -100,11 +100,24 @@ MAX_MISSING_IMAGE_FRACTION = 0.005
 DEFAULT_CDN_LIMIT = 50
 
 
+MAX_FETCH_BYTES = 25 * 1024 * 1024
+URI_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_./-]*(\.(webp|png|jpg|jpeg|gif|mp3|ogg|wav|m4a))?$")
+
+
 def fetch(url):
     headers = dict(UA, **{"Cache-Control": "no-cache"})
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+        body = r.read(MAX_FETCH_BYTES + 1)
+        if len(body) > MAX_FETCH_BYTES:
+            raise ValueError(f"response too large: {url}")
+        return body
+
+
+def safe_uri(uri):
+    return (isinstance(uri, str) and 0 < len(uri) <= 300
+            and ".." not in uri and "//" not in uri
+            and URI_RE.match(uri) is not None)
 
 
 def parse_row(r):
@@ -127,29 +140,38 @@ def parse_row(r):
     }
 
 
+def _check(condition, message="validation failed"):
+    if not condition:
+        raise ValueError(message)
+
+
 def validate(live, min_rows=10000):
-    assert isinstance(live, dict) and "rows" in live and "media" in live, \
-        "unexpected schema: no rows/media"
+    check = _check
+    check(isinstance(live, dict) and "rows" in live and "media" in live, \
+        "unexpected schema: no rows/media")
     rows = live["rows"]
-    assert len(rows) > min_rows, f"suspiciously few rows: {len(rows)}"
+    check(len(rows) > min_rows, f"suspiciously few rows: {len(rows)}")
     ids = [r[0] for r in rows]
-    assert len(set(ids)) == len(ids), "duplicate item ids"
+    check(len(set(ids)) == len(ids), "duplicate item ids")
     for r in rows:
-        assert len(r) >= 11, f"short row: {r!r}"
-        assert isinstance(r[0], str) and r[0].isdigit(), f"bad id: {r[0]!r}"
-        assert r[1] and r[2], f"missing type/name: {r[0]}"
+        check(len(r) >= 11, f"short row: {r!r}")
+        check(isinstance(r[0], str) and r[0].isdigit(), f"bad id: {r[0]!r}")
+        check(r[1] and r[2], f"missing type/name: {r[0]}")
+        check(len(str(r[1])) <= 80 and len(str(r[2])) <= 200, \
+            f"type/name too long: {r[0]}")
+        check(len(str(r[4] or "")) <= 4000, f"info too long: {r[0]}")
         parsed = parse_row(r)
-        assert isinstance(parsed["price"], int) and parsed["price"] >= 0, \
-            f"bad price: {r[0]}"
-        assert parsed["currency"] in ("Coins", "Pips"), f"bad currency: {r[0]}"
+        check(isinstance(parsed["price"], int) and parsed["price"] >= 0, \
+            f"bad price: {r[0]}")
+        check(parsed["currency"] in ("Coins", "Pips"), f"bad currency: {r[0]}")
         # Dual currency is defined as primary Coins + secondary Pips
         # (build_data tuple index 9). Primary Pips + price_pips is
         # ambiguous source data: fail loudly, never guess.
-        assert parsed["price_pips"] is None or (
+        check(parsed["price_pips"] is None or (
             parsed["currency"] == "Coins" and parsed["price_pips"] >= 0), \
-            f"ambiguous dual price (primary {parsed['currency']}): {r[0]}"
-        assert all(int(r[i]) in (0, 1) for i in range(5, 11)), \
-            f"bad flags: {r[0]}"
+            f"ambiguous dual price (primary {parsed['currency']}): {r[0]}")
+        check(all(int(r[i]) in (0, 1) for i in range(5, 11)), \
+            f"bad flags: {r[0]}")
     return rows
 
 
@@ -176,24 +198,23 @@ def convert_live(live, min_rows=10000):
         if not isinstance(med, dict):
             raise ValueError(f"media {row['id']}: med is not an object")
         images = med.get("images", [])
-        if not isinstance(images, list):
+        if not isinstance(images, list) or len(images) > 20:
             raise ValueError(f"media {row['id']}: images is not a list")
         row["images"] = []
         for im in images:
-            if not isinstance(im, dict) or not isinstance(
-                    im.get("uri"), str) or not im["uri"]:
+            if not isinstance(im, dict) or not safe_uri(im.get("uri")):
                 raise ValueError(
                     f"media {row['id']}: image record missing uri: {im!r}")
             row["images"].append(im["uri"])
         audios = med.get("audios", [])
-        if not isinstance(audios, list):
+        if not isinstance(audios, list) or len(audios) > 40:
             raise ValueError(f"media {row['id']}: audios is not a list")
         row["audios"] = []
         for audio in audios:
             if not isinstance(audio, dict) \
                     or not isinstance(audio.get("type"), str) \
-                    or not isinstance(audio.get("uri"), str) \
-                    or not audio["uri"]:
+                    or len(audio.get("type", "")) > 40 \
+                    or not safe_uri(audio.get("uri")):
                 raise ValueError(
                     f"media {row['id']}: audio record missing type/uri: "
                     f"{audio!r}")

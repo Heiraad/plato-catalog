@@ -14,12 +14,12 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v215';
+const VERSION='v216';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
-const REQUIRED=['index.html','styles.css?v=215','app.js?v=215','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html','styles.css?v=216','app.js?v=216','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
@@ -50,16 +50,44 @@ async function trim(cacheName,cap){
       if(cacheName===C&&PROTECTED.has(k.url))continue; /* never evict the core */
       await cache.delete(k); excess--;
     }
+    if(cacheName!==C){
+      /* byte cap too: 300 animated images can be far heavier than
+         300 badges. content-length is absent on opaque responses,
+         those count as a conservative 250KB each. */
+      const CAP=60*1024*1024; let total=0; const sized=[];
+      for(const k of await cache.keys()){
+        const r=await cache.match(k);
+        const len=r?Number(r.headers.get('content-length'))||250*1024:0;
+        sized.push([k,len]); total+=len;
+      }
+      for(const [k,len] of sized){
+        if(total<=CAP)break;
+        await cache.delete(k); total-=len;
+      }
+    }
   }catch(e){}
 }
-const cacheable=r=>!!r&&(r.ok||r.type==='opaque');
 
 self.addEventListener('install',e=>{
   /* Atomic: addAll rejects if any required request fails or is not 2xx,
      so a half-downloaded release can never replace a working one. */
   e.waitUntil((async()=>{
     const cache=await caches.open(C);
-    await cache.addAll(REQUIRED.map(u=>new Request(u,{cache:'reload'})));
+    /* Unchanged heavy core (items data, fonts, icons, manifest) is
+       copied from the previous cache instead of re-downloaded on
+       every version bump; only shell/code is fetched fresh. If no
+       old copy exists it is fetched, so first install is complete. */
+    const fresh=new Set(['index.html','styles.css?v=216','app.js?v=216']);
+    const staged=await Promise.all(REQUIRED.map(async u=>{
+      if(!fresh.has(u)){
+        const old=await caches.match(u,{ignoreSearch:true});
+        if(old)return [u,old.clone()];
+      }
+      const r=await fetch(new Request(u,{cache:'reload'}));
+      if(!r.ok)throw new Error(u+' '+r.status);
+      return [u,r];
+    }));
+    for(const [u,r] of staged)await cache.put(u,r);
     await self.skipWaiting();
   })());
 });
