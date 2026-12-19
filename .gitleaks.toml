@@ -1,0 +1,13 @@
+title = "plato-catalog gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Verified false positives: badge filenames and item descriptions beside file hashes in catalog data"
+targetRules = ["generic-api-key"]
+paths = [
+  '''data/items\.json''',
+  '''data/details\.json''',
+  '''data/profile-assets\.json''',
+]
