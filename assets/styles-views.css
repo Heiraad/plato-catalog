@@ -1481,3 +1481,22 @@ html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:ca
    both labels showed at once as an outlined double. Header tabs
    never scale; the sliding pill is the press feedback. */
 .topbar .tab:active{transform:none!important}
+
+/* v253 pill text outline double root fix: remove the duplicate
+   dark label layer entirely. One label per tab, white, inverted
+   by difference blending over the white pill (dark on pill,
+   light on the dark capsule). A single glyph layer cannot show
+   an outlined double in any frame, at any subpixel offset. */
+.top-pill-text{z-index:0}
+.topbar .tab{color:#fff!important;mix-blend-mode:difference!important}
+.topbar .tab.active{color:#fff!important}
+@media(forced-colors:active){
+ .topbar .tab{mix-blend-mode:normal!important;color:CanvasText!important}
+ .topbar .tab.active{background:CanvasText!important;color:Canvas!important}
+ .top-pill-text{display:none!important}
+}
+@media print{
+ .topbar .tab{mix-blend-mode:normal!important;color:#111!important}
+ .topbar .tab.active{background:#111!important;color:#fff!important}
+ .top-pill-text{display:none!important}
+}

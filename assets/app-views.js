@@ -437,24 +437,18 @@ addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:tr
    transform-only WAAPI at 260ms. Rapid taps retarget from the
    current frame instead of queueing behind a .38s CSS transition
    that started after the heavy view render, so the pill never sits
-   on the wrong tab. Dark overlay labels share the exact same
-   animation clock, readable in every frame. */
+   on the wrong tab. v253: the pill is a plain white layer and
+   each tab label exists exactly once, inverted by difference
+   blending where the pill passes under it. No duplicate dark
+   label layer, so no outlined double can appear in any frame. */
 function moveTopPill(){
   const nav=document.querySelector('.topbar .tabs'),act=nav&&nav.querySelector('.tab.active');
   if(!nav||!act||!act.offsetWidth)return;
   let ov=nav.querySelector('.top-pill-text');
-  if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span class="top-pill-text-inner"></span>';nav.appendChild(ov)}
+  if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');nav.appendChild(ov)}
+  if(ov.firstChild)ov.textContent='';
   const oldPill=nav.querySelector('.top-pill');if(oldPill)oldPill.remove();
-  const inner=ov.querySelector('.top-pill-text-inner');
-  const tabs=[...nav.querySelectorAll('.tab')];
-  if(inner.children.length!==tabs.length)inner.innerHTML=tabs.map(()=>'<span></span>').join('');
   const navRect=nav.getBoundingClientRect();
-  tabs.forEach((tb,i)=>{const sp=inner.children[i],cs=getComputedStyle(tb),r=tb.getBoundingClientRect();
-    sp.textContent=tb.textContent;
-    /* fractional rect, not rounded offsetLeft/Width: the dark label
-       must sit on the exact same subpixel grid as the white label
-       under it, or a white fringe outlines it mid-glide. */
-    sp.style.cssText=`left:${r.left-navRect.left-nav.clientLeft+nav.scrollLeft}px;top:${r.top-navRect.top-nav.clientTop}px;width:${r.width}px;height:${r.height}px;font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-family:${cs.fontFamily};letter-spacing:${cs.letterSpacing}`});
   const nr=navRect,ar=act.getBoundingClientRect();
   const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
   const w=act.offsetWidth,h=act.offsetHeight,navW=nav.clientWidth,navH=nav.clientHeight;
@@ -469,7 +463,6 @@ function moveTopPill(){
   if(ov._topAnim){ov._topAnim.cancel();ov._topAnim=null}
   ov.dataset.target=targetKey;ov.dataset.ready='1';
   ov.style.width=navW+'px';ov.style.height=navH+'px';ov.style.transform='none';
-  inner.style.width=navW+'px';inner.style.height=navH+'px';inner.style.transform='none';
   ov.style.clipPath=clip(target);
   if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!ov.animate)return;
   if(from.every((n,i)=>Math.abs(n-target[i])<.5))return;
