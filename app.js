@@ -922,7 +922,7 @@ function syncSortWidths(){
 function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card'; b.type='button';
-  b.dataset.id=it[0];
+  b.dataset.id=it[0]; b.dataset.type=it[2];
   b.innerHTML=`<span class="thumb"><img crossorigin="anonymous" ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"${prio?' data-prio="1"':''}`:`src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"`}></span>
     <span class="body"><span class="name" dir="auto" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}"><bdi>${esc(it[1])}</bdi></span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>

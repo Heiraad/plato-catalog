@@ -1357,6 +1357,17 @@ function switchView(v,fromHistory){
 }
 
 /* ---------- filters UI ---------- */
+/* v281 glass filter sheet experiment (owner): whole sheet glass
+   on by default so he can judge it live, Previous in the sheet
+   head returns the exact opaque sheet, choice remembered. */
+const filterGlassBtn=document.getElementById('filterGlassToggle');
+function syncFilterGlassBtn(){if(!filterGlassBtn)return;const on=document.documentElement.dataset.filterGlass!=='off';filterGlassBtn.textContent=on?'Previous':'Glass';filterGlassBtn.setAttribute('aria-pressed',String(on));filterGlassBtn.setAttribute('aria-label',on?'Glass filter sheet experiment, revert to previous':'Try glass filter sheet experiment')}
+if(filterGlassBtn){syncFilterGlassBtn();filterGlassBtn.addEventListener('click',()=>{
+  const on=document.documentElement.dataset.filterGlass==='off';
+  document.documentElement.dataset.filterGlass=on?'on':'off';
+  try{localStorage.setItem('plato-filter-glass-exp',on?'on':'off')}catch{}
+  syncFilterGlassBtn();
+})}
 /* v269 smart adaptive filter sheet and reveal, finalized by
    owner. Rows height, sheet height and scrollTop share one clock
    below, so closing Games while scrolled cannot shrink or jump

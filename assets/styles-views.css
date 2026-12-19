@@ -1896,13 +1896,37 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    drags chain past the panel (overflow-x hidden, overscroll auto) to
    the page and visual viewport pan. pinch-zoom stays available. */
 
-/* v280 owner screenshot: white line under compact New cards in
-   desktop mode. It is the white name plate at the bottom of Badge
-   previews (350x250), cropped by the short wide compact thumb
-   (140x72). Root: the thumb img is a grid item, so min-height:auto
-   keeps its intrinsic ratio at full width (138x101) and height:100%
-   never shrinks it into the 72px thumb; object-fit:contain then has
-   no box to contain into and the plate is cut to a white sliver.
-   min-height:0 lets the img take the thumb height for real, so the
-   whole preview, plate included, fits inside the compact thumb. */
-.new-week.is-compact .card .thumb img{min-height:0;min-width:0}
+/* v281 owner correction: he did not want the whole preview fitted
+   into the compact thumb, only the white name plate line gone in
+   compact. So the v280 shrink is removed, the preview keeps its
+   previous large size, and plate previews (Badge, Frame, Chat,
+   Star Skins) align to the thumb top instead of center. The short
+   thumb then crops above the plate, so no white line shows and
+   no empty strip is left. Classic and grid cards are untouched. */
+.new-week.is-compact .card[data-type="0"] .thumb img,
+.new-week.is-compact .card[data-type="2"] .thumb img,
+.new-week.is-compact .card[data-type="3"] .thumb img,
+.new-week.is-compact .card[data-type="30"] .thumb img{align-self:start}
+
+/* v281 glass filter sheet experiment (owner): the whole sheet is
+   one translucent glass surface, cards behind stay visible but
+   blurred, head and Apply share the same surface with no opaque
+   boxes or seams, controls are lighter glass on top. Previous
+   in the sheet head reverts to the exact opaque sheet. */
+#filterGlassToggle{white-space:nowrap;flex:none}
+html[data-filter-glass="on"] #sidebar{background:rgba(16,16,20,.52)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-color:rgba(255,255,255,.16);box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-filter-glass="on"] #sidebar .side-head,
+html[data-filter-glass="on"] #sidebar .apply-footer{background:rgba(16,16,20,.28)!important;box-shadow:none}
+html[data-filter-glass="on"] #sidebar .side-head{border-bottom:1px solid rgba(255,255,255,.10)}
+html[data-filter-glass="on"] #sidebar .apply-footer{border-top:1px solid rgba(255,255,255,.10)}
+html[data-filter-glass="on"] #sidebar select,
+html[data-filter-glass="on"] #sidebar .seg,
+html[data-filter-glass="on"] #sidebar .price-row input,
+html[data-filter-glass="on"] #sidebar .ghost{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)}
+html[data-filter-glass="on"] #typeList .type-sec{background:rgba(255,255,255,.07)!important}
+html[data-filter-glass="on"] #typeList .type-rows,
+html[data-filter-glass="on"] #typeList .type-rows.animating{background:transparent}
+@media(prefers-reduced-transparency:reduce){
+ html[data-filter-glass="on"] #sidebar{background:rgba(16,16,20,.94)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+html[data-saver="on"][data-filter-glass="on"] #sidebar{background:rgba(16,16,20,.94)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
