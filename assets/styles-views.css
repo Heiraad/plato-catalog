@@ -1845,3 +1845,21 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
 /* v274 See all ghost root: fixed strip clone clips away while the
    result grid stays at its final position from the first frame. */
 .new-week.nw-leaving{position:fixed;z-index:40;margin:0;overflow:hidden;pointer-events:none;background:var(--bg,#0a0a0c);contain:layout paint}
+
+/* v275 owner video: desktop mode on his phone scales the 980px
+   layout to about 0.4, so a 16px search field reads as about 6px
+   and Chrome auto zooms hard on tap. While zoomed, a finger drag
+   pans the page instead of scrolling the filter panel. Smart
+   adaptive: only in that scaled touch state (html.dm-touch, set at
+   boot from visualViewport.scale) the search and price fields use
+   22px, close to readable at that scale, so the browser needs
+   little or no focus zoom. The viewport meta also uses
+   interactive-widget=resizes-content, so the keyboard shrinks the
+   layout height for real and the sticky filter panel (max-height
+   in dvh) fits above the keyboard with its inner scroller live. */
+html.dm-touch .topbar #search,html.dm-touch #sidebar .price-row input{font-size:22px!important}
+/* placeholder stays at the approved 16px so it never clips in the
+   narrow desktop-mode search field; typed text is the 22px part */
+html.dm-touch .topbar #search::placeholder,html.dm-touch #sidebar .price-row input::placeholder{font-size:16px}
+html.dm-touch aside{max-height:calc(100dvh - 99px)}
+html.dm-touch #sidebar .side-scroll{touch-action:pan-y}
