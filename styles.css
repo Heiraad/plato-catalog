@@ -2162,3 +2162,31 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body:not(.pb-compact) .pb2-picker-tools .pb2-search{padding-inline-start:30px!important}
  body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{flex-basis:40px!important;width:40px!important}
 }
+
+/* v192 header tabs fit all 5 languages (owner AR/FR/ES screenshots).
+   Root: columns .9/1.45/.9 sized for English, nowrap + overflow hidden
+   clipped long labels and text ran under the active pill. Short tab
+   labels (app.js) + balanced columns + smaller lang pill give every
+   label room at 360px; pill is JS-sized to the tab, stays exact. */
+.topbar .tabs{grid-template-columns:1.05fr 1fr 1.05fr!important}
+.topbar .tab{min-width:0!important;overflow:hidden!important;text-overflow:clip!important}
+@media(max-width:860px){
+ .topbar,body[data-view="profile"] .topbar,body[data-view="events"] .topbar{
+  grid-template-columns:minmax(0,1fr) 60px 40px!important;gap:6px!important;padding:10px 8px!important}
+ .topbar .tabs{padding:3px!important;gap:2px!important}
+ .topbar .tab{font-size:12px!important;padding-inline:2px!important}
+ .topbar #langSel{width:60px!important;min-width:60px!important;max-width:60px!important;
+  padding-inline:7px 24px!important;background-position:right 7px center!important}
+ [dir="rtl"] .topbar #langSel{background-position:left 7px center!important}
+}
+@media(max-width:380px){
+ .topbar .tab{font-size:11.5px!important;padding-inline:1px!important}
+}
+
+/* v192 EN pill optical centre: text+chevron as one group, equal
+   outer padding, tighter gap so the group reads centred. */
+@media(max-width:860px){
+ .topbar #langSel{width:58px!important;min-width:58px!important;max-width:58px!important;
+  padding-inline:10px 22px!important;background-position:right 8px center!important}
+ [dir="rtl"] .topbar #langSel{padding-inline:10px 22px!important;background-position:left 8px center!important}
+}

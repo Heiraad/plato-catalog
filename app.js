@@ -124,6 +124,14 @@ Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعد�
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
 Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Toutes les heures sont affichées à l’heure de {tz}. Plato n’annonce que la date de sortie. Le compte à rebours est une estimation basée sur l’heure de sortie habituelle, {time}.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تُعرض جميع الأوقات بتوقيت {tz}. تعلن Plato تاريخ الإصدار فقط. العد التنازلي تقديري ويعتمد على وقت الإصدار المعتاد {time}.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
+/* v192 short header tab labels: full names (Profile Builder / Créateur
+   de profil / منشئ الملف الشخصي) cannot fit a 360px header beside
+   language+cart; headings keep the full name, tabs use the short form. */
+Object.assign(I18N.en,{tabCatalog:'Catalog',tabProfile:'Profile',tabEvents:'Events'});
+Object.assign(I18N.fa,{tabCatalog:'کاتالوگ',tabProfile:'پروفایل',tabEvents:'رویدادها'});
+Object.assign(I18N.es,{tabCatalog:'Catálogo',tabProfile:'Perfil',tabEvents:'Eventos'});
+Object.assign(I18N.fr,{tabCatalog:'Catalogue',tabProfile:'Profil',tabEvents:'Événements'});
+Object.assign(I18N.ar,{tabCatalog:'الكتالوج',tabProfile:'الملف',tabEvents:'الفعاليات'});
 
 /* v154 audit strings, all 5 languages */
 Object.assign(I18N.en,{cartImportTitle:'Shared cart',cartImportText:'{n} items in this link ({new} new, {already} already in your cart{dup}{invalid}). Your cart has not changed yet.',cartImportDup:', {n} duplicates ignored',cartImportInvalid:', {n} not found',cartImportMerge:'Merge into my cart',cartImportReplace:'Replace my cart',cartImportCancel:'Cancel',cartMerged:'Added {added} items{skipped}',cartReplaced:'Cart replaced with {added} items{skipped}',cartSkipped:', {n} did not fit (max 200)',cartImportNone:'No valid items in that cart link',alreadyInCart:'already in cart',sharedView:'You are viewing a shared profile. The uploaded photo is not included in the link (a default avatar is shown); the username and bio do travel with the link. Your own saved profile is untouched.',copyEdit:'Copy and edit',sharedCopyFirst:'Copy this profile first to edit it',sharedCopied:'Copied. This set is now yours to edit.',approx:'approx.',evToday:'Releasing today',lastSync:'Data updated {date}',eventsSync:'Calendar updated {date}',pipRate:'Price sort counts 1 Pip ≈ 250 Coins',liveHint:'Live preview. Your set auto-saves on this device. A share link carries the set, username and bio, but not your uploaded photo.'});
@@ -1152,7 +1160,12 @@ function scrollActivePbTab(){
 }
 function syncPbBar(){
   const bar=document.querySelector('.pb-bar'); if(!bar)return;
-  const active=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
+  /* v192 root fix: once tools live in the bar they are no longer inside
+     [data-picker], so the old selector found nothing on the next sync
+     (item select -> renderProfile -> syncPbTabs) and evicted the tools
+     back into the picker, where the grey tools box overlapped the
+     sticky capsule. Find tools by slot wherever they currently live. */
+  const active=document.querySelector(`.pb2-picker-tools [data-slot="${pbActiveTab}"]`)?.closest('.pb2-picker-tools');
   document.querySelectorAll('.pb-bar .pb2-picker-tools').forEach(tools=>{
     if(tools!==active||!pbCompact){const home=document.querySelector(`[data-picker="${tools.querySelector('[data-slot]')?.dataset.slot}"] .pb2-picker-body`); if(home)home.prepend(tools)}
   });
