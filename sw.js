@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v248';
+const VERSION='v249';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -50,7 +50,9 @@ const isImage=r=>typeOf(r).startsWith('image/');
 function expectedType(u,r){
   const type=typeOf(r);
   if(!type)return true; /* header absent: status already checked */
-  if(u==='index.html')return type.includes('text/html');
+  if(u==='index.html'||u.endsWith('.html'))return type.includes('text/html');
+  if(u.endsWith('.txt'))return type.includes('text/plain');
+  if(u.endsWith('.xml'))return type.includes('xml');
   if(u.startsWith('styles.css'))return type.includes('text/css');
   if(u.startsWith('app.js'))return type.includes('javascript')||type.includes('ecmascript');
   if(u.endsWith('.json')||u.endsWith('.webmanifest'))return isJson(r);
@@ -197,7 +199,7 @@ function offlinePage(){
 async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
   const cache=await caches.open(cacheName);
   const hit=await cache.match(e.request);
-  if(hit&&(!corsOnly||hit.type==='cors'))return hit;
+  if(hit&&hit.type==='cors')return hit; /* opaque entries never replay */
   try{
     let r;
     if(corsOnly){
@@ -337,7 +339,7 @@ self.addEventListener('fetch',e=>{
       const storable=rel.startsWith('assets/')||rel.startsWith('categories/')
         ||['index.html','manifest.webmanifest','robots.txt','sitemap.xml',
            'styles.css','app.js'].includes(rel);
-      if(r.ok&&r.status===200&&storable){
+      if(r.ok&&r.status===200&&storable&&expectedType(rel,r)){
         const cl=r.clone();
         e.waitUntil(cache.put(e.request,cl).then(()=>trim(C,140)).catch(()=>{}));
       }

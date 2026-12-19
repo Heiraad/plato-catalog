@@ -200,7 +200,7 @@ es:{primaryNav:'Principal',profilePreview:'Vista previa del perfil',profileSecti
 fr:{primaryNav:'Navigation principale',profilePreview:'Aperçu du profil',profileSections:'Sections du créateur',searchItems:'Rechercher des objets',categories:'Catégories',cartFull:'Panier plein (200). Retirez d’abord un objet.',saveFailed:'Enregistrement impossible sur cet appareil. Session uniquement ; copiez un lien en secours.',offline:'Hors ligne. Contenu enregistré affiché.',online:'Connexion rétablie.',retry:'Réessayer',loadFailed:'Données non chargées. Vérifiez la connexion.',priceEach:'La plage s’applique à chaque monnaie séparément. 1 Pip ≈ 250 pièces pour le tri.',clearSetDetail:'Effacer objets, bio, étoiles, skin et couleur ? Nom et avatar restent. Annuler peut restaurer.',pngMissing:'PNG échoué : {layer} non chargé.',pngBusy:'Préparation du PNG…',audioSample:'Son',sharedReplace:'Votre ancien set est dans Annuler.'},
 ar:{primaryNav:'التنقل الرئيسي',profilePreview:'معاينة الملف',profileSections:'أقسام منشئ الملف',searchItems:'ابحث عن عناصر',categories:'الفئات',cartFull:'السلة ممتلئة (200). احذف عنصرًا أولًا.',saveFailed:'تعذر الحفظ على هذا الجهاز. سيبقى في هذه الجلسة فقط؛ انسخ رابطًا كنسخة احتياطية.',offline:'أنت غير متصل. يتم عرض المحتوى المحفوظ.',online:'عاد الاتصال.',retry:'إعادة المحاولة',loadFailed:'تعذر تحميل البيانات. تحقق من الاتصال.',priceEach:'ينطبق نطاق السعر على كل عملة على حدة. 1 نقطة ≈ 250 عملة للترتيب.',clearSetDetail:'مسح العناصر والنبذة والنجوم والمظهر واللون؟ يبقى الاسم والصورة. يمكن للتراجع الاستعادة.',pngMissing:'فشل PNG: لم يتم تحميل {layer}.',pngBusy:'جارٍ تجهيز PNG…',audioSample:'الصوت',sharedReplace:'مجموعتك السابقة محفوظة في التراجع.'}};
 for(const l in EXTRA_I18N)Object.assign(I18N[l],EXTRA_I18N[l]);
-const t=(k,vars)=>{let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(const v in vars)s=s.replaceAll('{'+v+'}',vars[v]);return s};
+const t=(k,vars)=>{let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(const v in vars)s=s.replaceAll('{'+v+'}',()=>String(vars[v]));return s};
 /* Singular forms: tp('cartMerged',1,...) -> 'Added 1 item', never '1 items'.
    Falls back to the plural string in the SAME language, not English. */
 Object.assign(I18N.en,{cartImportMore:'+{n} more',itemsShowingOne:'{total} item',resultsOne:'{n} result',cartLoadedOne:'Cart loaded: {n} item',cartImportTextOne:'{n} item in this link ({new} new, {already} already in your cart{dup}{invalid}). Your cart has not changed yet.',cartMergedOne:'Added {added} item{skipped}',cartReplacedOne:'Cart replaced with {added} item{skipped}'});
@@ -1564,11 +1564,25 @@ function updatePbCompact(){
   const pill=document.querySelector('.pb-pill');
   const before=reduce?null:new Map([...btns,...(pill?[pill]:[])].map(el=>[el,el.getBoundingClientRect()]));
   const labelBefore=reduce?null:new Map(btns.map(b=>[b,b.querySelector('.pb-tab-label')?.getBoundingClientRect()]));
-  const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-count`);
+  /* v249: anchor on the results grid, not the count line. The count
+     hides in compact (it rested half-clipped under the glass bar in
+     owner video), so anchoring on it kept that clipped position. */
+  const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-results`);
   const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
+  const navBefore=document.querySelector('.pb2-tabs')?.getBoundingClientRect();
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
     if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))}
+  /* Never rest with the first row or the count half under the sticky
+     stack after a toggle: if it lands in the clipped band, settle it
+     fully below the bar (compact) or below the tools (expanded). */
+  if(on){const bar=document.querySelector('.pb-bar'),res=anchor;
+    if(bar&&res){const bb=bar.getBoundingClientRect().bottom,rt=res.getBoundingClientRect().top;
+      if(rt<bb+10&&rt>bb-70)scrollBy(0,Math.max(Math.round(rt-(bb+10)),126-scrollY))}}
+  else{const tools=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
+    const cnt=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-count`);
+    if(tools&&cnt&&cnt.offsetParent!==null){const tb=tools.getBoundingClientRect().bottom,ct=cnt.getBoundingClientRect().top;
+      if(ct<tb+10&&ct>tb-70)scrollBy(0,Math.round(ct-(tb+10)))}}
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   if(on)scrollActivePbTab(true);
   movePbPill();
@@ -1580,6 +1594,17 @@ function updatePbCompact(){
          the label, the micro displacement on direction reversal. */
       el.getAnimations().forEach(a=>a.cancel());
       const r1=el.getBoundingClientRect(),dx=Math.round(r0.left-r1.left),dy=Math.round(r0.top-r1.top);
+      /* v249 ghost fix: a button hidden in the compact strip (Chat
+         Bubble, Badge, Your set) must not FLIP-travel across the
+         visible tabs and tools, stacking its label over Frame.
+         Hidden on either side of the toggle means fade in place. */
+      if(el!==pill&&navBefore){
+        const navNow=document.querySelector('.pb2-tabs')?.getBoundingClientRect();
+        const seen=(r,n)=>n&&r.right>n.left+4&&r.left<n.right-4&&r.bottom>n.top+4&&r.top<n.bottom-4;
+        if(!seen(r0,navBefore)||!seen(r1,navNow)){
+          el.animate([{opacity:0},{opacity:1}],opt);continue;
+        }
+      }
       const label=el.querySelector?.('.pb-tab-label'),lr0=labelBefore?.get(el);
       let lx=0,ly=0;
       if(label&&lr0){label.getAnimations().forEach(a=>a.cancel());
@@ -1604,11 +1629,11 @@ function updatePbCompact(){
     }
     const tools=document.querySelector('.pb-bar .pb2-picker-tools')||document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
     if(tools&&tools.offsetParent!==null)tools.animate(
-      [{opacity:.35},{opacity:1}],opt);
+      [{opacity:.72},{opacity:1}],opt);
     const bar=document.querySelector('.pb-bar');
     if(on&&bar)bar.animate(
-      [{backgroundColor:'rgba(16,16,20,0)',borderColor:'rgba(255,255,255,0)'},
-       {backgroundColor:'rgba(16,16,20,.86)',borderColor:'rgba(255,255,255,.14)'}],opt);
+      [{backgroundColor:'rgba(16,16,20,.62)',borderColor:'rgba(255,255,255,.06)'},
+       {backgroundColor:'rgba(14,15,22,.90)',borderColor:'rgba(255,255,255,.18)'}],opt);
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
@@ -1676,6 +1701,11 @@ addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true})
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)});
 function syncPbTabs(){
+  /* v249: swapping picker panels can snap scroll to top in Chrome
+     when the outgoing tall panel hides before the incoming one is
+     measured. Capture and restore around the swap; the settle
+     below then makes the only intentional scroll change. */
+  const tabScrollY=pbTabJustChanged?scrollY:null;
   document.body.classList.toggle('pb-no-tools',!['banner','frame','bubble','badge'].includes(pbActiveTab));
   $$('[data-pb-tab]').forEach(b=>{
     const on=b.dataset.pbTab===pbActiveTab;
@@ -1694,19 +1724,30 @@ function syncPbTabs(){
     sec.hidden=!show;
   });
   updatePbTabsFade();
+  syncPbBar();
+  syncPbPickers();
   if(pbTabJustChanged){
     pbTabJustChanged=false;
     /* New panel starts below the sticky glass tabs, never underneath
        them. Without this, a shorter panel (Your set) left its first
-       gold button ghosting through the translucent tab bar. */
+       gold button ghosting through the translucent tab bar.
+       v249: measure after syncPbBar/syncPbPickers, when the incoming
+       panel body is shown and its tools are in the capsule. Before,
+       the hidden body measured as a zero-height panel far under the
+       preview, so the correction yanked scroll up past the expand
+       threshold and the compact bar popped open on tab switch.
+       Measure from the whole capsule bottom, not the inner strip,
+       and never let a tab switch alone expand the compact bar. */
     const nav=$('.pb2-tabs'),panel=document.querySelector(`[data-pb-panel="${pbActiveTab}"]`);
+    if(tabScrollY!==null&&Math.abs(scrollY-tabScrollY)>2)scrollTo(0,tabScrollY);
     if(nav&&panel&&state.view==='profile'){
-      const delta=panel.getBoundingClientRect().top-nav.getBoundingClientRect().bottom-8;
+      const bar=pbCompact?document.querySelector('.pb-bar'):null;
+      const stackBottom=(bar||nav).getBoundingClientRect().bottom;
+      let delta=panel.getBoundingClientRect().top-stackBottom-10;
+      if(pbCompact)delta=Math.max(delta,126-scrollY);
       if(delta<-2)scrollBy({top:delta,behavior:'auto'});
     }
   }
-  syncPbBar();
-  syncPbPickers();
 }
 /* --- pickers (only the open slot renders; windowed DOM, cap ~160) --- */
 let pbLoadMoreIO=null;
@@ -1714,6 +1755,7 @@ function buildPbPickers(){
   const host=$('#pbPickers'); if(!host||(host.dataset.built&&host.dataset.lang===lang))return;
   host.dataset.built=1; host.dataset.lang=lang;
   unwatchImgs(host);
+  document.querySelectorAll('.pb-bar .pb2-picker-tools').forEach(x=>x.remove()); /* v249: tools moved into bar survive host rebuild and duplicate */
   if(pbLoadMoreIO){pbLoadMoreIO.disconnect();pbLoadMoreIO=null} /* previous build's observer leaked on language switch */
   host.innerHTML=PB_SLOTS.map(([slot,label])=>`
     <section class="pb2-picker pb2-panel" data-picker="${slot}" data-pb-panel="${slot}" ${slot===pbActiveTab?'':'hidden'}>
@@ -1924,7 +1966,7 @@ function appendPicker(slot){
 }
 function renderPbIdentity(){
   const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar||pbSharedView;
-  const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,+profile.stars)):5; profile.stars=stars;
+  const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,Math.round(+profile.stars))):5; profile.stars=stars;
   if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const starUri=(skin&&skin[2])||PB_GOLD_STAR;
@@ -2171,6 +2213,7 @@ function openProfile(){
   watchPbPreview();
   loadPbColors();
   renderProfile();
+  document.body.classList.add('profile-ready');
   if(!PB_ASSETS)loadPbAssets().then(d=>{if(d&&state.view==='profile')renderProfile()});
 }
 function randomSlot(slot){
@@ -2349,11 +2392,13 @@ function evCard(ev,hourUtc,past){
  const ts=evStart(ev,hourUtc);
  return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> ${esc(evWhen(ts))}</span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
 }
+let eventsRenderGen=0;
 async function renderEvents(){
  const root=$('#eventsRoot'); if(!root)return;
+ const gen=++eventsRenderGen;
  clearInterval(eventsTimer); eventsTimer=0; eventsTick=null;
  const data=await loadEvents();
- if(state.view!=='events')return;
+ if(state.view!=='events'||gen!==eventsRenderGen)return;
  if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty">${t('eventsLoadFail')}</div>`;return}
  const hourUtc=Number.isInteger(data.releaseHourUtc)&&data.releaseHourUtc>=0&&data.releaseHourUtc<=23?data.releaseHourUtc:17;
  const now=Date.now();
@@ -2399,6 +2444,7 @@ async function renderEvents(){
    const vals={d:Math.floor(diff/864e5),h:Math.floor(diff/36e5)%24,m:Math.floor(diff/6e4)%60,s:Math.floor(diff/1e3)%60};
    for(const u in vals){const el=root.querySelector(`[data-ev="${u}"]`);if(el)el.textContent=fmt(vals[u])}
  };
+ document.body.classList.add('events-ready');
  eventsTick=tick; if(!document.hidden){tick(); if(eventsTick)eventsTimer=setInterval(tick,1000)}
 }
 
@@ -2503,8 +2549,8 @@ function scheduleFilters(){
   const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters();
     /* Warm Profile/Events in idle time so the first tab switch does
        not block frames and make the white pill look lagging. */
-    const warm=()=>{if(!DATA||state.view!=='catalog')return;loadEvents();loadPbAssets().then(()=>{if(state.view==='catalog')renderProfile()});renderProfile()};
-    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:700});else setTimeout(warm,1200)};
+    const warm=()=>{if(!DATA||state.view!=='catalog'||navigator.connection?.saveData)return;loadEvents();loadPbAssets()}; /* data only: hidden render cost TBT and DOM on catalog */
+    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500)};
   if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:1800});
   else filtersTimer=setTimeout(run,600);
 }
@@ -2701,7 +2747,7 @@ function bind(){
         const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
         af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters()};
         const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
-        facetCtx={q:'',allowSub:false,emptyQuery:false,matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
+        facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
         if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
         const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
         renderCap=12;renderMore();renderCap=0;
@@ -2987,6 +3033,8 @@ function applyDetail(it,d){
 function ensureDetails(it){
   if(!it||it._detailLoaded)return Promise.resolve();
   const shard=String(((parseInt(it[0],10)%32)+32)%32).padStart(2,'0');
+  const cachedShard=detailShardCache.get(shard);
+  if(cachedShard){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);return Promise.resolve().then(()=>{applyDetail(it,cachedShard[it[0]]||'');if(current&&current[0]===it[0]&&!$('#drawer').hidden){$('#dInfo').innerHTML=esc(it[10]||'').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');renderDrawerAudio(it)}})}
   let promise=detailShardPromises.get(shard);
   if(!promise){
     promise=(async()=>{
@@ -2997,7 +3045,7 @@ function ensureDetails(it){
         try{const r=await fetch('data/details.json');
           if(r.ok){const all=await r.json();det={[it[0]]:all[it[0]]}}}catch(e){}
       }
-      if(det){detailShardCache.delete(shard);detailShardCache.set(shard,det);
+      if(det&&Object.keys(det).length>1){detailShardCache.delete(shard);detailShardCache.set(shard,det);
         while(detailShardCache.size>4)
           detailShardCache.delete(detailShardCache.keys().next().value)}
       detailShardPromises.delete(shard);

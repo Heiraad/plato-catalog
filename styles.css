@@ -1661,7 +1661,7 @@ body{font-synthesis-weight:none}
 #view-profile .pb2-stars{flex:none}
 #view-events{min-height:70svh}
 #eventsRoot{min-height:60svh}
-#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){animation:viewSoft2 .26s cubic-bezier(.22,1,.36,1) both}
+#view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){animation:viewSoft2 .26s cubic-bezier(.22,1,.36,1) both}
 @keyframes viewSoft2{from{transform:translateY(5px)}to{transform:none}}
 .topbar .tab{transition:color .18s ease .2s!important}
 #view-profile .pb2-editor .pb2-tabs button{transition:color .18s ease .16s}
@@ -1705,7 +1705,7 @@ body{font-synthesis-weight:none}
 #view-profile .pb2-banner>span{position:relative;z-index:1}
 .pb2-setvalue-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
 #view-catalog[hidden],#view-profile[hidden],#view-events[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]),.pb2-panel:not([hidden]){animation:none!important}
+#view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]),.pb2-panel:not([hidden]){animation:none!important}
 
 /* v174 owner order 2026-12-19: glass slot tabs + sticky picker tools.
    1. Slot tab bar is translucent glass (blur + saturate) so picker cards
@@ -1831,7 +1831,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
 .topbar .tab.active{background:transparent!important;color:#fff!important}
 /* page switch animation restored: incoming only, never from opacity 0,
    outgoing view is display:none in the same frame (no ghost). */
-#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){
+#view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){
  animation:viewIn175 .32s cubic-bezier(.22,1,.36,1) both!important}
 @keyframes viewIn175{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pb2-panel:not([hidden]){animation:panelIn175 .26s cubic-bezier(.22,1,.36,1) both!important}
@@ -2688,7 +2688,7 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 
 /* v233: view entrance is WAAPI only in switchView. The old CSS
    viewIn175 entrance fought it and made the motion nearly invisible. */
-#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){animation:none!important}
+#view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){animation:none!important}
 
 /* v236 audit fixes (owner desktop check): FR tab label fits at 320px,
    data-sync never ellipsizes on narrow phones (own line, aligned end),
@@ -2830,3 +2830,81 @@ body[data-view="events"] .layout{min-height:0}
    stays close to content in v243 style. */
 html[data-boot-view="profile"] #view-catalog,html[data-boot-view="profile"] #view-events,html[data-boot-view="events"] #view-catalog,html[data-boot-view="events"] #view-profile{display:none!important}
 html[data-boot-view="profile"] #view-profile,html[data-boot-view="events"] #view-events{display:block!important}
+
+/* v249 compact ghost + clipped count + toast overlap (owner video).
+   Root: glass alpha .45-.48 let card art and the item count read
+   through the sticky tabs/tools/capsule as a ghost layer, and the
+   count rested half-clipped under the capsule edge. Glass stays,
+   but at .82-.90 alpha with blur so colour hints through and text
+   behind never reads. Count hides only in compact, where it was
+   the clipped line; it returns in the expanded layout. Capsule
+   clips its FLIP travellers to the pill. Toast is a smaller pill
+   and the offline pill stacks above it instead of under it. */
+#view-profile .pb2-editor .pb2-tabs{background:rgba(14,14,18,.82)!important}
+.pb2-picker-tools{background:rgba(14,14,18,.82)!important}
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:rgba(14,15,22,.90)!important;overflow:hidden}
+ body.pb-compact .pb2-count{display:none}
+ body.pb-compact .pb2-results{margin-top:10px}
+}
+#toast{bottom:calc(14px + env(safe-area-inset-bottom))!important;
+ padding:8px 14px!important;font-size:12.5px!important;
+ max-width:min(84vw,360px)!important}
+body:has(#toast.show) .offline-bar{bottom:calc(62px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-transparency:reduce){
+ #view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools{background:#0e0e12!important}
+ body.pb-compact .pb-bar{background:#0e0e12!important}
+}
+@media(max-width:860px){
+ /* Focus on a sticky tab/tool must not scroll the page to the top:
+    the browser aligns the focused control below the sticky preview
+    and capsule instead of at viewport top, which expanded compact. */
+ #view-profile .pb2-tabs button,
+ #view-profile .pb-bar .pb2-picker-tools button,
+ #view-profile .pb-bar .pb2-picker-tools select,
+ #view-profile .pb-bar .pb2-picker-tools input{
+  scroll-margin-top:calc(var(--pb-preview-h,345px) + 66px)}
+}
+/* v249: browser scroll anchoring fought the manual compact anchor
+   when a picker panel swapped, snapping scroll to top and expanding
+   the compact bar on tab switch. Manual anchoring owns this view. */
+#view-profile,#view-profile *{overflow-anchor:none}
+
+/* v249 profile entry scale (owner: zoomed, header clipped, huge
+   controls). Root: the 561-860px band reused the phone layout at
+   full width, so header tabs stretched to 640-732px, the preview
+   card to 742-834px, and every control looked zoomed. Cap the
+   header control group and the profile column at phone-plus scale
+   and centre them; phone and desktop layouts are untouched. */
+@media(min-width:561px) and (max-width:860px){
+ .topbar,body[data-view="catalog"] .topbar,body[data-view="profile"] .topbar,body[data-view="events"] .topbar{grid-template-columns:minmax(0,420px) 58px 40px!important;
+  justify-content:center!important}
+ body[data-view="profile"] .layout{max-width:560px!important}
+ #view-profile .pb2-preview-wrap{width:100%!important;max-width:520px!important;margin-inline:auto!important}
+}
+/* v249 CLS: profile/events shell rendered footer mid-viewport
+   before data arrived, then content pushed it below the fold
+   (desktop CLS .108/.021 after boot-view fix, .837 before).
+   Reserve a full viewport for the incoming view until data is
+   ready so the footer starts below the fold and never shifts. */
+html[data-boot-view="profile"] body:not(.profile-ready) #view-profile,
+html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:calc(100dvh - 120px)}
+/* v249 audit fixes: tablet cards were giant (359px at 768, 405px
+   at 860) because the 2-column phone grid stretched full width;
+   picker tiles likewise. Landscape phones hid the profile tabs
+   below the fold. Drawer panel used 100vw and slid 15px offscreen
+   where a classic scrollbar reserves space. */
+@media(min-width:561px) and (max-width:700px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:701px) and (max-width:860px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(min-width:561px) and (max-width:860px){
+ #view-profile .pb2-results{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-height:500px) and (max-width:860px){
+ #view-profile .pb2-preview-wrap{width:min(300px,100%)!important;margin-inline:auto!important}
+}
+.drawer-panel{width:min(480px,100%)!important}
