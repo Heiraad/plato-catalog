@@ -1356,6 +1356,35 @@ function switchView(v,fromHistory){
 }
 
 /* ---------- filters UI ---------- */
+/* v267 smart adaptive filter sheet experiment (owner): on by
+   default so he can judge it live, Previous in the sheet head
+   returns the exact v266 accordion behaviour, choice remembered.
+   Root of the v266 defect, measured at 390x844: closing Games
+   while scrolled to its header shrank the sheet 776 to the 320px
+   floor, dragged the clicked header 78 to 671px, then the scroll
+   range ran out and the browser clamped scrollTop 1067 to 931
+   against the hold-scroll loop, pinning a faded rows sliver above
+   Apply. The smart model below adapts sheet height and scrollTop
+   to the final content on one clock instead. */
+const filterSheetBtn=document.getElementById('filterSheetToggle');
+function syncFilterSheetBtn(){if(!filterSheetBtn)return;const on=document.documentElement.dataset.filterSheet!=='off';filterSheetBtn.textContent=on?'Previous':'Smart';filterSheetBtn.setAttribute('aria-pressed',String(on));filterSheetBtn.setAttribute('aria-label',on?'Smart filter sheet experiment, revert to previous':'Try smart filter sheet experiment')}
+if(filterSheetBtn){syncFilterSheetBtn();filterSheetBtn.addEventListener('click',()=>{
+  const on=document.documentElement.dataset.filterSheet==='off';
+  document.documentElement.dataset.filterSheet=on?'on':'off';
+  try{localStorage.setItem('plato-filter-sheet-exp',on?'on':'off')}catch{}
+  /* Mode switch settles any in-flight accordion to its aria state
+     and releases the explicit sheet height to natural sizing, so
+     neither model inherits the other model geometry. */
+  const sheet=$('#sidebar');
+  if(sheet){if(sheet._hAnim){sheet._hAnim.cancel();sheet._hAnim=null}sheet.style.height=''}
+  $$('#typeList .type-sec').forEach(b=>{const rows=b.nextElementSibling;if(!rows)return;
+    rows._animToken=(rows._animToken||0)+1;
+    if(rows._anim){rows._anim.cancel();rows._anim=null}
+    if(rows._smartRaf){cancelAnimationFrame(rows._smartRaf);rows._smartRaf=0}
+    rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';
+    rows.hidden=b.getAttribute('aria-expanded')!=='true';rows.inert=rows.hidden});
+  syncFilterSheetBtn();
+})}
 let filtersBuilt=false, filtersTimer=0;
 function scheduleFilters(){
   if(filtersBuilt||filtersTimer)return;
@@ -1398,9 +1427,77 @@ function buildFilters(){
      section heading. A token now owns each animation, rows stay fully
      opaque and clipped inside their own box, and motion starts from
      the current height. 180 to 260ms, chevron on the same curve. */
+  /* v267 smart adaptive model: rows height, sheet height and
+     scrollTop share one rAF clock and one eased progress, so the
+     scroll range and the scroll position reach their final values
+     together and the browser never clamps mid-flight. Final sheet
+     height adapts to final content (full height while content is
+     tall, content height when it fits), final scrollTop is the
+     header-anchored value clamped to the final range, and rows
+     stay fully opaque, so no faded sliver can pin above Apply. */
+  const smartEase=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; /* gentle in-out, low peak speed */
+  const smartToggle=(b,rows,open)=>{
+    const aside=$('#sidebar .side-scroll')||$('#sidebar'),sheet=$('#sidebar');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const token=(rows._animToken||0)+1; rows._animToken=token;
+    if(rows._anim){rows._anim.cancel();rows._anim=null}
+    if(rows._smartRaf){cancelAnimationFrame(rows._smartRaf);rows._smartRaf=0}
+    if(sheet&&sheet._hAnim){sheet._hAnim.cancel();sheet._hAnim=null}
+    const currentH=rows.hidden?0:rows.getBoundingClientRect().height;
+    if(open)rows.hidden=false;
+    const fullH=rows.scrollHeight;
+    const fromH=open?currentH:currentH||fullH,toH=open?fullH:0;
+    const startScroll=aside?aside.scrollTop:0;
+    const startSheetH=sheet?sheet.getBoundingClientRect().height:0;
+    const startClient=aside?aside.clientHeight:0;
+    const chrome=Math.max(0,startSheetH-startClient);
+    const finalScrollH=aside?Math.max(0,aside.scrollHeight+(toH-fromH)):0;
+    let sheetMax=startSheetH;
+    if(sheet){const mh=getComputedStyle(sheet).maxHeight;
+      sheetMax=(/dvh|vh$/.test(mh)?innerHeight*parseFloat(mh)/100:parseFloat(mh))||startSheetH}
+    const finalSheetH=sheet?Math.min(sheetMax,Math.max(Math.min(240,sheetMax),finalScrollH+chrome)):startSheetH;
+    const finalClient=Math.max(0,finalSheetH-chrome);
+    const finalMaxScroll=Math.max(0,finalScrollH-finalClient);
+    const targetScroll=Math.min(finalMaxScroll,Math.max(0,startScroll+(finalSheetH-startSheetH)));
+    let userScrolled=false;
+    const markUser=()=>{userScrolled=true};
+    if(aside){aside.addEventListener('wheel',markUser,{once:true,passive:true});
+      aside.addEventListener('touchmove',markUser,{once:true,passive:true})}
+    const settle=()=>{
+      if(rows._animToken!==token)return;
+      rows._smartRaf=0;rows.classList.remove('animating');
+      rows.style.height='';rows.style.opacity='';
+      if(!open)rows.hidden=true; rows.inert=!open;
+      if(sheet)sheet.style.height='';
+      if(aside&&!userScrolled)aside.scrollTop=targetScroll;
+    };
+    rows.inert=!open;
+    if(reduce){if(sheet)sheet.style.height=finalSheetH+'px';
+      rows.style.height=toH+'px';settle();return}
+    const dist=Math.abs(toH-fromH);
+    const dur=Math.round(Math.min(820,Math.max(360,360+dist*.32)));
+    const chev=b.querySelector('.chev');
+    if(chev)chev.style.transitionDuration=dur+'ms';
+    rows.classList.add('animating');
+    rows.style.height=fromH+'px';rows.style.opacity='1';
+    if(sheet)sheet.style.height=startSheetH+'px';
+    let startT=0;
+    const frame=now=>{
+      if(rows._animToken!==token)return;
+      if(!startT)startT=now;
+      const p=Math.min(1,(now-startT)/dur),e=smartEase(p);
+      rows.style.height=(fromH+(toH-fromH)*e)+'px';
+      if(sheet)sheet.style.height=(startSheetH+(finalSheetH-startSheetH)*e)+'px';
+      if(aside&&!userScrolled)aside.scrollTop=startScroll+(targetScroll-startScroll)*e;
+      if(p<1)rows._smartRaf=requestAnimationFrame(frame);
+      else settle();
+    };
+    rows._smartRaf=requestAnimationFrame(frame);
+  };
   $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',()=>{
     const rows=b.nextElementSibling,open=b.getAttribute('aria-expanded')!=='true';
     b.setAttribute('aria-expanded',String(open));
+    if(document.documentElement.dataset.filterSheet!=='off'){smartToggle(b,rows,open);return}
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const token=(rows._animToken||0)+1; rows._animToken=token;
     const currentH=rows.hidden?0:rows.getBoundingClientRect().height;

@@ -1806,3 +1806,13 @@ button,select,a,input,label{-webkit-tap-highlight-color:transparent}
  aside:not(.open){visibility:hidden!important}
  body:not(.data-ready) aside{transition:none!important}
 }
+
+/* v267 smart adaptive filter sheet experiment: Previous button in
+   the sheet head reverts to v266. Smart rows stay opaque with no
+   paint containment layer, so closing a tall section while
+   scrolled cannot leave a faded sliver above Apply. */
+#filterSheetToggle{white-space:nowrap;flex:none}
+#sidebar .side-head{gap:6px}
+#sidebar .side-head h2{min-width:0}
+html[data-filter-sheet="on"] #typeList .type-rows.animating{contain:none;will-change:auto;opacity:1!important}
+@media(max-width:420px){#filterSheetToggle{padding-inline:10px}}
