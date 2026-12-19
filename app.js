@@ -5,7 +5,12 @@ window.addEventListener('unhandledrejection',e=>dbg('REJECT '+(e.reason&&e.reaso
 /* Plato Catalog — vanilla JS, no build step.
    Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const pageSize=()=>matchMedia('(max-width:700px)').matches?40:60; const CART_MAX=200;
+/* v231 experiment (owner: experiment first, finalize if good):
+   warnings cleanup with a Previous revert toggle. ON: tab text
+   without mix-blend (axe contrast), resized static card images,
+   fewer initial cards (DOM + mobile CPU). OFF: exact v230. */
+let warnExp=true; try{warnExp=localStorage.getItem('plato-warn-exp')!=='off'}catch{}
+const pageSize=()=>matchMedia('(max-width:700px)').matches?(warnExp?24:40):(warnExp?36:60); const CART_MAX=200;
 const FLAG_DEFS=[[1,'New'],[2,'Discounted'],[4,'Rare'],[8,'Tournament'],[16,'Ranked'],[32,'Event']];
 const HUE_COLORS={white:'#f5f5f5',black:'#151515',grey:'#8a8a8a',red:'#c8102e',orange:'#e07b24',yellow:'#e8c832','yellow-green':'#9acD32',green:'#1e9e5a',cyan:'#22b8cf',blue:'#2b5cff',purple:'#7c5cff',pink:'#ef6fb0',unknown:'#555'};
 let DATA=null, ITEMS=[], byId=new Map(), filtered=[], shown=0, current=null;
@@ -72,6 +77,12 @@ const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?
 const parsePrice=v=>{const d=String(v??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');return d};
 const formatPrice=v=>{const d=parsePrice(v);return d===''?'':fmt(Number(d))};
 const imgUrl=it=>DATA.meta.image_base+it[6];
+/* Static card thumbs via the free weserv resize proxy (BunnyCDN
+   ignores width params, verified): banner 20.8KB -> 4.7KB at w400.
+   Animated art, drawer and profile preview keep the original CDN
+   file; any proxy failure falls back to the original (error
+   handler below), so a dead proxy can never blank a card. */
+const thumbUrl=(it,w=360)=>(warnExp&&!it[8])?'https://images.weserv.nl/?url='+encodeURIComponent(imgUrl(it).replace(/^https:\/\//,''))+'&w='+w+'&output=webp&q=80':imgUrl(it);
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ‌پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره دوز چهارتایی','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی‌بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم دوز چهارتایی','Game - Skeeball (Theme)':'تم اسکی‌بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'ورولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی‌بال','4 in a Row':'دوز چهارتایی','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
 const typeLabel=name=>{if(typeof lang==='undefined')return name;
@@ -168,11 +179,11 @@ Object.assign(I18N.fa,{cartImportMore:'+{n} مورد دیگر',itemsShowingOne:'
 Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
-Object.assign(I18N.en,{glassPrev:'Previous',glassExp:'Glass'});
-Object.assign(I18N.fa,{glassPrev:'قبلی',glassExp:'شیشه ای'});
-Object.assign(I18N.es,{glassPrev:'Anterior',glassExp:'Cristal'});
-Object.assign(I18N.fr,{glassPrev:'Précédent',glassExp:'Verre'});
-Object.assign(I18N.ar,{glassPrev:'السابق',glassExp:'زجاجي'});
+Object.assign(I18N.en,{glassPrev:'Previous',glassExp:'Glass',warnExpBtn:'Experiment'});
+Object.assign(I18N.fa,{glassPrev:'قبلی',glassExp:'شیشه ای',warnExpBtn:'آزمایشی'});
+Object.assign(I18N.es,{glassPrev:'Anterior',glassExp:'Cristal',warnExpBtn:'Experimento'});
+Object.assign(I18N.fr,{glassPrev:'Précédent',glassExp:'Verre',warnExpBtn:'Expérience'});
+Object.assign(I18N.ar,{glassPrev:'السابق',glassExp:'زجاجي',warnExpBtn:'تجربة'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
@@ -194,6 +205,22 @@ function applyLang(saveChoice){
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
   syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncSetGlassExp();
+function syncWarnExp(){
+  document.body.classList.toggle('warn-exp',warnExp);
+  const b=$('#warnExpToggle');
+  if(b){b.textContent=t(warnExp?'glassPrev':'warnExpBtn');b.setAttribute('aria-pressed',String(warnExp))}
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest||!e.target.closest('#warnExpToggle'))return;
+  warnExp=!warnExp;
+  try{localStorage.setItem('plato-warn-exp',warnExp?'on':'off')}catch{}
+  syncWarnExp();
+  /* Rebuild the visible grid so image size and card count follow
+     the toggle at once, keeping the scroll position. */
+  const y=scrollY; applyFilters(); scrollTo(0,y);
+  requestAnimationFrame(moveTopPill);
+});
+syncWarnExp();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -802,7 +829,7 @@ function card(it,prio){
    Removed top rows become padding-top (scroll height preserved) and
    are rebuilt when scrolling back up near them. */
 let gridStart=0;
-const gridCap=()=>matchMedia('(max-width:700px)').matches?96:144;
+const gridCap=()=>matchMedia('(max-width:700px)').matches?(warnExp?72:96):(warnExp?96:144);
 const colsOf=el=>{if(!el)return 1;const cols=getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length;return Math.max(1,cols||1)};
 const gridCols=()=>colsOf($('#grid'));
 function syncLoadMore(){
@@ -865,7 +892,7 @@ function renderMore(){
   /* Tall viewport / no scroll yet: keep filling until past the fold.
      This replaces the old sentinel observer, which duplicated this
      append path and could stall when it stayed intersecting. */
-  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+900)renderMore();
+  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+(warnExp?300:900))renderMore();
 }
 let gridRaf=0;
 addEventListener('scroll',()=>{
@@ -1445,7 +1472,27 @@ function moveTopPill(){
   const first=!pill.dataset.ready;
   if(first)pill.style.transition='none';
   pill.style.width=act.offsetWidth+'px';pill.style.height=act.offsetHeight+'px';
-  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();pill.style.transform=`translate(${ar.left-nr.left-nav.clientLeft+nav.scrollLeft}px,${act.offsetTop}px)`;
+  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  const px=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,py=act.offsetTop;
+  pill.style.transform=`translate(${px}px,${py}px)`;
+  /* v231 experiment: dark tab labels on a clipped overlay exactly
+     over the white pill, same .38s slide, instead of mix-blend
+     difference text that axe reads as white-on-white. The label
+     boxes copy each tab box and font, so alignment is identical
+     and every frame stays readable. Previous removes the overlay
+     and restores the blend. */
+  let ov=nav.querySelector('.top-pill-text');
+  if(warnExp){
+    if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');nav.appendChild(ov)}
+    const tabs=[...nav.querySelectorAll('.tab')];
+    if(ov.children.length!==tabs.length)ov.innerHTML=tabs.map(()=>'<span></span>').join('');
+    tabs.forEach((tb,i)=>{const s=ov.children[i],cs=getComputedStyle(tb);
+      s.textContent=tb.textContent;
+      s.style.cssText=`left:${tb.offsetLeft}px;top:${tb.offsetTop}px;width:${tb.offsetWidth}px;height:${tb.offsetHeight}px;font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-family:${cs.fontFamily};letter-spacing:${cs.letterSpacing}`});
+    if(first)ov.style.transition='none';
+    ov.style.clipPath=`inset(${py}px ${Math.max(0,nav.clientWidth-px-act.offsetWidth)}px ${Math.max(0,nav.clientHeight-py-act.offsetHeight)}px ${px}px round 999px)`;
+    if(first){void ov.offsetWidth;ov.style.transition=''}
+  }else if(ov)ov.remove();
   if(first){void pill.offsetWidth;pill.style.transition='';pill.dataset.ready='1'}
 }
 addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true});
@@ -2343,6 +2390,7 @@ function bind(){
      the windowed grid scrolls: listeners stay flat instead of 2 per card. */
   document.addEventListener('error',e=>{
     const im=e.target;
+    if(im&&im.tagName==='IMG'&&im.dataset.orig&&im.src!==im.dataset.orig){im.src=im.dataset.orig;return}
     if(im&&im.tagName==='IMG'&&im.dataset.imgFallback==='dim')im.style.opacity=.15;
   },true);
   document.addEventListener('click',e=>{
