@@ -2589,3 +2589,23 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
  #view-profile .pb2-starskin-img{transition:none!important}
 }
 #view-profile .pb2-stars[data-count="0"]{margin-inline-start:0!important}
+
+
+/* v222 owner: currency segmented pill slides, type accordions ease.
+   Thumb is transform-only motion under transparent buttons; text
+   colour crossfades with it. Accordion height is WAAPI in app.js,
+   chevron turns on the same curve. No ghost, no jump. */
+#currencySeg{position:relative}
+#currencySeg .seg-thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:#f3f5f9;transform:translateX(3px);transition:transform .4s cubic-bezier(.33,0,.2,1),width .4s cubic-bezier(.33,0,.2,1);pointer-events:none;will-change:transform}
+#currencySeg .seg-thumb.no-anim{transition:none!important}
+#currencySeg button{position:relative;z-index:1;background:transparent!important;transition:color .32s ease,transform .16s var(--ease)}
+#currencySeg button.active{color:#14161c!important}
+#typeList .type-sec .chev{transition:transform .4s cubic-bezier(.33,0,.2,1)}
+#typeList .type-rows{animation:none!important;will-change:height,opacity}
+@media(prefers-reduced-motion:reduce){
+ #currencySeg .seg-thumb,#currencySeg button,#typeList .type-sec .chev{transition:none!important}
+}
+@media(forced-colors:active){
+ #currencySeg .seg-thumb{background:Highlight}
+ #currencySeg button.active{color:HighlightText!important}
+}

@@ -209,6 +209,20 @@ function renderMetaLine(){const el=$('#metaLine');if(!el||!DATA)return;
     for(const x of ps)if(x.cur)pips++;else coins++}
   el.innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(pips)} · ${fmt(nfs)} ${t('notForSale')}`;}
 function syncSortNote(){const n=$('#sortNote');if(!n)return;const show=state.currency===''&&((state.sort==='price-asc'||state.sort==='price-desc')||state.min||state.max);n.hidden=!show;n.textContent=show?t('priceEach'):''}
+/* v222 sliding currency pill: one thumb glides under All/Coins/Pips.
+   Measured from the active button so RTL and every language land exact. */
+function syncCurrencyThumb(instant){
+  const seg=$('#currencySeg');if(!seg)return;
+  const thumb=seg.querySelector('.seg-thumb'),btn=seg.querySelector('button.active');
+  if(!thumb||!btn||!btn.offsetWidth)return;
+  if(instant)thumb.classList.add('no-anim');
+  const sr=seg.getBoundingClientRect(),br=btn.getBoundingClientRect();
+  thumb.style.width=br.width+'px';
+  thumb.style.transform='translateX('+(br.left-sr.left-1)+'px)';
+  if(instant)requestAnimationFrame(()=>thumb.classList.remove('no-anim'));
+}
+addEventListener('resize',()=>syncCurrencyThumb(true));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncCurrencyThumb(true));
 function fmtSyncDate(raw){
   if(!raw)return '';
   const s=String(raw).trim();
@@ -422,7 +436,7 @@ function applyFilters(keepScroll){
   af.querySelectorAll('.filter-chip').forEach(ch=>ch.onclick=()=>{
     const label=bits[+ch.dataset.chip];
     if(state.q&&label==='“'+state.q+'”'){state.q='';$('#search').value=''}
-    else if(state.currency!==''&&label===(state.currency==='1'?t('pips'):t('coins'))){state.currency='';$$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncSortNote()}
+    else if(state.currency!==''&&label===(state.currency==='1'?t('pips'):t('coins'))){state.currency='';$$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote()}
     else if(state.animated&&label===t('animated')){state.animated=false;$('#animatedOnly').checked=false}
     else if((min!==null||max!==null)&&label===(min!==null?fmt(min):'')+'–'+(max!==null?fmt(max):'')){state.min='';state.max='';$('#priceMin').value='';$('#priceMax').value=''}
     else{ /* type / flag / hue group chip: clear that group */
@@ -2108,7 +2122,28 @@ function buildFilters(){
   const leftovers=DATA.types.filter(name=>!placed.has(name));
   if(leftovers.length)grouped.push(sec('secMoreGames',leftovers.map(row)));
   $('#typeList').innerHTML=grouped.join('');
-  $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',()=>{const rows=b.nextElementSibling,open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));rows.hidden=!open}));
+  /* v222 smooth accordions: height and fade ease both ways, chevron
+     turns with them. Rapid taps cancel cleanly from current height,
+     no jump and no ghost rows. */
+  $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',()=>{
+    const rows=b.nextElementSibling,open=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded',String(open));
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(rows._anim){rows._anim.cancel();rows._anim=null}
+    if(reduce){rows.hidden=!open;return}
+    const targetH=open?rows.scrollHeight:rows.offsetHeight;const dur=Math.min(560,Math.max(340,targetH*.45)),ease='cubic-bezier(.33,0,.2,1)';
+    if(open){
+      rows.hidden=false;
+      const h=rows.scrollHeight;
+      rows.style.overflow='hidden';
+      rows._anim=rows.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:dur,easing:ease});
+    }else{
+      const h=rows.offsetHeight;
+      rows.style.overflow='hidden';
+      rows._anim=rows.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:dur,easing:ease});
+    }
+    rows._anim.onfinish=rows._anim.oncancel=()=>{rows.style.overflow='';if(!open&&b.getAttribute('aria-expanded')!=='true')rows.hidden=true;rows._anim=null};
+  }));
   $('#flagList').innerHTML=FLAG_DEFS.map(([bit,label])=>
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(flagCounts.get(bit)||0)}</span></label>`).join('');
   $('#hueList').innerHTML=DATA.hues.map((h,i)=>
@@ -2194,7 +2229,8 @@ function bind(){
     },150);
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
-  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));
+  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(applyFilters,430) /* pill glides first, heavy grid rebuild after */}));
+  requestAnimationFrame(()=>syncCurrencyThumb(true));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
     $(id).addEventListener('input',e=>{
       const el=e.target, caret=el.selectionStart??el.value.length;
@@ -2221,7 +2257,7 @@ function bind(){
     $('#search').value='';$('#priceMin').value='';$('#priceMax').value='';$('#animatedOnly').checked=false;$('#sort').value='new';
     $$('#sidebar input[type=checkbox]').forEach(el=>el.checked=false);
     $$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')});
-    $$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncSortNote();
+    $$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote();
     applyFilters(); toast(t('filtersCleared'));
   });
   $('#loadMore').addEventListener('click',renderMore);
@@ -2236,7 +2272,7 @@ function bind(){
     $$('#typeList input').forEach(el=>el.checked=+el.dataset.type===idx);
     switchView('catalog'); applyFilters();
   }));
-  $('#langSel').addEventListener('change',e=>{lang=e.target.value;applyLang(true);toast(e.target.options[e.target.selectedIndex].text);e.target.blur()});
+  $('#langSel').addEventListener('change',e=>{lang=e.target.value;applyLang(true);requestAnimationFrame(()=>syncCurrencyThumb(true));toast(e.target.options[e.target.selectedIndex].text);e.target.blur()});
   /* v203 owner: EN ring only. Tapping anywhere outside the language
      select (an item included) blurs it so its pretty single ring goes
      away once done. Card focus/ring styles are untouched. */
