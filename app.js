@@ -819,12 +819,8 @@ try{localStorage.removeItem('plato-adaptive-exp')}catch{}
 /* Set value glass finalized (owner v237): no experiment toggle,
    and a stored off choice from the experiment cannot disable it. */
 try{localStorage.removeItem('plato-setglass-exp')}catch{}
-/* v257 Liquid Glass experiment (owner): on by default so he can
-   judge it live, one tap on Previous returns the exact v256 glass
-   and the choice is remembered. Button label names the action. */
-const liquidGlassBtn=document.getElementById('liquidGlassToggle');
-function syncLiquidGlassBtn(){if(!liquidGlassBtn)return;const on=document.documentElement.dataset.liquidGlass!=='off';liquidGlassBtn.textContent=on?'Previous':'Liquid Glass';liquidGlassBtn.setAttribute('aria-pressed',String(on));liquidGlassBtn.setAttribute('aria-label',on?'Liquid Glass experiment, revert to previous glass':'Try Liquid Glass experiment')}
-if(liquidGlassBtn){syncLiquidGlassBtn();liquidGlassBtn.addEventListener('click',()=>{const on=document.documentElement.dataset.liquidGlass==='off';document.documentElement.dataset.liquidGlass=on?'on':'off';try{localStorage.setItem('plato-liquid-glass-exp',on?'on':'off')}catch{}syncLiquidGlassBtn()})}
+/* v264 Liquid black profile glass finalized by owner: no experiment
+   toggle, stored experiment choice removed at boot. */
 function syncAdaptiveLayout(){queueFitTitles(document.body);syncSortWidths()}
 const fitCache=new Map();
 function fitOneLine(el,base,min,weight){

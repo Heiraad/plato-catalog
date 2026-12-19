@@ -1331,7 +1331,9 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
    morph grid kept one row and search fell into implicit columns,
    crushing tabs to 0 and dragging EN/cart to the left edge. */
  body[data-view] .topbar.header-morph{overflow:hidden;grid-template-columns:minmax(0,1fr) 58px 40px!important;grid-template-areas:"tabs lang cart" "search search search"!important}
- body[data-view] .topbar.header-morph .searchwrap{display:grid!important;grid-area:search!important}
+ body[data-view="catalog"] .topbar.header-morph .searchwrap{display:grid!important;grid-area:search!important}
+/* v264: search/Filters never paint outside Catalog, morph included */
+body:not([data-view="catalog"]) .topbar .searchwrap{display:none!important}
 }
 
 
@@ -1632,7 +1634,7 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
 /* v257 Liquid Glass experiment. v261 scope (owner): top header
    normal glass in all tabs, Liquid black only on profile
    controls, Set value pill back to its old finalized glass.
-   Default on for judgement, Previous returns exact v256 glass.
+   Finalized by owner v264, Previous toggle removed.
    Material recipe v260: black tint, not white (owner). No white
    specular wash and no brightness lift; a black gradient rides
    over the blur, edges keep only a faint light line.
@@ -1643,17 +1645,6 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
    background-image that would erase the search or chevron icon
    gives the liquid refraction feel. One blur per surface, inner
    controls are translucent layers with no nested blur. */
-#liquidGlassToggle{
- position:fixed;z-index:45;inset-inline-end:14px;
- bottom:calc(14px + env(safe-area-inset-bottom));
- height:38px;min-width:96px;padding:0 14px;border-radius:999px;
- border:1px solid rgba(255,255,255,.24);color:#fff;
- background:linear-gradient(135deg,rgba(0,0,0,.34),rgba(0,0,0,.18) 45%,rgba(0,0,0,.28)),linear-gradient(180deg,rgba(5,5,8,.55),rgba(5,5,8,.72));
- -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.34);
- font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-#liquidGlassToggle:hover{border-color:rgba(255,255,255,.38)}
-#liquidGlassToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-liquid-glass="on"] body.pb-compact .pb-bar{
@@ -1685,8 +1676,7 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-sort{
 @media(prefers-reduced-transparency:reduce){
   html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
- html[data-liquid-glass="on"] body.pb-compact .pb-bar,
- #liquidGlassToggle{background:#0e0f16!important;
+ html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:#0e0f16!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media(prefers-reduced-data:reduce){
@@ -1702,14 +1692,11 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
 @media(forced-colors:active){
   html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
- html[data-liquid-glass="on"] body.pb-compact .pb-bar,
- #liquidGlassToggle{background:Canvas!important;color:CanvasText!important;
+ html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:Canvas!important;color:CanvasText!important;
   border-color:CanvasText!important;box-shadow:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
-@media print{#liquidGlassToggle{display:none!important}}
 
-body:not([data-view="profile"]) #liquidGlassToggle{display:none!important}
 /* v259 ghost root: backdrop-filter over a transforming view keeps a
    stale snapshot of the outgoing view on Android Chrome, which is
    the ghost owner filmed. While a switch runs, glass surfaces go
@@ -1789,3 +1776,22 @@ body.view-switching #view-profile .pb2-picker-tools{
  body.pb-compact.pb-animating #view-profile .pb-bar .pb2-tabs{
   overflow-x:clip!important;overflow-y:visible!important}
 }
+
+/* v264 control ghost root: the near-opaque no-backdrop surface
+   during the compact toggle only covered the compact direction.
+   Expanding kept sampling the backdrop, so preview text and cards
+   ghosted readable through the capsule mid-toggle. Both directions
+   now go near-opaque with no backdrop sampling while animating;
+   Liquid Glass returns the moment the toggle settles. */
+@media(max-width:860px){
+ body.pb-animating #view-profile .pb-bar,
+ body.pb-animating #view-profile .pb2-editor .pb2-tabs,
+ body.pb-animating #view-profile .pb2-picker-tools{
+  background:rgba(14,15,22,.96)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:none!important}
+}
+/* v264: with the search row hidden in the morph, the forced tall
+   header redistributed its grid rows and the tabs dropped 11px,
+   then snapped back at cleanup. Rows pack to the top instead. */
+body[data-view] .topbar.header-morph{align-content:start!important}

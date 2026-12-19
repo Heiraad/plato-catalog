@@ -391,49 +391,22 @@ function updatePbCompact(){
   if(on)scrollActivePbTab(true);
   movePbPill();
   if(before){
-    const opt={duration:380,easing:'cubic-bezier(.45,0,.2,1)'}; /* gentle start: fast-start easing displaced labels ~10px in frame one */
-    for(const [el,r0] of before){
-      /* Cancel first, then measure: measuring with a previous FLIP
-         still applied made the offset wrong and the cancel snapped
-         the label, the micro displacement on direction reversal. */
+    /* v264 control ghost/double root (owner scroll video, frame
+       proof): FLIP-travelling buttons and labels crossed the tools
+       and each other (Frame label over search, Frame over the gold
+       Banner pill on expand), painting two labels at once. Controls
+       now fade in place at their final layout positions: no travel,
+       no crossing, no double, in either direction. The capsule and
+       anchored scroll still move calmly, so the toggle animates
+       without any label ever overlapping another control. */
+    const opt={duration:300,easing:'cubic-bezier(.25,.1,.25,1)'};
+    for(const el of [...btns,...(pill?[pill]:[])]){
       el.getAnimations().forEach(a=>a.cancel());
-      const r1=el.getBoundingClientRect(),dx=Math.round(r0.left-r1.left),dy=Math.round(r0.top-r1.top);
-      /* v249 ghost fix: a button hidden in the compact strip (Chat
-         Bubble, Badge, Your set) must not FLIP-travel across the
-         visible tabs and tools, stacking its label over Frame.
-         Hidden on either side of the toggle means fade in place. */
-      if(el!==pill&&navBefore){
-        const navNow=document.querySelector('.pb2-tabs')?.getBoundingClientRect();
-        const seen=(r,n)=>n&&r.right>n.left+4&&r.left<n.right-4&&r.bottom>n.top+4&&r.top<n.bottom-4;
-        if(!seen(r0,navBefore)||!seen(r1,navNow)){
-          el.animate([{opacity:0},{opacity:1}],opt);continue;
-        }
-      }
-      const label=el.querySelector?.('.pb-tab-label'),lr0=labelBefore?.get(el);
-      let lx=0,ly=0;
-      if(label&&lr0){label.getAnimations().forEach(a=>a.cancel());
-        const lr1=label.getBoundingClientRect();
-        lx=Math.round((lr0.left+lr0.width/2)-(lr1.left+lr1.width/2))-dx;
-        ly=Math.round((lr0.top+lr0.height/2)-(lr1.top+lr1.height/2))-dy}
-      if(Math.abs(dx)<.5&&Math.abs(dy)<.5&&Math.abs(lx)<.5&&Math.abs(ly)<.5)continue;
-      el.style.willChange='transform';
-      const anim=el===pill
-        ? el.animate([{transform:`translate3d(${Math.round(parseFloat(pill.dataset.x||0))+dx}px,${Math.round(parseFloat(pill.dataset.y||0))+dy}px,0)`},
-                      {transform:`translate3d(${Math.round(parseFloat(pill.dataset.x||0))}px,${Math.round(parseFloat(pill.dataset.y||0))}px,0)`}],opt)
-        : el.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
-      const done=()=>{el.style.willChange=''};
-      anim.onfinish=done;anim.oncancel=done;
-      /* Label centre travels the full old-to-new distance: button
-         width changes between layouts, so translating the box alone
-         left the centred text jumping half the width change in one
-         frame (the micro displacement). The label gets the rest. */
-      if(label&&(Math.abs(lx)>.5||Math.abs(ly)>.5)){label.style.willChange='transform';
-          const la=label.animate([{transform:`translate3d(${lx}px,${ly}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
-          const ldone=()=>{label.style.willChange=''};la.onfinish=ldone;la.oncancel=ldone}
+      el.querySelector?.('.pb-tab-label')?.getAnimations().forEach(a=>a.cancel());
+      el.animate([{opacity:0},{opacity:1}],opt);
     }
     const tools=document.querySelector('.pb-bar .pb2-picker-tools')||document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
-    if(tools&&tools.offsetParent!==null)tools.animate(
-      [{opacity:.72},{opacity:1}],opt);
+    if(tools&&tools.offsetParent!==null){tools.getAnimations().forEach(a=>a.cancel());tools.animate([{opacity:0},{opacity:1}],opt)}
     /* v263 white-line root (owner video): the capsule border was
        animated here while a CSS transition animated border, shadow
        and background on the same surface, and the liquid inset
@@ -1301,13 +1274,28 @@ function switchView(v,fromHistory){
       const leaving=delta>0;
       bar.classList.add('header-morph');
       let searchAnim=null;
-      if(leaving){bar.style.height=headerBefore.height+'px';if(search){search.style.display='grid';searchAnim=search.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-delta}px)`}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})}}
-      else if(search)searchAnim=search.animate([{opacity:0,transform:`translateY(${delta}px)`},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      /* v264 header ghost root (owner rapid-switch video): the
+         search/Filters row stayed painted through the morph, fading
+         over Profile/Events on the way out and sliding ghosted
+         under the tabs on the way back. It now never paints
+         outside Catalog: hidden in the same frame as the swap when
+         leaving, and fading in place at its final position (no
+         travel) when entering. Only the header clip moves. */
+      if(leaving){bar.style.height=headerBefore.height+'px';if(search)search.style.display='none'}
+      else if(search)searchAnim=search.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
       /* v259: search morph was untracked, so a rapid second switch
          left its fill-forwards ghost over the next view. Track it. */
       const opt={duration:340,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
       const clipAnim=bar.animate(leaving?[{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${delta}px 0)`}]:[{clipPath:`inset(0 0 ${-delta}px 0)`},{clipPath:'inset(0 0 0 0)'}],opt);
-      const mainAnim=main.animate(leaving?[{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-delta}px,0)`}]:[{transform:`translate3d(0,${delta}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
+      /* v264 jump root (owner: profile switch ghost + jump): main
+         used to travel the full 50px header delta while the header
+         clipped, so the whole incoming view slid and read as a
+         jump. Main now sits at its FINAL visual position from the
+         first frame (leaving: counter-translated by the full delta
+         while the forced header height animates away underneath;
+         entering: layout is already final, no transform at all).
+         Only the header clip and search row move. Content is still. */
+      const mainAnim=main.animate(leaving?[{transform:`translate3d(0,${-delta}px,0)`},{transform:`translate3d(0,${-delta}px,0)`}]:[{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,0,0)'}],opt);
       morphAnims=[clipAnim,mainAnim,...(searchAnim?[searchAnim]:[])];
       const cleanup=()=>{if(morphAnims[0]!==clipAnim)return;morphAnims=[];bar.classList.remove('header-morph');bar.style.height='';if(search)search.style.display='';try{clipAnim.cancel();mainAnim.cancel();searchAnim?.cancel()}catch(e){}moveTopPill()};
       Promise.allSettled([clipAnim.finished,mainAnim.finished]).then(cleanup);
@@ -1316,7 +1304,31 @@ function switchView(v,fromHistory){
   }
   if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null}
   if(v!=='profile'&&pbBubbleCanvas){pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc=''} /* free 9-slice canvas RAM outside builder */
-  /* Entrance FIRST, render second (v235 root fix above). */
+  let rebuilt=!!(v==='catalog'&&catalogStale&&DATA);
+  const token=++viewRenderToken;
+  const render=()=>{
+    if(token!==viewRenderToken||state.view!==v)return;
+    if(v==='profile')openProfile();
+    else if(v==='events')renderEvents();
+    else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
+    window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
+    /* Settle header/compact state in the same task, before paint:
+       the old rAF settle painted one frame with the wrong header
+       and compact state, then popped. */
+    moveTopPill();updatePbCompact();if(typeof syncTopbarScroll==='function')syncTopbarScroll(true);
+  };
+  /* v264 ghost root (owner video, frame proof): render was deferred
+     two frames after unhiding, so the first painted frames showed
+     the unrendered profile shell (empty Banner box, no avatar, no
+     picker) semi-transparent over the outgoing catalog ghost, at
+     the old scroll position, then the real view popped in 50px
+     higher. Render synchronously in the tap task instead: the
+     first painted frame is the complete incoming view at its
+     final scroll and layout. The pill WAAPI started above keeps
+     its timeline through the render, so it never lags the view. */
+  render();
+  /* Entrance fade on the complete view; render above ran in the
+     same task before any paint (v264). */
   if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const sec=$('#view-'+v);
     if(sec&&sec.animate){
@@ -1326,28 +1338,12 @@ function switchView(v,fromHistory){
          view under sticky backdrop-filter glass is exactly what
          left the outgoing ghost snapshot. Calm fade stays. */
       const anim=sec.animate(
-        [{opacity:.35,offset:0},{opacity:.75,offset:.45},{opacity:1,offset:1}],
+        [{opacity:.62,offset:0},{opacity:.88,offset:.45},{opacity:1,offset:1}],
         {duration:340,easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
       const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};
       anim.finished.then(done).catch(done);
     }
   }
-  let rebuilt=!!(v==='catalog'&&catalogStale&&DATA);
-  const token=++viewRenderToken;
-  const render=()=>{
-    if(token!==viewRenderToken||state.view!==v)return;
-    if(v==='profile')openProfile();
-    else if(v==='events')renderEvents();
-    else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
-    window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
-    requestAnimationFrame(()=>{moveTopPill();updatePbCompact();if(typeof syncTopbarScroll==='function')syncTopbarScroll(true)});
-  };
-  /* Heavy render used to block the first painted frame, so the white
-     pill and view entrance were already partway done when they first
-     appeared and looked like they lagged behind. Paint one frame of
-     pill + entrance first, then render. Rapid taps cancel by token. */
-  if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(()=>requestAnimationFrame(render));
-  else render();
   return rebuilt;
 }
 
