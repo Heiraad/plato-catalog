@@ -1656,11 +1656,28 @@ function renderPbIdentity(){
      images in the DOM so the selected state can transition instead
      of snapping after an innerHTML rebuild. Rebuild only when the
      skin or language actually changes. */
-  const starsEl0=$('#pbStars'), starSig=stars+'|'+starUri;
-  if(starsEl0&&starsEl0.dataset.sig!==starSig){
-    const had=starsEl0.dataset.sig!==undefined;
-    starsEl0.dataset.sig=starSig;
-    starsEl0.innerHTML=Array.from({length:stars},(_,i)=>`<img class="pb2-starskin-img${had?' pb2-star-in':''}" style="--i:${i}" src="${esc(cdn(starUri))}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
+  const starsEl0=$('#pbStars');
+  if(starsEl0){
+    /* v221: five persistent star nodes. Count changes (5 to 3, 5 to 1,
+       1 to 5, any direction) animate every affected star with a
+       stagger instead of rebuilding innerHTML, which made removed
+       stars vanish instantly and snapped the centered name row. */
+    if(starsEl0.children.length!==5){
+      starsEl0.innerHTML=Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img" style="--i:${i}" alt="">`).join('');
+      starsEl0.dataset.count=String(stars);
+      starsEl0.classList.add('pb2-stars-init');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>starsEl0.classList.remove('pb2-stars-init')));
+    }
+    const prev=+starsEl0.dataset.count||0, up=stars>=prev;
+    starsEl0.dataset.count=String(stars);
+    [...starsEl0.children].forEach((img,i)=>{
+      const on=i<stars, was=i<prev;
+      img.src=cdn(starUri); img.title=skin?skin[1]:'Gold Star';
+      img.style.setProperty('--d',(on!==was?(up?Math.max(0,i-prev)*70:Math.max(0,prev-1-i)*70):0)+'ms');
+      img.classList.toggle('pb2-star-off',!on);
+      img.setAttribute('aria-hidden',String(!on));
+    });
+    starsEl0.setAttribute('aria-label',stars+' '+t('stars'));
   }
   const starPicker=$('#pbStarPicker');
   if(starPicker){

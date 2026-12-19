@@ -2574,3 +2574,18 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
 
 /* v220: no yellow halo or tint behind any star skin, preview or picker. */
 #view-profile .pb2-starskin-img,#view-profile .pb2-star-preview img,#view-profile .pb2-starskin-btn img{background:transparent!important;box-shadow:none!important}
+
+/* v221 star count smoothness: persistent stars shrink/fade out and
+   grow/fade in with a directional stagger, width included so the
+   centered username and badge glide instead of jumping. No ghost:
+   a star is either fully in or fully out, never a leftover copy. */
+#view-profile .pb2-starskin-img{
+ transition:width .55s cubic-bezier(.33,0,.2,1),opacity .42s ease,transform .55s cubic-bezier(.33,0,.2,1);
+ transition-delay:var(--d,0ms);transform-origin:center;will-change:transform,opacity}
+#view-profile .pb2-starskin-img.pb2-star-off{
+ width:0!important;opacity:0;transform:translateY(2px) scale(.3) rotate(-24deg);pointer-events:none}
+#view-profile .pb2-stars.pb2-stars-init .pb2-starskin-img{transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ #view-profile .pb2-starskin-img{transition:none!important}
+}
+#view-profile .pb2-stars[data-count="0"]{margin-inline-start:0!important}
