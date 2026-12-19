@@ -1889,3 +1889,20 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   padding-inline-end:6px;-webkit-mask-image:none!important;mask-image:none!important}
  body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs button{flex:1 0 auto}
 }
+@media(max-width:860px){
+ /* v176 top picker row polish: equal heights, centered text */
+ body:not(.pb-compact) .pb2-picker-tools{align-items:center}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search,
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort,
+ body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{
+  height:44px;min-height:44px;border-radius:14px;box-sizing:border-box}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{flex:1 1 0;width:0;line-height:44px;padding-block:0}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 96px;line-height:44px;padding-block:0!important;padding-inline:14px 26px!important;
+  text-align:center;text-align-last:center;background-position:right 9px center!important}
+ [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{
+  flex:0 0 44px;width:44px;padding:0;display:grid;place-items:center}
+ body:not(.pb-compact) .pb2-shuffle-label{display:none}
+ body:not(.pb-compact) .pb2-shuffle-icon{display:grid;place-items:center}
+}
