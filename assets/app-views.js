@@ -1240,7 +1240,7 @@ async function renderEvents(){
    is remembered. */
 const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
-let viewRenderToken=0;let morphAnims=[];
+let viewRenderToken=0;let morphAnims=[];let switchGuardTimer=0;
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
@@ -1257,6 +1257,9 @@ function switchView(v,fromHistory){
   if(v!=='profile'&&pbSharedView)pbSharedLeft=true;
   if(v==='profile'&&pbSharedView&&pbSharedLeft)pbRestoreOwnProfile(); /* shared link was left behind: own saved set, not the shared lock */
   state.view=v;document.body.dataset.view=v;document.documentElement.dataset.bootView=v;
+  /* v259 ghost root: while the switch runs, glass stops sampling
+     the backdrop (stale outgoing-view snapshot on Android Chrome). */
+  if(viewBooted&&prevView!==v){document.body.classList.add('view-switching');clearTimeout(switchGuardTimer);switchGuardTimer=setTimeout(()=>document.body.classList.remove('view-switching'),400)}
   $$('.tab').forEach(el=>{const on=el.dataset.view===v;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on));el.tabIndex=on?0:-1});
   moveTopPill(); /* pill starts now, before the heavy render below */
   if(viewBooted&&prevView!==v&&!fromHistory){
@@ -1284,13 +1287,16 @@ function switchView(v,fromHistory){
       morphAnims.forEach(a=>{try{a.cancel()}catch(e){}});morphAnims=[];
       const leaving=delta>0;
       bar.classList.add('header-morph');
-      if(leaving){bar.style.height=headerBefore.height+'px';if(search){search.style.display='grid';search.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-delta}px)`}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})}} /* v250: search exits with the clip edge, no ghost sliver under the next view */
-      else if(search)search.animate([{opacity:0,transform:`translateY(${delta}px)`},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      let searchAnim=null;
+      if(leaving){bar.style.height=headerBefore.height+'px';if(search){search.style.display='grid';searchAnim=search.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-delta}px)`}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})}}
+      else if(search)searchAnim=search.animate([{opacity:0,transform:`translateY(${delta}px)`},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      /* v259: search morph was untracked, so a rapid second switch
+         left its fill-forwards ghost over the next view. Track it. */
       const opt={duration:340,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
       const clipAnim=bar.animate(leaving?[{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${delta}px 0)`}]:[{clipPath:`inset(0 0 ${-delta}px 0)`},{clipPath:'inset(0 0 0 0)'}],opt);
       const mainAnim=main.animate(leaving?[{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-delta}px,0)`}]:[{transform:`translate3d(0,${delta}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
-      morphAnims=[clipAnim,mainAnim];
-      const cleanup=()=>{if(morphAnims[0]!==clipAnim)return;morphAnims=[];bar.classList.remove('header-morph');bar.style.height='';if(search)search.style.display='';try{clipAnim.cancel();mainAnim.cancel()}catch(e){}moveTopPill()};
+      morphAnims=[clipAnim,mainAnim,...(searchAnim?[searchAnim]:[])];
+      const cleanup=()=>{if(morphAnims[0]!==clipAnim)return;morphAnims=[];bar.classList.remove('header-morph');bar.style.height='';if(search)search.style.display='';try{clipAnim.cancel();mainAnim.cancel();searchAnim?.cancel()}catch(e){}moveTopPill()};
       Promise.allSettled([clipAnim.finished,mainAnim.finished]).then(cleanup);
       setTimeout(cleanup,450);
     }
@@ -1301,12 +1307,13 @@ function switchView(v,fromHistory){
   if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const sec=$('#view-'+v);
     if(sec&&sec.animate){
-      sec.getAnimations().forEach(a=>a.cancel());
-      sec.style.willChange='transform,opacity';
+      try{sec.getAnimations({subtree:true}).forEach(a=>a.cancel())}catch(e){}
+      sec.style.willChange='opacity';
+      /* v259: no scale transform on the whole view. A transforming
+         view under sticky backdrop-filter glass is exactly what
+         left the outgoing ghost snapshot. Calm fade stays. */
       const anim=sec.animate(
-        [{opacity:.35,transform:'scale(.99)',transformOrigin:'50% 120px',offset:0},
-         {opacity:.75,transform:'scale(.996)',transformOrigin:'50% 120px',offset:.45},
-         {opacity:1,transform:'scale(1)',transformOrigin:'50% 120px',offset:1}],
+        [{opacity:.35,offset:0},{opacity:.75,offset:.45},{opacity:1,offset:1}],
         {duration:340,easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
       const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};
       anim.finished.then(done).catch(done);
