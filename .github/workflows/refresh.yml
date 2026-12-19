@@ -29,6 +29,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # push the refreshed-data commit
     outputs:
@@ -102,7 +103,7 @@ jobs:
           rm -rf __pycache__ tests/__pycache__
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data categories sitemap.xml index.html manifest.webmanifest
+          git add data categories sitemap.xml index.html manifest.webmanifest README.md
           if git diff --cached --quiet; then
             echo "No catalog changes to commit; deploying current data anyway."
           else
@@ -150,10 +151,11 @@ jobs:
       - name: Stage site artifact
         run: |
           mkdir -p _site
-          cp index.html app.js styles.css sw.js manifest.webmanifest \
+          cp index.html 404.html app.js styles.css sw.js manifest.webmanifest \
              robots.txt sitemap.xml _site/
           cp -R assets categories data _site/
           test -f _site/index.html
+          test -f _site/404.html
           test -f _site/data/items.json
           test -f _site/data/health.json
           test -f _site/data/events.json
@@ -164,6 +166,7 @@ jobs:
   deploy:
     needs: refresh
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
@@ -179,6 +182,7 @@ jobs:
   verify-live:
     needs: [refresh, deploy]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -214,6 +218,7 @@ jobs:
       || needs.deploy.result == 'cancelled'
       || needs.verify-live.result == 'cancelled')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       issues: write
     steps:
