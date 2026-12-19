@@ -1574,10 +1574,9 @@ html[data-saver="on"] .topbar{background:rgba(14,15,22,.96)!important}
    readable on the dark tint. Catalog header keeps v255 values.
    Compact stays one capsule: tabs and tools inside it remain
    transparent, only the capsule itself carries the glass. */
-body[data-view="profile"] .topbar{
- background:linear-gradient(180deg,rgba(14,15,22,.50),rgba(14,15,22,.64))!important;
- -webkit-backdrop-filter:blur(26px) saturate(1.6)!important;
- backdrop-filter:blur(26px) saturate(1.6)!important}
+/* v261: top header is normal glass in every tab, profile too.
+   It keeps the v255 recipe above; only profile controls below
+   carry the stronger glass, and Liquid black when enabled. */
 body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
 body:not(.pb-compact) #view-profile .pb2-picker-tools{
  background:linear-gradient(180deg,rgba(14,15,22,.50),rgba(14,15,22,.64))!important;
@@ -1605,37 +1604,34 @@ body:not(.pb-compact) #view-profile .pb2-search::placeholder{
   box-shadow:none!important}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- body[data-view="profile"] .topbar,
  body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  body:not(.pb-compact) #view-profile .pb2-picker-tools{background:rgba(14,15,22,.96)!important}
 }
 @media(prefers-reduced-transparency:reduce){
- body[data-view="profile"] .topbar,
  body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  body:not(.pb-compact) #view-profile .pb2-picker-tools,
  body.pb-compact .pb-bar{background:#0e0f16!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media(prefers-reduced-data:reduce){
- body[data-view="profile"] .topbar,
  body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  body:not(.pb-compact) #view-profile .pb2-picker-tools,
  body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}
 }
-html[data-saver="on"] body[data-view="profile"] .topbar,
 html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
 html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media(forced-colors:active){
- body[data-view="profile"] .topbar,
  body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  body:not(.pb-compact) #view-profile .pb2-picker-tools,
  body.pb-compact .pb-bar{background:Canvas!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 }
 
-/* v257 Liquid Glass experiment, v259 profile only (owner). Catalog and Events return to normal glass.
+/* v257 Liquid Glass experiment. v261 scope (owner): top header
+   normal glass in all tabs, Liquid black only on profile
+   controls, Set value pill back to its old finalized glass.
    Default on for judgement, Previous returns exact v256 glass.
    Material recipe v260: black tint, not white (owner). No white
    specular wash and no brightness lift; a black gradient rides
@@ -1658,7 +1654,6 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
  font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 #liquidGlassToggle:hover{border-color:rgba(255,255,255,.38)}
 #liquidGlassToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-html[data-liquid-glass="on"] body[data-view="profile"] .topbar,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-liquid-glass="on"] body.pb-compact .pb-bar{
@@ -1667,45 +1662,35 @@ html[data-liquid-glass="on"] body.pb-compact .pb-bar{
  backdrop-filter:blur(24px) saturate(1.5)!important;
  border-color:rgba(255,255,255,.15)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(0,0,0,.30),inset 0 -1px 0 rgba(0,0,0,.40),0 16px 40px rgba(0,0,0,.34)!important}
-html[data-liquid-glass="on"] body[data-view="profile"] .topbar .tabs,
-html[data-liquid-glass="on"] body[data-view="profile"] .topbar .topbar-cart,
-html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-shuffle,
-html[data-liquid-glass="on"] .pb2-setvalue-pill{
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-shuffle{
  background-image:linear-gradient(135deg,rgba(0,0,0,.36),rgba(0,0,0,.20) 48%,rgba(0,0,0,.30))!important;
  background-color:rgba(0,0,0,.22)!important;
  border-color:rgba(255,255,255,.15)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.26)!important}
-html[data-liquid-glass="on"] body[data-view="profile"] .topbar #langSel,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-search,
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-sort{
  background-color:rgba(0,0,0,.22)!important;
  border-color:rgba(255,255,255,.15)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.26)!important}
-html[data-liquid-glass="on"] body[data-view="profile"] .top-pill-text{
- background:linear-gradient(180deg,#ffffff,#e9f3ff)!important;
- box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(120,160,220,.35),0 4px 14px rgba(0,0,0,.22)}
 .topbar,#view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools,body.pb-compact .pb-bar{
  transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
 @media(prefers-reduced-motion:reduce){
  .topbar,#view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools,body.pb-compact .pb-bar{transition:none!important}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- html[data-liquid-glass="on"] body[data-view="profile"] .topbar,
- html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
  html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}
 }
 @media(prefers-reduced-transparency:reduce){
- html[data-liquid-glass="on"] body[data-view="profile"] .topbar,
- html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
  html[data-liquid-glass="on"] body.pb-compact .pb-bar,
  #liquidGlassToggle{background:#0e0f16!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media(prefers-reduced-data:reduce){
- html[data-liquid-glass="on"] body[data-view="profile"] .topbar,
- html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
  html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}
 }
@@ -1715,8 +1700,7 @@ html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media(forced-colors:active){
- html[data-liquid-glass="on"] body[data-view="profile"] .topbar,
- html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
  html[data-liquid-glass="on"] body.pb-compact .pb-bar,
  #liquidGlassToggle{background:Canvas!important;color:CanvasText!important;
@@ -1730,10 +1714,10 @@ body:not([data-view="profile"]) #liquidGlassToggle{display:none!important}
    stale snapshot of the outgoing view on Android Chrome, which is
    the ghost owner filmed. While a switch runs, glass surfaces go
    near-opaque with no backdrop sampling, then glass returns. */
-html[data-liquid-glass] body.view-switching[data-view] .topbar,
-html[data-liquid-glass] body.view-switching .pb-bar,
-html[data-liquid-glass] body.view-switching #view-profile .pb2-editor .pb2-tabs,
-html[data-liquid-glass] body.view-switching #view-profile .pb2-picker-tools{
+body.view-switching[data-view] .topbar,
+body.view-switching .pb-bar,
+body.view-switching #view-profile .pb2-editor .pb2-tabs,
+body.view-switching #view-profile .pb2-picker-tools{
  background:linear-gradient(180deg,rgba(14,15,22,.94),rgba(14,15,22,.97))!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  transition:none!important}
