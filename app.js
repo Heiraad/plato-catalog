@@ -112,11 +112,11 @@ fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',fil
 ar:{notForSale:'غير معروض للبيع',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortPriceAsc:'السعر ↑',sortPriceDesc:'السعر ↓',sortName:'الاسم (A إلى Z)',sortNameDesc:'الاسم (Z إلى A)',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',avatarTooBig:'GIF كبير جدًا (الحد الأقصى 10 ميغابايت)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',clearCartConfirm:'إفراغ السلة بالكامل؟',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',apply:'تطبيق'}
 };
 /* Footer, all 5 languages */
-Object.assign(I18N.en,{avatar:'Avatar',priceMin:'Min price',priceMax:'Max price',newWeek:'New this week',sortNew:'New',seeAll:'See all',nwCompact:'Compact',nwClassic:'Classic',imgExp:'Experiment',imgPrev:'Previous',footer:'Made by {heiraad} · Data from {platopedia} · Not affiliated with {plato} or {platopedia2}'});
-Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',priceMax:'حداکثر قیمت',newWeek:'جدیدهای این هفته',sortNew:'جدیدها',seeAll:'همه رو ببین',nwCompact:'فشرده',nwClassic:'قبلی',imgExp:'آزمایشی',imgPrev:'قبلی',footer:'ساخته {heiraad} · داده‌ها از {platopedia} · مستقل از {plato} و {platopedia2}'});
-Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',sortNew:'Nuevos',seeAll:'Ver todo',nwCompact:'Compacto',nwClassic:'Clásico',imgExp:'Experimento',imgPrev:'Anterior',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
-Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',sortNew:'Nouveautés',seeAll:'Tout voir',nwCompact:'Compact',nwClassic:'Classique',imgExp:'Expérience',imgPrev:'Précédent',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
-Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',sortNew:'الجديد',seeAll:'عرض الكل',nwCompact:'مضغوط',nwClassic:'كلاسيكي',imgExp:'تجريبي',imgPrev:'السابق',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
+Object.assign(I18N.en,{avatar:'Avatar',priceMin:'Min price',priceMax:'Max price',newWeek:'New this week',sortNew:'New',seeAll:'See all',nwCompact:'Compact',nwClassic:'Classic',footer:'Made by {heiraad} · Data from {platopedia} · Not affiliated with {plato} or {platopedia2}'});
+Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',priceMax:'حداکثر قیمت',newWeek:'جدیدهای این هفته',sortNew:'جدیدها',seeAll:'همه رو ببین',nwCompact:'فشرده',nwClassic:'قبلی',footer:'ساخته {heiraad} · داده‌ها از {platopedia} · مستقل از {plato} و {platopedia2}'});
+Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',sortNew:'Nuevos',seeAll:'Ver todo',nwCompact:'Compacto',nwClassic:'Clásico',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
+Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',sortNew:'Nouveautés',seeAll:'Tout voir',nwCompact:'Compact',nwClassic:'Classique',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
+Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',sortNew:'الجديد',seeAll:'عرض الكل',nwCompact:'مضغوط',nwClassic:'كلاسيكي',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
@@ -442,22 +442,10 @@ function syncNewWeekLayout(){
   const sec=$('#newWeek'),btn=$('#newWeekLayout'); if(!sec)return;
   const compact=newWeekLayout==='compact';
   sec.classList.toggle('is-compact',compact);
-  sec.classList.toggle('is-classic',!compact); syncImgExp();
+  sec.classList.toggle('is-classic',!compact);
   if(btn){btn.textContent=compact?t('nwClassic'):t('nwCompact');
     btn.setAttribute('aria-pressed',String(compact));
     btn.title=compact?t('nwClassic'):t('nwCompact')}
-}
-/* v214 experimental uniform image stage (owner: mixed image aspects
-   left empty space under wide art and titles started uneven).
-   Default on, toggle reverts to the previous 4/3 stage, stored. */
-let imgExp=true;
-try{const v=localStorage.getItem('plato-img-stage-exp');if(v==='0')imgExp=false}catch{}
-function syncImgExp(){
-  document.body.classList.toggle('img-exp',imgExp);
-  const btn=$('#imgExpToggle'); if(!btn)return;
-  btn.textContent=imgExp?t('imgPrev'):t('imgExp');
-  btn.setAttribute('aria-pressed',String(imgExp));
-  btn.title=imgExp?t('imgPrev'):t('imgExp');
 }
 function renderNewWeek(){
   const sec=$('#newWeek'); if(!sec||!DATA){newWeekVisible=false;return null}
@@ -1992,8 +1980,7 @@ function bind(){
     const rem=e.target.closest('.cart-remove');
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
-  $('#imgExpToggle')?.addEventListener('click',()=>{imgExp=!imgExp;try{localStorage.setItem('plato-img-stage-exp',imgExp?'1':'0')}catch{} syncImgExp();queueFitTitles(document)});
-$('#newWeekLayout')?.addEventListener('click',()=>{
+  $('#newWeekLayout')?.addEventListener('click',()=>{
     /* v207 no ghost: never scale cards (scaled text collided with
        neighbours) and never translate the grid over the section.
        Only the section box morphs height, clipped, cards stay opaque

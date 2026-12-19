@@ -2427,25 +2427,3 @@ html[lang="ar"] .new-week.is-compact .card .name{
  -webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
  height:40px;min-height:40px;max-height:40px}
-
-/* v214 experimental uniform image stage (owner: wide art left empty
-   space under it, square art filled the stage, titles felt uneven).
-   One smart stage for every card type: 3/2 instead of 4/3, art
-   contain centred, nothing cropped, every title starts on the same
-   line in a row. Toggle in the result bar reverts to previous. */
-.resultbar .img-exp-toggle{margin-inline-start:auto;min-height:32px;height:32px;
- padding:0 11px;display:inline-flex;align-items:center;justify-content:center;
- line-height:1;white-space:nowrap;flex:none}
-body.img-exp #grid .card .thumb,
-body.img-exp .new-week.is-classic .card .thumb,
-body.img-exp .similar .card .thumb{aspect-ratio:3/2}
-body.img-exp #grid .card .thumb img,
-body.img-exp .new-week.is-classic .card .thumb img,
-body.img-exp .similar .card .thumb img{padding:6px;object-position:center}
-body.img-exp .new-week.is-compact .card .thumb{height:48px}
-@media(min-width:861px){body.img-exp .new-week.is-compact .card .thumb{height:64px}}
-#view-catalog>.resultbar{align-items:center;flex-wrap:nowrap}
-#view-catalog>.resultbar .data-sync{margin-inline-start:auto;overflow:hidden;text-overflow:ellipsis}
-.resultbar .img-exp-toggle{margin-inline-start:0}
-@media(max-width:560px){#view-catalog>.resultbar .data-sync{display:none}
- .resultbar .img-exp-toggle{margin-inline-start:auto}}
