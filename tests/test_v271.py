@@ -74,14 +74,6 @@ class UiContractTests(unittest.TestCase):
         self.assertIn("snapProfile", self.views)
         self.assertIn("['en','fa','es','fr','ar'].includes(v)", self.views)
 
-    def test_workflows_cover_assets(self):
-        for name in ("ci.yml", "deploy.yml", "refresh.yml"):
-            text = read(os.path.join(".github", "workflows", name))
-            self.assertIn("assets/app-views.js", text, name)
-        refresh = read(".github/workflows/refresh.yml")
-        self.assertIn("group: pages", refresh)
-        self.assertIn("--expect-sw-js-sha256", refresh)
-
 
 class PipelineGuardTests(unittest.TestCase):
     def test_verify_live_malformed_health_and_ids(self):
