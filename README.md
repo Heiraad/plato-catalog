@@ -9,7 +9,7 @@
 **Explore items. Build your profile. Plan your collection.**
 
 An independent, fan-made catalog and profile builder for Plato.
-Browse items, compare prices, customize your profile, and keep track of
+Browse items, check prices, customize your profile, and keep track of
 upcoming events — all in one place.
 
 Built with vanilla JavaScript. No backend or build step required.
@@ -72,8 +72,11 @@ Opening `index.html` via `file://` will not load the JSON data
   `[id, name, typeIdx, price, currency, flagsMask, imageUri, hueIdx,
   animated]`, plus index 9 (secondary Pips amount) only on
   dual-currency items whose primary price is Coins.
-  `data/details.json` lazy-loads when an item opens: `"info"` with no
-  audio, or `["info", [[type, uri], ...]]` with every audio.
+  Item details are sharded into `data/details/00.json` … `31.json`
+  (`int(id) % 32`); opening an item lazy-loads only its shard
+  (~28 KB, at most 4 shards kept in memory): `"info"` with no audio,
+  or `["info", [[type, uri], ...]]` with every audio.
+  `data/details.json` remains only as a legacy fallback.
   `data/profile-assets.json` lazy-loads only when the profile builder
   opens. `data/id-colors.json`: 210 Plato ID colors — 211 choices in
   the UI including Default White. `data/events.json`: official Plato
@@ -114,8 +117,9 @@ existing entries). Then commit and push; GitHub Pages redeploys via the
 Actions deploy workflow (`deploy.yml`). When shipping code changes, bump the `?v=` versions in
 `index.html` and the cache name in `sw.js` together.
 
-GitHub Actions: `ci.yml` runs syntax checks and the data tests on push
-and pull requests. `refresh.yml` runs the weekly refresh Thu 18:30 UTC (22:00 Tehran),
+GitHub Actions: `ci.yml` runs syntax checks, the data tests, and a
+headless-Chrome E2E smoke on push and pull requests. `deploy.yml`
+publishes the tested tree to GitHub Pages on push to `main`. `refresh.yml` runs the weekly refresh Thu 18:30 UTC (22:00 Tehran),
 commits refreshed data, and opens/updates a GitHub issue on failure
 (including an events-only failure, which exits nonzero). Note: pushing
 workflow files may be rejected for tokens without the `workflow`

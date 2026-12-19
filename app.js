@@ -714,8 +714,8 @@ function renderDrawerAudio(it){
   list=(Array.isArray(list)?list:[]).filter(x=>Array.isArray(x)&&x[1]);
   if(!list.length){box.innerHTML='';return}
   const opts=list.map(([kind,uri],i)=>`<option value="${esc(uri)}">${esc(kind||(t('audioSample')+' '+(i+1)))}</option>`).join('');
-  box.innerHTML=(list.length>1?`<label class="audio-pick"><span>${t('audioSample')}</span><select id="dAudioSel" aria-label="${esc(t('audioSample'))}">${opts}</select></label>`:'')+
-    `<audio controls preload="none" src="${DATA.meta.audio_base}${esc(list[0][1])}"></audio>`;
+  box.innerHTML=(list.length>1?`<label class="audio-pick"><span>${esc(t('audioSample'))}</span><select id="dAudioSel" aria-label="${esc(t('audioSample'))}">${opts}</select></label>`:'')+
+    `<audio controls preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[0][1])}"></audio>`;
   const sel=$('#dAudioSel'); if(sel)sel.addEventListener('change',()=>{const a=box.querySelector('audio');stopDrawerAudio();a.src=DATA.meta.audio_base+sel.value});
 }
 function openDrawer(it,keepFocus,fromHistory){
