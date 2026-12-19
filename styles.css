@@ -1789,3 +1789,79 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
 .topbar .tabs::before{display:none!important;content:none!important}
 .topbar .tab{transition:none!important}
 .topbar .tab.active{background:#F3F5F9!important;color:#111318!important}
+
+/* v175 compact sticky experiment + animation restore (owner 2026-12-19).
+   Chess-engine check: (A) shrink in flow = layout jump, rejected.
+   (B) fixed overlay bar = escapes view, ghosts on tab switch, rejected.
+   (C) chosen: same sticky elements collapse in place, flow heights
+   compensated with margins, tools overlay the tab row. No DOM move,
+   no ghost, no jump, RTL via logical properties.
+   Pill: (A) delayed text colour = unreadable frames, rejected.
+   (B) chosen: real pill + mix-blend-mode:difference text, readable
+   at every frame by construction. View: incoming-only fade/slide,
+   outgoing hidden instantly, opacity never reaches 0 (no black). */
+.pb2-search-toggle,.pb2-search-close{display:none}
+.pb2-shuffle-icon{display:none}
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  height:56px;padding:6px;padding-inline-end:202px;gap:6px;border-radius:18px;
+  margin-bottom:calc(var(--pb-tabs-full-h,89px) - 56px);
+  transition:height .28s cubic-bezier(.22,1,.36,1),padding .28s cubic-bezier(.22,1,.36,1),border-radius .28s cubic-bezier(.22,1,.36,1)}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs::-webkit-scrollbar{display:none}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs button{
+  flex:0 0 auto;width:auto;height:42px;min-height:42px;padding:0 14px;border-radius:12px}
+ body.pb-compact .pb2-picker{animation:none!important}
+ body.pb-compact .pb2-picker-tools{
+  top:calc(var(--pb-preview-h,345px) + 4px);z-index:36;
+  width:188px;height:48px;margin-inline-start:auto;margin-inline-end:-8px;margin-top:-76px;
+  padding:2px;background:rgba(14,14,18,.72);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:14px;gap:6px;flex-wrap:nowrap;align-items:center;box-sizing:border-box}
+ body.pb-compact .pb2-picker-tools .pb2-count{margin-top:106px}
+ body.pb-compact .pb2-count{margin-top:106px}
+ body.pb-compact .pb2-search-toggle{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
+ body.pb-compact .pb2-picker-tools .pb2-search{display:none}
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  flex:none;width:84px;height:42px!important;min-height:42px;padding-inline:10px 22px!important;border-radius:12px}
+ body.pb-compact .pb2-picker-tools .pb2-shuffle{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px}
+ body.pb-compact .pb2-shuffle-label{display:none}
+ body.pb-compact .pb2-shuffle-icon{display:grid;place-items:center}
+ /* expanded search covers the whole slim bar, same height */
+ body.pb-compact .pb2-picker-tools.search-open{
+  width:calc(100% + 16px);margin-inline-start:-8px;margin-inline-end:0;padding:2px 6px;height:48px;
+  background:rgba(14,14,18,.94);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);border-radius:14px;box-sizing:border-box}
+ body.pb-compact .pb2-picker-tools.search-open .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools.search-open .pb2-sort,
+ body.pb-compact .pb2-picker-tools.search-open .pb2-shuffle{display:none}
+ body.pb-compact .pb2-picker-tools.search-open .pb2-search{
+  display:block;flex:1 1 auto;width:0;min-width:0;height:42px;min-height:42px;border-radius:10px}
+ body.pb-compact .pb2-picker-tools.search-open .pb2-search-close{
+  display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{transition:none}
+}
+/* header pill slide restored, contained, text readable every frame */
+.topbar .tabs{position:relative;overflow:hidden!important;isolation:isolate}
+.topbar .tabs::before{display:none!important;content:none!important}
+.top-pill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#F3F5F9;
+ pointer-events:none;transition:transform .38s cubic-bezier(.4,0,.2,1),width .38s cubic-bezier(.4,0,.2,1),height .38s cubic-bezier(.4,0,.2,1)}
+.topbar .tab{position:relative;z-index:1;background:transparent!important;color:#fff!important;
+ mix-blend-mode:difference;transition:none!important}
+.topbar .tab.active{background:transparent!important;color:#fff!important}
+@media(prefers-reduced-motion:reduce){.top-pill{transition:none}}
+/* page switch animation restored: incoming only, never from opacity 0,
+   outgoing view is display:none in the same frame (no ghost). */
+#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){
+ animation:viewIn175 .32s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes viewIn175{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pb2-panel:not([hidden]){animation:panelIn175 .26s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes panelIn175{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ #view-catalog,#view-profile,#view-events,.pb2-panel{animation:none!important}
+}
