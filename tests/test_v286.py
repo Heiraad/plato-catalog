@@ -9,6 +9,6 @@ class V286(unittest.TestCase):
   self.assertIn("position:static!important;top:auto!important",css)
   self.assertIn("backdrop-filter:none!important;animation:none!important",css)
   self.assertIn("scroll-margin-top:calc(var(--pb-preview-h,352px) + 18px)",css)
-  self.assertIn("?v=286",index)
-  self.assertIn("VERSION='v286'",(R/'sw.js').read_text())
+  self.assertIn("?v=287",index)
+  self.assertIn("VERSION='v287'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

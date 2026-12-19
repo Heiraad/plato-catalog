@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V285(unittest.TestCase):
  def test_empty_username_field_default_preview(self):
   index=(R/'index.html').read_text();app=(R/'app.js').read_text();views=(R/'assets/app-views.js').read_text()
-  self.assertIn('id="pbUsername" maxlength="24"',index)
+  self.assertIn('id="pbUsername" name="plato-display-name" maxlength="24"',index)
   self.assertIn('placeholder="Username" data-i18n-ph="username"',index)
   self.assertIn('<strong id="pbName" dir="auto">Username</strong>',index)
   self.assertIn("plato-pb-empty-user-v285",app)
@@ -12,6 +12,6 @@ class V285(unittest.TestCase):
   self.assertIn("pbUser=''; /* empty field, placeholder shows; preview falls back to Username */",views)
   self.assertIn("$('#pbName').textContent=pbUser||PB_DEFAULT_USER",views)
   self.assertIn("const name=snapUser||PB_DEFAULT_USER",views)
-  self.assertIn('?v=286',index)
-  self.assertIn("VERSION='v286'",(R/'sw.js').read_text())
+  self.assertIn('?v=287',index)
+  self.assertIn("VERSION='v287'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()
