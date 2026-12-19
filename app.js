@@ -47,7 +47,7 @@ let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
 let pbAvatar=store.get('plato-pb-avatar','');
 const pbAvatarInIdb=pbAvatar===PB_AVATAR_IDB; if(pbAvatarInIdb)pbAvatar='';
-let pbAvatarVer=0; function setPbAvatar(v){if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}} /* version, not the huge string, goes in render signatures */
+let pbAvatarVer=0, pbAvatarReq=0; /* async avatar race guard */ function setPbAvatar(v){if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}} /* version, not the huge string, goes in render signatures */
 function idbKv(mode,fn){return new Promise((res,rej)=>{try{
   const rq=indexedDB.open('plato-catalog',1);
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
@@ -65,8 +65,8 @@ async function saveAvatar(){
   try{await idbSet('avatar',pbAvatar);return store.set('plato-pb-avatar',PB_AVATAR_IDB)}
   catch{return false} /* stays in memory for this session */
 }
-if(pbAvatarInIdb)idbGet('avatar').then(v=>{if(typeof v==='string'&&v){setPbAvatar(v);
-  if(state.view==='profile')renderProfile()}}).catch(()=>{});
+if(pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar').then(v=>{if(req===pbAvatarReq&&typeof v==='string'&&v){setPbAvatar(v);
+  if(state.view==='profile')renderProfile()}}).catch(()=>{})}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString((typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US');
 const parsePrice=v=>{const d=String(v??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');return d};
@@ -74,7 +74,11 @@ const formatPrice=v=>{const d=parsePrice(v);return d===''?'':fmt(Number(d))};
 const imgUrl=it=>DATA.meta.image_base+it[6];
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ‌پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره چهار در ردیف','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی‌بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم چهار در ردیف','Game - Skeeball (Theme)':'تم اسکی‌بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'ورولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی‌بال','4 in a Row':'چهار در ردیف','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
-const typeLabel=name=>(typeof lang!=='undefined'&&lang==='fa'&&TYPE_FA[name])||name;
+const typeLabel=name=>{if(typeof lang==='undefined')return name;
+  if(lang==='fa'&&TYPE_FA[name])return TYPE_FA[name];
+  const map=lang==='ar'?TYPE_AR:lang==='es'?TYPE_ES:lang==='fr'?TYPE_FR:null;
+  const v=map&&map[name]&&map[name][0];
+  return v?v.charAt(0).toUpperCase()+v.slice(1):name};
 const typeNameDisplay=it=>typeLabel(typeName(it)).replace(/^Game - /,'');
 const HUE_FA={white:'سفید',black:'مشکی',grey:'خاکستری',red:'قرمز',orange:'نارنجی',yellow:'زرد','yellow-green':'سبز زرد',green:'سبز',cyan:'فیروزه‌ای',blue:'آبی',purple:'بنفش',pink:'صورتی',unknown:'نامشخص'};
 const hueLabel=h=>(typeof lang!=='undefined'&&lang==='fa'&&HUE_FA[h])||h;
@@ -173,13 +177,18 @@ function applyLang(saveChoice){
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
   syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar();
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){$('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0;
 function hideToast(){const el=$('#toast');if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.remove('show');el.textContent=''}
 function toast(msg){const el=$('#toast');if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.textContent=msg;el.classList.add('show');toastTimer=setTimeout(()=>{el.classList.remove('show');toastClearTimer=setTimeout(()=>{el.textContent=''},300)},1800)}
 
+function renderMetaLine(){const el=$('#metaLine');if(!el||!DATA)return;
+  let coins=0,pips=0,nfs=0;
+  for(const it of ITEMS){const ps=itemPrices(it);if(!ps.length)nfs++;
+    for(const x of ps)if(x.cur)pips++;else coins++}
+  el.innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(pips)} · ${fmt(nfs)} ${t('notForSale')}`;}
 function syncSortNote(){const n=$('#sortNote');if(!n)return;const show=state.currency===''&&((state.sort==='price-asc'||state.sort==='price-desc')||state.min||state.max);n.hidden=!show;n.textContent=show?t('priceEach'):''}
 function fmtSyncDate(raw){
   if(!raw)return '';
@@ -255,7 +264,10 @@ const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){let x=toLatinDigits(normFa(s)).toLowerCase(); /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9|]+/g,' ').replace(/\|+/g,'|').replace(/^\||\|$/g,'').trim()} /* keep rose|pink OR groups */
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
 let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], nameRankReady=false;
-let detailsLoaded=false, detailsPromise=null; /* details.json loads on demand only */
+/* Item details are sharded (data/details/NN.json, int(id)%32): opening
+   one drawer fetches ~28KB, not all 12k details (~888KB). Bounded LRU:
+   at most 4 parsed shards stay in memory. */
+const detailShardCache=new Map(), detailShardPromises=new Map();
 const COLLATOR=new Intl.Collator('en',{sensitivity:'base'});
 const nameCmp=(a,b)=>nameRankReady?NAME_RANK[a._i]-NAME_RANK[b._i]:a._i-b._i;
 function ensureNameRank(){
@@ -353,14 +365,19 @@ function applyFilters(keepScroll){
   }
   return out;};
   let allowSub=false;
-  let out=(state.q.trim()&&!q)?[]:run(false); if(q&&out.length<10){allowSub=true;out=run(true)}
+  const exactId=/^\d+$/.test(q)?byId.get(q):null;
+  let out;
+  if(exactId)out=matches(exactId)?[[1000,exactId]]:[]; /* exact ID: no 12k scan */
+  else{out=(state.q.trim()&&!q)?[]:run(false);if(q&&out.length<10){allowSub=true;out=run(true)}}
   facetCtx={q,allowSub,matches,emptyQuery:!!(state.q.trim()&&!q)};
   const railIds=renderNewWeek();
   const dedupRail=railIds&&railIds.size>0&&state.sort==='relevance'&&!state.sortRev;
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
   const val=it=>state.currency!==''?priceForCurrency(it,+state.currency):priceValue(it);
-  const priceCmp=(dir)=>(a,b)=>{const va=val(a[1]),vb=val(b[1]);if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
+  if(state.sort==='price-asc'||state.sort==='price-desc')
+    for(const x of out)x[2]=val(x[1]); /* price key once, not per comparison */
+  const priceCmp=(dir)=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
   const rank=it=>dedupRail&&railIds.has(it[0])?4:(ITEM_RANK[it._i]||0); /* rail items not repeated at grid top */
   const by={ 'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
@@ -705,7 +722,7 @@ function openDrawer(it,keepFocus,fromHistory){
   const changed=!current||current[0]!==it[0];
   if(changed)stopDrawerAudio();
   current=it;
-  ensureDetails(); /* first drawer open loads details.json on demand */
+  ensureDetails(it); /* load only this item's detail shard */
   const dImg=$('#dImg'); delete dImg.dataset.frozen;
   if(it[8]&&(reduceMotion.matches||saveData())){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
   dImg.fetchPriority='high'; dImg.src=imgUrl(it); dImg.alt=it[1];
@@ -969,17 +986,18 @@ function pbCopyAndEdit(){
   const ok=store.set('plato-profile',profile)&&store.set('plato-pb-user',pbUser);
   renderProfile(); toast(ok?t('sharedReplace'):t('saveFailed'));
 }
-function pbPushHistory(snap){
-  pbHistory.push(snap||pbSnapshot());
-  if(pbHistory.length>40)pbHistory.shift();
+function pbTrimHistory(){
+  if(pbHistory.length>40)pbHistory.splice(0,pbHistory.length-40);
   /* RAM cap: testing several 5-10MB GIF avatars must not pin them all in
-     the undo registry; oldest steps drop until under ~16MB of strings. */
-  let bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.length;
-  while(bytes>16000000&&pbHistory.length>1){pbHistory.shift();pbPruneAvatarRegistry();
-    bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.length}
+     the undo registry; oldest steps drop until under ~8M chars. Current
+     avatar is always kept (prune keeps it), so one big GIF still works. */
   pbPruneAvatarRegistry();
-  syncUndoBtn();
+  let bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.length;
+  while(bytes>8000000&&pbHistory.length>1){pbHistory.shift();pbPruneAvatarRegistry();
+    bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.length}
+  pbPruneAvatarRegistry(); syncUndoBtn();
 }
+function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbTrimHistory()}
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return;
   try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=s.profile;pbUser=('pbUser' in s?s.pbUser:pbUser);pbSharedView=false;pbSharedLeft=false;
@@ -1209,7 +1227,11 @@ function pbTile(slot,it){
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></button>`;
 }
 function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?t('removedToast',{name:it[1]}):t('slotCleared'))}else pbSetSlot(slot,id)})}
+const pbListCache=new Map();
 function pbPickerList(slot){
+  const cacheKey=slot+'|'+(pbQuery[slot]||'')+'|'+pbSort[slot]+'|'+(PB_ASSETS?1:0);
+  const cached=pbListCache.get(cacheKey);
+  if(cached){pbListCache.delete(cacheKey);pbListCache.set(cacheKey,cached);return cached}
   const pool=pbPool(slot), raw=(pbQuery[slot]||'').trim(), q=norm(faQueryToEn(raw));
   let list;
   if(raw&&!q)list=[]; /* non-Latin query with no mapping: no results, not the whole pool */
@@ -1218,15 +1240,19 @@ function pbPickerList(slot){
     list=pool.map(it=>[score(it,q,false),it]).filter(x=>x[0]>=0);
     if(list.length<10)list=pool.map(it=>[score(it,q,true),it]).filter(x=>x[0]>=0);
   }
-  const val=it=>priceValue(it);
-  const priceCmp=dir=>(a,b)=>{const va=val(a[1]),vb=val(b[1]);if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
+  if(pbSort[slot]==='price-asc'||pbSort[slot]==='price-desc')
+    for(const x of list)x[2]=priceValue(x[1]);
+  const priceCmp=dir=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
   const by={'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'relevance':(a,b)=>b[0]-a[0]||((b[1][5]&1)-(a[1][5]&1))||nameCmp(a[1],b[1])};
   if(pbSort[slot]!=='relevance')ensureNameRank();
-  return list.sort(by[pbSort[slot]]||by.relevance).map(x=>x[1]);
+  const result=list.sort(by[pbSort[slot]]||by.relevance).map(x=>x[1]);
+  pbListCache.set(cacheKey,result);
+  while(pbListCache.size>8)pbListCache.delete(pbListCache.keys().next().value);
+  return result;
 }
 function pbUpdateCount(slot){
   const total=(pbLists[slot]||[]).length, shown=Math.min(pbShown[slot],total);
@@ -1281,11 +1307,10 @@ function prependPicker(slot){
 }
 function renderPicker(slot){
   const box=$('#results-'+slot); if(!box||!DATA||slot!==pbOpenSlot)return;
-  const list=pbPickerList(slot); pbLists[slot]=list;
   const listSig=(pbQuery[slot]||'')+'|'+pbSort[slot]+'|'+lang;
   if(box.dataset.listSig!==listSig){box.dataset.listSig=listSig;pbStart[slot]=0;pbShown[slot]=PB_PAGE;box.style.paddingTop='0px'}
   const sig=pbPickerSig(slot);
-  if(box.dataset.sig===sig&&box.children.length){
+  if(box.dataset.sig===sig&&box.children.length&&pbLists[slot]){
     /* same tiles: only move the selected ring. Rebuilding innerHTML on
        every pick reloaded every thumbnail and made scroll jump/stick. */
     box.querySelectorAll('.pb2-item').forEach(b=>{
@@ -1294,6 +1319,7 @@ function renderPicker(slot){
     });
     pbUpdateCount(slot); return;
   }
+  const list=pbPickerList(slot); pbLists[slot]=list;
   box.dataset.sig=sig;
   const show=list.slice(pbStart[slot],pbShown[slot]);
   unwatchImgs(box);
@@ -1732,7 +1758,7 @@ function bind(){
     $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
     applyFilters(); window.scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'});
   });
-  let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* details.json only on drawer open, not first keystroke */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
+  let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
     $(id).addEventListener('input',e=>{
@@ -1915,32 +1941,33 @@ function bind(){
   $('#pbAvatar').addEventListener('change',e=>{
     const f=e.target.files[0]; e.target.value=''; /* same file can be re-picked */
     if(!f||pbGuardShared())return;
+    const req=++pbAvatarReq; /* only the latest pick may land */
     if(f.type==='image/gif'||f.type==='image/webp'||/\.(gif|webp)$/i.test(f.name)){
       /* keep the animation: store the original file, never canvas-flatten it */
       if(f.size>10*1024*1024){toast(t('avatarTooBig'));return}
       const rd=new FileReader();
-      rd.onload=()=>{const im=new Image();
-        im.onload=async()=>{pbPushHistory();setPbAvatar(rd.result);
-          const saved=await saveAvatar();renderProfile();
+      rd.onload=()=>{if(req!==pbAvatarReq)return;const im=new Image();
+        im.onload=async()=>{if(req!==pbAvatarReq)return;pbPushHistory();setPbAvatar(rd.result);pbTrimHistory();
+          const saved=await saveAvatar();if(req!==pbAvatarReq)return;renderProfile();
           toast(saved?t('avatarUpdated'):t('avatarSaveFailed'))};
-        im.onerror=()=>toast(t('downloadFailed'));im.src=rd.result};
-      rd.onerror=()=>toast(t('downloadFailed'));rd.readAsDataURL(f);return;
+        im.onerror=()=>{if(req===pbAvatarReq)toast(t('downloadFailed'))};im.src=rd.result};
+      rd.onerror=()=>{if(req===pbAvatarReq)toast(t('downloadFailed'))};rd.readAsDataURL(f);return;
     }
     const url=URL.createObjectURL(f), im=new Image();
-    im.onload=async()=>{
+    im.onload=async()=>{if(req!==pbAvatarReq){URL.revokeObjectURL(url);return}
       const size=320,cv=document.createElement('canvas'); /* display size is ~110px; 320 covers 3x screens, far less RAM/storage than 512 */cv.width=size;cv.height=size;
       const x=cv.getContext('2d'),side=Math.min(im.naturalWidth,im.naturalHeight);
       x.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,size,size);
       pbPushHistory();
-      setPbAvatar(cv.toDataURL('image/jpeg',0.88));
+      setPbAvatar(cv.toDataURL('image/jpeg',0.88));pbTrimHistory();
       const saved=await saveAvatar();
-      URL.revokeObjectURL(url);renderProfile();
+      URL.revokeObjectURL(url);if(req!==pbAvatarReq)return;renderProfile();
       toast(saved?t('avatarUpdated'):t('avatarSaveFailed'));
     };
-    im.onerror=()=>{URL.revokeObjectURL(url);toast(t('downloadFailed'))};
+    im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('downloadFailed'))};
     im.src=url;
   });
-  $('#pbAvatarClear').addEventListener('click',()=>{if(pbGuardShared())return;pbPushHistory();setPbAvatar('');saveAvatar();renderProfile();toast(t('avatarRemoved'))});
+  $('#pbAvatarClear').addEventListener('click',()=>{if(pbGuardShared())return;pbAvatarReq++;pbPushHistory();setPbAvatar('');saveAvatar();renderProfile();toast(t('avatarRemoved'))});
   $('#pbStarSkinToggle')?.addEventListener('click',e=>{e.stopPropagation();
     const pop=$('#pbStarSkinPop'); if(!pop)return;
     pop.hidden=!pop.hidden;
@@ -1970,19 +1997,39 @@ async function copy(text){
   try{await navigator.clipboard.writeText(text);return true}
   catch{try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch{return false}}
 }
-function ensureDetails(){
-  if(detailsLoaded)return Promise.resolve();
-  if(detailsPromise)return detailsPromise;
-  detailsPromise=(async()=>{try{
-    const r=await fetch('data/details.json'); if(!r.ok){detailsPromise=null;return}
-    const det=await r.json();
-    for(const id in det){const it=byId.get(id);if(it){const d=det[id];it[10]=Array.isArray(d)?(d[0]||''):d;it[11]=Array.isArray(d)?(d[1]||''):''}}
-    /* search index is fixed-scope: no buildNormCache repeat
-       (name ranks / type pools do not change with descriptions) */
-    detailsLoaded=true;
-    if(current&&!$('#drawer').hidden)openDrawer(current,true);
-  }catch(e){detailsPromise=null;dbg('details fail '+(e&&e.message))}})();
-  return detailsPromise;
+function applyDetail(it,d){
+  it[10]=Array.isArray(d)?(d[0]||''):d||'';
+  it[11]=Array.isArray(d)?(d[1]||''):'';it._detailLoaded=true;
+}
+function ensureDetails(it){
+  if(!it||it._detailLoaded)return Promise.resolve();
+  const shard=String(((parseInt(it[0],10)%32)+32)%32).padStart(2,'0');
+  let promise=detailShardPromises.get(shard);
+  if(!promise){
+    promise=(async()=>{
+      let det=null;
+      try{const r=await fetch('data/details/'+shard+'.json');
+        if(r.ok)det=await r.json()}catch(e){}
+      if(!det){ /* deploy-transition fallback: extract one, retain none */
+        try{const r=await fetch('data/details.json');
+          if(r.ok){const all=await r.json();det={[it[0]]:all[it[0]]}}}catch(e){}
+      }
+      if(det){detailShardCache.delete(shard);detailShardCache.set(shard,det);
+        while(detailShardCache.size>4)
+          detailShardCache.delete(detailShardCache.keys().next().value)}
+      detailShardPromises.delete(shard);
+      return det;
+    })();
+    detailShardPromises.set(shard,promise);
+  }
+  return promise.then(det=>{
+    if(det&&it[0] in det)applyDetail(it,det[it[0]]);
+    else if(det)applyDetail(it,'');
+    if(current&&current[0]===it[0]&&!$('#drawer').hidden){
+      $('#dInfo').innerHTML=esc(it[10]||'').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');
+      renderDrawerAudio(it);
+    }
+  }).catch(()=>{});
 }
 function applyHash(){
   const hash=location.hash;
@@ -2030,8 +2077,8 @@ async function init(){
   const retry=$('#loadRetry'); if(retry)retry.hidden=true; const le=$('#loadError'); if(le)le.hidden=true;
   try{
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json');if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status);
-    DATA=await res.json(); dbg('data loaded '+DATA.items.length); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details.json: on first drawer open only, via ensureDetails */
-    $('#metaLine').innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(DATA.meta.coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(DATA.meta.pips)}`;
+    DATA=await res.json(); dbg('data loaded '+DATA.items.length); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
+    renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
     /* Direct #events/#profile entry: preset the view so applyLang does not
        filter the catalog and download 40-60 hidden card images first.
@@ -2055,7 +2102,13 @@ async function init(){
     console.error(err); dbg('INIT FAIL '+(err&&err.stack||err));
   }finally{initRunning=false}
 }
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const warm=()=>{const sw=navigator.serviceWorker.controller||reg.active;
+      if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL'})};
+    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});
+    else setTimeout(warm,2500);
+  }).catch(()=>{});
 init();
 (()=>{let last=scrollY,acc=0;const bar=document.querySelector('.topbar');const mq=matchMedia('(max-width:860px)');addEventListener('scroll',()=>{
   const y=scrollY;if(!bar){last=y;return}

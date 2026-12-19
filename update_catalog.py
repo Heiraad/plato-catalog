@@ -745,6 +745,12 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
         "source_fingerprint": meta.get("source_fingerprint"),
         "count": meta.get("count"),
         "events_fingerprint": events.get("fingerprint"),
+        "app_js_sha256": sha256_hex(open(os.path.join(
+            HERE, "app.js"), "rb").read()) if os.path.exists(
+            os.path.join(HERE, "app.js")) else None,
+        "styles_css_sha256": sha256_hex(open(os.path.join(
+            HERE, "styles.css"), "rb").read()) if os.path.exists(
+            os.path.join(HERE, "styles.css")) else None,
     }
 
 
@@ -775,10 +781,13 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
         mismatches = []
         bust = f"?verify={attempt}-{int(time.time())}"
         live = {}
-        for name in ("data/items.json", "data/health.json",
-                     "data/events.json"):
+        for name in ("data/items.json", "data/details.json",
+                     "data/health.json", "data/events.json",
+                     "app.js", "styles.css"):
             try:
-                live[name] = json.loads(fetcher(base + name + bust))
+                raw = fetcher(base + name + bust)
+                live[name] = raw if name.endswith((".js", ".css")) \
+                    else json.loads(raw)
             except Exception as e:  # noqa: BLE001 - mismatch, keep polling
                 mismatches.append(
                     f"{name}: fetch failed ({type(e).__name__}: {e})")
@@ -811,6 +820,43 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 if want is not None and got != want:
                     mismatches.append(f"{label}: live={got!r} "
                                       f"expected={want!r}")
+            # Meta fields alone can lie (count=1 with an empty items
+            # array passed before): validate the actual rows and
+            # recompute the catalog fingerprint from live data.
+            items_payload = live["data/items.json"]
+            rows = items_payload.get("items")
+            if not isinstance(rows, list):
+                mismatches.append("items.items: not a list")
+            else:
+                if len(rows) != meta.get("count"):
+                    mismatches.append(
+                        f"items.items length: live={len(rows)} "
+                        f"meta.count={meta.get('count')!r}")
+                if len(rows) != expected.get("count"):
+                    mismatches.append(
+                        f"items.items length: live={len(rows)} "
+                        f"expected={expected.get('count')!r}")
+                ids = [r[0] for r in rows
+                       if isinstance(r, list) and r]
+                if len(ids) != len(rows) or len(set(ids)) != len(ids):
+                    mismatches.append("items.items: malformed/duplicate ids")
+                recomputed = fingerprint_of({
+                    "items": rows,
+                    "details": live["data/details.json"],
+                    "types": items_payload.get("types"),
+                    "hues": items_payload.get("hues")})
+                if recomputed != expected.get("catalog_fingerprint"):
+                    mismatches.append(
+                        f"recomputed catalog_fingerprint: live={recomputed} "
+                        f"expected={expected.get('catalog_fingerprint')!r}")
+            for name, key in (("app.js", "app_js_sha256"),
+                              ("styles.css", "styles_css_sha256")):
+                want = expected.get(key)
+                if want is not None:
+                    got = sha256_hex(live[name])
+                    if got != want:
+                        mismatches.append(
+                            f"{name} sha256: live={got} expected={want}")
         if not mismatches:
             print(f"live verification ok on attempt {attempt}: "
                   f"catalog_fingerprint="
@@ -932,6 +978,8 @@ def main(argv=None):
     ap.add_argument("--expect-source-fingerprint", default=None)
     ap.add_argument("--expect-count", type=int, default=None)
     ap.add_argument("--expect-events-fingerprint", default=None)
+    ap.add_argument("--expect-app-js-sha256", default=None)
+    ap.add_argument("--expect-styles-css-sha256", default=None)
     ap.add_argument("--now", default=None,
                     help="ISO timestamp override (testing --check-stale)")
     args = ap.parse_args(argv)
@@ -945,7 +993,9 @@ def main(argv=None):
                 ("catalog_fingerprint", args.expect_catalog_fingerprint),
                 ("source_fingerprint", args.expect_source_fingerprint),
                 ("count", args.expect_count),
-                ("events_fingerprint", args.expect_events_fingerprint)):
+                ("events_fingerprint", args.expect_events_fingerprint),
+                ("app_js_sha256", args.expect_app_js_sha256),
+                ("styles_css_sha256", args.expect_styles_css_sha256)):
             if value is not None:
                 expected[key] = value
         result = verify_live(args.live_base, expected=expected,

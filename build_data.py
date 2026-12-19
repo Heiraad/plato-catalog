@@ -66,6 +66,7 @@ MAX_UNKNOWN_FRACTION = 0.05
 MAX_MISSING_IMAGE_FRACTION = 0.005
 IMAGE_BASE = "https://profile.platocdn.com/"
 AUDIO_BASE = "https://game-assets-prod.platocdn.com/"
+DETAIL_SHARDS = 32  # data/details/NN.json, shard = int(id) % 32
 
 
 class BuildError(ValueError):
@@ -408,6 +409,20 @@ def validate_payload(payload, details):
     return True
 
 
+def detail_shard_index(item_id):
+    try:
+        return int(item_id) % DETAIL_SHARDS
+    except (TypeError, ValueError):
+        return sum(str(item_id).encode()) % DETAIL_SHARDS
+
+
+def detail_shards(details):
+    shards = [dict() for _ in range(DETAIL_SHARDS)]
+    for item_id, entry in details.items():
+        shards[detail_shard_index(item_id)][item_id] = entry
+    return shards
+
+
 def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
               health_path=HEALTH_PATH, min_items=10000, force=False,
               allow_unknown_visual=False, allow_missing_images=False,
@@ -449,6 +464,17 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
         (details_path, details_text,
          lambda t: validate_payload(payload, json.loads(t))),
     ]
+    # Sharded details for the browser: opening one item must not load
+    # every item's info/audio (~888KB). details.json stays as the
+    # pipeline/baseline/fingerprint source; the app fetches one shard.
+    for idx, shard in enumerate(detail_shards(details)):
+        shard_text = json.dumps(shard, separators=(",", ":"),
+                                ensure_ascii=False)
+        writes.append((
+            os.path.join(out_dir, "details", f"{idx:02d}.json"),
+            shard_text,
+            lambda t, shard=shard: json.loads(t) == shard or
+            (_ for _ in ()).throw(ValueError("detail shard mismatch"))))
     # Stage + validate ALL files before replacing ANY of them.
     atomic_write_many(writes)
 

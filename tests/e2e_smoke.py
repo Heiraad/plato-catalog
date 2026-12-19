@@ -10,7 +10,9 @@ unless E2E_REQUIRED=1 (CI), where a missing browser is a failure.
 import functools
 import glob
 import http.server
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -57,12 +59,20 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}/"
 
+    with open(os.path.join(ROOT, "data", "items.json"),
+              encoding="utf-8") as f:
+        catalog = json.load(f)
+    item = next(i for i in catalog["items"] if i[0] == "32060")
+    total = f"{catalog['meta']['count']:,}"
     checks = [
         # (route, must-contain markers, must-not-contain)
-        ("", ["PLATO CATALOG", 'id="grid"'], ["Loading…"]),
+        ("", ["PLATO CATALOG", 'id="grid"', f"{total} items"],
+         ["Loading…"]),
         ("#profile", ['data-view="profile"', "Username"], []),
         ("#events", ['data-view="events"', "Ranked"], []),
-        ("#item=32060", ['id="dName"'], ["Item not found"]),
+        # Real state, not shell ids: the drawer must show this item.
+        ("#item=32060", [f'id="dName">{item[1]}<', "#32060"],
+         ["Item not found"]),
         ("#type=banner", ["Banner"], []),
     ]
     failures = []
@@ -81,6 +91,15 @@ def main():
             # catalog route must actually render item cards, not just shell
             if route == "" and dom.count("quick-add") < 10:
                 failures.append("catalog: fewer than 10 item cards rendered")
+            if route.startswith("#item="):
+                tag = re.search(r'<div id="drawer"[^>]*>', dom)
+                if not tag or "hidden" in tag.group(0):
+                    failures.append("item: drawer is not open")
+            if route == "#type=banner":
+                if f"{total} items" in dom:
+                    failures.append("type=banner: filter did not narrow")
+                if dom.count("quick-add") < 10:
+                    failures.append("type=banner: fewer than 10 cards")
             print(f"E2E {route or '/'}: {len(dom)}B DOM")
     finally:
         srv.shutdown()

@@ -14,13 +14,19 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v167';
+const VERSION='v168';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
-const REQUIRED=['index.html','styles.css?v=167','app.js?v=167','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
-const OPTIONAL=['assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json','data/details.json','data/profile-assets.json','data/id-colors.json','assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
+const REQUIRED=['index.html','styles.css?v=168','app.js?v=168','data/items.json','assets/logo.jpg','assets/logo-icon.png','assets/default-avatar.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+/* Small files the app needs soon: warmed at activation.
+   Large/rare files (extra fonts, social preview): copied from the old
+   cache at activation if present, network-warmed only on idle via
+   WARM_OPTIONAL message, never competing with first paint. Item
+   details are sharded and fetched on demand, never precached whole. */
+const OPTIONAL=['assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json','data/profile-assets.json','data/id-colors.json'];
+const DEFERRED=['assets/social-preview.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'];
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
    domain. Home is exactly that root, the root without its trailing slash,
@@ -33,7 +39,7 @@ const SCOPE_PATH=(()=>{
 })();
 const isHomePath=p=>p===SCOPE_PATH||p===SCOPE_PATH+'index.html'||p===SCOPE_PATH.slice(0,-1);
 
-const PROTECTED=new Set([...REQUIRED,...OPTIONAL].map(u=>new URL(u,self.location.href).href));
+const PROTECTED=new Set([...REQUIRED,...OPTIONAL,...DEFERRED].map(u=>new URL(u,self.location.href).href));
 async function trim(cacheName,cap){
   try{
     const cache=await caches.open(cacheName);
@@ -64,12 +70,19 @@ self.addEventListener('activate',e=>{
     /* Optional precache: never blocks or fails activation. If the network
        is gone, copy the file from an old cache before that cache is deleted. */
     const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
-    await Promise.allSettled((saver?[]:OPTIONAL).map(async u=>{
+    const warm=async u=>{
       try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);await cache.put(u,r);}
       catch(err){
         const old=await caches.match(u,{ignoreSearch:true});
         if(old)await cache.put(u,old.clone()).catch(()=>{});
       }
+    };
+    await Promise.allSettled((saver?[]:OPTIONAL).map(warm));
+    /* Deferred: preserve an old copy, do not download now. */
+    await Promise.allSettled(DEFERRED.map(async u=>{
+      if(await cache.match(u))return;
+      const old=await caches.match(u,{ignoreSearch:true});
+      if(old)await cache.put(u,old.clone()).catch(()=>{});
     }));
     /* New core is complete: now, and only now, drop old core caches.
        Runtime image/font caches (opaque and CORS alike) survive bumps. */
@@ -81,6 +94,18 @@ self.addEventListener('activate',e=>{
 
 self.addEventListener('message',e=>{
   if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();
+  if(e.data&&e.data.type==='WARM_OPTIONAL'){
+    const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
+    if(saver)return;
+    e.waitUntil((async()=>{
+      const cache=await caches.open(C);
+      for(const u of DEFERRED){ /* sequential idle warm, no burst */
+        if(await cache.match(u))continue;
+        try{const r=await fetch(u,{cache:'no-cache'});
+          if(r.ok)await cache.put(u,r)}catch(err){}
+      }
+    })());
+  }
 });
 
 const OFFLINE_IMG='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="100%" height="100%" fill="#16161c"/><text x="50%" y="52%" fill="#a3a3ad" font-family="sans-serif" font-size="15" text-anchor="middle">Offline</text></svg>';

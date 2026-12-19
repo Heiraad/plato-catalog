@@ -692,20 +692,46 @@ class CalendarTests(unittest.TestCase):
 
 
 class VerifyLiveTests(unittest.TestCase):
-    EXPECTED = {"catalog_fingerprint": "catfp",
-                "source_fingerprint": "srcfp", "count": 12320,
-                "events_fingerprint": "evfp"}
+    ROWS = [[str(i), "Item", 0, 1, 0, 0, "x.webp", 0, 0]
+            for i in range(3)]
+    DETAILS = {"0": "info"}
+    TYPES = ["Frame"]
+    HUES = ["black"]
 
-    def _fetcher(self, counts):
+    @property
+    def EXPECTED(self):
+        return {"catalog_fingerprint": catalog_common.fingerprint_of({
+                    "items": self.ROWS, "details": self.DETAILS,
+                    "types": self.TYPES, "hues": self.HUES}),
+                "source_fingerprint": "srcfp", "count": len(self.ROWS),
+                "events_fingerprint": "evfp",
+                "app_js_sha256": catalog_common.sha256_hex(b"app"),
+                "styles_css_sha256": catalog_common.sha256_hex(b"css")}
+
+    def _fetcher(self, counts, empty_rows=False):
+        state = {"counts": list(counts)}
         def fetch(url):
             path = url.split("?")[0]
-            count = counts.pop(0) if counts else self.EXPECTED["count"]
+            if path.endswith("app.js"):
+                return b"app"
+            if path.endswith("styles.css"):
+                return b"css"
+            if path.endswith("data/details.json"):
+                return json.dumps(self.DETAILS).encode()
             if path.endswith("data/items.json"):
+                count = (state["counts"].pop(0) if state["counts"]
+                         else len(self.ROWS))
+                rows = [] if empty_rows else self.ROWS[:count] \
+                    if count <= len(self.ROWS) else self.ROWS
                 payload = {"meta": {
-                    "catalog_fingerprint": "catfp",
-                    "source_fingerprint": "srcfp", "count": count}}
+                    "catalog_fingerprint":
+                        self.EXPECTED["catalog_fingerprint"],
+                    "source_fingerprint": "srcfp", "count": count},
+                    "items": rows, "types": self.TYPES,
+                    "hues": self.HUES}
             elif path.endswith("data/health.json"):
-                payload = {"build": {"catalog_fingerprint": "catfp"},
+                payload = {"build": {"catalog_fingerprint":
+                           self.EXPECTED["catalog_fingerprint"]},
                            "catalog": {"source_fingerprint": "srcfp"},
                            "events": {"fingerprint": "evfp"}}
             else:
@@ -715,19 +741,28 @@ class VerifyLiveTests(unittest.TestCase):
 
     def test_polls_until_fingerprints_match(self):
         sleeps = []
-        # Attempt 1 serves the stale count, attempt 2 the new data.
         result = update_catalog.verify_live(
             "https://example.test/", expected=self.EXPECTED, attempts=5,
-            delay=7, fetcher=self._fetcher([12000, 12000, 12000, 12320]),
+            delay=7, fetcher=self._fetcher([2]),
             sleeper=sleeps.append)
         self.assertTrue(result["ok"])
         self.assertEqual(result["attempts"], 2)
         self.assertEqual(sleeps, [7])
 
+    def test_empty_items_with_meta_count_never_passes(self):
+        expected = dict(self.EXPECTED, count=1)
+        result = update_catalog.verify_live(
+            "https://example.test/", expected=expected, attempts=1,
+            delay=0, fetcher=self._fetcher([1], empty_rows=True),
+            sleeper=lambda _s: None)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("items.items length" in m
+                            for m in result["mismatches"]))
+
     def test_persistent_mismatch_fails_with_details(self):
         result = update_catalog.verify_live(
             "https://example.test/", expected=self.EXPECTED, attempts=2,
-            delay=0, fetcher=self._fetcher([1] * 10),
+            delay=0, fetcher=self._fetcher([1, 1]),
             sleeper=lambda _s: None)
         self.assertFalse(result["ok"])
         self.assertTrue(any("items.meta.count" in m
@@ -788,6 +823,19 @@ class RepoDataTests(unittest.TestCase):
         for entry in self.details.values():
             if isinstance(entry, list):
                 self.assertIsInstance(entry[1], list)  # never legacy string
+
+    def test_detail_shards_union_equals_details(self):
+        merged = {}
+        for idx in range(build_data.DETAIL_SHARDS):
+            with open(os.path.join(ROOT, "data", "details",
+                                   f"{idx:02d}.json"),
+                      encoding="utf-8") as f:
+                shard = json.load(f)
+            for item_id in shard:
+                self.assertEqual(
+                    build_data.detail_shard_index(item_id), idx)
+            merged.update(shard)
+        self.assertEqual(merged, self.details)
 
     def test_visual_sidecar_coverage(self):
         build_data.validate_sidecar(self.visual)
