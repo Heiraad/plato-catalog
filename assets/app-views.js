@@ -1458,7 +1458,21 @@ function buildFilters(){
     const finalSheetH=sheet?Math.min(sheetMax,Math.max(Math.min(240,sheetMax),finalScrollH+chrome)):startSheetH;
     const finalClient=Math.max(0,finalSheetH-chrome);
     const finalMaxScroll=Math.max(0,finalScrollH-finalClient);
-    const targetScroll=Math.min(finalMaxScroll,Math.max(0,startScroll+(finalSheetH-startSheetH)));
+    const baseTargetScroll=startScroll+(finalSheetH-startSheetH);
+    /* v268 smart reveal experiment (owner): opening a section
+       glides the sheet down just enough to show its first options
+       when they would land below the fold. The header never moves
+       above a 64px context line, the glide is capped at 160px,
+       closing never auto scrolls, and Previous mode is untouched. */
+    let revealScroll=0;
+    if(open&&aside){
+      const asideRect=aside.getBoundingClientRect(),headRect=b.getBoundingClientRect();
+      const finalHeadTop=(headRect.top-asideRect.top)-(baseTargetScroll-startScroll);
+      const revealRows=Math.min(176,Math.max(96,finalClient*.32));
+      const wanted=finalHeadTop+headRect.height+revealRows-finalClient;
+      if(wanted>0)revealScroll=Math.min(160,wanted,Math.max(0,finalHeadTop-64));
+    }
+    const targetScroll=Math.min(finalMaxScroll,Math.max(0,baseTargetScroll+revealScroll));
     let userScrolled=false;
     const markUser=()=>{userScrolled=true};
     if(aside){aside.addEventListener('wheel',markUser,{once:true,passive:true});
