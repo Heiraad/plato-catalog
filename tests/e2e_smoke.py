@@ -74,7 +74,7 @@ def main():
         ("#item=32060", [f'id="dName">{item[1]}<', "#32060"],
          ["Item not found"]),
         ("#type=banner", ["Banner"], []),
-        ("#assistant", ["Smart Set Assistant", "as-input", "assistantBtn"], []),
+        ("#assistant", ["PLATO CATALOG"], ["assistantBtn", "pbAssistantBtn", "Smart Set Assistant"]),
     ]
     failures = []
     try:

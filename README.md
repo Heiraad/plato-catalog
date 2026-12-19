@@ -31,23 +31,6 @@ Built with vanilla JavaScript. No backend or build step required.
   banners, transparent frames, chat bubbles, badges, star skins, and
   ID colors, with a live set-value total. On mobile the slot tabs and
   picker tools collapse into one slim glass bar while scrolling.
-- **Smart Set Assistant** — Chat with the in-site assistant (header
-  sparkle button, Profile Builder, or `#assistant`): describe a theme,
-  colors and a Coins/Pips budget in Persian, English, Arabic, Spanish
-  or French and it builds three complete Banner + Frame + Chat Bubble
-  + Badge sets within budget, with reasons. Refine by chatting
-  (cheaper, more premium, change the frame), lock items, mark items
-  you already own so they are never suggested, save favorite sets,
-  apply a set to the Profile Builder or copy its share link. It can
-  also take colors from a profile photo and find the closest catalog
-  items to an uploaded item photo by visual fingerprint
-  (`data/fingerprints.bin`, built by `build_fingerprints.py`, lazy-loaded
-  only for photo search). Negation, comparisons and conversation
-  memory are understood. An optional Cloudflare Worker AI proxy
-  (`worker/`) can add real Gemini chat with the key held server-side;
-  the client validates every AI-suggested id, price and budget and
-  falls back to the in-site engine offline. Photos never leave the
-  device, and the assistant code lazy-loads only when first opened.
 - **Profile Sharing** — Share your design with a link or export it as a
   PNG image. Autosave and undo are built in.
 - **Collection Planner** — Add items to a cart with separate totals for
@@ -84,8 +67,6 @@ Opening `index.html` via `file://` will not load the JSON data
 ## Architecture
 
 - `index.html` + `styles.css` + `app.js`: single-page app, no framework.
-  `assets/assistant.js` + `assets/assistant.css`: smart set assistant, lazy-loaded on
-  first open; its pure engine is unit-tested in `tests/test_assistant.mjs`.
   Windowed rendering keeps DOM and RAM bounded while scrolling the full
   catalog, and animated items only play near the viewport.
 - `data/items.json`: compact tuple catalog
@@ -148,8 +129,7 @@ scope; commit `.github/workflows/` with an account/token that has it.
 ## Development Checks
 
 ```bash
-node --check app.js && node --check sw.js && node --check assets/assistant.js
-node tests/test_assistant.mjs
+node --check app.js && node --check sw.js
 python3 -m py_compile build_data.py build_profile_assets.py build_seo.py catalog_common.py update_catalog.py
 python3 -m unittest discover -s tests -v
 python3 tests/e2e_smoke.py
