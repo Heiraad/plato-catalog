@@ -2697,13 +2697,12 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
  #sidebar .side-scroll{padding-bottom:21px}
 }
 
-/* v231 warnings experiment: no mix-blend on header tabs (axe
-   contrast), clipped dark labels ride the white pill instead. */
-body.warn-exp .topbar .tab{mix-blend-mode:normal!important}
+/* No mix-blend on header tabs (axe contrast), clipped dark
+   labels ride the white pill instead. */
+.topbar .tab{mix-blend-mode:normal!important}
 .top-pill-text{position:absolute;inset:0;z-index:2;pointer-events:none;
  transition:clip-path .38s cubic-bezier(.4,0,.2,1)}
 .top-pill-text span{position:absolute;display:flex;align-items:center;justify-content:center;
  background:#F3F5F9;color:#111318;border-radius:999px;white-space:nowrap;line-height:1}
 @media(prefers-reduced-motion:reduce){.top-pill-text{transition:none}}
 @media(forced-colors:active){.top-pill-text{display:none}}
-#warnExpToggle{min-height:36px;padding:6px 14px;align-self:center}

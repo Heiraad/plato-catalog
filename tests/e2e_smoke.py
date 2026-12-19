@@ -69,7 +69,7 @@ def main():
         ("", ["PLATO CATALOG", 'id="grid"', f"{total} items",
               "skip-link", "Content-Security-Policy",
               "object-src 'none'", "base-uri 'self'"],
-         ["Loading…", "adaptive-toggle"]),
+         ["Loading…", "adaptive-toggle", "warnExpToggle"]),
         ("#profile", ['data-view="profile"', "Username"],
          ["adaptive-toggle"]),
         ("#events", ['data-view="events"', "Ranked"], []),
