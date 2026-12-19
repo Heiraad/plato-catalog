@@ -1500,3 +1500,16 @@ html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:ca
  .topbar .tab.active{background:#111!important;color:#fff!important}
  .top-pill-text{display:none!important}
 }
+
+/* v254 compact bar glass restored (owner screenshot: no longer
+   glassy). v249 raised the capsule alpha to .90 to stop card text
+   reading through, which killed the glass. Alpha back to .70 so
+   colourful cards show through, blur raised to 20px so text behind
+   smears unreadable instead of ghosting, saturate keeps the colour
+   alive. Saver and reduced-transparency overrides stay opaque. */
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:rgba(14,15,22,.70)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.5)!important;
+  backdrop-filter:blur(20px) saturate(1.5)!important}
+}
