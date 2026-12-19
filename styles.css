@@ -1906,3 +1906,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body:not(.pb-compact) .pb2-shuffle-label{display:none}
  body:not(.pb-compact) .pb2-shuffle-icon{display:grid;place-items:center}
 }
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{flex-basis:82px}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{flex:1 1 auto}
+}
