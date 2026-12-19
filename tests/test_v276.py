@@ -10,6 +10,6 @@ class DesktopModeTouchTargetTests(unittest.TestCase):
   self.assertIn('overscroll-behavior:auto',css)
   self.assertIn('@media(hover:none)',css)
   self.assertIn('.check:hover{background:transparent}',css)
-  self.assertIn('?v=282',index)
-  self.assertIn("VERSION='v282'",(R/'sw.js').read_text())
+  self.assertIn('?v=283',index)
+  self.assertIn("VERSION='v283'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

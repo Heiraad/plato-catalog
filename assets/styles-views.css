@@ -1918,56 +1918,36 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    changes there. */
 .new-week.is-compact .card[data-type="0"] .thumb img{clip-path:inset(0 0 calc(100% - 62px) 0)}
 
-/* v281 glass filter sheet experiment (owner): the whole sheet is
-   one translucent glass surface, cards behind stay visible but
-   blurred, head and Apply share the same surface with no opaque
-   boxes or seams, controls are lighter glass on top. Previous
-   in the sheet head reverts to the exact opaque sheet. */
-#filterGlassToggle{white-space:nowrap;flex:none}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar{background:rgba(16,16,20,.52)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-color:rgba(255,255,255,.16);box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .side-head,
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .apply-footer{background:rgba(16,16,20,.28)!important;box-shadow:none}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .side-head{border-bottom:1px solid rgba(255,255,255,.10)}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .apply-footer{border-top:1px solid rgba(255,255,255,.10)}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar select,
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .seg,
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .price-row input,
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar .ghost{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #typeList .type-sec{background:rgba(255,255,255,.07)!important}
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #typeList .type-rows,
-html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #typeList .type-rows.animating{background:transparent}
-@media(prefers-reduced-transparency:reduce){
- html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar{background:rgba(16,16,20,.94)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-}
-html[data-saver="on"][data-filter-glass="on"] #sidebar{background:rgba(16,16,20,.94)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-
-/* v282 liquid glass filter experiment (owner): black liquid
+/* v283 liquid glass filter finalized by owner: black liquid
    surface like the finalized profile controls, one backdrop
    blur for the whole sheet, diagonal dark refraction gradient,
    faint top and side edge light, no white wash. Head, Apply
    and controls are translucent layers on the same surface with
    no nested blur, so scrolling cannot ghost through seams.
-   Previous steps back liquid to glass to opaque, then Liquid
-   returns. Reduced transparency and saver stay near opaque. */
-html[data-filter-glass="liquid"] #sidebar{
+   Experiment toggle removed. Reduced transparency and saver
+   stay near opaque. Accordion corners are slightly rounder. */
+#sidebar{
  background:radial-gradient(120% 72% at 14% 0%,rgba(255,255,255,.16),transparent 44%),radial-gradient(95% 64% at 102% 104%,rgba(110,160,255,.12),transparent 50%),linear-gradient(135deg,rgba(0,0,0,.20),rgba(0,0,0,.06) 38%,rgba(0,0,0,.02) 62%,rgba(0,0,0,.18)),linear-gradient(180deg,rgba(5,5,8,.34),rgba(5,5,8,.52))!important;
  -webkit-backdrop-filter:blur(28px) saturate(175%);backdrop-filter:blur(28px) saturate(175%);
  border-color:rgba(255,255,255,.22);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 1px 0 0 rgba(255,255,255,.09),inset -1px 0 0 rgba(0,0,0,.34),inset 0 -1px 0 rgba(0,0,0,.46),0 22px 54px rgba(0,0,0,.48)}
-html[data-filter-glass="liquid"] #sidebar .side-head{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;border-bottom:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-html[data-filter-glass="liquid"] #sidebar .apply-footer{background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(0,0,0,.20))!important;border-top:1px solid rgba(255,255,255,.13);box-shadow:inset 0 -1px 0 rgba(0,0,0,.38)}
-html[data-filter-glass="liquid"] #sidebar select,
-html[data-filter-glass="liquid"] #sidebar .seg,
-html[data-filter-glass="liquid"] #sidebar .price-row input,
-html[data-filter-glass="liquid"] #sidebar .ghost,
-html[data-filter-glass="liquid"] #typeList .type-sec{
+#sidebar .side-head{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;border-bottom:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#sidebar .apply-footer{background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(0,0,0,.20))!important;border-top:1px solid rgba(255,255,255,.13);box-shadow:inset 0 -1px 0 rgba(0,0,0,.38)}
+#sidebar select,
+#sidebar .seg,
+#sidebar .price-row input,
+#sidebar .ghost,
+#typeList .type-sec{
  background:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 52%,rgba(0,0,0,.14))!important;
  border-color:rgba(255,255,255,.20);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -1px 0 rgba(0,0,0,.34)}
+#typeList .type-sec{border-radius:16px}
+#typeList .type-rows,
+#typeList .type-rows.animating{background:transparent}
 @media(prefers-reduced-transparency:reduce){
- html[data-filter-glass="liquid"] #sidebar{background:rgba(10,10,14,.96)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ #sidebar{background:rgba(10,10,14,.96)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-html[data-saver="on"][data-filter-glass="liquid"] #sidebar{background:rgba(10,10,14,.96)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-saver="on"] #sidebar{background:rgba(10,10,14,.96)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(forced-colors:active){
- html:is([data-filter-glass="glass"],[data-filter-glass="liquid"]) #sidebar{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ #sidebar{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }

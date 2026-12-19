@@ -1357,19 +1357,6 @@ function switchView(v,fromHistory){
 }
 
 /* ---------- filters UI ---------- */
-/* v282 liquid glass filter experiment (owner): liquid by
-   default so he can judge it live. Previous steps back through
-   the v281 glass to the exact opaque sheet, then Liquid
-   returns. Choice remembered, old on value migrates to glass. */
-const filterGlassBtn=document.getElementById('filterGlassToggle');
-function syncFilterGlassBtn(){if(!filterGlassBtn)return;const mode=document.documentElement.dataset.filterGlass;filterGlassBtn.textContent=mode==='off'?'Liquid':'Previous';filterGlassBtn.setAttribute('aria-pressed',String(mode==='liquid'));filterGlassBtn.setAttribute('aria-label',mode==='liquid'?'Liquid glass filter experiment, revert to glass':mode==='glass'?'Glass filter experiment, revert to previous':'Try liquid glass filter experiment')}
-if(filterGlassBtn){syncFilterGlassBtn();filterGlassBtn.addEventListener('click',()=>{
-  const mode=document.documentElement.dataset.filterGlass;
-  const next=mode==='liquid'?'glass':mode==='glass'?'off':'liquid';
-  document.documentElement.dataset.filterGlass=next;
-  try{localStorage.setItem('plato-filter-glass-exp',next)}catch{}
-  syncFilterGlassBtn();
-})}
 /* v269 smart adaptive filter sheet and reveal, finalized by
    owner. Rows height, sheet height and scrollTop share one clock
    below, so closing Games while scrolled cannot shrink or jump

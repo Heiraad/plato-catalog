@@ -9,6 +9,6 @@ class V278(unittest.TestCase):
   self.assertIn('fit=screen.width?screen.width/innerWidth:1',index)
   self.assertIn('#sidebar .side-scroll{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:auto}',css)
   self.assertIn('#sidebar,#sidebar *{touch-action:pan-x pan-y pinch-zoom}',css)
-  self.assertIn('?v=282',index)
-  self.assertIn("VERSION='v282'",(R/'sw.js').read_text())
+  self.assertIn('?v=283',index)
+  self.assertIn("VERSION='v283'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()
