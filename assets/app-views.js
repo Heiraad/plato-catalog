@@ -308,7 +308,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    once scrolled, full layout returns near the top. Hysteresis stops
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
-let pbCompact=false,pbCompactTick=false,pbAnimTimer=0;
+let pbCompact=false,pbCompactTick=false,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0;
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
@@ -335,6 +335,7 @@ function syncPbBar(){
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
 function updatePbCompact(){
+  if(pbKeyboard)return; /* v286: freeze compact state while keyboard is open */
   /* v262: hysteresis 90px. The anchor adjustment on toggle can
      shift scrollY by ~80px, more than the old 55px band, so the
      bar flip-flopped compact/expanded and controls ghosted over
@@ -417,6 +418,37 @@ function updatePbCompact(){
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
+/* v286 owner video: opening the phone keyboard in Profile made the
+   glass Identity bar overlap the fields, text ghosted through the
+   blur, and the compact toggle plus preview shrink made the page
+   jump. While a profile text field is focused, compact state is
+   frozen, running bar animations are cancelled, and CSS unsticks
+   the tabs/tools and removes their blur. The opaque preview stays
+   sticky at its exact pre-keyboard size, and inputs reserve scroll
+   margin below it, so nothing can paint over the field. */
+const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
+function setPbKeyboard(on){
+  clearTimeout(pbKeyboardTimer);
+  if(on===pbKeyboard)return;
+  pbKeyboard=on;document.body.classList.toggle('pb-keyboard',on);
+  if(on){document.body.classList.remove('pb-animating');
+    document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill').forEach(el=>el.getAnimations().forEach(a=>a.cancel()))}
+  else requestAnimationFrame(updatePbCompact);
+}
+document.addEventListener('focusin',e=>{if(pbTextField(e.target))setPbKeyboard(true)});
+document.addEventListener('focusout',e=>{
+  if(!pbTextField(e.target))return;
+  clearTimeout(pbKeyboardTimer);
+  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},450);
+});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
+  if(!pbKeyboard||!pbTextField(document.activeElement))return;
+  requestAnimationFrame(()=>{
+    const el=document.activeElement,r=el.getBoundingClientRect(),vh=visualViewport.height;
+    if(r.bottom>vh-12)scrollBy(0,Math.round(r.bottom-(vh-12)));
+    else if(r.top<12)scrollBy(0,Math.round(r.top-12));
+  });
+});
 addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});
 /* Header pill (owner fast-switch check): motion starts in the same
    frame as the tap, from wherever the pill visually is right now,

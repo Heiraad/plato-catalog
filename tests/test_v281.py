@@ -9,6 +9,6 @@ class V281(unittest.TestCase):
   self.assertNotIn('id="filterGlassToggle"',index)
   self.assertIn("localStorage.removeItem('plato-filter-glass-exp')",index)
   self.assertIn('#sidebar{',css)
-  self.assertIn('?v=285',index)
-  self.assertIn("VERSION='v285'",(R/'sw.js').read_text())
+  self.assertIn('?v=286',index)
+  self.assertIn("VERSION='v286'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

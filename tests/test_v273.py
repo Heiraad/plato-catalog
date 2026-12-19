@@ -6,5 +6,5 @@ class SeeAllGhostTests(unittest.TestCase):
   self.assertIn("sig===newWeekSig&&$('#newWeekRow').children.length",app)
   self.assertIn("newWeekSig=''; /* v273",views)
   self.assertIn('.card .thumb img{opacity:1!important',css)
-  self.assertIn('?v=285',(R/'index.html').read_text())
+  self.assertIn('?v=286',(R/'index.html').read_text())
 if __name__=='__main__':unittest.main()

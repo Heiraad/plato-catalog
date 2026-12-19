@@ -1962,3 +1962,23 @@ html[data-saver="on"] #sidebar{background:rgba(10,10,14,.96)!important;-webkit-b
  #sidebar{will-change:transform;backface-visibility:hidden}
  #sidebar.sheet-moving{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(120% 72% at 14% 0%,rgba(255,255,255,.16),transparent 44%),linear-gradient(180deg,rgba(5,5,8,.86),rgba(5,5,8,.92))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 12px 30px rgba(0,0,0,.42)}
 }
+
+/* v286 profile keyboard ghost/jump/overlap root fix (owner video).
+   Keyboard resize used to shrink the preview, flip compact state,
+   and leave the translucent sticky Identity bar over the fields.
+   While editing: preview keeps its exact size and stays opaque
+   sticky, tabs/bar/tools unstick in flow, blur and animation are
+   off, and fields scroll to below the preview instead of under it. */
+@media(max-width:1100px){
+ body.pb-keyboard #view-profile .pb2-preview-wrap{position:sticky!important;top:0!important;width:100%!important;max-width:520px!important;margin-inline:auto!important}
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard #view-profile .pb2-picker-tools{position:static!important;top:auto!important}
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard #view-profile .pb2-picker-tools{background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;transition:none!important}
+ body.pb-keyboard #view-profile .pb2-tabs button,
+ body.pb-keyboard #view-profile .pb-pill{animation:none!important;transition:none!important}
+ body.pb-keyboard #pbUsername,body.pb-keyboard #pbBio,
+ body.pb-keyboard #pbColorSearch,body.pb-keyboard .pb2-search{scroll-margin-top:calc(var(--pb-preview-h,352px) + 18px);scroll-margin-bottom:18px}
+}
