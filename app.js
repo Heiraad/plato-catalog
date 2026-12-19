@@ -1894,12 +1894,17 @@ function bind(){
   $('#newWeekLayout')?.addEventListener('click',()=>{
     newWeekLayout=newWeekLayout==='compact'?'classic':'compact';
     try{localStorage.setItem('plato-new-week-layout',newWeekLayout)}catch{}
-    syncNewWeekLayout();
+    const y=scrollY; syncNewWeekLayout();
+    requestAnimationFrame(()=>scrollTo(0,y));
   });
   $('#newWeekAll')?.addEventListener('click',()=>{
     state.flags=new Set([1]);
     $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
-    applyFilters(); window.scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'});
+    const y=scrollY;
+    if(reduceMotion.matches){applyFilters();scrollTo(0,y)}
+    else{document.body.classList.add('nw-fading');
+      setTimeout(()=>{applyFilters();scrollTo(0,y);
+        requestAnimationFrame(()=>document.body.classList.remove('nw-fading'))},220)}
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));

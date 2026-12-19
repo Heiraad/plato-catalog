@@ -2309,3 +2309,16 @@ html[lang="ar"] #view-profile .pb2-bubble b{
 .new-week.is-compact .quick-add svg{width:11px;height:11px;transform:translate(-.5px,-.5px)}
 .new-week.is-compact .card .badges{flex-wrap:wrap;align-content:flex-start;padding-inline-end:32px;row-gap:3px}
 .new-week.is-compact .card .badge{font-size:8.5px;padding:2px 5px}
+
+/* v198 smooth See all / Classic (owner): layout morphs, no jump/blink */
+.new-week-row .card-wrap{transition:flex-basis .48s cubic-bezier(.22,1,.36,1)}
+.new-week .card{transition:border-radius .48s cubic-bezier(.22,1,.36,1)}
+.new-week .card .thumb{transition:height .48s cubic-bezier(.22,1,.36,1)}
+.new-week .card .body{transition:padding .48s cubic-bezier(.22,1,.36,1)}
+.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price{transition:font-size .48s cubic-bezier(.22,1,.36,1),padding .48s cubic-bezier(.22,1,.36,1),min-height .48s cubic-bezier(.22,1,.36,1)}
+.new-week .quick-add{transition:width .48s cubic-bezier(.22,1,.36,1),height .48s cubic-bezier(.22,1,.36,1),min-width .48s cubic-bezier(.22,1,.36,1),min-height .48s cubic-bezier(.22,1,.36,1),bottom .48s cubic-bezier(.22,1,.36,1),inset-inline-end .48s cubic-bezier(.22,1,.36,1),transform .16s ease}
+.new-week-head .ghost{transition:transform .16s ease,background .2s ease}
+.new-week-head .ghost:active{transform:scale(.96)}
+.new-week,#grid{transition:opacity .22s ease}
+body.nw-fading .new-week,body.nw-fading #grid{opacity:.25}
+@media(prefers-reduced-motion:reduce){.new-week-row .card-wrap,.new-week .card,.new-week .card .thumb,.new-week .card .body,.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price,.new-week .quick-add,.new-week,#grid{transition:none}}
