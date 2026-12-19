@@ -2368,3 +2368,18 @@ body:not(.nw-fading) .new-week,body:not(.nw-fading) #grid{transition:opacity .22
 @media(prefers-reduced-motion:reduce){
  .new-week,#grid{transition:none}
  body.nw-fading .new-week,body.nw-fading #grid{opacity:1}}
+
+/* v208 title descenders + Bundle gap (owner screenshot): classic
+   title box was 2.6em while inherited line-height 1.55 needs 3.1em
+   for two lines, so p/g descenders clipped and Bundle sat on the
+   clipped line. Explicit line-height, descender padding inside the
+   reserved box, and a real gap before the type line. Same guard on
+   compact rail and profile picker names, taller for FA/AR metrics. */
+.card .name{line-height:1.32;height:calc(2.64em + 5px);min-height:calc(2.64em + 5px);padding-bottom:4px}
+.card .sub{line-height:1.35;min-height:calc(1.35em + 2px);padding-bottom:1px;margin-top:4px}
+.new-week.is-compact .card .name{line-height:1.28;height:calc(2.56em + 5px);min-height:calc(2.56em + 5px);padding-bottom:4px}
+.new-week.is-compact .card .sub{line-height:1.32;min-height:calc(1.32em + 2px);margin-top:3px}
+html[lang="fa"] .card .name,html[lang="ar"] .card .name{line-height:1.5;height:calc(3em + 5px);min-height:calc(3em + 5px)}
+html[lang="fa"] .new-week.is-compact .card .name,html[lang="ar"] .new-week.is-compact .card .name{line-height:1.45;height:calc(2.9em + 5px);min-height:calc(2.9em + 5px)}
+.pb2-item-name{line-height:1.32;height:calc(2.64em + 5px);min-height:calc(2.64em + 5px);padding-bottom:4px}
+html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.5;height:calc(3em + 5px);min-height:calc(3em + 5px)}
