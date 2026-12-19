@@ -918,6 +918,8 @@ function card(it,prio){
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
     <span class="price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></span>`;
+  const im=b.querySelector('.thumb img');
+  if(im&&im.complete&&im.naturalWidth)im.classList.add('img-loaded'); /* v272 cache hit: no blank fade */
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
   wrap.appendChild(b); wrap.appendChild(q); if(it[8])watchAnim(wrap);
   const inC=cart.includes(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
@@ -987,10 +989,11 @@ function prependGrid(){
   capGridBottom(); syncLoadMore();
 }
 let renderCap=0; /* v204 See all only: first paint small, rest chunked */
+let reusePool=null; /* v272 See all: live card nodes moved, images stay painted */
 function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
-  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++)frag.appendChild(card(filtered[i],shown===0&&i<prioN)); /* first viewport: LCP priority */
+  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],shown===0&&i<prioN))} /* first viewport: LCP priority */
   grid.appendChild(frag); shown=end;
   capGrid();
   syncLoadMore();

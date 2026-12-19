@@ -1564,6 +1564,12 @@ function bind(){
     const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.hues.size&&!state.animated&&state.sort==='new'&&!state.sortRev;
     const firstH=sec&&!sec.hidden?sec.getBoundingClientRect().height:0;
     const firstM=sec?parseFloat(getComputedStyle(sec).marginBottom)||0:0;
+    /* v272 owner videos: rebuilding every card restarted each thumb
+       at opacity 0, so loaded images went black for a beat and read
+       as ghost overlap. Detach the live strip/grid cards first and
+       move them into the result grid; only missing items are built. */
+    reusePool=new Map();
+    for(const root of [$('#newWeekRow'),$('#grid')])root?.querySelectorAll('.card-wrap').forEach(w=>{const id=w.querySelector('.card')?.dataset.id;if(id&&!reusePool.has(id)){reusePool.set(id,w);w.remove()}});
     if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
       ensureNameRank();
       filtered=ITEMS.filter(it=>it[5]&1).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
@@ -1578,6 +1584,8 @@ function bind(){
       const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
       renderCap=12;renderMore();renderCap=0;
     }else{renderCap=12;applyFilters();renderCap=0}
+    for(const w of reusePool.values())unwatchImgs(w);
+    reusePool=null;
     scrollTo(0,y);
     if(sec&&firstH>2){
       sec.dataset.collapsing='1';sec.classList.remove('nw-none');
