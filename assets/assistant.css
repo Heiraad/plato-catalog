@@ -62,3 +62,18 @@
  .as-item>img{width:48px;height:48px}
 }
 @media(prefers-reduced-motion:reduce){.as-set{animation:none}}
+@media(max-width:860px){
+ /* v179 compact assistant panel (owner: خیلی فضا میگیره) */
+ .as-head{padding:10px 14px 6px;align-items:center}
+ .as-head h2{font-size:16px;white-space:nowrap}
+ .as-head p{font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72vw}
+ .as-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 14px 2px;gap:6px}
+ .as-tools::-webkit-scrollbar{display:none}
+ .as-tools>*{flex:none;padding:6px 10px;font-size:12px;white-space:nowrap}
+ .as-msgs{padding:10px 14px;gap:8px}
+ .as-msg{padding:7px 11px;font-size:13.5px;line-height:1.45;border-radius:14px}
+ .as-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .as-chips button{padding:7px 8px;font-size:12px;line-height:1.35;text-align:center}
+ .as-form{padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:8px}
+ .as-input{padding:10px 14px}
+}

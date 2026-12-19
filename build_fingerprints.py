@@ -107,6 +107,7 @@ def features(image_bytes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--shard",default="0/1")
     ap.add_argument("--limit", type=int, default=0, help="debug: first N items")
     args = ap.parse_args()
 
@@ -116,8 +117,10 @@ def main():
     os.makedirs(CACHE, exist_ok=True)
 
     uris = [it[6] for it in items]
+    shard_i, shard_n = (int(x) for x in args.shard.split("/"))
     todo = [u for u in dict.fromkeys(uris)
-            if not (os.path.exists(cache_path(u)) and os.path.getsize(cache_path(u)) > 0)]
+            if int(hashlib.sha256(u.encode()).hexdigest()[:8], 16) % shard_n == shard_i
+            and not (os.path.exists(cache_path(u)) and os.path.getsize(cache_path(u)) > 0)]
     print(f"items={len(items)} unique_images={len(set(uris))} to_download={len(todo)}",
           flush=True)
     failed = []
@@ -136,6 +139,9 @@ def main():
         print(f"FAILED {len(failed)} downloads, first: {failed[:5]}", file=sys.stderr)
         return 1
 
+    if shard_n > 1:
+        print(f"shard {shard_i}/{shard_n} done, cache only")
+        return 0
     records = []
     bad = []
     for it in items:

@@ -2183,8 +2183,8 @@ let assistantPromise=null;
 function loadAssistant(){
   if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
   if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=178';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='assets/assistant.js?v=178';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=179';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assets/assistant.js?v=179';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
     document.head.appendChild(js);
   });
   return assistantPromise;

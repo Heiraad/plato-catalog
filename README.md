@@ -40,10 +40,14 @@ Built with vanilla JavaScript. No backend or build step required.
   you already own so they are never suggested, save favorite sets,
   apply a set to the Profile Builder or copy its share link. It can
   also take colors from a profile photo and find the closest catalog
-  items to an uploaded item photo by color fingerprint. Everything
-  runs client-side with a rule engine over the catalog data: no
-  backend, no API key, photos never leave the device, and the
-  assistant code lazy-loads only when first opened.
+  items to an uploaded item photo by visual fingerprint
+  (`data/fingerprints.bin`, built by `build_fingerprints.py`, lazy-loaded
+  only for photo search). Negation, comparisons and conversation
+  memory are understood. An optional Cloudflare Worker AI proxy
+  (`worker/`) can add real Gemini chat with the key held server-side;
+  the client validates every AI-suggested id, price and budget and
+  falls back to the in-site engine offline. Photos never leave the
+  device, and the assistant code lazy-loads only when first opened.
 - **Profile Sharing** — Share your design with a link or export it as a
   PNG image. Autosave and undo are built in.
 - **Collection Planner** — Add items to a cart with separate totals for
