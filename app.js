@@ -1517,6 +1517,7 @@ function movePbPill(){
   const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
   const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
   const w=act.offsetWidth,h=act.offsetHeight;
+  if(w<40||h<20)return; /* never size the pill from a collapsed mid-morph tab */
   const first=!pill.dataset.ready;
   const px=parseFloat(pill.dataset.x||'NaN'),py=parseFloat(pill.dataset.y||'NaN');
   const pw=parseFloat(pill.dataset.w||'NaN'),ph=parseFloat(pill.dataset.h||'NaN');
@@ -1664,8 +1665,12 @@ function moveTopPill(){
   const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
   const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
   const w=act.offsetWidth,h=act.offsetHeight;
+  if(w<40||h<20)return; /* never size the pill from a collapsed mid-morph tab */
   const clip=(cx,cy,cw,ch)=>`inset(${cy}px ${Math.max(0,nav.clientWidth-cx-cw)}px ${Math.max(0,nav.clientHeight-cy-ch)}px ${cx}px round 999px)`;
   const first=!pill.dataset.ready;
+  const targetKey=[x,y,w,h].map(n=>Math.round(n*10)/10).join(',');
+  if(pill._topAnim&&pill.dataset.target===targetKey)return; /* rAF recheck must not restart and lag the pill */
+  pill.dataset.target=targetKey;
   const pr=pill.getBoundingClientRect();
   const fromX=pr.left-nr.left-nav.clientLeft+nav.scrollLeft,fromY=pr.top-nr.top-nav.clientTop;
   const fromW=pr.width,fromH=pr.height;
@@ -2427,9 +2432,12 @@ async function renderEvents(){
 const VIEW_ORDER={catalog:0,profile:1,events:2};
 const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
+let viewRenderToken=0;
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
+  const footerBefore=['#categoryNav','#siteFooter'].map(sel=>{const el=$(sel);return el?{el,r:el.getBoundingClientRect()}:null}).filter(Boolean);
+  const headerBefore=$('.topbar')?.getBoundingClientRect();
   if(prevView!==v)viewScroll[prevView]=scrollY;
   if(v!=='profile'&&pbSharedView)pbSharedLeft=true;
   if(v==='profile'&&pbSharedView&&pbSharedLeft)pbRestoreOwnProfile(); /* shared link was left behind: own saved set, not the shared lock */
@@ -2448,6 +2456,27 @@ function switchView(v,fromHistory){
       try{sec.getAnimations({subtree:true}).forEach(a=>a.cancel())}catch(e){}
     }
     sec.hidden=name!==v;
+  }
+  /* Mobile header morph: catalog header is 50px taller (search row).
+     Instant height change made header/content/footer jump and the
+     white pill look lagging. Clip the header and translate main on
+     the compositor instead; layout height changes only at the end,
+     when the visual position already matches. */
+  if(viewBooted&&prevView!==v&&innerWidth<=860&&headerBefore&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const bar=$('.topbar'),main=$('#mainContent'),search=$('.topbar .searchwrap');
+    const newH=bar.getBoundingClientRect().height,delta=headerBefore.height-newH;
+    if(Math.abs(delta)>.5&&bar.animate&&main){
+      const leaving=delta>0;
+      bar.classList.add('header-morph');
+      if(leaving){bar.style.height=headerBefore.height+'px';if(search){search.style.display='grid';search.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'both'})}}
+      else if(search)search.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'ease-out',fill:'both'});
+      const opt={duration:340,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
+      const clipAnim=bar.animate(leaving?[{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${delta}px 0)`}]:[{clipPath:`inset(0 0 ${-delta}px 0)`},{clipPath:'inset(0 0 0 0)'}],opt);
+      const mainAnim=main.animate(leaving?[{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-delta}px,0)`}]:[{transform:`translate3d(0,${delta}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
+      const cleanup=()=>{bar.classList.remove('header-morph');bar.style.height='';if(search)search.style.display='';try{clipAnim.cancel();mainAnim.cancel()}catch(e){}moveTopPill()};
+      Promise.allSettled([clipAnim.finished,mainAnim.finished]).then(cleanup);
+      setTimeout(cleanup,450);
+    }
   }
   if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null}
   if(v!=='profile'&&pbBubbleCanvas){pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc=''} /* free 9-slice canvas RAM outside builder */
@@ -2470,12 +2499,33 @@ function switchView(v,fromHistory){
       anim.finished.then(done).catch(done);
     }
   }
-  let rebuilt=false;
-  if(v==='profile')openProfile();
-  else if(v==='events')renderEvents();
-  else if(catalogStale&&DATA){buildFilters();applyFilters(true);rebuilt=true} /* deferred language-change rebuild */
-  window.scrollTo({top:viewScroll[v]||0,behavior:'auto'}); /* restore this view's place, never a smooth ride */
-  requestAnimationFrame(()=>{moveTopPill();updatePbCompact()});
+  let rebuilt=!!(v==='catalog'&&catalogStale&&DATA);
+  const token=++viewRenderToken;
+  const render=()=>{
+    if(token!==viewRenderToken||state.view!==v)return;
+    if(v==='profile')openProfile();
+    else if(v==='events')renderEvents();
+    else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
+    window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
+    /* Footer FLIP: only when it was actually on screen, so it glides
+       to its new place instead of jumping; never a ghost from far away. */
+    if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      for(const {el,r} of footerBefore){
+        if(r.bottom<0||r.top>innerHeight)continue;
+        const nr=el.getBoundingClientRect();
+        if(nr.bottom<-80||nr.top>innerHeight+80)continue;
+        const dx=r.left-nr.left,dy=r.top-nr.top;
+        if(Math.abs(dx)>.5||Math.abs(dy)>.5)el.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+      }
+    }
+    requestAnimationFrame(()=>{moveTopPill();updatePbCompact()});
+  };
+  /* Heavy render used to block the first painted frame, so the white
+     pill and view entrance were already partway done when they first
+     appeared and looked like they lagged behind. Paint one frame of
+     pill + entrance first, then render. Rapid taps cancel by token. */
+  if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(()=>requestAnimationFrame(render));
+  else render();
   return rebuilt;
 }
 
@@ -2483,7 +2533,11 @@ function switchView(v,fromHistory){
 let filtersBuilt=false, filtersTimer=0;
 function scheduleFilters(){
   if(filtersBuilt||filtersTimer)return;
-  const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters()};
+  const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters();
+    /* Warm Profile/Events in idle time so the first tab switch does
+       not block frames and make the white pill look lagging. */
+    const warm=()=>{if(!DATA||state.view!=='catalog')return;loadEvents();loadPbAssets().then(()=>{if(state.view==='catalog')renderProfile()});renderProfile()};
+    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:700});else setTimeout(warm,1200)};
   if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:1800});
   else filtersTimer=setTimeout(run,600);
 }

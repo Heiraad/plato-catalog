@@ -2771,3 +2771,25 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
    visible so the travelling label is never clipped by its button. */
 .pb-tab-label{display:inline-block;pointer-events:none}
 #view-profile .pb2-editor .pb2-tabs button{overflow:visible}
+
+
+/* v239 header/footer lag + offline overlap root fix (owner screenshots).
+   Offline bar was sticky top:0 z85, so on scroll it sat over the sticky
+   header and clipped the white pill. It is now a bottom pill: no layout
+   jump, never over the header, below drawers.
+   Desktop header geometry is identical in every view: the search slot
+   keeps its width (invisible) in Profile/Events, so tabs/lang/cart do
+   not shift and the white pill never starts outside its clipped track.
+   Mobile search row collapses by height instead of display:none, so
+   header height, content and footer glide instead of jumping 50px. */
+.offline-bar{position:fixed;top:auto;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:65;width:max-content;max-width:calc(100vw - 24px);padding:10px 16px;border:1px solid rgba(216,198,144,.45);border-radius:999px;background:rgba(42,33,16,.96);box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none}
+@media(min-width:861px){
+ body[data-view="profile"] .topbar .searchwrap,
+ body[data-view="events"] .topbar .searchwrap{display:flex!important;visibility:hidden;pointer-events:none}
+}
+@media(max-width:860px){
+ /* Header morph is clip-path + main transform (compositor), never a
+    layout height transition that heavy rendering can make jump. */
+ .topbar.header-morph{overflow:hidden;grid-template-areas:"tabs lang cart" "search search search"!important}
+ .topbar.header-morph .searchwrap{display:grid!important;grid-area:search!important}
+}
