@@ -1862,8 +1862,8 @@ html.dm-touch .topbar #search,html.dm-touch #sidebar .price-row input{font-size:
    narrow desktop-mode search field; typed text is the 22px part */
 html.dm-touch .topbar #search::placeholder,html.dm-touch #sidebar .price-row input::placeholder{font-size:16px}
 html.dm-touch aside{max-height:calc(var(--dm-vvh,100dvh) - 99px)}
-html.dm-touch #sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}
-html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-y}
+html.dm-touch #sidebar .side-scroll{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:auto}
+html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-zoom}
 
 /* v278 owner correction: the v276 enlarged desktop-mode filter
    controls changed the approved design, so those sizing rules are
@@ -1884,7 +1884,14 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-y}
    uses screen width against layout width, and coarse-pointer
    desktop widths always chain the drag and pan vertically. */
 @media(min-width:861px) and (pointer:coarse){
- #sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}
- #sidebar,#sidebar *{touch-action:pan-y}
+ #sidebar .side-scroll{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:auto}
+ #sidebar,#sidebar *{touch-action:pan-x pan-y pinch-zoom}
  #sidebar .check,#sidebar .hue{-webkit-user-select:none;user-select:none}
 }
+
+/* v279 owner request: in desktop mode a horizontal finger drag that
+   starts on the filter panel must pan the page sideways too, not only
+   scroll the panel vertically. pan-x alongside pan-y lets the browser
+   direction-lock each drag: vertical drags scroll the filter, sideways
+   drags chain past the panel (overflow-x hidden, overscroll auto) to
+   the page and visual viewport pan. pinch-zoom stays available. */
