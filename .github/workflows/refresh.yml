@@ -33,10 +33,12 @@ jobs:
       contents: write # push the refreshed-data commit
     outputs:
       events_failed: ${{ steps.events.outcome == 'failure' }}
-      catalog_fingerprint: ${{ steps.fingerprints.outputs.catalog_fingerprint }}
-      source_fingerprint: ${{ steps.fingerprints.outputs.source_fingerprint }}
-      count: ${{ steps.fingerprints.outputs.count }}
-      events_fingerprint: ${{ steps.fingerprints.outputs.events_fingerprint }}
+      catalog_fingerprint: ${{ steps.final_fingerprints.outputs.catalog_fingerprint }}
+      source_fingerprint: ${{ steps.final_fingerprints.outputs.source_fingerprint }}
+      count: ${{ steps.final_fingerprints.outputs.count }}
+events_fingerprint: ${{ steps.final_fingerprints.outputs.events_fingerprint }}
+      app_js_sha256: ${{ steps.final_fingerprints.outputs.app_js_sha256 }}
+      styles_css_sha256: ${{ steps.final_fingerprints.outputs.styles_css_sha256 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -114,6 +116,35 @@ jobs:
             done
           fi
 
+      # The commit step may have rebased onto a human push that landed
+      # during the run: the tree about to be staged can contain code
+      # that was never tested here. Re-run the full gate on the final
+      # tree so the deployed artifact is always the tested artifact.
+      - name: Retest final tree before staging artifact
+        env:
+          E2E_REQUIRED: "1"
+        run: |
+          python -m unittest discover -s tests -v
+          node --check app.js
+          node --check sw.js
+          python tests/e2e_smoke.py
+
+      - name: Record final tested fingerprints
+        id: final_fingerprints
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          meta = json.load(open("data/items.json"))["meta"]
+          events = json.load(open("data/events.json"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"catalog_fingerprint={meta['catalog_fingerprint']}\n")
+              f.write(f"source_fingerprint={meta['source_fingerprint']}\n")
+              f.write(f"count={meta['count']}\n")
+              f.write(f"events_fingerprint={events['fingerprint']}\n")
+              for name, key in (("app.js","app_js_sha256"),("styles.css","styles_css_sha256")):
+                  f.write(f"{key}={hashlib.sha256(open(name,'rb').read()).hexdigest()}\n")
+          PY
+
       # Stage exactly the site files from the tested working tree and
       # upload them as the Pages artifact the deploy job publishes.
       - name: Stage site artifact
@@ -166,6 +197,8 @@ jobs:
             --expect-source-fingerprint "${{ needs.refresh.outputs.source_fingerprint }}" \
             --expect-count "${{ needs.refresh.outputs.count }}" \
             --expect-events-fingerprint "${{ needs.refresh.outputs.events_fingerprint }}" \
+            --expect-app-js-sha256 "${{ needs.refresh.outputs.app_js_sha256 }}" \
+            --expect-styles-css-sha256 "${{ needs.refresh.outputs.styles_css_sha256 }}" \
             --verify-attempts 30 --verify-delay 10
 
   # Single alert channel for every failure mode, including an events
