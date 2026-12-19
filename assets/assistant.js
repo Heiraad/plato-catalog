@@ -372,8 +372,15 @@ function retrieveCandidates(items,types,q,opts){
   for(const slot of SLOTS){
     const ti=types.indexOf(SLOT_TYPE[slot]);
     const pool=items.filter(it=>it[2]===ti&&pricesOf(it).length&&!owned.has(it[0])&&!(q.rejectedIds||[]).includes(it[0]));
+    const coinCap=q.coins,pipCap=q.pips!==null?q.pips:(q.coins!==null?0:null);
     const scored=pool.map(it=>({it,score:itemScore(it,q,{variant:q.mood==='cheap'?'cheap':q.mood==='premium'?'premium':'balanced'}).score,price:choosePrice(it,q)}))
-      .filter(x=>x.price).sort((a,b)=>b.score-a.score);
+      .filter(x=>x.price)
+      .filter(x=>x.price.cur===0?(coinCap===null||x.price.price<=coinCap):(pipCap===null||x.price.price<=pipCap))
+      .map(x=>{ /* budget fit: an item eating most of the cap makes a valid set unlikely */
+        const cap=x.price.cur===0?coinCap:pipCap;
+        if(cap!==null&&cap>0)x.score-=Math.max(0,(x.price.price/cap)-0.35)*30;
+        return x;
+      }).sort((a,b)=>b.score-a.score);
     const seen=new Set(),picked=[];
     for(const x of scored){ /* diversity: cap same hue */
       const hue=HUES[x.it[7]]||'';
@@ -412,7 +419,7 @@ function validateAiSets(items,types,q,aiSets,opts){
     if(caps.coins!==null&&coins>caps.coins)continue;
     if(caps.pips!==null&&pips>caps.pips)continue;
     if(new Set(picks.map(p=>p.it[0])).size!==4)continue;
-    out.push({variant:['balanced','cheap','premium'][out.length]||'balanced',picks,coins,pips,over:false,ai:true});
+    out.push({variant:['balanced','cheap','premium'][out.length]||'balanced',picks,coins,pips,over:false,ai:true,why:(opts.reasons&&opts.reasons[out.length])||''});
   }
   return out;
 }
@@ -503,7 +510,7 @@ fr:{title:'Assistant de sets',sub:'Dis-moi thème, couleurs et budget. Je compos
 };
 const S=()=>STR[B().lang()]||STR.en;
 let root=null,query=null,locked={},lastSets=[],photoColors=[],visualCache=null;
-const AI_ENDPOINT=''; /* Cloudflare Worker URL, set after deploy. Empty = local engine only. Key never lives here. */
+const AI_ENDPOINT='https://plato-assistant-ai.lesnarfan000.workers.dev'; /* Cloudflare Worker proxy. Key never lives here. */
 let chatHistory=[];
 const ownedSet=()=>new Set(B().store.get('plato-owned',[]).filter(x=>typeof x==='string'));
 const saveOwned=s=>B().store.set('plato-owned',[...s].slice(0,2000));
@@ -516,6 +523,7 @@ function msg(text,who){
 }
 function scrollEnd(){const b=root.querySelector('.as-msgs');requestAnimationFrame(()=>{b.scrollTop=b.scrollHeight})}
 function whyText(set){
+  if(set.why)return set.why;
   const s=S(),reasons=new Set();
   for(const p of set.picks)for(const r of p.reasons||[])reasons.add(r.split(':')[0]);
   const parts=[];
@@ -696,7 +704,12 @@ function runQuery(text,silent){
           if(typeof ai.intent.coins==='number')query.coins=ai.intent.coins;
           if(typeof ai.intent.pips==='number')query.pips=ai.intent.pips;
         }
-        const sets=E.validateAiSets(B().items(),B().types(),q,ai.sets,{owned:ownedSet()});
+        const sets=E.validateAiSets(B().items(),B().types(),q,ai.sets,{owned:ownedSet(),reasons:ai.reasons});
+        if(sets.length<3){ /* AI sets that failed validation are replaced, never shown over budget */
+          const sig=x=>x.picks.map(p=>p.it[0]).sort().join(',');
+          const seen=new Set(sets.map(sig));
+          for(const local of localSets()){if(sets.length>=3)break;if(!seen.has(sig(local))){local.variant=['balanced','cheap','premium'][sets.length]||'balanced';sets.push(local);seen.add(sig(local))}}
+        }
         renderSets(sets.length?sets:localSets());
         renderRefineChips();
       })
