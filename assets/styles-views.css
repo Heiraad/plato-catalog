@@ -1820,3 +1820,10 @@ button,select,a,input,label{-webkit-tap-highlight-color:transparent}
 #typeList .type-rows:has(>.type-sub:first-child){margin-top:12px}
 #typeList .type-rows>.type-sub:first-child{margin-top:0}
 #typeList .type-rows.animating{contain:none;will-change:auto;opacity:1!important}
+
+/* v270 See all: grid never fades (ghost on owner video). The emptied
+   strip collapses as a clipped spacer, cards stay fully opaque. */
+.new-week,#grid{transition:none}
+body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
+.new-week.nw-collapsing{overflow:hidden;contain:layout paint;pointer-events:none}
+.new-week.nw-collapsing>*{visibility:hidden}

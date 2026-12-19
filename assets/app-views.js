@@ -1550,38 +1550,48 @@ function bind(){
     anim.onfinish=done; anim.oncancel=done;
   });
   $('#newWeekAll')?.addEventListener('click',()=>{
+    const sec=$('#newWeek');
+    if(sec&&sec.dataset.collapsing)return;
     state.flags=new Set([1]);
     $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
     const y=scrollY;
     if(reduceMotion.matches){applyFilters();scrollTo(0,y);return}
-    /* v204 See all smoothness only: fade on compositor, first paint
-       12 cards, remaining page appended 14 per frame after fade-in.
-       Same final grid, no long frame mid-animation. */
+    /* v270 owner video, desktop layout: fading the whole grid to
+       black read as a ghost and the swapped grid then jumped up.
+       Never fade the grid. Apply at once with opaque cards, then
+       collapse the emptied strip box so results slide up with it. */
     const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.hues.size&&!state.animated&&state.sort==='new'&&!state.sortRev;
-    document.body.classList.add('nw-fading');
-    setTimeout(()=>{
-      if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan/facets mid-fade */
-        ensureNameRank();
-        filtered=ITEMS.filter(it=>it[5]&1).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
-        shown=0;gridStart=0;newWeekVisible=false;const sec=$('#newWeek');if(sec){sec.hidden=true;sec.classList.add('nw-none')} /* v266: nw-none releases the CLS reserve, else blank gap stays */
-        $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
-        const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
-        af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters()};
-        const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
-        facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
-        if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
-        const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
-        renderCap=12;renderMore();renderCap=0;
-      }else{renderCap=12;applyFilters();renderCap=0}
-      scrollTo(0,y);
-      let revealed=false;const reveal=()=>{if(revealed)return;revealed=true;
-        document.body.classList.remove('nw-fading');
-        const target=Math.min(pageSize(),filtered.length);
-        const step=()=>{if(shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
-        setTimeout(()=>requestAnimationFrame(step),230)};
-      requestAnimationFrame(()=>requestAnimationFrame(reveal));
-      setTimeout(reveal,80); /* rAF can stall on occluded pages */
-    },150);
+    const firstH=sec&&!sec.hidden?sec.getBoundingClientRect().height:0;
+    const firstM=sec?parseFloat(getComputedStyle(sec).marginBottom)||0:0;
+    if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
+      ensureNameRank();
+      filtered=ITEMS.filter(it=>it[5]&1).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
+      shown=0;gridStart=0;newWeekVisible=false;if(sec){sec.hidden=true;sec.classList.add('nw-none')}
+      $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
+      const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
+      af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters()};
+      const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
+      facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
+      if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
+      const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
+      renderCap=12;renderMore();renderCap=0;
+    }else{renderCap=12;applyFilters();renderCap=0}
+    scrollTo(0,y);
+    if(sec&&firstH>2){
+      sec.dataset.collapsing='1';sec.classList.remove('nw-none');
+      sec.classList.add('nw-collapsing');sec.hidden=false;
+      sec.style.height=firstH+'px';sec.style.marginBottom=firstM+'px';
+      const anim=sec.animate(
+        [{height:firstH+'px',marginBottom:firstM+'px'},{height:'0px',marginBottom:'0px'}],
+        {duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+      const done=()=>{sec.hidden=true;sec.classList.add('nw-none');
+        sec.classList.remove('nw-collapsing');sec.style.height='';
+        sec.style.marginBottom='';delete sec.dataset.collapsing;scrollTo(0,y)};
+      anim.onfinish=done;anim.oncancel=done;
+    }
+    const target=Math.min(pageSize(),filtered.length);
+    const step=()=>{if(shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
+    setTimeout(()=>requestAnimationFrame(step),360);
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
