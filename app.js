@@ -1544,7 +1544,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
 let pbCompact=false,pbCompactTick=false;
-function scrollActivePbTab(){
+function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
   /* v183: rect-based minimal scroll. Tab viewport ends before the
@@ -1554,7 +1554,7 @@ function scrollActivePbTab(){
   if(['identity','banner'].includes(pbActiveTab)){if(Math.abs(nav.scrollLeft)>1)nav.scrollTo({left:0,behavior:'auto'});return}
   if(ar.left>=nr.left+2&&ar.right<=nr.right-2)return;
   const delta=ar.left<nr.left+2?ar.left-nr.left-6:ar.right-nr.right+6;
-  nav.scrollBy({left:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  nav.scrollBy({left:delta,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function syncPbBar(){
   const bar=document.querySelector('.pb-bar'); if(!bar)return;
@@ -1581,38 +1581,64 @@ function updatePbCompact(){
      scroll is adjusted by its exact shift (scroll anchoring already
      does this in some browsers; then the measured shift is zero).
      The 55px hysteresis exceeds the shift, so the adjustment cannot
-     toggle straight back. Reduced motion and desktop stay instant. */
+     toggle straight back. Reduced motion and desktop stay instant.
+     Text jitter root fix (owner phone): one motion clock only. The
+     tab strip layout itself never transitions, the active tab is
+     scrolled into place instantly before measuring, FLIP offsets are
+     whole pixels on their own layer, and the tools only fade. Before,
+     layout transition + smooth tab scroll + fractional transforms
+     stacked and the labels shimmered a fraction of a pixel a frame. */
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btns=$$('.pb2-tabs button');
   const pill=document.querySelector('.pb-pill');
   const before=reduce?null:new Map([...btns,...(pill?[pill]:[])].map(el=>[el,el.getBoundingClientRect()]));
+  const labelBefore=reduce?null:new Map(btns.map(b=>[b,b.querySelector('.pb-tab-label')?.getBoundingClientRect()]));
   const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-count`);
   const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
-    if(Math.abs(shift)>.5)scrollBy(0,shift)}
+    if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))}
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
+  if(on)scrollActivePbTab(true);
   movePbPill();
   if(before){
-    const opt={duration:340,easing:'cubic-bezier(.22,1,.36,1)'};
+    const opt={duration:380,easing:'cubic-bezier(.45,0,.2,1)'}; /* gentle start: fast-start easing displaced labels ~10px in frame one */
     for(const [el,r0] of before){
-      if(el===pill)el.getAnimations().forEach(a=>a.cancel()); /* measure final spot, not movePbPill's first frame */
-      const r1=el.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top;
-      if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;
+      /* Cancel first, then measure: measuring with a previous FLIP
+         still applied made the offset wrong and the cancel snapped
+         the label, the micro displacement on direction reversal. */
       el.getAnimations().forEach(a=>a.cancel());
-      if(el===pill){const px=parseFloat(pill.dataset.x||0),py=parseFloat(pill.dataset.y||0);
-        el.animate([{transform:`translate3d(${px+dx}px,${py+dy}px,0)`},{transform:`translate3d(${px}px,${py}px,0)`}],opt);
-      }else el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}],opt);
+      const r1=el.getBoundingClientRect(),dx=Math.round(r0.left-r1.left),dy=Math.round(r0.top-r1.top);
+      const label=el.querySelector?.('.pb-tab-label'),lr0=labelBefore?.get(el);
+      let lx=0,ly=0;
+      if(label&&lr0){label.getAnimations().forEach(a=>a.cancel());
+        const lr1=label.getBoundingClientRect();
+        lx=Math.round((lr0.left+lr0.width/2)-(lr1.left+lr1.width/2))-dx;
+        ly=Math.round((lr0.top+lr0.height/2)-(lr1.top+lr1.height/2))-dy}
+      if(Math.abs(dx)<.5&&Math.abs(dy)<.5&&Math.abs(lx)<.5&&Math.abs(ly)<.5)continue;
+      el.style.willChange='transform';
+      const anim=el===pill
+        ? el.animate([{transform:`translate3d(${Math.round(parseFloat(pill.dataset.x||0))+dx}px,${Math.round(parseFloat(pill.dataset.y||0))+dy}px,0)`},
+                      {transform:`translate3d(${Math.round(parseFloat(pill.dataset.x||0))}px,${Math.round(parseFloat(pill.dataset.y||0))}px,0)`}],opt)
+        : el.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
+      const done=()=>{el.style.willChange=''};
+      anim.onfinish=done;anim.oncancel=done;
+      /* Label centre travels the full old-to-new distance: button
+         width changes between layouts, so translating the box alone
+         left the centred text jumping half the width change in one
+         frame (the micro displacement). The label gets the rest. */
+      if(label&&(Math.abs(lx)>.5||Math.abs(ly)>.5)){label.style.willChange='transform';
+          const la=label.animate([{transform:`translate3d(${lx}px,${ly}px,0)`},{transform:'translate3d(0,0,0)'}],opt);
+          const ldone=()=>{label.style.willChange=''};la.onfinish=ldone;la.oncancel=ldone}
     }
     const tools=document.querySelector('.pb-bar .pb2-picker-tools')||document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
     if(tools&&tools.offsetParent!==null)tools.animate(
-      [{opacity:.35,transform:`translateY(${on?-6:6}px)`},{opacity:1,transform:'translateY(0)'}],opt);
+      [{opacity:.35},{opacity:1}],opt);
     const bar=document.querySelector('.pb-bar');
     if(on&&bar)bar.animate(
       [{backgroundColor:'rgba(16,16,20,0)',borderColor:'rgba(255,255,255,0)'},
        {backgroundColor:'rgba(16,16,20,.86)',borderColor:'rgba(255,255,255,.14)'}],opt);
   }
-  if(on){scrollActivePbTab();setTimeout(scrollActivePbTab,360)}
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
 addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});

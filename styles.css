@@ -2756,3 +2756,18 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
     grid does not jump 23px on slow data. */
  #view-catalog .resultbar{min-height:67px}
 }
+
+/* v238 compact text jitter root fix: the tab strip layout switches
+   instantly and only the FLIP transform animates, so label glyphs
+   are never re-rasterised by a height/padding transition running
+   under the transform. */
+@media(max-width:860px){
+ #view-profile .pb2-editor .pb2-tabs,
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{transition:none!important}
+}
+
+/* v238 label FLIP: label is its own layer so its centre can travel
+   the full distance while the button box travels its own; overflow
+   visible so the travelling label is never clipped by its button. */
+.pb-tab-label{display:inline-block;pointer-events:none}
+#view-profile .pb2-editor .pb2-tabs button{overflow:visible}
