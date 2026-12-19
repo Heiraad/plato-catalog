@@ -2448,7 +2448,6 @@ let viewRenderToken=0;
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
-  const footerBefore=['#categoryNav','#siteFooter'].map(sel=>{const el=$(sel);return el?{el,r:el.getBoundingClientRect()}:null}).filter(Boolean);
   const headerBefore=$('.topbar')?.getBoundingClientRect();
   if(prevView!==v)viewScroll[prevView]=scrollY;
   if(v!=='profile'&&pbSharedView)pbSharedLeft=true;
@@ -2519,17 +2518,6 @@ function switchView(v,fromHistory){
     else if(v==='events')renderEvents();
     else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
     window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
-    /* Footer FLIP: only when it was actually on screen, so it glides
-       to its new place instead of jumping; never a ghost from far away. */
-    if(viewBooted&&prevView!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      for(const {el,r} of footerBefore){
-        if(r.bottom<0||r.top>innerHeight)continue;
-        const nr=el.getBoundingClientRect();
-        if(nr.bottom<-80||nr.top>innerHeight+80)continue;
-        const dx=r.left-nr.left,dy=r.top-nr.top;
-        if(Math.abs(dx)>.5||Math.abs(dy)>.5)el.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-      }
-    }
     requestAnimationFrame(()=>{moveTopPill();updatePbCompact()});
   };
   /* Heavy render used to block the first painted frame, so the white

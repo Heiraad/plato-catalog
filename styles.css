@@ -2800,3 +2800,11 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
 .top-pill-text{inset:auto;left:0;top:0;overflow:hidden;border-radius:999px;transform-origin:0 0;will-change:transform}
 .top-pill-text-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .top-pill-text-inner>span{position:absolute;display:flex;align-items:center;justify-content:center;color:#111318;white-space:nowrap;line-height:1}
+
+/* v241 events footer gap: reserve height only while events are loading.
+   Once rendered, footer follows the last event instead of sitting after
+   a 70svh empty block on tall desktop screens. */
+#view-events{min-height:0}
+#eventsRoot{min-height:0}
+#eventsRoot:empty{min-height:60svh}
+body[data-view="events"] .layout{min-height:0}
