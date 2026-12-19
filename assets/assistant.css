@@ -77,3 +77,26 @@
  .as-form{padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:8px}
  .as-input{padding:10px 14px}
 }
+/* v181 compact set cards (owner: خیلی شلوغه) */
+.as-preview{position:relative;height:92px;border-radius:12px;overflow:hidden;background:#0a0f20;margin-bottom:10px}
+.as-preview-banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.as-preview-frame{position:absolute;left:14px;bottom:10px;width:52px;height:52px;object-fit:contain}
+.as-preview-name{position:absolute;left:74px;bottom:16px;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 8px #000}
+.as-item-compact{position:relative;padding:5px 8px;gap:8px}
+.as-item-compact>img{width:38px;height:38px;border-radius:8px}
+.as-item-price{flex:none}
+.as-overflow{flex:none;width:34px;height:34px;padding:0;border-radius:10px;letter-spacing:1px}
+.as-item-menu{position:absolute;inset-inline-end:8px;top:calc(100% - 2px);z-index:5;display:grid;min-width:150px;padding:5px;
+ border-radius:13px;background:rgba(18,18,24,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 38px rgba(0,0,0,.5)}
+.as-item-menu[hidden]{display:none}
+.as-item-menu button{padding:9px 11px;border:0;border-radius:9px;background:transparent;color:#f2f2f6;font:inherit;font-size:13.5px;text-align:start;cursor:pointer}
+.as-item-menu button:hover{background:rgba(255,255,255,.10)}
+.as-save{width:38px;padding-inline:0!important}
+@media(max-width:860px){
+ .as-set{padding:10px}
+ .as-items{gap:5px}
+ .as-tools{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+ [dir="rtl"] .as-tools{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
+ .as-head p{max-width:76vw}
+}
