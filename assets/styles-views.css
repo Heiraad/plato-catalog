@@ -1564,3 +1564,73 @@ html[data-saver="on"] .topbar{background:rgba(14,15,22,.96)!important}
 @media print{
  .topbar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 }
+
+/* v256 profile header glass more transparent (owner: more glass
+   transparency). Profile surfaces drop from .68-.82 alpha to
+   a .50 to .66 gradient and blur rises to 26-28px, so colour
+   behind shows clearly at the top and the darker lower edge
+   keeps card text behind from reading through as a ghost
+   while card text still smears unreadable and white labels stay
+   readable on the dark tint. Catalog header keeps v255 values.
+   Compact stays one capsule: tabs and tools inside it remain
+   transparent, only the capsule itself carries the glass. */
+body[data-view="profile"] .topbar{
+ background:linear-gradient(180deg,rgba(14,15,22,.50),rgba(14,15,22,.64))!important;
+ -webkit-backdrop-filter:blur(26px) saturate(1.6)!important;
+ backdrop-filter:blur(26px) saturate(1.6)!important}
+body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+body:not(.pb-compact) #view-profile .pb2-picker-tools{
+ background:linear-gradient(180deg,rgba(14,15,22,.50),rgba(14,15,22,.64))!important;
+ -webkit-backdrop-filter:blur(26px) saturate(1.6)!important;
+ backdrop-filter:blur(26px) saturate(1.6)!important;
+ border-color:rgba(255,255,255,.16)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.24)!important}
+body:not(.pb-compact) #view-profile .pb2-search,
+body:not(.pb-compact) #view-profile .pb2-sort,
+body:not(.pb-compact) #view-profile .pb2-shuffle{
+ background-color:rgba(255,255,255,.07)!important;
+ border-color:rgba(255,255,255,.15)!important;color:#fff!important}
+body:not(.pb-compact) #view-profile .pb2-search::placeholder{
+ color:rgba(238,238,244,.76)!important;opacity:1}
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:linear-gradient(180deg,rgba(14,15,22,.52),rgba(14,15,22,.68))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.6)!important;
+  backdrop-filter:blur(28px) saturate(1.6)!important;
+  border-color:rgba(255,255,255,.20)!important}
+ body.pb-compact #view-profile .pb-bar .pb2-tabs,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body[data-view="profile"] .topbar,
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools{background:rgba(14,15,22,.96)!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ body[data-view="profile"] .topbar,
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body.pb-compact .pb-bar{background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(prefers-reduced-data:reduce){
+ body[data-view="profile"] .topbar,
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}
+}
+html[data-saver="on"] body[data-view="profile"] .topbar,
+html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(forced-colors:active){
+ body[data-view="profile"] .topbar,
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body.pb-compact .pb-bar{background:Canvas!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+}
