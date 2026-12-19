@@ -448,10 +448,14 @@ function moveTopPill(){
   const inner=ov.querySelector('.top-pill-text-inner');
   const tabs=[...nav.querySelectorAll('.tab')];
   if(inner.children.length!==tabs.length)inner.innerHTML=tabs.map(()=>'<span></span>').join('');
-  tabs.forEach((tb,i)=>{const sp=inner.children[i],cs=getComputedStyle(tb);
+  const navRect=nav.getBoundingClientRect();
+  tabs.forEach((tb,i)=>{const sp=inner.children[i],cs=getComputedStyle(tb),r=tb.getBoundingClientRect();
     sp.textContent=tb.textContent;
-    sp.style.cssText=`left:${tb.offsetLeft}px;top:${tb.offsetTop}px;width:${tb.offsetWidth}px;height:${tb.offsetHeight}px;font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-family:${cs.fontFamily};letter-spacing:${cs.letterSpacing}`});
-  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
+    /* fractional rect, not rounded offsetLeft/Width: the dark label
+       must sit on the exact same subpixel grid as the white label
+       under it, or a white fringe outlines it mid-glide. */
+    sp.style.cssText=`left:${r.left-navRect.left-nav.clientLeft+nav.scrollLeft}px;top:${r.top-navRect.top-nav.clientTop}px;width:${r.width}px;height:${r.height}px;font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-family:${cs.fontFamily};letter-spacing:${cs.letterSpacing}`});
+  const nr=navRect,ar=act.getBoundingClientRect();
   const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
   const w=act.offsetWidth,h=act.offsetHeight,navW=nav.clientWidth,navH=nav.clientHeight;
   if(w<40||h<20)return;
