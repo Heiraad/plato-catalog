@@ -442,10 +442,9 @@ addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:tr
 function moveTopPill(){
   const nav=document.querySelector('.topbar .tabs'),act=nav&&nav.querySelector('.tab.active');
   if(!nav||!act||!act.offsetWidth)return;
-  let pill=nav.querySelector('.top-pill');
-  if(!pill){pill=document.createElement('span');pill.className='top-pill';pill.setAttribute('aria-hidden','true');nav.prepend(pill)}
   let ov=nav.querySelector('.top-pill-text');
   if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span class="top-pill-text-inner"></span>';nav.appendChild(ov)}
+  const oldPill=nav.querySelector('.top-pill');if(oldPill)oldPill.remove();
   const inner=ov.querySelector('.top-pill-text-inner');
   const tabs=[...nav.querySelectorAll('.tab')];
   if(inner.children.length!==tabs.length)inner.innerHTML=tabs.map(()=>'<span></span>').join('');
@@ -454,42 +453,26 @@ function moveTopPill(){
     sp.style.cssText=`left:${tb.offsetLeft}px;top:${tb.offsetTop}px;width:${tb.offsetWidth}px;height:${tb.offsetHeight}px;font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-family:${cs.fontFamily};letter-spacing:${cs.letterSpacing}`});
   const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
   const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
-  const w=act.offsetWidth,h=act.offsetHeight;
-  if(w<40||h<20)return; /* never size the pill from a collapsed mid-morph tab */
-  const first=!pill.dataset.ready;
-  const targetKey=[x,y,w,h].map(n=>Math.round(n*10)/10).join(',');
-  if(pill._topAnim&&pill.dataset.target===targetKey)return; /* rAF recheck must not restart and lag the pill */
-  pill.dataset.target=targetKey;
-  const pr=pill.getBoundingClientRect();
-  const fromX=pr.left-nr.left-nav.clientLeft+nav.scrollLeft,fromY=pr.top-nr.top-nav.clientTop;
-  const fromW=pr.width,fromH=pr.height;
-  if(pill._topAnim){pill._topAnim.cancel();pill._topAnim=null}
+  const w=act.offsetWidth,h=act.offsetHeight,navW=nav.clientWidth,navH=nav.clientHeight;
+  if(w<40||h<20)return;
+  const target=[y,navW-(x+w),navH-(y+h),x].map(n=>Math.max(0,n));
+  const targetKey=target.map(n=>Math.round(n*10)/10).join(',');
+  if(ov._topAnim&&ov.dataset.target===targetKey)return;
+  const first=!ov.dataset.ready;
+  const clip=a=>`inset(${a[0]}px ${a[1]}px ${a[2]}px ${a[3]}px round 999px)`;
+  let from=target;
+  if(!first){const nums=(getComputedStyle(ov).clipPath.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=4)from=nums.slice(0,4)}
   if(ov._topAnim){ov._topAnim.cancel();ov._topAnim=null}
-  if(inner._topAnim){inner._topAnim.cancel();inner._topAnim=null}
-  pill.style.width=w+'px';pill.style.height=h+'px';
-  pill.style.transform=`translate3d(${x}px,${y}px,0)`;
-  /* Dark labels ride inside a pill-sized clipping box with the exact
-     same transform animation as the white pill. The old separate
-     clip-path animation lagged the transform, leaving white text on
-     the white pill unreadable mid-glide. Inner layer counter-moves
-     so labels stay fixed to their tabs and never distort. */
-  ov.style.width=w+'px';ov.style.height=h+'px';
-  ov.style.transform=`translate3d(${x}px,${y}px,0)`;
-  inner.style.width=nav.clientWidth+'px';inner.style.height=nav.clientHeight+'px';
-  inner.style.transform=`translate3d(${-x}px,${-y}px,0)`;
-  pill.dataset.ready='1';
-  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!pill.animate)return;
-  if(Math.abs(fromX-x)<.5&&Math.abs(fromY-y)<.5&&Math.abs(fromW-w)<.5)return;
-  const opt={duration:420,easing:'cubic-bezier(.25,.1,.25,1)'}; /* owner: slower, smooth glide */
-  pill._topAnim=pill.animate([
-    {transform:`translate3d(${fromX}px,${fromY}px,0) scale(${fromW/w},${fromH/h})`},
-    {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}],opt);
-  ov._topAnim=ov.animate([
-    {transform:`translate3d(${fromX}px,${fromY}px,0) scale(${fromW/w},${fromH/h})`},
-    {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}],opt);
-  inner._topAnim=inner.animate([
-    {transform:`translate3d(${-fromX/(fromW/w)}px,${-fromY/(fromH/h)}px,0) scale(${w/fromW},${h/fromH})`},
-    {transform:`translate3d(${-x}px,${-y}px,0) scale(1,1)`}],opt);
+  ov.dataset.target=targetKey;ov.dataset.ready='1';
+  ov.style.width=navW+'px';ov.style.height=navH+'px';ov.style.transform='none';
+  inner.style.width=navW+'px';inner.style.height=navH+'px';inner.style.transform='none';
+  ov.style.clipPath=clip(target);
+  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!ov.animate)return;
+  if(from.every((n,i)=>Math.abs(n-target[i])<.5))return;
+  ov._topAnim=ov.animate([{clipPath:clip(from)},{clipPath:clip(target)}],
+    {duration:420,easing:'cubic-bezier(.25,.1,.25,1)'});
+  const done=()=>{if(ov._topAnim)ov._topAnim=null};
+  ov._topAnim.onfinish=done;ov._topAnim.oncancel=done;
 }
 addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));

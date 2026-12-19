@@ -1458,3 +1458,19 @@ html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:ca
    loads so the username never jumps sideways on refresh. */
 #pbBadgeArt.pb-reserve,#pbMiniBubble.pb-reserve{width:4.75cqw;height:4.75cqw;flex:none}
 #pbBanner img[data-boot-art]{width:100%;height:100%;object-fit:cover;display:block}
+
+/* v251 tab pill ghost root fix: one full-track white layer carries
+   the dark labels and only its clip window moves. No separate pill
+   layer, no counter-transform, no scaled text raster. */
+.top-pill{display:none!important}
+.top-pill-text{left:0;top:0;background:#F3F5F9;overflow:hidden;border-radius:0;transform:none!important;will-change:clip-path}
+.top-pill-text-inner{left:0;top:0;transform:none!important;will-change:auto}
+.top-pill-text-inner>span{background:transparent}
+@media(forced-colors:active){.top-pill-text{display:none}}
+/* v251 EN capsule jitter root fix: header morph used a 58px lang
+   column while the settled phone header uses 60px, so EN sat 2px
+   right during the morph and snapped back at cleanup. Morph now
+   uses the settled column width at phone widths. */
+@media(max-width:560px){
+ body[data-view] .topbar.header-morph{grid-template-columns:minmax(0,1fr) 60px 40px!important}
+}
