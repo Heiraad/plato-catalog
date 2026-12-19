@@ -1879,6 +1879,33 @@ function buildFilters(){
   updateFacetCounts();
 }
 function bind(){
+  /* v199 focus ring (owner video): Android Chrome can keep :focus-visible
+     matched after a tap, so the white/gold ring stayed on EN, cards and
+     buttons after tapping elsewhere. Track input modality: pointer use
+     hides the ring in CSS and blurs non-text controls after activation;
+     Tab/arrow keys restore keyboard modality and the visible ring.
+     Selects are not blurred on click (that could fight the native
+     picker); language/sort already blur on change, and a pointer tap
+     outside a focused select blurs it here. */
+  document.addEventListener('pointerdown',e=>{
+    document.documentElement.dataset.input='pointer';
+    const a=document.activeElement;
+    if(a&&a!==document.body&&a.matches&&a.matches('button,select,a,[role="tab"]')&&
+       !a.contains(e.target)&&!a.closest('#drawer,#cartDrawer,.sort-menu')&&
+       !(e.target.closest&&e.target.closest('#drawer,#cartDrawer,.sort-menu')))a.blur();
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))
+      document.documentElement.dataset.input='keyboard';
+  },true);
+  document.addEventListener('click',e=>{
+    if(!e.detail)return; /* keyboard activation keeps focus + ring */
+    const el=e.target.closest&&e.target.closest('button,a,[role="tab"]');
+    if(!el||el.closest('.sort-menu'))return;
+    requestAnimationFrame(()=>{
+      if(document.activeElement===el&&el.getAttribute('aria-expanded')!=='true')el.blur();
+    });
+  });
   /* One delegated listener for every card/quick-add/cart row, however deep
      the windowed grid scrolls: listeners stay flat instead of 2 per card. */
   document.addEventListener('click',e=>{

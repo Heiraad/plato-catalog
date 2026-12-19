@@ -2322,3 +2322,19 @@ html[lang="ar"] #view-profile .pb2-bubble b{
 .new-week,#grid{transition:opacity .22s ease}
 body.nw-fading .new-week,body.nw-fading #grid{opacity:.25}
 @media(prefers-reduced-motion:reduce){.new-week-row .card-wrap,.new-week .card,.new-week .card .thumb,.new-week .card .body,.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price,.new-week .quick-add,.new-week,#grid{transition:none}}
+
+/* v199 focus ring only for keyboard (owner video: white ring stayed
+   around EN after tapping elsewhere). Pointer modality hides outline
+   on buttons/selects/links/tabs; text inputs keep their focus style.
+   Selected-state rings (.hue.active, .pb2-item.selected) are state,
+   not focus, and stay. Touch hover no longer sticks gold borders. */
+:where(:focus:not(:focus-visible)){outline:none}
+html[data-input="pointer"] :where(button,select,a,[role="tab"]):focus{outline:none!important}
+html[data-input="pointer"] .topbar .langSel:focus,
+html[data-input="pointer"] #sort:focus,
+html[data-input="pointer"] .pb2-sort:focus{outline:none!important;box-shadow:none!important}
+@media(hover:none){
+ .card:hover{border-color:var(--line)}
+ .pb2-item:hover{border-color:#2a2a30}
+ .ev-card:hover{border-color:var(--line)}
+}
