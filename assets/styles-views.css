@@ -1639,7 +1639,7 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
    Default on for judgement, Previous returns exact v256 glass.
    Material recipe: dark tint stays for readability, a white
    specular gradient rides over it, edges catch light on every
-   side, backdrop blur 32 with saturate and slight brightness.
+   side, backdrop blur 24 with saturate and slight brightness.
    Dark tint deepens toward the lower edge so card art and text
    scrolling under the header smear out instead of ghosting
    through it. Icon controls keep their own background image:
@@ -1664,8 +1664,8 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-liquid-glass="on"] body.pb-compact .pb-bar{
  background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 38%,rgba(255,255,255,.01) 62%,rgba(255,255,255,.07)),linear-gradient(180deg,rgba(14,15,22,.72),rgba(14,15,22,.84))!important;
- -webkit-backdrop-filter:blur(32px) saturate(1.65) brightness(1.03)!important;
- backdrop-filter:blur(32px) saturate(1.65) brightness(1.03)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.65) brightness(1.03)!important;
+ backdrop-filter:blur(24px) saturate(1.65) brightness(1.03)!important;
  border-color:rgba(255,255,255,.28)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.12),0 16px 40px rgba(0,0,0,.28)!important}
 html[data-liquid-glass="on"] .topbar .tabs,
@@ -1727,3 +1727,12 @@ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!impo
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media print{#liquidGlassToggle{display:none!important}}
+
+/* v258: a hidden header must never intercept taps while it is
+   translated away, and a shown header is always interactive. */
+.topbar.hide{pointer-events:none!important}
+.topbar:not(.hide){pointer-events:auto}
+.topbar{transition:transform .22s cubic-bezier(.22,1,.36,1),visibility 0s,background-color .35s ease,border-color .35s ease,box-shadow .35s ease!important;will-change:transform}
+.topbar.hide{transition:transform .22s cubic-bezier(.22,1,.36,1),visibility 0s .22s,background-color .35s ease,border-color .35s ease,box-shadow .35s ease!important}
+@media(prefers-reduced-motion:reduce){.topbar,.topbar.hide{transition:none!important}}
+.topbar.hide{transform:none!important;visibility:visible!important;pointer-events:auto!important}

@@ -1320,7 +1320,7 @@ function switchView(v,fromHistory){
     else if(v==='events')renderEvents();
     else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
     window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
-    requestAnimationFrame(()=>{moveTopPill();updatePbCompact()});
+    requestAnimationFrame(()=>{moveTopPill();updatePbCompact();if(typeof syncTopbarScroll==='function')syncTopbarScroll(true)});
   };
   /* Heavy render used to block the first painted frame, so the white
      pill and view entrance were already partway done when they first
@@ -2005,14 +2005,20 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     else setTimeout(warm,2500);
   }).catch(()=>{});
 init();
-(()=>{let last=scrollY,acc=0;const bar=document.querySelector('.topbar');const mq=matchMedia('(max-width:860px)');addEventListener('scroll',()=>{
-  const y=scrollY;if(!bar){last=y;return}
-  if(!mq.matches||state.view!=='catalog'){if(bar.classList.contains('hide'))bar.classList.remove('hide');last=y;acc=0;return}
-  const dy=y-last;last=y;
-  if(y<140){acc=0;bar.classList.remove('hide');return}
-  /* accumulate: slow scrolls move <4px per event and never crossed
-     the old per-event threshold, so the bar stayed hidden */
-  acc=(acc*dy<0)?dy:acc+dy;
-  if(acc>70){if(!bar.contains(document.activeElement))bar.classList.add('hide');acc=0}
-  else if(acc<-45){bar.classList.remove('hide');acc=0}
-},{passive:true})})();
+/* v258 header stuck root fix: catalog mobile was the only view
+   that hid its header on scroll, and the hide state could stick
+   half-translated or hidden until refresh when momentum, virtual
+   grid scroll anchoring and view switches raced the accumulator.
+   Header now stays sticky and visible in every view, exactly like
+   profile, events and desktop already behaved. Any stale hide
+   class from an older build is cleared on every lifecycle sync. */
+function syncTopbarScroll(){
+  document.querySelector('.topbar')?.classList.remove('hide');
+}
+addEventListener('scroll',syncTopbarScroll,{passive:true});
+addEventListener('resize',syncTopbarScroll,{passive:true});
+addEventListener('orientationchange',syncTopbarScroll,{passive:true});
+addEventListener('pageshow',syncTopbarScroll);
+addEventListener('hashchange',syncTopbarScroll);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTopbarScroll()});
+syncTopbarScroll();
