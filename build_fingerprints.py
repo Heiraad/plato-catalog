@@ -142,15 +142,20 @@ def main():
     if shard_n > 1:
         print(f"shard {shard_i}/{shard_n} done, cache only")
         return 0
-    records = []
+    def record_for(it):
+        with open(cache_path(it[6]), "rb") as f:
+            return features(f.read())
+    records = [None] * len(items)
     bad = []
-    for it in items:
-        try:
-            with open(cache_path(it[6]), "rb") as f:
-                records.append(features(f.read()))
-        except Exception as e:  # noqa: BLE001
-            bad.append((it[0], str(e)))
-            records.append(bytes(RECORD))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+        futs = {ex.submit(record_for, it): i for i, it in enumerate(items)}
+        for fut in concurrent.futures.as_completed(futs):
+            i = futs[fut]
+            try:
+                records[i] = fut.result()
+            except Exception as e:  # noqa: BLE001
+                bad.append((items[i][0], str(e)))
+                records[i] = bytes(RECORD)
     if bad:
         print(f"BAD images {len(bad)}: {bad[:5]}", file=sys.stderr)
         return 1

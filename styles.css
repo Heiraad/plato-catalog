@@ -1933,3 +1933,13 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
 .sort-menu button[aria-selected="true"]{color:var(--gold2,#e8c766);font-weight:700}
 .sort-check{flex:none;width:16px;text-align:center}
 @media(prefers-reduced-motion:reduce){.sort-menu{transition:none}}
+@media(max-width:860px){
+ /* v182 true glass compact controls, contained in bar */
+ body.pb-compact .pb2-picker-tools{
+  margin-inline-end:0;width:148px;background:rgba(14,14,18,.42);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  background-color:rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+}

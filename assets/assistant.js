@@ -518,7 +518,7 @@ function whyText(set){
   const parts=[];
   if(reasons.has('theme'))parts.push(s.themeWhy);
   if(reasons.has('color'))parts.push(s.colorWhy);
-  if(!set.over)parts.push(s.budgetWhy);
+  if(!set.over&&(query&&(query.coins!==null||query.pips!==null)))parts.push(s.budgetWhy);
   return parts.join(' · ');
 }
 function renderSets(sets){
@@ -528,11 +528,11 @@ function renderSets(sets){
   sets.forEach((set,idx)=>{
     const bannerPick=set.picks.find(p=>p.slot==='banner');
     const framePick=set.picks.find(p=>p.slot==='frame');
-    const card=el(`<article class="as-set"><div class="as-preview"><img class="as-preview-banner" loading="lazy" alt="" src="${bannerPick?B().esc(B().imgUrl(bannerPick.it)):''}"><img class="as-preview-frame" loading="lazy" alt="" src="${framePick?B().esc(B().imgUrl(framePick.it)):''}"><span class="as-preview-name">Username ★★★★★</span></div><header><strong>${B().esc(s[set.variant]||set.variant)}</strong><span>${set.over?B().esc(s.over):B().esc(s.within)}</span></header><div class="as-items"></div><p class="as-why">${B().esc(whyText(set))}</p><div class="as-total"><span>${B().esc(s.total)}</span><b>${set.coins?priceHtml({price:set.coins,cur:0}):''} ${set.pips?priceHtml({price:set.pips,cur:1}):''}${!set.coins&&!set.pips?'0':''}</b></div><div class="as-actions"><button type="button" class="primary" data-act="apply">${B().esc(s.apply)}</button><button type="button" class="ghost small" data-act="share">${B().esc(s.share)}</button><button type="button" class="ghost small as-save" data-act="save" aria-label="${B().esc(s.save)}">♡</button></div></article>`);
+    const card=el(`<article class="as-set"><div class="as-preview"><img class="as-preview-banner" loading="lazy" alt="" src="${bannerPick?B().esc(B().imgUrl(bannerPick.it)):''}"><img class="as-preview-frame" loading="lazy" alt="" src="${framePick?B().esc(B().imgUrl(framePick.it)):''}"><span class="as-preview-avatar"></span><span class="as-preview-name">Username ★★★★★</span><span class="as-preview-bubble">Hey!</span></div><header><strong>${B().esc(s[set.variant]||set.variant)}</strong><span>${set.over?B().esc(s.over):B().esc(s.within)}</span></header><div class="as-items"></div><p class="as-why">${B().esc(whyText(set))}</p><div class="as-total"><span>${B().esc(s.total)}</span><b>${set.coins?priceHtml({price:set.coins,cur:0}):''} ${set.pips?priceHtml({price:set.pips,cur:1}):''}${!set.coins&&!set.pips?'0':''}</b></div><div class="as-actions"><button type="button" class="primary" data-act="apply">${B().esc(s.apply)}</button><button type="button" class="ghost small" data-act="share">${B().esc(s.share)}</button></div></article>`);
     const items=card.querySelector('.as-items');
     for(const p of set.picks){
       const isLocked=locked[p.slot]===p.it[0];
-      const row=el(`<div class="as-item as-item-compact"><img loading="lazy" decoding="async" alt="" src="${B().esc(B().imgUrl(p.it))}"><div class="as-item-main"><b dir="auto">${B().esc(p.it[1])}</b><small>${B().esc(s.slot[p.slot])} · ${p.owned?B().esc(s.ownedTag):''}</small></div><span class="as-item-price">${p.owned?'':priceHtml(p.price)}</span><button type="button" class="ghost small as-overflow" aria-haspopup="menu" aria-expanded="false" aria-label="•••">•••</button><div class="as-item-menu" role="menu" hidden><button type="button" data-act="lock" aria-pressed="${isLocked}">${B().esc(isLocked?s.unlock:s.lock)}</button><button type="button" data-act="swap">${B().esc(s.swap)}</button><button type="button" data-act="have">${B().esc(s.have)}</button></div></div>`);
+      const row=el(`<div class="as-item as-item-compact"><img loading="lazy" decoding="async" alt="" src="${B().esc(B().imgUrl(p.it))}"><div class="as-item-main"><b dir="auto">${B().esc(p.it[1])}</b><small>${B().esc(s.slot[p.slot])}${p.owned?' · '+B().esc(s.ownedTag):''}</small></div><span class="as-item-price">${p.owned?'':priceHtml(p.price)}</span><button type="button" class="ghost small as-overflow" aria-haspopup="menu" aria-expanded="false" aria-label="•••">•••</button><div class="as-item-menu" role="menu" hidden><button type="button" data-act="lock" aria-pressed="${isLocked}">${B().esc(isLocked?s.unlock:s.lock)}</button><button type="button" data-act="swap">${B().esc(s.swap)}</button><button type="button" data-act="have">${B().esc(s.have)}</button></div></div>`);
       row.querySelector('.as-overflow').addEventListener('click',e=>{
         const menu=row.querySelector('.as-item-menu');
         const open=menu.hidden;
@@ -562,7 +562,7 @@ function renderSets(sets){
       const ids={};for(const p of set.picks)ids[p.slot]=p.it[0];
       const ok=await B().copy(B().shareLinkForSet(ids));B().toast(ok?s.copied:'✕');
     });
-    card.querySelector('[data-act="save"]').addEventListener('click',()=>{
+    card.querySelector('[data-act="save"]')?.addEventListener('click',()=>{
       const favs=B().store.get('plato-assistant-favs',[]);
       const ids={};for(const p of set.picks)ids[p.slot]=p.it[0];
       favs.unshift({ids,coins:set.coins,pips:set.pips,at:Date.now()});
