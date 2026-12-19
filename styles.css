@@ -2338,3 +2338,10 @@ html[data-input="pointer"] .pb2-sort:focus{outline:none!important;box-shadow:non
  .pb2-item:hover{border-color:#2a2a30}
  .ev-card:hover{border-color:var(--line)}
 }
+
+/* v200 beautiful tap ring (owner: ring was pretty, do not remove it).
+   Pointer interaction shows a white/gold ring; removing .tap-ring
+   fades it out smoothly. Keyboard :focus-visible ring stays. */
+:where(button,select,a,[role="tab"],.card){transition:box-shadow .45s ease}
+.tap-ring{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(201,162,39,.45),0 0 18px rgba(255,255,255,.35)!important}
+@media(prefers-reduced-motion:reduce){:where(button,select,a,[role="tab"],.card){transition:none}}

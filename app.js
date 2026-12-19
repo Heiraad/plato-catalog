@@ -1887,12 +1887,35 @@ function bind(){
      Selects are not blurred on click (that could fight the native
      picker); language/sort already blur on change, and a pointer tap
      outside a focused select blurs it here. */
+  /* v200 owner: ring was pretty, keep it during interaction and fade
+     it out after tapping elsewhere / work done. .tap-ring is the
+     white/gold ring; removing it transitions box-shadow to none. */
+  let ringEl=null,ringTimer=0;
+  const ringOff=el=>{if(el)el.classList.remove('tap-ring');if(ringEl===el)ringEl=null};
+  const ringOn=el=>{clearTimeout(ringTimer);if(ringEl&&ringEl!==el)ringOff(ringEl);ringEl=el;el.classList.add('tap-ring')};
+  const ringFadeSoon=(el,ms=650)=>{clearTimeout(ringTimer);ringTimer=setTimeout(()=>ringOff(el),ms)};
   document.addEventListener('pointerdown',e=>{
     document.documentElement.dataset.input='pointer';
+    const hit=e.target.closest&&e.target.closest('button,select,a,[role="tab"],.card');
+    if(hit)ringOn(hit);else if(ringEl)ringOff(ringEl);
     const a=document.activeElement;
     if(a&&a!==document.body&&a.matches&&a.matches('button,select,a,[role="tab"]')&&
        !a.contains(e.target)&&!a.closest('#drawer,#cartDrawer,.sort-menu')&&
        !(e.target.closest&&e.target.closest('#drawer,#cartDrawer,.sort-menu')))a.blur();
+  },true);
+  document.addEventListener('pointerup',e=>{
+    const hit=e.target.closest&&e.target.closest('button,select,a,[role="tab"],.card');
+    if(!hit||hit!==ringEl)return;
+    /* keep ring while a menu/picker is open; fade after work is done */
+    if(hit.getAttribute('aria-expanded')==='true'||hit.tagName==='SELECT')return;
+    ringFadeSoon(hit);
+  },true);
+  document.addEventListener('change',e=>{
+    const el=e.target.closest&&e.target.closest('select');
+    if(el&&el===ringEl)ringFadeSoon(el,500);
+  },true);
+  document.addEventListener('focusout',e=>{
+    if(e.target===ringEl&&e.target.tagName==='SELECT')ringFadeSoon(e.target,250);
   },true);
   document.addEventListener('keydown',e=>{
     if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))
