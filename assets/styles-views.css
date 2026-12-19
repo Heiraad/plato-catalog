@@ -1895,3 +1895,14 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    direction-lock each drag: vertical drags scroll the filter, sideways
    drags chain past the panel (overflow-x hidden, overscroll auto) to
    the page and visual viewport pan. pinch-zoom stays available. */
+
+/* v280 owner screenshot: white line under compact New cards in
+   desktop mode. It is the white name plate at the bottom of Badge
+   previews (350x250), cropped by the short wide compact thumb
+   (140x72). Root: the thumb img is a grid item, so min-height:auto
+   keeps its intrinsic ratio at full width (138x101) and height:100%
+   never shrinks it into the 72px thumb; object-fit:contain then has
+   no box to contain into and the plate is cut to a white sliver.
+   min-height:0 lets the img take the thumb height for real, so the
+   whole preview, plate included, fits inside the compact thumb. */
+.new-week.is-compact .card .thumb img{min-height:0;min-width:0}
