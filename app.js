@@ -1656,17 +1656,17 @@ function moveTopPill(){
   let pill=nav.querySelector('.top-pill');
   if(!pill){pill=document.createElement('span');pill.className='top-pill';pill.setAttribute('aria-hidden','true');nav.prepend(pill)}
   let ov=nav.querySelector('.top-pill-text');
-  if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');nav.appendChild(ov)}
+  if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span class="top-pill-text-inner"></span>';nav.appendChild(ov)}
+  const inner=ov.querySelector('.top-pill-text-inner');
   const tabs=[...nav.querySelectorAll('.tab')];
-  if(ov.children.length!==tabs.length)ov.innerHTML=tabs.map(()=>'<span></span>').join('');
-  tabs.forEach((tb,i)=>{const sp=ov.children[i],cs=getComputedStyle(tb);
+  if(inner.children.length!==tabs.length)inner.innerHTML=tabs.map(()=>'<span></span>').join('');
+  tabs.forEach((tb,i)=>{const sp=inner.children[i],cs=getComputedStyle(tb);
     sp.textContent=tb.textContent;
     sp.style.cssText=`left:${tb.offsetLeft}px;top:${tb.offsetTop}px;width:${tb.offsetWidth}px;height:${tb.offsetHeight}px;font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-family:${cs.fontFamily};letter-spacing:${cs.letterSpacing}`});
   const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
   const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
   const w=act.offsetWidth,h=act.offsetHeight;
   if(w<40||h<20)return; /* never size the pill from a collapsed mid-morph tab */
-  const clip=(cx,cy,cw,ch)=>`inset(${cy}px ${Math.max(0,nav.clientWidth-cx-cw)}px ${Math.max(0,nav.clientHeight-cy-ch)}px ${cx}px round 999px)`;
   const first=!pill.dataset.ready;
   const targetKey=[x,y,w,h].map(n=>Math.round(n*10)/10).join(',');
   if(pill._topAnim&&pill.dataset.target===targetKey)return; /* rAF recheck must not restart and lag the pill */
@@ -1676,19 +1676,31 @@ function moveTopPill(){
   const fromW=pr.width,fromH=pr.height;
   if(pill._topAnim){pill._topAnim.cancel();pill._topAnim=null}
   if(ov._topAnim){ov._topAnim.cancel();ov._topAnim=null}
+  if(inner._topAnim){inner._topAnim.cancel();inner._topAnim=null}
   pill.style.width=w+'px';pill.style.height=h+'px';
   pill.style.transform=`translate3d(${x}px,${y}px,0)`;
-  ov.style.clipPath=clip(x,y,w,h);
+  /* Dark labels ride inside a pill-sized clipping box with the exact
+     same transform animation as the white pill. The old separate
+     clip-path animation lagged the transform, leaving white text on
+     the white pill unreadable mid-glide. Inner layer counter-moves
+     so labels stay fixed to their tabs and never distort. */
+  ov.style.width=w+'px';ov.style.height=h+'px';
+  ov.style.transform=`translate3d(${x}px,${y}px,0)`;
+  inner.style.width=nav.clientWidth+'px';inner.style.height=nav.clientHeight+'px';
+  inner.style.transform=`translate3d(${-x}px,${-y}px,0)`;
   pill.dataset.ready='1';
   if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!pill.animate)return;
   if(Math.abs(fromX-x)<.5&&Math.abs(fromY-y)<.5&&Math.abs(fromW-w)<.5)return;
-  const opt={duration:260,easing:'cubic-bezier(.22,1,.36,1)'};
+  const opt={duration:420,easing:'cubic-bezier(.25,.1,.25,1)'}; /* owner: slower, smooth glide */
   pill._topAnim=pill.animate([
     {transform:`translate3d(${fromX}px,${fromY}px,0) scale(${fromW/w},${fromH/h})`},
     {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}],opt);
   ov._topAnim=ov.animate([
-    {clipPath:clip(fromX,fromY,fromW,fromH)},
-    {clipPath:clip(x,y,w,h)}],opt);
+    {transform:`translate3d(${fromX}px,${fromY}px,0) scale(${fromW/w},${fromH/h})`},
+    {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}],opt);
+  inner._topAnim=inner.animate([
+    {transform:`translate3d(${-fromX/(fromW/w)}px,${-fromY/(fromH/h)}px,0) scale(${w/fromW},${h/fromH})`},
+    {transform:`translate3d(${-x}px,${-y}px,0) scale(1,1)`}],opt);
 }
 addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));

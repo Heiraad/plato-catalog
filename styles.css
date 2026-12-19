@@ -2793,3 +2793,10 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
  .topbar.header-morph{overflow:hidden;grid-template-areas:"tabs lang cart" "search search search"!important}
  .topbar.header-morph .searchwrap{display:grid!important;grid-area:search!important}
 }
+
+
+/* v240 pill text sync: dark labels are clipped by a pill-sized box
+   that shares the white pill transform animation exactly. */
+.top-pill-text{inset:auto;left:0;top:0;overflow:hidden;border-radius:999px;transform-origin:0 0;will-change:transform}
+.top-pill-text-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.top-pill-text-inner>span{position:absolute;display:flex;align-items:center;justify-content:center;color:#111318;white-space:nowrap;line-height:1}
