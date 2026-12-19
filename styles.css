@@ -2345,3 +2345,18 @@ html[data-input="pointer"] .pb2-sort:focus{outline:none!important;box-shadow:non
 :where(button,select,a,[role="tab"],.card){transition:box-shadow .45s ease}
 .tap-ring{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(201,162,39,.45),0 0 18px rgba(255,255,255,.35)!important}
 @media(prefers-reduced-motion:reduce){:where(button,select,a,[role="tab"],.card){transition:none}}
+
+/* v201 badge baseline + FLIP animation (owner: NEW/RARE high/low,
+   compact/classic/see-all laggy). Badges pin above price on every
+   card; title/sub reserve exact lines. Layout transitions removed:
+   JS FLIP animates transform/opacity only. */
+.card .name{height:2.6em;min-height:2.6em}
+.new-week.is-compact .card .name{height:2.5em;min-height:2.5em}
+.card .badges{margin-top:auto;align-items:flex-start}
+.card .price{margin-top:0}
+.new-week-row .card-wrap,.new-week .card,.new-week .card .thumb,.new-week .card .body,.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price,.new-week .quick-add{transition:none}
+.new-week-row .card-wrap{will-change:auto}
+.new-week-row.flipping .card-wrap{will-change:transform}
+.new-week,#grid{transition:opacity .18s ease,transform .18s ease}
+body.nw-fading .new-week,body.nw-fading #grid{opacity:.35;transform:translateY(4px)}
+@media(prefers-reduced-motion:reduce){.new-week,#grid{transition:none}body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}}

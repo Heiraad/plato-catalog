@@ -1942,10 +1942,28 @@ function bind(){
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
   $('#newWeekLayout')?.addEventListener('click',()=>{
+    /* v201 FLIP: measure once, switch layout, animate transform only.
+       No flex-basis/height/font transitions, no per-frame layout. */
+    const row=$('#newWeekRow'),grid=$('#grid'),y=scrollY;
+    const cards=row?[...row.querySelectorAll('.card-wrap')].slice(0,8):[];
+    const first=cards.map(el=>el.getBoundingClientRect());
+    const gridTop=grid?grid.getBoundingClientRect().top:0;
     newWeekLayout=newWeekLayout==='compact'?'classic':'compact';
     try{localStorage.setItem('plato-new-week-layout',newWeekLayout)}catch{}
-    const y=scrollY; syncNewWeekLayout();
-    requestAnimationFrame(()=>scrollTo(0,y));
+    syncNewWeekLayout(); scrollTo(0,y);
+    if(reduceMotion.matches||!row||!cards.length)return;
+    row.classList.add('flipping');
+    cards.forEach((el,i)=>{
+      const last=el.getBoundingClientRect(),f=first[i];
+      if(!last.width||!last.height)return;
+      el.animate([
+        {transform:`translate(${f.left-last.left}px,${f.top-last.top}px) scale(${f.width/last.width},${f.height/last.height})`,transformOrigin:'top left',opacity:.92},
+        {transform:'none',transformOrigin:'top left',opacity:1}
+      ],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+    });
+    if(grid){const dy=gridTop-grid.getBoundingClientRect().top;
+      if(dy)grid.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}
+    setTimeout(()=>row.classList.remove('flipping'),450);
   });
   $('#newWeekAll')?.addEventListener('click',()=>{
     state.flags=new Set([1]);
@@ -1954,7 +1972,7 @@ function bind(){
     if(reduceMotion.matches){applyFilters();scrollTo(0,y)}
     else{document.body.classList.add('nw-fading');
       setTimeout(()=>{applyFilters();scrollTo(0,y);
-        requestAnimationFrame(()=>document.body.classList.remove('nw-fading'))},220)}
+        requestAnimationFrame(()=>document.body.classList.remove('nw-fading'))},180)}
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));
