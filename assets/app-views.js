@@ -1555,7 +1555,7 @@ function bind(){
       if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan/facets mid-fade */
         ensureNameRank();
         filtered=ITEMS.filter(it=>it[5]&1).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
-        shown=0;gridStart=0;newWeekVisible=false;const sec=$('#newWeek');if(sec)sec.hidden=true;
+        shown=0;gridStart=0;newWeekVisible=false;const sec=$('#newWeek');if(sec){sec.hidden=true;sec.classList.add('nw-none')} /* v266: nw-none releases the CLS reserve, else blank gap stays */
         $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
         const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
         af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters()};

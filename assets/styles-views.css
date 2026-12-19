@@ -1795,3 +1795,14 @@ body.view-switching #view-profile .pb2-picker-tools{
    header redistributed its grid rows and the tabs dropped 11px,
    then snapped back at cleanup. Rows pack to the top instead. */
 body[data-view] .topbar.header-morph{align-content:start!important}
+
+/* v266 owner: See all blank gap, EN pill flash, filter sheet peek.
+   EN flash root: no tap-highlight reset, the native select flashed
+   the default highlight on tap. Sheet peek root: visibility
+   transitioned over .38s on first load, so the closed sheet edge
+   showed at the bottom before hiding. */
+button,select,a,input,label{-webkit-tap-highlight-color:transparent}
+@media(max-width:860px){
+ aside:not(.open){visibility:hidden!important}
+ body:not(.data-ready) aside{transition:none!important}
+}
