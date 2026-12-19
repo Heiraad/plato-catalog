@@ -2244,37 +2244,44 @@ function buildFilters(){
     const token=(rows._animToken||0)+1; rows._animToken=token;
     const currentH=rows.hidden?0:rows.getBoundingClientRect().height;
     if(rows._anim){rows._anim.cancel();rows._anim=null}
-    /* v225 accordion smoothness (owner): tall sections (Games) used
-       to move in 260ms with a fast-out curve, so the sticky Filters
-       header, Apply footer and every heading below lurched. Motion
-       is now height-proportional (340 to 560ms) on an ease-in-out
-       curve with gentle start and landing, the clicked header is
-       anchored to its exact viewport line every frame, and the
-       scroll-clamp padding release shares one easing clock with the
-       scroll position. No sudden jump, no ghost layer. */
+    /* v226 no auto scroll (owner): closing Games or the other
+       sections used to scroll the sheet up by itself. Two causes:
+       a per-frame header anchor that rewrote scrollTop, and a
+       padding-release glide that animated scrollTop upward after
+       a tall section closed. Both are gone. The exact scrollTop
+       captured at tap time is restored every frame unless the
+       user scrolls, and when closing would shrink the sheet below
+       the current scroll position a bottom spacer keeps the
+       scroll range intact so the browser never clamps scrollTop
+       and the clicked header stays on its line. The spacer is
+       kept, not released, because releasing it is the auto scroll
+       the owner rejected. */
     const aside=$('#sidebar');
-    if(aside&&aside._accPadAnim){aside._accPadAnim.cancel();aside._accPadAnim=null;aside.style.paddingBottom=''}
-    if(reduce){rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';return}
+    const keepTop=aside?aside.scrollTop:0;
+    let userScrolled=false;
+    const markUser=()=>{userScrolled=true};
+    if(aside){aside.addEventListener('wheel',markUser,{once:true,passive:true});aside.addEventListener('touchmove',markUser,{once:true,passive:true})}
+    const holdScroll=()=>{
+      if(rows._animToken!==token||userScrolled||!aside)return;
+      if(Math.abs(aside.scrollTop-keepTop)>.25)aside.scrollTop=keepTop;
+      if(rows._anim)requestAnimationFrame(holdScroll);
+    };
+    const addSpacer=shrink=>{
+      if(!aside||open||shrink<=0)return;
+      const predictedMax=aside.scrollHeight-shrink-aside.clientHeight;
+      const need=Math.max(0,keepTop-predictedMax+8); /* +8: margin collapse at settle */
+      if(need>(aside._accSpacer||0)){
+        if(aside._accBasePad==null)aside._accBasePad=parseFloat(getComputedStyle(aside).paddingBottom)||0;
+        aside._accSpacer=need;
+        aside.style.setProperty('padding-bottom',(aside._accBasePad+need)+'px','important'); /* stylesheet padding is !important */
+      }
+    };
+    if(reduce){addSpacer(rows.hidden?0:rows.getBoundingClientRect().height);rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';if(aside&&!userScrolled)aside.scrollTop=keepTop;return}
     if(open)rows.hidden=false;
     const fullH=rows.scrollHeight;
     const fromH=open?currentH:currentH||fullH;
     const toH=open?fullH:0;
-    const headerTop=b.getBoundingClientRect().top;
-    let extraPad=0,basePad=0;
-    if(aside&&!open){
-      const predictedMax=aside.scrollHeight-(fromH-toH)-aside.clientHeight;
-      extraPad=Math.max(0,aside.scrollTop-predictedMax);
-      if(extraPad){basePad=parseFloat(getComputedStyle(aside).paddingBottom)||0;aside.style.paddingBottom=(basePad+extraPad)+'px'}
-    }
-    let lockReleased=false;
-    const releaseLock=()=>{lockReleased=true};
-    if(aside){aside.addEventListener('wheel',releaseLock,{once:true,passive:true});aside.addEventListener('touchmove',releaseLock,{once:true,passive:true})}
-    const anchorHeader=()=>{
-      if(rows._animToken!==token||lockReleased||!aside)return;
-      const delta=b.getBoundingClientRect().top-headerTop;
-      if(Math.abs(delta)>.25)aside.scrollTop+=delta;
-      if(rows._anim)requestAnimationFrame(anchorHeader);
-    };
+    addSpacer(fromH-toH);
     rows.inert=!open;
     rows.classList.add('animating');
     rows.style.height=fromH+'px';
@@ -2285,26 +2292,14 @@ function buildFilters(){
       {height:toH+'px',opacity:open?1:.82}
     ],{duration:dur,easing:'cubic-bezier(.45,0,.2,1)'});
     rows._anim=anim;
-    requestAnimationFrame(anchorHeader);
+    requestAnimationFrame(holdScroll);
     const settle=()=>{
       if(rows._animToken!==token)return;
       rows._anim=null;
       rows.classList.remove('animating');
       rows.style.height=''; rows.style.opacity='';
       if(!open)rows.hidden=true;
-      if(aside&&extraPad&&!lockReleased){
-        const startTop=aside.scrollTop,t0=performance.now(),padDur=340;
-        const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-        const glide=now=>{
-          if(rows._animToken!==token||lockReleased){aside.style.paddingBottom='';return}
-          const k=ease(Math.min(1,(now-t0)/padDur));
-          aside.style.paddingBottom=(basePad+extraPad*(1-k))+'px';
-          aside.scrollTop=startTop-extraPad*k;
-          if(k<1)requestAnimationFrame(glide);
-          else aside.style.paddingBottom='';
-        };
-        requestAnimationFrame(glide);
-      }else if(aside&&extraPad){aside.style.paddingBottom=''}
+      if(aside&&!userScrolled&&Math.abs(aside.scrollTop-keepTop)>.25)aside.scrollTop=keepTop;
     };
     anim.onfinish=settle; anim.oncancel=settle;
   }));
