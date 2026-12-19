@@ -2706,3 +2706,7 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
  background:#F3F5F9;color:#111318;border-radius:999px;white-space:nowrap;line-height:1}
 @media(prefers-reduced-motion:reduce){.top-pill-text{transition:none}}
 @media(forced-colors:active){.top-pill-text{display:none}}
+
+/* v233: view entrance is WAAPI only in switchView. The old CSS
+   viewIn175 entrance fought it and made the motion nearly invisible. */
+#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){animation:none!important}

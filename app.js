@@ -2233,7 +2233,7 @@ async function renderEvents(){
  eventsTick=tick; if(!document.hidden){tick(); if(eventsTick)eventsTimer=setInterval(tick,1000)}
 }
 
-/* v232 view transitions: outgoing view hard-hides in the same
+/* v233 view transitions: outgoing view hard-hides in the same
    frame (no ghost over the incoming one), incoming view eases in
    from the tab direction on mobile and desktop, both ways. Each
    view remembers its scroll position and returns to it. */
@@ -2272,11 +2272,14 @@ function switchView(v){
     if(sec&&sec.animate){
       sec.getAnimations().forEach(a=>a.cancel());
       const dirSign=document.documentElement.dir==='rtl'?-1:1;
-      const dx=(VIEW_ORDER[v]-VIEW_ORDER[prevView])*16*dirSign;
-      sec.animate(
-        [{opacity:0,transform:`translate3d(${dx}px,10px,0)`},
-         {opacity:1,transform:'translate3d(0,0,0)'}],
-        {duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+      const dx=Math.sign(VIEW_ORDER[v]-VIEW_ORDER[prevView])*44*dirSign;
+      sec.style.willChange='transform,opacity';
+      const anim=sec.animate(
+        [{opacity:0,transform:`translate3d(${dx}px,14px,0) scale(.985)`},
+         {opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
+        {duration:380,easing:'cubic-bezier(.33,0,.2,1)',fill:'both'});
+      const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};
+      anim.finished.then(done).catch(done);
     }
   }
   requestAnimationFrame(()=>{moveTopPill();updatePbCompact()});
