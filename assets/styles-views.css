@@ -1744,3 +1744,26 @@ body.view-switching #view-profile .pb2-picker-tools{
  .topbar.hide{transform:none!important;visibility:visible!important;pointer-events:auto!important}
 }
 @media(prefers-reduced-motion:reduce){.topbar,.topbar.hide{transition:none!important}}
+
+/* v262 controls ghost overlap root fix (owner: Banner/Badge/search
+   in compact). The compact tab strip asked for overflow-x:auto,
+   but an older ID rule in styles.css set overflow:visible on the
+   same element and won on specificity, so FLIP-travelling tab
+   buttons painted straight over the search/sort tools. The strip
+   now really clips, the capsule clips during the toggle, and the
+   expanded grid clips while buttons travel back. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{overflow:hidden}
+ body.pb-compact #view-profile .pb-bar .pb2-tabs{
+  overflow-x:auto!important;overflow-y:hidden!important}
+ body.pb-animating #view-profile .pb2-editor .pb2-tabs{
+  overflow:hidden!important}
+ body.pb-animating #view-profile .pb-bar .pb2-picker-tools{
+  position:relative;z-index:2}
+ /* same specificity trap: search-open must hide the tab strip,
+    else the input is squeezed over the sort control */
+ body.pb-compact #view-profile .pb-bar:has(.search-open) .pb2-tabs{
+  display:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{
+  flex:1 1 auto;width:auto;min-width:0}
+}

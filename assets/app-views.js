@@ -308,7 +308,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    once scrolled, full layout returns near the top. Hysteresis stops
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
-let pbCompact=false,pbCompactTick=false;
+let pbCompact=false,pbCompactTick=false,pbAnimTimer=0;
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
@@ -335,7 +335,11 @@ function syncPbBar(){
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
 function updatePbCompact(){
-  const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>120:scrollY>175);
+  /* v262: hysteresis 90px. The anchor adjustment on toggle can
+     shift scrollY by ~80px, more than the old 55px band, so the
+     bar flip-flopped compact/expanded and controls ghosted over
+     each other frame after frame. */
+  const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>95:scrollY>185);
   if(on===pbCompact)return;
   /* Smooth both ways, no jump (owner): the tab buttons + gold pill
      FLIP from their current visual spots to the new layout in 340ms.
@@ -365,6 +369,12 @@ function updatePbCompact(){
   const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
   const navBefore=document.querySelector('.pb2-tabs')?.getBoundingClientRect();
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
+  /* v262: clip the FLIP inside the tab strip / capsule while it
+     runs, so travelling Banner/Badge labels can never paint over
+     the search and sort controls beside them. */
+  if(!reduce){document.body.classList.add('pb-animating');
+    clearTimeout(pbAnimTimer);
+    pbAnimTimer=setTimeout(()=>document.body.classList.remove('pb-animating'),420)}
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
     if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))}
   /* Never rest with the first row or the count half under the sticky
