@@ -2286,7 +2286,8 @@ function buildFilters(){
       if(!aside||!aside._accSpacer||aside._releasing)return;
       const spacer=aside._accSpacer,base=aside._accBasePad||0,sheet=$('#sidebar');
       const head=$('#sidebar .side-head'),foot=$('#sidebar .apply-footer');
-      const maxH=parseFloat(getComputedStyle(sheet).maxHeight)||innerHeight;
+      const mh=getComputedStyle(sheet).maxHeight;
+      const maxH=(/dvh|vh$/.test(mh)?innerHeight*parseFloat(mh)/100:parseFloat(mh))||innerHeight; /* v229: computed max-height can stay in dvh units */
       const total=(head?head.offsetHeight:0)+(aside.scrollHeight-spacer)+((foot&&getComputedStyle(foot).display!=='none')?foot.offsetHeight:0);
       if(total>maxH+1)return;
       aside._accSpacer=0;aside._releasing=true;
