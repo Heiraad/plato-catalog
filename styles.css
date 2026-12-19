@@ -1794,7 +1794,6 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   width:188px;height:48px;margin-inline-start:auto;margin-inline-end:-8px;margin-top:-76px;
   padding:2px;background:rgba(14,14,18,.72);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:14px;gap:6px;flex-wrap:nowrap;align-items:center;box-sizing:border-box}
- body.pb-compact .pb2-count{margin-top:59px}
  body.pb-compact .pb2-search-toggle{
   display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;
   border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
@@ -2513,14 +2512,13 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
  .top-pill{display:none!important}
 }
 
-/* v219 experiment (owner): Set value pill as true glass over the
-   banner. Translucent dark tint + blur + saturate so the banner
+/* Set value pill as true glass over the banner (owner finalized
+   v237). Translucent dark tint + blur + saturate so the banner
    colours read through it, white text kept readable with a soft
-   shadow. Previous toggle (profile title row) restores the exact
-   opaque pill; choice stored on device. Balanced: same height
-   rhythm, equal inline padding, icons optically centred. */
+   shadow. Balanced: same height rhythm, equal inline padding,
+   icons optically centred. */
 .pb2-setvalue-pill{transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
-html[data-setglass="on"] .pb2-setvalue-pill{
+.pb2-setvalue-pill{
  background:rgba(10,12,18,.40);
  -webkit-backdrop-filter:blur(16px) saturate(1.6);
  backdrop-filter:blur(16px) saturate(1.6);
@@ -2528,10 +2526,9 @@ html[data-setglass="on"] .pb2-setvalue-pill{
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.28);
  color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);
  padding:7px 12px;line-height:1}
-html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
-#pbGlassToggle{flex:none;min-height:36px;padding:0 14px;border-radius:999px}
+.pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 @media(forced-colors:active){
- html[data-setglass="on"] .pb2-setvalue-pill{background:Canvas;color:CanvasText;border-color:CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
+ .pb2-setvalue-pill{background:Canvas;color:CanvasText;border-color:CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
 }
 
 /* v219 smooth star selection (owner video): the picker buttons now

@@ -208,11 +208,11 @@ Object.assign(I18N.fa,{cartImportMore:'+{n} مورد دیگر',itemsShowingOne:'
 Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
-Object.assign(I18N.en,{glassPrev:'Previous',glassExp:'Glass',motionCalm:'Calm'});
-Object.assign(I18N.fa,{glassPrev:'قبلی',glassExp:'شیشه ای',motionCalm:'آرام'});
-Object.assign(I18N.es,{glassPrev:'Anterior',glassExp:'Cristal',motionCalm:'Calma'});
-Object.assign(I18N.fr,{glassPrev:'Précédent',glassExp:'Verre',motionCalm:'Calme'});
-Object.assign(I18N.ar,{glassPrev:'السابق',glassExp:'زجاجي',motionCalm:'هادئ'});
+Object.assign(I18N.en,{glassPrev:'Previous',motionCalm:'Calm'});
+Object.assign(I18N.fa,{glassPrev:'قبلی',motionCalm:'آرام'});
+Object.assign(I18N.es,{glassPrev:'Anterior',motionCalm:'Calma'});
+Object.assign(I18N.fr,{glassPrev:'Précédent',motionCalm:'Calme'});
+Object.assign(I18N.ar,{glassPrev:'السابق',motionCalm:'هادئ'});
 /* v234 experiment (owner): calm currency/tab motion. No directional
    slide; incoming views and grids crossfade from scale .99 to 1 in
    280ms, cards stagger only a few ms. Previous restores the exact
@@ -250,7 +250,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncSetGlassExp(); syncMotionExp();
+  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncMotionExp();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -840,23 +840,9 @@ if(document.fonts&&document.fonts.ready)
    balance is owner-approved). The old experiment choice is removed
    during migration so a stored off state cannot disable this. */
 try{localStorage.removeItem('plato-adaptive-exp')}catch{}
-/* v219 experiment (owner): Set value pill as true glass over the
-   banner, with a Previous revert toggle stored on this device.
-   Default on; Previous restores the exact opaque pill. */
-let setGlassOn=true;
-try{setGlassOn=localStorage.getItem('plato-setglass-exp')!=='off'}catch{}
-function syncSetGlassExp(){
-  document.documentElement.dataset.setglass=setGlassOn?'on':'off';
-  const b=$('#pbGlassToggle');
-  if(b){b.textContent=t(setGlassOn?'glassPrev':'glassExp');b.setAttribute('aria-pressed',String(setGlassOn))}
-}
-document.addEventListener('click',e=>{
-  if(!e.target.closest||!e.target.closest('#pbGlassToggle'))return;
-  setGlassOn=!setGlassOn;
-  try{localStorage.setItem('plato-setglass-exp',setGlassOn?'on':'off')}catch{}
-  syncSetGlassExp();
-});
-syncSetGlassExp();
+/* Set value glass finalized (owner v237): no experiment toggle,
+   and a stored off choice from the experiment cannot disable it. */
+try{localStorage.removeItem('plato-setglass-exp')}catch{}
 function syncAdaptiveLayout(){queueFitTitles(document.body);syncSortWidths()}
 const fitCache=new Map();
 function fitOneLine(el,base,min,weight){
@@ -1586,16 +1572,25 @@ function syncPbBar(){
 function updatePbCompact(){
   const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>120:scrollY>175);
   if(on===pbCompact)return;
-  /* Smooth both ways, no jump (owner): flow height is compensated
-     exactly in CSS, and the tab buttons + gold pill FLIP from their
-     current visual spots to the new layout in 340ms. Tools fade/slide
-     (scaling them would distort the sort label). Reduced motion and
-     desktop stay instant. */
+  /* Smooth both ways, no jump (owner): the tab buttons + gold pill
+     FLIP from their current visual spots to the new layout in 340ms.
+     Tools fade/slide (scaling them would distort the sort label).
+     No spacer is kept inside the picker for the tools that move into
+     the compact bar: that spacer was the empty box above the item
+     count. Instead the count line is anchored across the toggle and
+     scroll is adjusted by its exact shift (scroll anchoring already
+     does this in some browsers; then the measured shift is zero).
+     The 55px hysteresis exceeds the shift, so the adjustment cannot
+     toggle straight back. Reduced motion and desktop stay instant. */
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btns=$$('.pb2-tabs button');
   const pill=document.querySelector('.pb-pill');
   const before=reduce?null:new Map([...btns,...(pill?[pill]:[])].map(el=>[el,el.getBoundingClientRect()]));
+  const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-count`);
+  const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
+  if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
+    if(Math.abs(shift)>.5)scrollBy(0,shift)}
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   movePbPill();
   if(before){
