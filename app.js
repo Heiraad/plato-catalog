@@ -1141,9 +1141,18 @@ function renderCart(){
   for(const it of items){
     const row=document.createElement('div');row.className='cart-row';
     row.dataset.id=it[0];
-    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img crossorigin="anonymous" loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
+    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb"><img crossorigin="anonymous" loading="eager" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong>${esc(it[1])}</strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     list.appendChild(row); if(it[8])watchAnim(row);
   }
+  /* v265 cart blank thumbs root: thumbs stay opacity 0 until the
+     load event adds img-loaded, but a cache-served image can be
+     complete before that listener sees it, and a failed proxy thumb
+     whose fallback also failed stayed blank forever. Sweep once:
+     complete+decoded shows, complete+broken retries the original. */
+  list.querySelectorAll('.cart-thumb img').forEach(im=>{
+    if(im.complete&&im.naturalWidth)im.classList.add('img-loaded');
+    else if(im.complete&&im.getAttribute('src')&&im.dataset.orig&&im.src!==im.dataset.orig)im.src=im.dataset.orig;
+  });
   const tt=totals(new Set(cart));
   $('#cartTotals').hidden=items.length===0;
   $('#cartTotals').innerHTML=items.length?`

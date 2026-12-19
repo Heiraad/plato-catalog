@@ -1247,6 +1247,7 @@ function switchView(v,fromHistory){
      the backdrop (stale outgoing-view snapshot on Android Chrome). */
   if(viewBooted&&prevView!==v){document.body.classList.add('view-switching');clearTimeout(switchGuardTimer);switchGuardTimer=setTimeout(()=>document.body.classList.remove('view-switching'),400)}
   $$('.tab').forEach(el=>{const on=el.dataset.view===v;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on));el.tabIndex=on?0:-1});
+  const switchT0=performance.now();
   moveTopPill(); /* pill starts now, before the heavy render below */
   if(viewBooted&&prevView!==v&&!fromHistory){
     const url=v==='events'?'#events':v==='profile'?'#profile':location.pathname+location.search;
@@ -1316,6 +1317,13 @@ function switchView(v,fromHistory){
        the old rAF settle painted one frame with the wrong header
        and compact state, then popped. */
     moveTopPill();updatePbCompact();if(typeof syncTopbarScroll==='function')syncTopbarScroll(true);
+    /* v265 desktop pill lag root: the synchronous render blocks the
+       main thread, so the pill WAAPI created before it had not
+       visibly moved when the first frame painted and looked like it
+       lagged behind the Events view. Shift its timeline back by the
+       render time so the pill position matches real elapsed time. */
+    const ov=document.querySelector('.topbar .top-pill-text');
+    if(ov&&ov._topAnim&&ov._topAnim.startTime!=null)ov._topAnim.startTime-=Math.max(0,performance.now()-switchT0);
   };
   /* v264 ghost root (owner video, frame proof): render was deferred
      two frames after unhiding, so the first painted frames showed
