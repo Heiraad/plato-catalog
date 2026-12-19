@@ -1890,3 +1890,18 @@ html.dm-touch #sidebar .checklist{gap:6px}
  .check:hover{background:transparent}
  .check:active{background:var(--card)}
 }
+
+/* v277 owner video: dragging up on Flags or Color in desktop mode
+   did not move the filter at all. Root: dm-touch keyed on
+   visualViewport.scale, which is 1 at desktop-mode fit and above 1
+   once zoomed, so the smart state switched itself off exactly when
+   needed, and the inner scroller kept overscroll-behavior:contain.
+   With content fitting its box, contain swallowed the drag instead
+   of chaining it to the page or visual viewport pan. Detection now
+   uses screen width against layout width, and coarse-pointer
+   desktop widths always chain the drag and pan vertically. */
+@media(min-width:861px) and (pointer:coarse){
+ #sidebar .side-scroll{touch-action:pan-y;overscroll-behavior:auto}
+ #sidebar,#sidebar *{touch-action:pan-y}
+ #sidebar .check,#sidebar .hue{-webkit-user-select:none;user-select:none}
+}
