@@ -2338,3 +2338,9 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:.25}
 .new-week,#grid{transition:opacity .18s ease,transform .18s ease}
 body.nw-fading .new-week,body.nw-fading #grid{opacity:.35;transform:translateY(4px)}
 @media(prefers-reduced-motion:reduce){.new-week,#grid{transition:none}body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}}
+
+/* v205 badge gap (owner: NEW/جدید too close to type text).
+   Measured gap was 0px classic, 4px compact. Balanced 8px both,
+   all cards and languages, badge baseline alignment kept. */
+.card .sub{margin-bottom:8px}
+.new-week.is-compact .card .sub{margin-bottom:4px}
