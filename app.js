@@ -1683,14 +1683,56 @@ function renderPbIdentity(){
       requestAnimationFrame(()=>requestAnimationFrame(()=>starsEl0.classList.remove('pb2-stars-init')));
     }
     const prev=+starsEl0.dataset.count||0, up=stars>=prev;
+    /* v223: username and stars recentre as one unit. Only the star
+       group width eases (220ms); each changed star fades/scales in
+       place (180ms, 10ms stagger). The username width is locked for
+       that moment so its letters never squeeze, overlap or ghost. */
+    const nameEl=$('#pbName');
+    const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animateStars=prev!==stars&&!reduceMotion&&starsEl0.isConnected;
+    const oldW=starsEl0.getBoundingClientRect().width;
+    const oldMargin=parseFloat(getComputedStyle(starsEl0).marginInlineStart)||0;
+    const starGap=parseFloat(getComputedStyle(starsEl0).columnGap)||0;
+    if(starsEl0._pbStarAnim){starsEl0._pbStarAnim.cancel();starsEl0._pbStarAnim=null}
+    starsEl0.style.width=''; starsEl0.style.marginInlineStart='';
     starsEl0.dataset.count=String(stars);
     [...starsEl0.children].forEach((img,i)=>{
       const on=i<stars, was=i<prev;
-      img.src=cdn(starUri); img.title=skin?skin[1]:'Gold Star';
-      img.style.setProperty('--d',(on!==was?(up?Math.max(0,i-prev)*70:Math.max(0,prev-1-i)*70):0)+'ms');
+      const src=cdn(starUri); if(img.getAttribute('src')!==src)img.src=src;
+      img.title=skin?skin[1]:'Gold Star';
+      img.style.setProperty('--d',(on!==was?(up?Math.max(0,i-prev)*10:Math.max(0,prev-1-i)*10):0)+'ms');
       img.classList.toggle('pb2-star-off',!on);
       img.setAttribute('aria-hidden',String(!on));
     });
+    if(animateStars){
+      const starW=stars?starsEl0.children[0].getBoundingClientRect().width:0;
+      const newW=stars?stars*starW+(stars-1)*starGap:0;
+      const newMargin=stars?(parseFloat(getComputedStyle(starsEl0).marginInlineStart)||0):0;
+      const token=(starsEl0._pbStarToken||0)+1; starsEl0._pbStarToken=token;
+      if(nameEl&&!nameEl.classList.contains('pb2-name-locked')){
+        nameEl.style.width=nameEl.getBoundingClientRect().width+'px';
+        nameEl.classList.add('pb2-name-locked');
+      }
+      starsEl0.classList.add('pb2-stars-animating');
+      starsEl0.style.width=oldW+'px';
+      starsEl0.style.marginInlineStart=oldMargin+'px';
+      const anim=starsEl0.animate([
+        {width:oldW+'px',marginInlineStart:oldMargin+'px'},
+        {width:newW+'px',marginInlineStart:newMargin+'px'}
+      ],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+      starsEl0._pbStarAnim=anim;
+      const settle=()=>{
+        if(starsEl0._pbStarToken!==token)return;
+        starsEl0._pbStarAnim=null;
+        starsEl0.classList.remove('pb2-stars-animating');
+        starsEl0.style.width=''; starsEl0.style.marginInlineStart='';
+        if(nameEl){nameEl.classList.remove('pb2-name-locked');nameEl.style.width=''}
+      };
+      anim.onfinish=settle; anim.oncancel=settle;
+    }else{
+      starsEl0.classList.remove('pb2-stars-animating');
+      if(nameEl){nameEl.classList.remove('pb2-name-locked');nameEl.style.width=''}
+    }
     starsEl0.setAttribute('aria-label',stars+' '+t('stars'));
   }
   const starPicker=$('#pbStarPicker');
@@ -1709,11 +1751,21 @@ function renderPbIdentity(){
   }
   const skinPicker=$('#pbStarSkinPicker');
   if(skinPicker){
-    skinPicker.innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" aria-checked="${profile.starskin===k}" title="${esc(name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k===''?t('defaultSkin'):esc(name)}</span></button>`).join('');
-    skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.starskin!==profile.starskin&&!pbGuardShared()){pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()}const pop=$('#pbStarSkinPop');if(pop)pop.hidden=true;const tg=$('#pbStarSkinToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})});
+    /* Rebuild only on language change; rebuilding on every star-count
+       click stole frames from the star animation. */
+    if(skinPicker.dataset.sig!==lang||!skinPicker.children.length){
+      skinPicker.dataset.sig=lang;
+      skinPicker.innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" aria-checked="${profile.starskin===k}" title="${esc(name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k===''?t('defaultSkin'):esc(name)}</span></button>`).join('');
+      skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.starskin!==profile.starskin&&!pbGuardShared()){pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()}const pop=$('#pbStarSkinPop');if(pop)pop.hidden=true;const tg=$('#pbStarSkinToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})});
+    }else{
+      skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>{
+        const on=b.dataset.starskin===profile.starskin;
+        b.classList.toggle('active',on); b.setAttribute('aria-checked',String(on));
+      });
+    }
   }
   const skinName=$('#pbStarSkinName'); if(skinName)skinName.textContent=skin?(skin[0]===''?t('defaultSkin'):skin[1]):t('defaultSkin');
-  const skinIcon=$('#pbStarSkinIcon'); if(skinIcon)skinIcon.src=cdn(starUri);
+  const skinIcon=$('#pbStarSkinIcon'); if(skinIcon&&skinIcon.getAttribute('src')!==cdn(starUri))skinIcon.src=cdn(starUri);
   const bioIn=$('#pbBio'); if(bioIn&&document.activeElement!==bioIn)bioIn.value=profile.bio||'';
   const curColor=String(profile.color||PB_DEFAULT_COLOR).toLowerCase();
   const colorsBox=$('#pbColors');
@@ -2122,27 +2174,81 @@ function buildFilters(){
   const leftovers=DATA.types.filter(name=>!placed.has(name));
   if(leftovers.length)grouped.push(sec('secMoreGames',leftovers.map(row)));
   $('#typeList').innerHTML=grouped.join('');
-  /* v222 smooth accordions: height and fade ease both ways, chevron
-     turns with them. Rapid taps cancel cleanly from current height,
-     no jump and no ghost rows. */
+  /* v223 accordions, fast with no ghost: the old cancel handler ran
+     after a rapid second tap had already started the next animation,
+     cleared overflow mid-flight and let the rows spill over the next
+     section heading. A token now owns each animation, rows stay fully
+     opaque and clipped inside their own box, and motion starts from
+     the current height. 180 to 260ms, chevron on the same curve. */
   $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',()=>{
     const rows=b.nextElementSibling,open=b.getAttribute('aria-expanded')!=='true';
     b.setAttribute('aria-expanded',String(open));
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const token=(rows._animToken||0)+1; rows._animToken=token;
+    const currentH=rows.hidden?0:rows.getBoundingClientRect().height;
     if(rows._anim){rows._anim.cancel();rows._anim=null}
-    if(reduce){rows.hidden=!open;return}
-    const targetH=open?rows.scrollHeight:rows.offsetHeight;const dur=Math.min(560,Math.max(340,targetH*.45)),ease='cubic-bezier(.33,0,.2,1)';
-    if(open){
-      rows.hidden=false;
-      const h=rows.scrollHeight;
-      rows.style.overflow='hidden';
-      rows._anim=rows.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:dur,easing:ease});
-    }else{
-      const h=rows.offsetHeight;
-      rows.style.overflow='hidden';
-      rows._anim=rows.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:dur,easing:ease});
+    /* Games specifically: Chrome scroll anchoring dragged the whole
+       sheet when the tall Games rows expanded, so the Games header
+       jumped from the bottom to the top and colour chips ghosted
+       under the sticky Filters head. Lock the sheet scroll for the
+       260ms move (user wheel/touch releases the lock), and when a
+       close would clamp the scroll, hold the lost height as bottom
+       padding, then release it smoothly instead of jumping. */
+    const aside=$('#sidebar');
+    if(aside&&aside._accPadAnim){aside._accPadAnim.cancel();aside._accPadAnim=null;aside.style.paddingBottom=''}
+    if(reduce){rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';return}
+    if(open)rows.hidden=false;
+    const fullH=rows.scrollHeight;
+    const fromH=open?currentH:currentH||fullH;
+    const toH=open?fullH:0;
+    const lockedTop=aside?aside.scrollTop:0;
+    let extraPad=0,basePad=0;
+    if(aside&&!open){
+      const predictedMax=aside.scrollHeight-(fromH-toH)-aside.clientHeight;
+      extraPad=Math.max(0,lockedTop-predictedMax);
+      if(extraPad){basePad=parseFloat(getComputedStyle(aside).paddingBottom)||0;aside.style.paddingBottom=(basePad+extraPad)+'px'}
     }
-    rows._anim.onfinish=rows._anim.oncancel=()=>{rows.style.overflow='';if(!open&&b.getAttribute('aria-expanded')!=='true')rows.hidden=true;rows._anim=null};
+    let lockReleased=false;
+    const releaseLock=()=>{lockReleased=true};
+    if(aside){aside.addEventListener('wheel',releaseLock,{once:true,passive:true});aside.addEventListener('touchmove',releaseLock,{once:true,passive:true})}
+    const holdScroll=()=>{
+      if(rows._animToken!==token||lockReleased||!aside)return;
+      if(Math.abs(aside.scrollTop-lockedTop)>.5)aside.scrollTop=lockedTop;
+      if(rows._anim)requestAnimationFrame(holdScroll);
+    };
+    rows.inert=!open;
+    rows.classList.add('animating');
+    rows.style.height=fromH+'px';
+    const dur=Math.round(Math.min(260,Math.max(180,160+Math.abs(toH-fromH)*.12)));
+    const anim=rows.animate([{height:fromH+'px'},{height:toH+'px'}],
+      {duration:dur,easing:'cubic-bezier(.22,1,.36,1)'});
+    rows._anim=anim;
+    requestAnimationFrame(holdScroll);
+    const settle=()=>{
+      if(rows._animToken!==token)return;
+      rows._anim=null;
+      rows.classList.remove('animating');
+      rows.style.height='';
+      if(!open)rows.hidden=true;
+      if(aside&&extraPad&&!lockReleased){
+        const padAnim=aside.animate([
+          {paddingBottom:(basePad+extraPad)+'px'},
+          {paddingBottom:basePad+'px'}
+        ],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+        aside._accPadAnim=padAnim;
+        const t0=performance.now();
+        const glide=()=>{
+          if(aside._accPadAnim!==padAnim||lockReleased)return;
+          const k=Math.min(1,(performance.now()-t0)/220);
+          aside.scrollTop=lockedTop-extraPad*k;
+          if(k<1)requestAnimationFrame(glide);
+        };
+        requestAnimationFrame(glide);
+        const donePad=()=>{if(aside._accPadAnim===padAnim){aside._accPadAnim=null;aside.style.paddingBottom=''}};
+        padAnim.onfinish=donePad; padAnim.oncancel=donePad;
+      }else if(aside&&extraPad){aside.style.paddingBottom=''}
+    };
+    anim.onfinish=settle; anim.oncancel=settle;
   }));
   $('#flagList').innerHTML=FLAG_DEFS.map(([bit,label])=>
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(flagCounts.get(bit)||0)}</span></label>`).join('');

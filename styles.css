@@ -2557,8 +2557,8 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
  background:#1b1b20;border-color:rgba(238,214,136,.55);
  box-shadow:inset 0 0 0 1px rgba(238,214,136,.22),0 6px 18px rgba(0,0,0,.28)}
 #view-profile .pb2-star-preview img{
- transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .3s ease,filter .3s ease;
- transition-delay:calc(var(--i,0)*28ms)}
+ transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease,filter .18s ease;
+ transition-delay:calc(var(--i,0)*10ms)}
 #view-profile .pb2-star-btn:not(.active) .pb2-star-preview img{opacity:.34;filter:grayscale(1) brightness(1.15)}
 #view-profile .pb2-star-btn.active .pb2-star-preview img{transform:translateY(-1px) scale(1.12);opacity:1;filter:none}
 #view-profile .pb2-star-count{transition:color .3s ease}
@@ -2575,15 +2575,22 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
 /* v220: no yellow halo or tint behind any star skin, preview or picker. */
 #view-profile .pb2-starskin-img,#view-profile .pb2-star-preview img,#view-profile .pb2-starskin-btn img{background:transparent!important;box-shadow:none!important}
 
-/* v221 star count smoothness: persistent stars shrink/fade out and
-   grow/fade in with a directional stagger, width included so the
-   centered username and badge glide instead of jumping. No ghost:
-   a star is either fully in or fully out, never a leftover copy. */
+/* v223 star count, redesigned fast and elegant (owner: v221 model
+   was slow). Username + star group recentre as one unit while only
+   the group width eases for 220ms in app.js. Changed stars fade and
+   scale in place for 180ms with a 10ms stagger, no rotation, no
+   per-star width animation, no ghost copy. Username width locks
+   during the move so letters never squeeze or overlap. */
+#view-profile .pb2-stars{position:relative;flex:none}
+#view-profile .pb2-stars.pb2-stars-animating{overflow:hidden;will-change:width}
 #view-profile .pb2-starskin-img{
- transition:width .55s cubic-bezier(.33,0,.2,1),opacity .42s ease,transform .55s cubic-bezier(.33,0,.2,1);
- transition-delay:var(--d,0ms);transform-origin:center;will-change:transform,opacity}
+ flex:none;transition:opacity .18s ease,transform .18s cubic-bezier(.22,1,.36,1);
+ transition-delay:var(--d,0ms);transform-origin:center}
 #view-profile .pb2-starskin-img.pb2-star-off{
- width:0!important;opacity:0;transform:translateY(2px) scale(.3) rotate(-24deg);pointer-events:none}
+ opacity:0;transform:translateY(1px) scale(.55);pointer-events:none}
+#view-profile .pb2-stars:not(.pb2-stars-animating) .pb2-starskin-img.pb2-star-off{
+ position:absolute;width:0!important;height:0!important;visibility:hidden}
+#view-profile #pbName.pb2-name-locked{flex:none!important}
 #view-profile .pb2-stars.pb2-stars-init .pb2-starskin-img{transition:none!important}
 @media(prefers-reduced-motion:reduce){
  #view-profile .pb2-starskin-img{transition:none!important}
@@ -2600,8 +2607,21 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
 #currencySeg .seg-thumb.no-anim{transition:none!important}
 #currencySeg button{position:relative;z-index:1;background:transparent!important;transition:color .32s ease,transform .16s var(--ease)}
 #currencySeg button.active{color:#14161c!important}
-#typeList .type-sec .chev{transition:transform .4s cubic-bezier(.33,0,.2,1)}
-#typeList .type-rows{animation:none!important;will-change:height,opacity}
+#typeList .type-sec .chev{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+#typeList .type-rows{animation:none!important}
+#typeList .type-group{isolation:isolate}
+#typeList .type-rows.animating{overflow:hidden!important;contain:layout paint;will-change:height}
+/* v223 Games/chips ghost fix: no scroll anchoring inside the sheet,
+   sticky head and Apply bar are opaque layers above scrolling rows,
+   section headers are opaque, colour chips never scale over each
+   other or slide under a translucent layer. */
+#sidebar,#sidebar *{overflow-anchor:none}
+#sidebar .side-head{z-index:20!important;background:#101014!important;box-shadow:0 10px 0 #101014;transform:translateZ(0)}
+#sidebar .apply-footer{z-index:20!important;background:#101014!important;box-shadow:0 -10px 0 #101014;transform:translateZ(0)}
+#typeList .type-sec{position:relative;z-index:2;background:#1b1b20!important}
+#typeList .type-rows{background:#101014}
+#hueList .hue{transform:none!important;transition:border-color .18s ease,box-shadow .18s ease!important}
+#hueList .hue:hover{transform:none!important}
 @media(prefers-reduced-motion:reduce){
  #currencySeg .seg-thumb,#currencySeg button,#typeList .type-sec .chev{transition:none!important}
 }
