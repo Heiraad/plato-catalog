@@ -5,6 +5,6 @@ class V280(unittest.TestCase):
   index=(R/'index.html').read_text();css=(R/'assets/styles-views.css').read_text()
   self.assertNotIn('min-height:0;min-width:0',css)
   self.assertIn('align-self:start',css)
-  self.assertIn('?v=281',index)
-  self.assertIn("VERSION='v281'",(R/'sw.js').read_text())
+  self.assertIn('?v=282',index)
+  self.assertIn("VERSION='v282'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()
