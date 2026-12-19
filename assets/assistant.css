@@ -1,4 +1,4 @@
-/* Smart set assistant v173, lazy-loaded with assistant.js */
+/* Smart set assistant v174, lazy-loaded with assistant.js */
 .as-drawer{z-index:120}
 .as-panel{width:min(1060px,100vw);display:flex;flex-direction:column;padding:0;overflow:hidden;background:linear-gradient(180deg,#141a33,var(--bg2) 220px)}
 .as-head{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 10px;border-bottom:1px solid var(--line)}

@@ -112,11 +112,11 @@ fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',fil
 ar:{notForSale:'غير معروض للبيع',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortRel:'المقترح',sortPriceAsc:'السعر: من الأقل للأعلى',sortPriceDesc:'السعر: من الأعلى للأقل',sortName:'الاسم (A إلى Z)',sortNameDesc:'الاسم (Z إلى A)',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',avatarTooBig:'GIF كبير جدًا (الحد الأقصى 10 ميغابايت)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',clearCartConfirm:'إفراغ السلة بالكامل؟',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',apply:'تطبيق'}
 };
 /* Footer, all 5 languages */
-Object.assign(I18N.en,{avatar:'Avatar',priceMin:'Min price',priceMax:'Max price',newWeek:'New this week',seeAll:'See all',footer:'Made by {heiraad} · Data from {platopedia} · Not affiliated with {plato} or {platopedia2}'});
-Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',priceMax:'حداکثر قیمت',newWeek:'جدیدهای این هفته',seeAll:'همه رو ببین',footer:'ساخته {heiraad} · داده‌ها از {platopedia} · مستقل از {plato} و {platopedia2}'});
-Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',seeAll:'Ver todo',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
-Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',seeAll:'Tout voir',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
-Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',seeAll:'عرض الكل',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
+Object.assign(I18N.en,{avatar:'Avatar',priceMin:'Min price',priceMax:'Max price',newWeek:'New this week',sortNew:'New',seeAll:'See all',footer:'Made by {heiraad} · Data from {platopedia} · Not affiliated with {plato} or {platopedia2}'});
+Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',priceMax:'حداکثر قیمت',newWeek:'جدیدهای این هفته',sortNew:'جدیدها',seeAll:'همه رو ببین',footer:'ساخته {heiraad} · داده‌ها از {platopedia} · مستقل از {plato} و {platopedia2}'});
+Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',sortNew:'Nuevos',seeAll:'Ver todo',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
+Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',sortNew:'Nouveautés',seeAll:'Tout voir',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
+Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',sortNew:'الجديد',seeAll:'عرض الكل',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
 Object.assign(I18N.en,{assistant:'Smart assistant',assistantBuild:'Build me a set'});
 Object.assign(I18N.fa,{assistant:'دستیار هوشمند',assistantBuild:'برام ست بساز'});
 Object.assign(I18N.es,{assistant:'Asistente inteligente',assistantBuild:'Ármame un set'});
@@ -890,7 +890,7 @@ function loadPbColors(){
     }).catch(()=>{pbColorsLoaded=false});
 }
 const pbQuery={banner:'',frame:'',bubble:'',badge:''};
-const pbSort={banner:'relevance',frame:'relevance',bubble:'relevance',badge:'relevance'};
+const pbSort={banner:'new',frame:'new',bubble:'new',badge:'new'}; /* owner 2026-12-19: picker default is New (this week first), not Recommended */
 const pbShown={banner:PB_PAGE,frame:PB_PAGE,bubble:PB_PAGE,badge:PB_PAGE};
 const pbStart={banner:0,frame:0,bubble:0,badge:0}; /* windowed picker DOM, like the catalog grid */
 const PB_DOM_CAP=96;
@@ -1163,6 +1163,7 @@ function buildPbPickers(){
           <input type="search" class="pb2-search" data-slot="${slot}" value="${esc(pbQuery[slot]||'')}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
           <select class="pb2-sort" data-slot="${slot}" aria-label="${esc(t('sort'))} ${esc(label)}">
             
+            <option value="new" ${pbSort[slot]==='new'?'selected':''}>${t('sortNew')}</option>
             <option value="relevance" ${pbSort[slot]==='relevance'?'selected':''}>${t('sortRel')}</option>
             <option value="price-desc" ${pbSort[slot]==='price-desc'?'selected':''}>${t('sortPriceDesc')}</option>
             <option value="price-asc" ${pbSort[slot]==='price-asc'?'selected':''}>${t('sortPriceAsc')}</option>
@@ -1255,8 +1256,11 @@ function pbPickerList(slot){
     'price-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'relevance':(a,b)=>b[0]-a[0]||((b[1][5]&1)-(a[1][5]&1))||nameCmp(a[1],b[1])};
-  if(pbSort[slot]!=='relevance')ensureNameRank();
+    'relevance':(a,b)=>b[0]-a[0]||((b[1][5]&1)-(a[1][5]&1))||nameCmp(a[1],b[1]),
+    /* New: this week's drop (flag bit 1) first, then search score, then
+       discounted, then name. No per-item date exists in the data. */
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||((b[1][5]&2)-(a[1][5]&2))||nameCmp(a[1],b[1])};
+  if(pbSort[slot]!=='relevance')ensureNameRank(); /* 'new' tie-breaks by name too */
   const result=list.sort(by[pbSort[slot]]||by.relevance).map(x=>x[1]);
   pbListCache.set(cacheKey,result);
   while(pbListCache.size>8)pbListCache.delete(pbListCache.keys().next().value);
@@ -1477,8 +1481,11 @@ function renderProfile(){
 let pbPreviewRO=null;
 function watchPbPreview(){
   const wrap=$('.pb2-preview-wrap'); if(!wrap||pbPreviewRO)return;
-  const set=()=>document.documentElement.style.setProperty('--pb-preview-h',wrap.offsetHeight+'px');
+  const tabs=$('.pb2-tabs');
+  const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',wrap.offsetHeight+'px');
+    if(tabs)document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px')};
   set(); pbPreviewRO=new ResizeObserver(set); pbPreviewRO.observe(wrap);
+  if(tabs)pbPreviewRO.observe(tabs); /* sticky search/sort sits under the glass tabs */
 }
 function openProfile(){
   if(!DATA)return;
@@ -2117,8 +2124,8 @@ let assistantPromise=null;
 function loadAssistant(){
   if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
   if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=173';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='assets/assistant.js?v=173';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=174';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assets/assistant.js?v=174';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
     document.head.appendChild(js);
   });
   return assistantPromise;

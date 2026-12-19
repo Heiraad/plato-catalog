@@ -1,4 +1,4 @@
-/* Plato Catalog smart set assistant v173.
+/* Plato Catalog smart set assistant v174.
    In-site rule engine only: no backend, no API key, no external call.
    Lazy-loaded on first open so initial load and RAM stay untouched.
    Pure parser/engine helpers are exported for node unit tests. */

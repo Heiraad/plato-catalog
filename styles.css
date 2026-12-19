@@ -1729,3 +1729,63 @@ body{font-synthesis-weight:none}
 .pb2-setvalue-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
 #view-catalog[hidden],#view-profile[hidden],#view-events[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]),.pb2-panel:not([hidden]){animation:none!important}
+
+/* v174 owner order 2026-12-19: glass slot tabs + sticky picker tools.
+   1. Slot tab bar is translucent glass (blur + saturate) so picker cards
+      scrolling behind it stay visible; active gold pill stays opaque,
+      inactive labels brightened with a soft shadow for contrast.
+      Blur lives only on this bar and the tools bar below it.
+   2. Search + sort + Shuffle stick directly under the tabs as one unit
+      (top offset = measured preview/tabs heights), so the user never
+      scrolls back up to reach them. Picker overflow visible at every
+      width or sticky tools cannot travel on desktop.
+   3. Picker default sort is New (JS), label localized. */
+#view-profile .pb2-editor .pb2-tabs{background:rgba(14,14,18,.45)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+#view-profile .pb2-editor .pb2-tabs button{color:#ececf2;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#view-profile .pb2-editor .pb2-tabs button:hover{background:rgba(255,255,255,.09)!important;color:#fff}
+#view-profile .pb2-editor .pb2-tabs button.active{text-shadow:none}
+#view-profile .pb2-picker{overflow:visible}
+.pb2-picker-tools{position:sticky;z-index:33;margin:-21px -21px 0;padding:14px 21px 10px;background:rgba(14,14,18,.48);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.10);border-radius:21px 21px 18px 18px;box-shadow:0 14px 28px rgba(0,0,0,.35)}
+.pb2-picker-tools .pb2-search{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.20);color:#fff}
+.pb2-picker-tools .pb2-search::placeholder{color:#c9c9d4}
+.pb2-picker-tools .pb2-sort{background-color:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.20);color:#fff}
+.pb2-picker-tools .pb2-shuffle{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.20);color:#fff}
+@media(min-width:861px){
+ .pb2-picker-tools{top:calc(82px + var(--pb-tabs-h,50px) + 8px)}
+}
+@media(max-width:860px){
+ .pb2-picker-tools{top:calc(var(--pb-preview-h,352px) + var(--pb-tabs-h,92px) + 8px);margin:-14px -14px 0;padding:10px 14px 8px;flex-wrap:nowrap;gap:6px}
+ .pb2-picker-tools .pb2-search{flex:1 1 110px;min-width:0;padding-inline-start:32px!important}
+ .pb2-picker-tools .pb2-sort{flex:0 1 112px;min-width:0;padding-inline:12px 28px!important}
+ .pb2-picker-tools .pb2-shuffle{flex:none;padding-inline:12px}
+}
+/* short viewport (keyboard open): preview + tabs already unstick, tools too */
+@media(max-width:1100px) and (max-height:560px){
+ .pb2-picker-tools{position:static}
+}
+/* no blur support / reduced transparency / data saver: opaque, still readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools{background:rgba(14,14,18,.94)!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ #view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools{background:#0e0e12!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] .pb2-picker-tools{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,14,18,.94)!important}
+/* v174 width guard: nowrap tools must never widen the editor column */
+#view-profile .pb2-editor{grid-template-columns:minmax(0,1fr)}
+.pb2-picker-tools{box-sizing:border-box;min-width:0}
+@media(max-width:860px){
+ .pb2-picker-tools .pb2-search{flex:1 1 0;width:0}
+}
+
+/* v174 header pill fix (owner video 2026-12-19): the sliding white pill
+   lagged behind rapid Catalog/Profile/Events switching, its fractional
+   width math overshot toward the assistant button, and delayed text
+   colour left labels white-on-white mid-glide. Root fix: no sliding
+   pill in the header at all. Active background and text colour switch
+   instantly on the button itself, container clips its contents, so
+   every frame is readable and nothing can overlap the star button. */
+.topbar .tabs{overflow:hidden!important}
+.topbar .tabs::before{display:none!important;content:none!important}
+.topbar .tab{transition:none!important}
+.topbar .tab.active{background:#F3F5F9!important;color:#111318!important}
