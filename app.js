@@ -2257,6 +2257,7 @@ function buildFilters(){
        kept, not released, because releasing it is the auto scroll
        the owner rejected. */
     const aside=$('#sidebar .side-scroll')||$('#sidebar'); /* v227: the inner scroller owns scrollTop now */
+    if(aside&&aside._releasing){aside._releasing=false;aside.style.removeProperty('padding-bottom')} /* v228: snap a spacer release before measuring */
     const keepTop=aside?aside.scrollTop:0;
     let userScrolled=false;
     const markUser=()=>{userScrolled=true};
@@ -2276,7 +2277,31 @@ function buildFilters(){
         aside.style.setProperty('padding-bottom',(aside._accBasePad+need)+'px','important'); /* stylesheet padding is !important */
       }
     };
-    if(reduce){addSpacer(rows.hidden?0:rows.getBoundingClientRect().height);rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';if(aside&&!userScrolled)aside.scrollTop=keepTop;return}
+    /* v228: once the closed content fits the sheet, glide the spacer
+       away. The sheet shrinks by the same amount, so scrollTop and
+       the clicked header never move and no empty area is left above
+       Apply. While content is still taller than the sheet the spacer
+       sits below the fold and is kept. */
+    const releaseSpacer=()=>{
+      if(!aside||!aside._accSpacer||aside._releasing)return;
+      const spacer=aside._accSpacer,base=aside._accBasePad||0,sheet=$('#sidebar');
+      const head=$('#sidebar .side-head'),foot=$('#sidebar .apply-footer');
+      const maxH=parseFloat(getComputedStyle(sheet).maxHeight)||innerHeight;
+      const total=(head?head.offsetHeight:0)+(aside.scrollHeight-spacer)+((foot&&getComputedStyle(foot).display!=='none')?foot.offsetHeight:0);
+      if(total>maxH+1)return;
+      aside._accSpacer=0;aside._releasing=true;
+      if(reduce){aside._releasing=false;aside.style.removeProperty('padding-bottom');return}
+      const start=performance.now(),dur=320;
+      const step=now=>{
+        if(!aside._releasing)return;
+        const t=Math.min(1,(now-start)/dur),e=1-Math.pow(1-t,3);
+        aside.style.setProperty('padding-bottom',(base+spacer*(1-e))+'px','important');
+        if(t<1)requestAnimationFrame(step);
+        else{aside._releasing=false;aside.style.removeProperty('padding-bottom')}
+      };
+      requestAnimationFrame(step);
+    };
+    if(reduce){addSpacer(rows.hidden?0:rows.getBoundingClientRect().height);rows.hidden=!open;rows.classList.remove('animating');rows.style.height='';rows.style.opacity='';if(aside&&!userScrolled)aside.scrollTop=keepTop;releaseSpacer();return}
     if(open)rows.hidden=false;
     const fullH=rows.scrollHeight;
     const fromH=open?currentH:currentH||fullH;
@@ -2300,6 +2325,7 @@ function buildFilters(){
       rows.style.height=''; rows.style.opacity='';
       if(!open)rows.hidden=true;
       if(aside&&!userScrolled&&Math.abs(aside.scrollTop-keepTop)>.25)aside.scrollTop=keepTop;
+      releaseSpacer();
     };
     anim.onfinish=settle; anim.oncancel=settle;
   }));
@@ -2454,7 +2480,7 @@ function bind(){
     });
   });
   const side=$('#sidebar'), scrim=$('#scrim');
-  const setSide=open=>{const was=side.classList.contains('open');side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)requestAnimationFrame(()=>$('#closeSidebar')?.focus({preventScroll:true}));if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
+  const setSide=open=>{const was=side.classList.contains('open');if(!open){const sc=side.querySelector('.side-scroll');if(sc){sc._accSpacer=0;sc._releasing=false;sc.style.removeProperty('padding-bottom')}}side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open&&innerWidth<=860)requestAnimationFrame(()=>$('#closeSidebar')?.focus({preventScroll:true}));if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true})};
   $('#filterBtn').addEventListener('click',()=>{if(DATA&&!filtersBuilt)buildFilters();setSide(!side.classList.contains('open'))});
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
