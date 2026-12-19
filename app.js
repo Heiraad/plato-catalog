@@ -168,6 +168,11 @@ Object.assign(I18N.fa,{cartImportMore:'+{n} مورد دیگر',itemsShowingOne:'
 Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
+Object.assign(I18N.en,{glassPrev:'Previous',glassExp:'Glass'});
+Object.assign(I18N.fa,{glassPrev:'قبلی',glassExp:'شیشه ای'});
+Object.assign(I18N.es,{glassPrev:'Anterior',glassExp:'Cristal'});
+Object.assign(I18N.fr,{glassPrev:'Précédent',glassExp:'Verre'});
+Object.assign(I18N.ar,{glassPrev:'السابق',glassExp:'زجاجي'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
@@ -188,7 +193,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
+  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncSetGlassExp();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -679,6 +684,23 @@ if(document.fonts&&document.fonts.ready)
    balance is owner-approved). The old experiment choice is removed
    during migration so a stored off state cannot disable this. */
 try{localStorage.removeItem('plato-adaptive-exp')}catch{}
+/* v219 experiment (owner): Set value pill as true glass over the
+   banner, with a Previous revert toggle stored on this device.
+   Default on; Previous restores the exact opaque pill. */
+let setGlassOn=true;
+try{setGlassOn=localStorage.getItem('plato-setglass-exp')!=='off'}catch{}
+function syncSetGlassExp(){
+  document.documentElement.dataset.setglass=setGlassOn?'on':'off';
+  const b=$('#pbGlassToggle');
+  if(b){b.textContent=t(setGlassOn?'glassPrev':'glassExp');b.setAttribute('aria-pressed',String(setGlassOn))}
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest||!e.target.closest('#pbGlassToggle'))return;
+  setGlassOn=!setGlassOn;
+  try{localStorage.setItem('plato-setglass-exp',setGlassOn?'on':'off')}catch{}
+  syncSetGlassExp();
+});
+syncSetGlassExp();
 function syncAdaptiveLayout(){queueFitTitles(document.body);syncSortWidths()}
 const fitCache=new Map();
 function fitOneLine(el,base,min,weight){
@@ -1630,11 +1652,29 @@ function renderPbIdentity(){
   if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const starUri=(skin&&skin[2])||PB_GOLD_STAR;
-  $('#pbStars').innerHTML=Array.from({length:stars},()=>`<img class="pb2-starskin-img" src="${esc(cdn(starUri))}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
+  /* v219 smooth stars: keep the same picker buttons and preview
+     images in the DOM so the selected state can transition instead
+     of snapping after an innerHTML rebuild. Rebuild only when the
+     skin or language actually changes. */
+  const starsEl0=$('#pbStars'), starSig=stars+'|'+starUri;
+  if(starsEl0&&starsEl0.dataset.sig!==starSig){
+    const had=starsEl0.dataset.sig!==undefined;
+    starsEl0.dataset.sig=starSig;
+    starsEl0.innerHTML=Array.from({length:stars},(_,i)=>`<img class="pb2-starskin-img${had?' pb2-star-in':''}" style="--i:${i}" src="${esc(cdn(starUri))}" alt="" title="${esc(skin?skin[1]:'Gold Star')}">`).join('');
+  }
   const starPicker=$('#pbStarPicker');
   if(starPicker){
-    starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}"><span class="pb2-star-preview">${n===0?`<span class="pb2-star-none">${t('none')}</span>`:Array.from({length:n},()=>`<img src="${esc(cdn(starUri))}" alt="">`).join('')}</span><span class="pb2-star-count">${n}</span></button>`).join('');
-    starPicker.querySelectorAll('.pb2-star-btn').forEach(b=>b.onclick=()=>{const n=+b.dataset.stars;if(n===profile.stars||pbGuardShared())return;pbPushHistory();profile.stars=n;renderProfile()});
+    const pickSig=starUri+'|'+lang;
+    if(starPicker.dataset.sig!==pickSig||!starPicker.children.length){
+      starPicker.dataset.sig=pickSig;
+      starPicker.innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" class="pb2-star-btn ${n===stars?'active':''}" data-stars="${n}" role="radio" aria-checked="${n===stars}" aria-label="${n} ${t('stars')}"><span class="pb2-star-preview">${n===0?`<span class="pb2-star-none">${t('none')}</span>`:Array.from({length:n},(_,i)=>`<img style="--i:${i}" src="${esc(cdn(starUri))}" alt="">`).join('')}</span><span class="pb2-star-count">${n}</span></button>`).join('');
+      starPicker.querySelectorAll('.pb2-star-btn').forEach(b=>b.onclick=()=>{const n=+b.dataset.stars;if(n===profile.stars||pbGuardShared())return;pbPushHistory();profile.stars=n;renderProfile()});
+    }else{
+      starPicker.querySelectorAll('.pb2-star-btn').forEach(b=>{
+        const on=+b.dataset.stars===stars;
+        b.classList.toggle('active',on); b.setAttribute('aria-checked',String(on));
+      });
+    }
   }
   const skinPicker=$('#pbStarSkinPicker');
   if(skinPicker){

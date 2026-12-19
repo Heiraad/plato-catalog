@@ -2522,3 +2522,51 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
  .topbar .tab.active{background:#111!important;color:#fff!important}
  .top-pill{display:none!important}
 }
+
+/* v219 experiment (owner): Set value pill as true glass over the
+   banner. Translucent dark tint + blur + saturate so the banner
+   colours read through it, white text kept readable with a soft
+   shadow. Previous toggle (profile title row) restores the exact
+   opaque pill; choice stored on device. Balanced: same height
+   rhythm, equal inline padding, icons optically centred. */
+.pb2-setvalue-pill{transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
+html[data-setglass="on"] .pb2-setvalue-pill{
+ background:rgba(10,12,18,.40);
+ -webkit-backdrop-filter:blur(16px) saturate(1.6);
+ backdrop-filter:blur(16px) saturate(1.6);
+ border:1px solid rgba(255,255,255,.30);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.28);
+ color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);
+ padding:7px 12px;line-height:1}
+html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+#pbGlassToggle{flex:none;min-height:36px;padding:0 14px;border-radius:999px}
+@media(forced-colors:active){
+ html[data-setglass="on"] .pb2-setvalue-pill{background:Canvas;color:CanvasText;border-color:CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
+}
+
+/* v219 smooth star selection (owner video): the picker buttons now
+   stay in the DOM, so the selected fill, border, glow and star
+   preview ease between states. Transform/opacity only for motion,
+   no layout change, no jump. Preview stars in the active button
+   lift in sequence; profile stars fade/scale in with a stagger. */
+#view-profile .pb2-star-btn{
+ transition:background-color .32s ease,border-color .32s ease,box-shadow .32s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+#view-profile .pb2-star-btn:active{transform:scale(.97)}
+#view-profile .pb2-star-btn.active{
+ background:#1b1b20;border-color:rgba(238,214,136,.55);
+ box-shadow:inset 0 0 0 1px rgba(238,214,136,.22),0 6px 18px rgba(0,0,0,.28)}
+#view-profile .pb2-star-preview img{
+ transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .3s ease,filter .3s ease;
+ transition-delay:calc(var(--i,0)*28ms)}
+#view-profile .pb2-star-btn:not(.active) .pb2-star-preview img{opacity:.34;filter:grayscale(1) brightness(1.15)}
+#view-profile .pb2-star-btn.active .pb2-star-preview img{transform:translateY(-1px) scale(1.12);opacity:1;filter:none}
+#view-profile .pb2-star-count{transition:color .3s ease}
+@keyframes pbStarIn{from{opacity:0;transform:translateY(3px) scale(.6)}to{opacity:1;transform:none}}
+#view-profile .pb2-starskin-img.pb2-star-in{
+ animation:pbStarIn .38s cubic-bezier(.22,1,.36,1) both;
+ animation-delay:calc(var(--i,0)*45ms)}
+@media(prefers-reduced-motion:reduce){
+ #view-profile .pb2-star-btn,#view-profile .pb2-star-preview img{transition:none!important}
+ #view-profile .pb2-starskin-img.pb2-star-in{animation:none!important}
+ .pb2-setvalue-pill{transition:none!important}
+}
