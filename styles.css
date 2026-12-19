@@ -2575,16 +2575,17 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
 /* v220: no yellow halo or tint behind any star skin, preview or picker. */
 #view-profile .pb2-starskin-img,#view-profile .pb2-star-preview img,#view-profile .pb2-starskin-btn img{background:transparent!important;box-shadow:none!important}
 
-/* v223 star count, redesigned fast and elegant (owner: v221 model
-   was slow). Username + star group recentre as one unit while only
-   the group width eases for 220ms in app.js. Changed stars fade and
-   scale in place for 180ms with a 10ms stagger, no rotation, no
-   per-star width animation, no ghost copy. Username width locks
+/* v224 star count, same elegant model as v223 but calmer (owner:
+   v223 was too fast). Username + star group recentre as one unit
+   while only the group width eases for 360ms in app.js. Changed
+   stars fade and scale in place for 320ms with a 10ms stagger.
+   No rotation, no per-star width animation, no ghost copy.
+   Username width locks
    during the move so letters never squeeze or overlap. */
 #view-profile .pb2-stars{position:relative;flex:none}
 #view-profile .pb2-stars.pb2-stars-animating{overflow:hidden;will-change:width}
 #view-profile .pb2-starskin-img{
- flex:none;transition:opacity .18s ease,transform .18s cubic-bezier(.22,1,.36,1);
+ flex:none;transition:opacity .32s ease,transform .32s cubic-bezier(.22,1,.36,1);
  transition-delay:var(--d,0ms);transform-origin:center}
 #view-profile .pb2-starskin-img.pb2-star-off{
  opacity:0;transform:translateY(1px) scale(.55);pointer-events:none}

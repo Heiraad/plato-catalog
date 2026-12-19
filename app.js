@@ -1683,9 +1683,9 @@ function renderPbIdentity(){
       requestAnimationFrame(()=>requestAnimationFrame(()=>starsEl0.classList.remove('pb2-stars-init')));
     }
     const prev=+starsEl0.dataset.count||0, up=stars>=prev;
-    /* v223: username and stars recentre as one unit. Only the star
-       group width eases (220ms); each changed star fades/scales in
-       place (180ms, 10ms stagger). The username width is locked for
+    /* v224: username and stars recentre as one unit. Only the star
+       group width eases (360ms); each changed star fades/scales in
+       place (320ms, 10ms stagger). The username width is locked for
        that moment so its letters never squeeze, overlap or ghost. */
     const nameEl=$('#pbName');
     const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1719,7 +1719,7 @@ function renderPbIdentity(){
       const anim=starsEl0.animate([
         {width:oldW+'px',marginInlineStart:oldMargin+'px'},
         {width:newW+'px',marginInlineStart:newMargin+'px'}
-      ],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+      ],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
       starsEl0._pbStarAnim=anim;
       const settle=()=>{
         if(starsEl0._pbStarToken!==token)return;
