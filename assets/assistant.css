@@ -116,3 +116,15 @@
 .as-preview-avatar{top:16%;width:48px;height:48px}
 .as-preview-frame{top:10%;width:62px;height:62px}
 .as-preview-name{bottom:28px}
+
+/* v184 assistant fixes: real mini profile, chips wrap, no overflow */
+.as-preview{height:152px}
+.as-preview-banner{height:42%}
+.as-preview-avatar{top:15%;width:62px;height:62px}
+.as-preview-frame{top:8%;width:80px;height:80px}
+.as-preview-name{bottom:40px;font-size:14px}
+.as-preview-bubble{bottom:8px;font-size:11px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.as-tools{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important;padding-inline-end:14px}
+.as-item-compact{display:flex;width:100%;overflow:visible}
+.as-item-menu{inset-inline-end:0;max-width:calc(100vw - 48px)}
+.as-overflow{flex:none;margin-inline-end:0}
