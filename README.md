@@ -16,7 +16,7 @@ Built with vanilla JavaScript. No backend or build step required.
 
 [**Explore the catalog**](https://heiraad.github.io/plato-catalog/) ·
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
-[Contribute](CONTRIBUTING.md)
+[Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ![Plato Catalog preview](assets/social-preview.png)
 
@@ -66,7 +66,10 @@ Opening `index.html` via `file://` will not load the JSON data
 
 ## Architecture
 
-- `index.html` + `styles.css` + `app.js`: single-page app, no framework.
+- `index.html` + `styles.css` + `assets/styles-views.css` + `app.js` +
+  `assets/app-views.js`: single-page app, no framework. CSS and JS are
+  split into two parallel-loaded parts each; load order is fixed in
+  `index.html` and the parts must ship together under one `?v=` version.
   Windowed rendering keeps DOM and RAM bounded while scrolling the full
   catalog, and animated items only play near the viewport.
 - `data/items.json`: compact tuple catalog
@@ -129,7 +132,7 @@ scope; commit `.github/workflows/` with an account/token that has it.
 ## Development Checks
 
 ```bash
-node --check app.js && node --check sw.js
+node --check app.js && node --check assets/app-views.js && node --check sw.js
 python3 -m py_compile build_data.py build_profile_assets.py build_seo.py catalog_common.py update_catalog.py
 python3 -m unittest discover -s tests -v
 python3 tests/e2e_smoke.py
