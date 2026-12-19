@@ -1767,3 +1767,25 @@ body.view-switching #view-profile .pb2-picker-tools{
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{
   flex:1 1 auto;width:auto;min-width:0}
 }
+
+/* v263 white line + label clip root (owner video frame): during
+   the compact toggle the capsule kept backdrop sampling plus a
+   transitioning inset white highlight, so one frame its outline
+   flashed as a bright white line, and overflow:hidden cut the
+   travelling Identity/Banner labels at the capsule edge. While
+   animating: near-opaque, no backdrop, no inset highlight, no
+   surface transition, clip horizontally only so labels can never
+   paint over the tools yet are never cut vertically. Glass and
+   the faint edge return when the toggle settles. */
+@media(max-width:860px){
+ body.pb-compact.pb-animating #view-profile .pb-bar{
+  overflow-x:clip!important;overflow-y:visible!important;
+  background:rgba(14,15,22,.94)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-color:rgba(255,255,255,.12)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.38)!important;
+  transition:none!important}
+ body.pb-animating #view-profile .pb2-editor .pb2-tabs,
+ body.pb-compact.pb-animating #view-profile .pb-bar .pb2-tabs{
+  overflow-x:clip!important;overflow-y:visible!important}
+}

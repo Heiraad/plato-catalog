@@ -434,10 +434,13 @@ function updatePbCompact(){
     const tools=document.querySelector('.pb-bar .pb2-picker-tools')||document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
     if(tools&&tools.offsetParent!==null)tools.animate(
       [{opacity:.72},{opacity:1}],opt);
-    const bar=document.querySelector('.pb-bar');
-    if(on&&bar)bar.animate(
-      [{backgroundColor:'rgba(16,16,20,.62)',borderColor:'rgba(255,255,255,.06)'},
-       {backgroundColor:'rgba(14,15,22,.90)',borderColor:'rgba(255,255,255,.18)'}],opt);
+    /* v263 white-line root (owner video): the capsule border was
+       animated here while a CSS transition animated border, shadow
+       and background on the same surface, and the liquid inset
+       highlight repainted at fractional offsets. One frame the
+       whole capsule outline flashed bright white. The capsule
+       surface now stays constant through the toggle (CSS
+       pb-animating rule); only the controls inside move. */
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
@@ -2071,8 +2074,17 @@ function tbOnScroll(){
     const drawerEl=$('#drawer'),cartEl=$('#cartDrawer');
     const modalOpen=Boolean((drawerEl&&!drawerEl.hidden)||(cartEl&&!cartEl.hidden)||
       document.querySelector('#sidebar')?.classList.contains('open'));
+    /* v263 header-stuck root (owner): after tapping a tab the button
+       keeps focus inside the topbar forever, so the old any-focus
+       guard showed the header on every scroll and it never hid,
+       ghosting over the cards. Only real text entry or keyboard
+       focus holds it open now; a tapped button does not. */
+    const ae=document.activeElement;
+    const focusHold=topbarEl.contains(ae)&&ae&&
+      (ae.matches('input,select,textarea,[contenteditable="true"]')||
+       ae.matches(':focus-visible'));
     if(!topbarMq.matches||(view!=='catalog'&&view!=='events')||
-       y<=8||modalOpen||topbarEl.contains(document.activeElement)||
+       y<=8||modalOpen||focusHold||
        document.body.classList.contains('view-switching')){tbShow();return}
     if(!dy)return;
     tbAcc=(tbAcc*dy<0)?dy:Math.max(-120,Math.min(120,tbAcc+dy));
@@ -2086,5 +2098,7 @@ addEventListener('orientationchange',syncTopbarScroll,{passive:true});
 addEventListener('pageshow',syncTopbarScroll);
 addEventListener('hashchange',syncTopbarScroll);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTopbarScroll()});
-topbarEl?.addEventListener('focusin',tbShow);
+topbarEl?.addEventListener('focusin',e=>{
+  if(e.target.matches?.('input,select,textarea,[contenteditable="true"],:focus-visible'))tbShow();
+});
 syncTopbarScroll();
