@@ -1943,3 +1943,75 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   background-color:rgba(255,255,255,.10)!important;
   -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
 }
+
+/* v183 compact bar root fix (owner screenshot 2026-12-19).
+   Chess check: (A) more mask/padding tweaks on the overlay design =
+   repeated failure, text still lives under controls. Rejected.
+   (B) chosen: tab scroll viewport physically ends before controls
+   (width calc), fade mask only at its own edge, controls are a
+   separate true-glass pill contained in the same row. No text can
+   ever render behind search/sort, in LTR or RTL. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  width:calc(100% - 169px);box-sizing:border-box;padding:6px;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent 100%)!important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent 100%)!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%)!important;
+  mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%)!important}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs button{padding:0 11px;font-size:12.5px}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  width:100%;-webkit-mask-image:none!important;mask-image:none!important}
+ body.pb-compact .pb2-picker-tools{
+  width:148px;margin-inline-start:auto;margin-inline-end:0;padding:3px;gap:6px;
+  background:rgba(18,18,26,.30);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle{
+  width:40px;height:40px;border-radius:11px;
+  background-color:rgba(255,255,255,.08)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid rgba(255,255,255,.24)}
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  width:90px;height:40px!important;min-height:40px;border-radius:11px;
+  font-size:14.5px!important;font-weight:650;line-height:40px;
+  padding-inline:18px!important;text-align:center;text-align-last:center;
+  background-color:rgba(255,255,255,.08)!important;
+  background-position:right 8px center!important;
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid rgba(255,255,255,.24)}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 8px center!important}
+ body.pb-compact .pb2-picker-tools.search-open{
+  width:100%;margin-inline-start:0;margin-inline-end:0;
+  background:rgba(18,18,26,.55)}
+}
+
+/* v183 integrated compact bar (owner: controls felt superglued on).
+   One glass surface: tabs and tools share height, background, border
+   and outer radius; only a hairline divider between them, controls
+   inset borderless. Logical radii keep RTL mirrored. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  width:calc(100% - 148px);height:56px;
+  background:rgba(18,18,26,.34)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.20);border-inline-end:0;
+  border-start-end-radius:0;border-end-end-radius:0;
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+ body.pb-compact .pb2-picker-tools{
+  width:148px;height:56px;padding:7px 6px;gap:6px;margin-inline-end:-15px;
+  background:rgba(18,18,26,.34);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.20);border-inline-start:1px solid rgba(255,255,255,.10);
+  border-radius:18px;border-start-start-radius:0;border-end-start-radius:0;
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  height:40px;background-color:rgba(255,255,255,.06)!important;
+  border:1px solid transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  width:100%;border-inline-end:1px solid rgba(255,255,255,.20);
+  border-start-end-radius:18px;border-end-end-radius:18px}
+}

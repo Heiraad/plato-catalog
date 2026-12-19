@@ -1146,16 +1146,20 @@ let pbCompact=false,pbCompactTick=false;
 function scrollActivePbTab(){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
-  const reserve=document.body.classList.contains('pb-no-tools')?6:156,vis=Math.max(60,nav.clientWidth-reserve),c=act.offsetLeft+act.offsetWidth/2;
-  const target=document.documentElement.dir==='rtl'?c-reserve-vis/2:c-vis/2;
-  nav.scrollTo({left:target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  /* v183: rect-based minimal scroll. Tab viewport ends before the
+     controls, Identity stays fully visible at the start, active tab
+     never clipped, no centering, RTL-safe by construction. */
+  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  if(ar.left>=nr.left+2&&ar.right<=nr.right-2)return;
+  const delta=ar.left<nr.left+2?ar.left-nr.left-6:ar.right-nr.right+6;
+  nav.scrollBy({left:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function updatePbCompact(){
   const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>120:scrollY>175);
   if(on===pbCompact)return;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
-  requestAnimationFrame(()=>{movePbPill();if(on)scrollActivePbTab()});
+  requestAnimationFrame(()=>{movePbPill();if(on){scrollActivePbTab();setTimeout(scrollActivePbTab,360)}});
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
 addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});
@@ -2248,8 +2252,8 @@ let assistantPromise=null;
 function loadAssistant(){
   if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
   if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=182';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='assets/assistant.js?v=182';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=183';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assets/assistant.js?v=183';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
     document.head.appendChild(js);
   });
   return assistantPromise;
