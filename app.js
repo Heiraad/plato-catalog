@@ -1133,7 +1133,7 @@ function movePbPill(){
   const first=!pill.dataset.ready;
   if(first)pill.style.transition='none';
   pill.style.width=act.offsetWidth+'px';pill.style.height=act.offsetHeight+'px';
-  pill.style.transform=`translate(${act.offsetLeft}px,${act.offsetTop}px)`;
+  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();pill.style.transform=`translate(${ar.left-nr.left+nav.scrollLeft}px,${act.offsetTop}px)`;
   if(first){void pill.offsetWidth;pill.style.transition='';pill.dataset.ready='1'}
 }
 addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)},{passive:true});
@@ -1150,14 +1150,23 @@ function scrollActivePbTab(){
      controls, Identity stays fully visible at the start, active tab
      never clipped, no centering, RTL-safe by construction. */
   const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  if(['identity','banner'].includes(pbActiveTab)){if(Math.abs(nav.scrollLeft)>1)nav.scrollTo({left:0,behavior:'auto'});return}
   if(ar.left>=nr.left+2&&ar.right<=nr.right-2)return;
   const delta=ar.left<nr.left+2?ar.left-nr.left-6:ar.right-nr.right+6;
   nav.scrollBy({left:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
+function syncPbBar(){
+  const bar=document.querySelector('.pb-bar'); if(!bar)return;
+  const active=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
+  document.querySelectorAll('.pb-bar .pb2-picker-tools').forEach(tools=>{
+    if(tools!==active||!pbCompact){const home=document.querySelector(`[data-picker="${tools.querySelector('[data-slot]')?.dataset.slot}"] .pb2-picker-body`); if(home)home.prepend(tools)}
+  });
+  if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
+}
 function updatePbCompact(){
   const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>120:scrollY>175);
   if(on===pbCompact)return;
-  pbCompact=on;document.body.classList.toggle('pb-compact',on);
+  pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   requestAnimationFrame(()=>{movePbPill();if(on){scrollActivePbTab();setTimeout(scrollActivePbTab,360)}});
 }
@@ -1176,7 +1185,7 @@ function moveTopPill(){
   const first=!pill.dataset.ready;
   if(first)pill.style.transition='none';
   pill.style.width=act.offsetWidth+'px';pill.style.height=act.offsetHeight+'px';
-  pill.style.transform=`translate(${act.offsetLeft}px,${act.offsetTop}px)`;
+  const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();pill.style.transform=`translate(${ar.left-nr.left+nav.scrollLeft}px,${act.offsetTop}px)`;
   if(first){void pill.offsetWidth;pill.style.transition='';pill.dataset.ready='1'}
 }
 addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true});
@@ -1194,6 +1203,7 @@ function syncPbTabs(){
   requestAnimationFrame(()=>{movePbPill();if(pbCompact)scrollActivePbTab()});
   $$('[data-pb-panel]').forEach(sec=>{sec.hidden=sec.dataset.pbPanel!==pbActiveTab});
   updatePbTabsFade();
+  syncPbBar();
   syncPbPickers();
 }
 /* --- pickers (only the open slot renders; windowed DOM, cap ~160) --- */
@@ -2252,8 +2262,8 @@ let assistantPromise=null;
 function loadAssistant(){
   if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
   if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=186';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='assets/assistant.js?v=186';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/assistant.css?v=187';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assets/assistant.js?v=187';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
     document.head.appendChild(js);
   });
   return assistantPromise;

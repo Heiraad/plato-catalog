@@ -2077,3 +2077,46 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   background-size:1px calc(100% - 16px);background-position:left center;background-repeat:no-repeat}
  [dir="rtl"] body.pb-compact .pb2-picker-tools{background-position:right center}
 }
+
+/* v187 real single capsule (owner screenshot: tools grey box offset).
+   Root: tabs, pseudo capsule and tools were three separate sticky
+   boxes with transform/margin hacks, so they desynced while scrolling.
+   Now JS moves the active tools into .pb-bar with the tabs: one DOM
+   box, one sticky, one glass surface. No transforms, no offsets. */
+.pb-bar{display:contents}
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  display:flex;align-items:center;position:sticky;top:var(--pb-preview-h,340px);z-index:35;
+  height:56px;padding:4px;box-sizing:border-box;border-radius:999px;
+  margin-bottom:calc(var(--pb-tabs-full-h,89px) - 56px);
+  background:rgba(16,16,20,.86);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+ body.pb-compact #view-profile .pb2-editor::before{display:none!important;content:none!important}
+ body.pb-compact .pb-bar .pb2-tabs{
+  position:relative!important;top:auto!important;flex:1 1 auto;min-width:0;width:auto!important;height:48px!important;
+  margin:0!important;padding:3px 18px 3px 8px!important;box-sizing:border-box;
+  display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:999px;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%)!important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%)!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-tabs{padding:3px 8px 3px 18px!important;
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 20px),transparent 100%)!important;
+  mask-image:linear-gradient(to left,#000 calc(100% - 20px),transparent 100%)!important}
+ body.pb-compact .pb-bar .pb2-tabs button{flex:0 0 auto;width:auto;height:42px;min-height:42px;padding:0 12px;border-radius:999px}
+ body.pb-compact .pb-bar .pb2-picker-tools{
+  position:static!important;transform:none!important;flex:0 0 auto;width:148px;height:48px;
+  margin:0!important;padding:4px 2px 4px 8px;gap:6px;box-sizing:border-box;align-items:center;flex-wrap:nowrap;
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-inline-start:1px solid rgba(255,255,255,.10)!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools{padding:4px 8px 4px 2px}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{width:42px;height:40px;flex:none;border-radius:999px}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{width:88px;height:40px!important;min-height:40px;flex:none;border-radius:999px;text-align:center;text-align-last:center}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-shuffle{display:none!important}
+ body.pb-compact .pb-bar:has(.search-open) .pb2-tabs{display:none!important}
+ body.pb-compact .pb-bar .pb2-picker-tools.search-open{flex:1 1 auto;width:auto;border-inline-start:0!important}
+ body.pb-compact.pb-no-tools .pb-bar .pb2-tabs{flex:1 1 auto}
+ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(16,16,20,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
