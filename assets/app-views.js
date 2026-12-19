@@ -1370,8 +1370,8 @@ function scheduleFilters(){
        not block frames and make the white pill look lagging. */
     const warm=()=>{if(!DATA||state.view!=='catalog'||navigator.connection?.saveData)return;loadEvents();loadPbAssets()}; /* data only: hidden render cost TBT and DOM on catalog */
     if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500)};
-  if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:1800});
-  else filtersTimer=setTimeout(run,600);
+  if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:700});
+  else filtersTimer=setTimeout(run,350);
 }
 function buildFilters(){
   if(!DATA)return; filtersBuilt=true;
@@ -1683,8 +1683,16 @@ function bind(){
     });
   });
   const side=$('#sidebar'), scrim=$('#scrim');
+  let sheetMoveTimer=0;
   const setSide=(open,fromHistory)=>{
     const was=side.classList.contains('open');
+    /* v284: lighter backdrop blur only while the phone sheet
+       slides, exact liquid surface back at rest. */
+    if(innerWidth<=860&&was!==open&&!reduceMotion.matches){
+      side.classList.add('sheet-moving');
+      clearTimeout(sheetMoveTimer);
+      sheetMoveTimer=setTimeout(()=>side.classList.remove('sheet-moving'),420);
+    }
     if(open&&!was&&innerWidth<=860&&!fromHistory)history.pushState({filter:1},'',location.pathname+location.search+location.hash);
     if(!open&&was&&!fromHistory&&history.state&&history.state.filter){history.back();return} /* popstate closes the sheet */
     if(!open){const sc=side.querySelector('.side-scroll');if(sc){sc.style.removeProperty('padding-bottom');side.style.removeProperty('height')}}
@@ -1693,10 +1701,20 @@ function bind(){
     if(sheet){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true')}else{side.removeAttribute('role');side.removeAttribute('aria-modal')}
     document.body.style.overflow=sheet?'hidden':'';
     syncDialogInert();
-    if(sheet)requestAnimationFrame(()=>$('#closeSidebar')?.focus({preventScroll:true}));
+    /* v284: focusing mid-slide forced a full style and layout
+       pass on the phone. Focus lands when the sheet settles. */
+    if(sheet){const focusClose=()=>{if(side.classList.contains('open'))$('#closeSidebar')?.focus({preventScroll:true})};
+      if(reduceMotion.matches)requestAnimationFrame(focusClose);else setTimeout(focusClose,520)}
     if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true});
   };
-  $('#filterBtn').addEventListener('click',()=>{if(DATA&&!filtersBuilt)buildFilters();setSide(!side.classList.contains('open'))});
+  $('#filterBtn').addEventListener('click',()=>{
+    const opening=!side.classList.contains('open');
+    setSide(opening);
+    /* v284: never build the filter DOM in the tap handler. The
+       sheet starts sliding in the same frame and the lists fill
+       in during the slide if idle prewarm has not run yet. */
+    if(opening&&DATA&&!filtersBuilt)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(DATA&&!filtersBuilt)buildFilters()}));
+  });
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));

@@ -1941,7 +1941,7 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
  background:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 52%,rgba(0,0,0,.14))!important;
  border-color:rgba(255,255,255,.20);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -1px 0 rgba(0,0,0,.34)}
-#typeList .type-sec{border-radius:16px}
+#typeList .type-sec{border-radius:16px!important}
 #typeList .type-rows,
 #typeList .type-rows.animating{background:transparent}
 @media(prefers-reduced-transparency:reduce){
@@ -1950,4 +1950,15 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
 html[data-saver="on"] #sidebar{background:rgba(10,10,14,.96)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(forced-colors:active){
  #sidebar{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+
+/* v284 phone filter open lag: a full sheet of blur(28px) over
+   animated cards repainted the whole backdrop every frame of the
+   slide on the owner phone. While the sheet is moving the blur
+   is lighter and the shadow smaller, then the exact finalized
+   liquid surface returns at rest. The sheet layer is promoted
+   only on phone widths so the transform never repaints content. */
+@media(max-width:860px){
+ #sidebar{will-change:transform;backface-visibility:hidden}
+ #sidebar.sheet-moving{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(120% 72% at 14% 0%,rgba(255,255,255,.16),transparent 44%),linear-gradient(180deg,rgba(5,5,8,.86),rgba(5,5,8,.92))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 12px 30px rgba(0,0,0,.42)}
 }

@@ -5,6 +5,6 @@ class SeeAllReuseTests(unittest.TestCase):
   app=(R/'app.js').read_text(); views=(R/'assets/app-views.js').read_text()
   self.assertIn('reusePool',app); self.assertIn("$('#newWeekRow'),$('#grid')",views)
   self.assertIn('im.complete&&im.naturalWidth',app)
-  self.assertIn('?v=283',(R/'index.html').read_text())
-  self.assertIn("VERSION='v283'",(R/'sw.js').read_text())
+  self.assertIn('?v=284',(R/'index.html').read_text())
+  self.assertIn("VERSION='v284'",(R/'sw.js').read_text())
 if __name__=='__main__': unittest.main()
