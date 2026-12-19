@@ -27,9 +27,21 @@ jobs:
           node-version: "20"
       - name: JavaScript syntax checks
         run: |
-          for f in *.js; do
+          for f in *.js assets/*.js; do
             node --check "$f"
           done
+      - name: Version consistency
+        run: |
+          python - <<'PY'
+          import re
+          index=open('index.html').read(); sw=open('sw.js').read()
+          versions=set(re.findall(r'\?v=(\d+)',index))
+          match=re.search(r"VERSION='v(\d+)'",sw)
+          assert match and versions=={match.group(1)}, (versions, match.group(1) if match else None)
+          for name in ('app.js','assets/app-views.js','styles.css','assets/styles-views.css'):
+              assert name in index, name
+          print('version',match.group(1))
+          PY
       - name: Python syntax checks
         run: python -m py_compile *.py tests/*.py
       - name: Data tests
@@ -46,6 +58,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+      # Pin to a known immutable SHA when one is verified; do not guess a SHA.
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
