@@ -382,7 +382,7 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 .pb2-star-btn.active{border-color:var(--gold2);background:#c9a22733;color:#ffe58a}
 .pb2-starskin-btn{display:flex;align-items:center;gap:6px;background:#16161a;border:1px solid #2a2a30;color:#f2f0e6;border-radius:999px;padding:5px 10px 5px 6px;cursor:pointer;font-size:12px;min-height:44px}
 .pb2-starskin-btn img{width:24px;height:24px;object-fit:contain}
-.pb2-starskin-btn.active{border-color:var(--gold2);background:#c9a22733}
+.pb2-starskin-btn.active{border-color:rgba(238,214,136,.55);background:#1b1b20}
 .pb2-default-star{color:#ffcf3f;font-size:20px;line-height:1;padding:0 3px}
 .pb2-color-toggle{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;cursor:pointer;color:#f2f0e6;text-align:start;min-height:44px}
 #pbColorSwatch{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff33;flex:none}
@@ -723,7 +723,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-skin-toggle span:last-child{margin-inline-start:auto}
 .pb2-skin-pop .pb2-starskin-picker{display:grid;gap:6px}
 .pb2-skin-pop .pb2-starskin-btn{width:100%;justify-content:flex-start;border-radius:14px;padding:8px 12px;font-size:13px}
-.pb2-skin-pop .pb2-starskin-btn.active{border-color:var(--gold2);background:#c9a22733}
+.pb2-skin-pop .pb2-starskin-btn.active{border-color:rgba(238,214,136,.55);background:#1b1b20}
 .topbar{gap:8px!important}
 .topbar .searchwrap{gap:8px!important}
 .topbar .searchwrap input,.topbar #filterBtn{height:48px!important;min-height:48px!important}
@@ -1692,7 +1692,8 @@ body{font-synthesis-weight:none}
 #toast{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 @media(prefers-reduced-motion:reduce){.pb2-panel{animation:none!important}}
 #view-profile .pb2-bubble.has-art b{padding-block:3cqw}
-#view-profile .pb2-starskin-img{background:radial-gradient(circle,#ffcf3f 0 32%,rgba(255,207,63,.25) 55%,transparent 72%);border-radius:50%}
+/* Star skins sit clean on the card, with no halo behind them. */
+#view-profile .pb2-starskin-img{background:transparent;border-radius:0;box-shadow:none}
 
 /* v173 profile sticky + view ghost fixes (owner screenshots 2026-12-19):
    1. v172 capped mobile preview width by svh, so on shorter phones the
@@ -2570,3 +2571,6 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
  #view-profile .pb2-starskin-img.pb2-star-in{animation:none!important}
  .pb2-setvalue-pill{transition:none!important}
 }
+
+/* v220: no yellow halo or tint behind any star skin, preview or picker. */
+#view-profile .pb2-starskin-img,#view-profile .pb2-star-preview img,#view-profile .pb2-starskin-btn img{background:transparent!important;box-shadow:none!important}
