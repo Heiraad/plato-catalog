@@ -1693,3 +1693,39 @@ body{font-synthesis-weight:none}
 @media(prefers-reduced-motion:reduce){.pb2-panel{animation:none!important}}
 #view-profile .pb2-bubble.has-art b{padding-block:3cqw}
 #view-profile .pb2-starskin-img{background:radial-gradient(circle,#ffcf3f 0 32%,rgba(255,207,63,.25) 55%,transparent 72%);border-radius:50%}
+
+/* v173 smart assistant entry points (panel styles lazy in assistant.css) */
+.topbar-assistant{order:4;flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #6b5716;background:linear-gradient(135deg,#2a2110,#171106);color:var(--gold2);font-weight:750;cursor:pointer;transition:border-color .2s ease,transform .2s ease}
+.topbar-assistant:hover{border-color:var(--gold);transform:translateY(-1px)}
+.pb-assistant-btn{margin-inline-start:auto;padding:8px 16px}
+@media(max-width:860px){
+ .topbar-assistant{order:3;padding:0 10px}
+ .topbar-assistant span{display:none}
+ .langSel{order:3}
+}
+@media(prefers-reduced-motion:reduce){.topbar-assistant{transition:none}.topbar-assistant:hover{transform:none}}
+@media(max-width:860px){
+ .topbar{grid-template-columns:minmax(0,1fr) 38px 62px 38px!important;grid-template-areas:"tabs assistant lang cart" "search search search search"!important}
+ body[data-view="profile"] .topbar,body[data-view="events"] .topbar{grid-template-areas:"tabs assistant lang cart"!important}
+ .topbar-assistant{grid-area:assistant;width:38px;min-width:38px;padding:0;justify-content:center}
+}
+
+/* v173 profile sticky + view ghost fixes (owner screenshots 2026-12-19):
+   1. v172 capped mobile preview width by svh, so on shorter phones the
+      sticky card floated narrow (252px on 390px) with picker cards
+      showing on both sides and the Set value pill clipping the Banner
+      label. Preview is full container width again, opaque, with side
+      bands covering the layout gutters while stuck.
+   2. Rapid tab switching ghosted the previous view over the new one
+      (sticky preview + entrance transform compositing on Android).
+      Views no longer animate on entry, hidden views are hard-hidden,
+      and switchView cancels animations inside the view being hidden. */
+@media(max-width:860px){
+ #view-profile .pb2-preview-wrap{width:100%!important;max-width:100%!important;top:0!important;padding-top:8px;background:var(--bg);box-shadow:-14px 0 0 0 var(--bg),14px 0 0 0 var(--bg)}
+ #view-profile .pb2-card{width:100%!important;max-width:100%!important}
+ #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,352px)}
+}
+#view-profile .pb2-banner>span{position:relative;z-index:1}
+.pb2-setvalue-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
+#view-catalog[hidden],#view-profile[hidden],#view-events[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]),.pb2-panel:not([hidden]){animation:none!important}

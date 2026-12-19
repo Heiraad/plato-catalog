@@ -117,6 +117,11 @@ Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',pric
 Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',seeAll:'Ver todo',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
 Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',seeAll:'Tout voir',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
 Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',seeAll:'عرض الكل',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
+Object.assign(I18N.en,{assistant:'Smart assistant',assistantBuild:'Build me a set'});
+Object.assign(I18N.fa,{assistant:'دستیار هوشمند',assistantBuild:'برام ست بساز'});
+Object.assign(I18N.es,{assistant:'Asistente inteligente',assistantBuild:'Ármame un set'});
+Object.assign(I18N.fr,{assistant:'Assistant intelligent',assistantBuild:'Compose-moi un set'});
+Object.assign(I18N.ar,{assistant:'المساعد الذكي',assistantBuild:'ابنِ لي مجموعة'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
@@ -177,7 +182,7 @@ function applyLang(saveChoice){
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
   syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar();
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(window.PlatoAssistant)window.PlatoAssistant.relabel();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0;
@@ -1705,7 +1710,15 @@ function switchView(v){
   if(v==='profile'&&pbSharedView&&pbSharedLeft)pbRestoreOwnProfile(); /* shared link was left behind: own saved set, not the shared lock */
   state.view=v;document.body.dataset.view=v;
   $$('.tab').forEach(el=>{const on=el.dataset.view===v;el.classList.toggle('active',on);el.setAttribute('aria-selected',String(on));el.tabIndex=on?0:-1});
-  for(const name of ['catalog','profile','events']) $('#view-'+name).hidden=name!==v;
+  for(const name of ['catalog','profile','events']){
+    const sec=$('#view-'+name);
+    if(name!==v&&!sec.hidden){
+      /* cancel entrance/sticky compositing animations in the view being
+         hidden so no ghost of it paints over the next view */
+      try{sec.getAnimations({subtree:true}).forEach(a=>a.cancel())}catch(e){}
+    }
+    sec.hidden=name!==v;
+  }
   if(v!=='events'){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null}
   if(v!=='profile'&&pbBubbleCanvas){pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc=''} /* free 9-slice canvas RAM outside builder */
   let rebuilt=false;
@@ -1874,12 +1887,12 @@ function bind(){
     }
   });
   document.addEventListener('keydown',e=>{
-    const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open');
+    const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')||(window.PlatoAssistant&&window.PlatoAssistant.isOpen());
     if(!modalOpen&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&(document.activeElement.tagName!=='INPUT'||['pbUsername','pbBio'].includes(document.activeElement.id))){e.preventDefault();pbUndo()}
     if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){skinPop.hidden=true;const tg=$('#pbStarSkinToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pop.hidden=true;const tg=$('#pbColorToggle');tg?.setAttribute('aria-expanded','false');tg?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
     if(e.key==='Tab'){const dlg=!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
-    const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')
+    const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')||(window.PlatoAssistant&&window.PlatoAssistant.isOpen())
       ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden;
     if(dialogOpen)return; /* global shortcuts never act on the background */
     if(e.key==='/'&&!typing){e.preventDefault();if(state.view!=='catalog')switchView('catalog');$('#search').focus()}
@@ -1887,6 +1900,8 @@ function bind(){
   });
   $('#dCart')?.addEventListener('click',()=>{if(current)toggleCart(current)});
   $('#cartBtn')?.addEventListener('click',()=>openCart());
+  $('#assistantBtn')?.addEventListener('click',openAssistant);
+  $('#pbAssistantBtn')?.addEventListener('click',openAssistant);
   $$('#cartDrawer [data-cart-close]').forEach(el=>el.addEventListener('click',closeCart));
   $('#cartImportMerge')?.addEventListener('click',()=>finishCartImport('merge'));
   $('#cartImportReplace')?.addEventListener('click',()=>finishCartImport('replace'));
@@ -2064,6 +2079,7 @@ function applyHash(){
     if(idx>=0){state.types=new Set([idx]);if(filtersBuilt)$$('#typeList input').forEach(el=>{el.checked=+el.dataset.type===idx});switchView('catalog');applyFilters()}
     return;
   }
+  if(hash==='#assistant'){switchView('catalog');openAssistant();return}
   if(hash==='#events'){switchView('events');return}
   if(hash==='#profile'||hash.startsWith('#profile?')){
     /* Length guard: a real shared profile link is well under 1k chars
@@ -2094,6 +2110,47 @@ function applyHash(){
   }
 }
 function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigator.onLine;const tx=$('#offlineText');if(tx)tx.textContent=t('offline');else bar.textContent=t('offline')}document.documentElement.dataset.saver=saveData()?'on':'off'}
+
+/* ---------- smart set assistant bridge (lazy: assistant.js/css load
+   only on first open, initial load and RAM stay untouched) ---------- */
+let assistantPromise=null;
+function loadAssistant(){
+  if(window.PlatoAssistant)return Promise.resolve(window.PlatoAssistant);
+  if(!assistantPromise)assistantPromise=new Promise((res,rej)=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assistant.css?v=173';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='assistant.js?v=173';js.onload=()=>res(window.PlatoAssistant);js.onerror=()=>{assistantPromise=null;rej(new Error('assistant load'))};
+    document.head.appendChild(js);
+  });
+  return assistantPromise;
+}
+async function openAssistant(){
+  try{const a=await loadAssistant();a.open()}
+  catch(e){toast(t('loadFailed'))}
+}
+window.__platoBridge={
+  lang:()=>lang,store,esc,fmt,toast,copy,imgUrl,typeName,typeLabel,
+  items:()=>ITEMS,types:()=>DATA?DATA.types:[],byId:id=>byId.get(id),
+  openItem:id=>{const it=byId.get(id);if(it)openDrawer(it)},
+  applySet:ids=>{
+    if(pbGuardShared())return false;
+    pbPushHistory();
+    for(const k of ['banner','frame','bubble','badge'])if(ids[k]&&byId.has(ids[k]))profile[k]=ids[k];
+    switchView('profile');renderProfile();
+    const q=pbParams();history.replaceState({localProfile:1},'',q?'#profile?'+q:'#profile');
+    return true;
+  },
+  shareLinkForSet:ids=>{
+    const o={share:1};
+    for(const k of ['banner','frame','bubble','badge'])if(ids[k])o[k]=ids[k];
+    if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbUser;
+    if(profile.stars!==5)o.stars=profile.stars;
+    if(profile.starskin)o.starskin=profile.starskin;
+    if(profile.bio)o.bio=profile.bio;
+    if(profile.color&&String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR)o.color=profile.color;
+    if(profile.colorName&&profile.colorName!=='Default White')o.cname=profile.colorName;
+    return location.origin+location.pathname+'#profile?'+new URLSearchParams(o).toString();
+  }
+};
 let bindDone=false, initRunning=false;
 async function init(){
   if(initRunning)return; initRunning=true;
