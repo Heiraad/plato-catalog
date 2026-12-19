@@ -1893,28 +1893,27 @@ function bind(){
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
   $('#newWeekLayout')?.addEventListener('click',()=>{
-    /* v201 FLIP: measure once, switch layout, animate transform only.
-       No flex-basis/height/font transitions, no per-frame layout. */
-    const row=$('#newWeekRow'),grid=$('#grid'),y=scrollY;
-    const cards=row?[...row.querySelectorAll('.card-wrap')].slice(0,8):[];
-    const first=cards.map(el=>el.getBoundingClientRect());
-    const gridTop=grid?grid.getBoundingClientRect().top:0;
+    /* v207 no ghost: never scale cards (scaled text collided with
+       neighbours) and never translate the grid over the section.
+       Only the section box morphs height, clipped, cards stay opaque
+       at final layout inside it, grid below moves with the box. */
+    const sec=$('#newWeek'),row=$('#newWeekRow'),y=scrollY;
+    if(!sec||sec.dataset.morphing)return;
+    const firstH=sec.getBoundingClientRect().height;
+    const rowX=row?row.scrollLeft:0;
     newWeekLayout=newWeekLayout==='compact'?'classic':'compact';
     try{localStorage.setItem('plato-new-week-layout',newWeekLayout)}catch{}
-    syncNewWeekLayout(); scrollTo(0,y);
-    if(reduceMotion.matches||!row||!cards.length)return;
-    row.classList.add('flipping');
-    cards.forEach((el,i)=>{
-      const last=el.getBoundingClientRect(),f=first[i];
-      if(!last.width||!last.height)return;
-      el.animate([
-        {transform:`translate(${f.left-last.left}px,${f.top-last.top}px) scale(${f.width/last.width},${f.height/last.height})`,transformOrigin:'top left',opacity:.92},
-        {transform:'none',transformOrigin:'top left',opacity:1}
-      ],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
-    });
-    if(grid){const dy=gridTop-grid.getBoundingClientRect().top;
-      if(dy)grid.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}
-    setTimeout(()=>row.classList.remove('flipping'),450);
+    syncNewWeekLayout(); scrollTo(0,y); if(row)row.scrollLeft=rowX;
+    if(reduceMotion.matches)return;
+    const lastH=sec.getBoundingClientRect().height;
+    if(Math.abs(lastH-firstH)<2)return;
+    sec.dataset.morphing='1'; sec.classList.add('nw-morphing');
+    sec.style.height=firstH+'px';
+    const anim=sec.animate([{height:firstH+'px'},{height:lastH+'px'}],
+      {duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+    const done=()=>{sec.style.height='';sec.classList.remove('nw-morphing');
+      delete sec.dataset.morphing;scrollTo(0,y);if(row)row.scrollLeft=rowX};
+    anim.onfinish=done; anim.oncancel=done;
   });
   $('#newWeekAll')?.addEventListener('click',()=>{
     state.flags=new Set([1]);
@@ -1936,16 +1935,19 @@ function bind(){
         af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters()};
         const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
         facetCtx={q:'',allowSub:false,emptyQuery:false,matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
-        (window.requestIdleCallback||setTimeout)(()=>updateFacetCounts(),600);
+        if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
         const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
         renderCap=12;renderMore();renderCap=0;
       }else{renderCap=12;applyFilters();renderCap=0}
       scrollTo(0,y);
-      requestAnimationFrame(()=>{document.body.classList.remove('nw-fading');
+      let revealed=false;const reveal=()=>{if(revealed)return;revealed=true;
+        document.body.classList.remove('nw-fading');
         const target=Math.min(pageSize(),filtered.length);
         const step=()=>{if(shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
-        requestAnimationFrame(step)});
-    },160);
+        setTimeout(()=>requestAnimationFrame(step),230)};
+      requestAnimationFrame(()=>requestAnimationFrame(reveal));
+      setTimeout(reveal,80); /* rAF can stall on occluded pages */
+    },150);
   });
   let deb; $('#search').addEventListener('input',e=>{clearTimeout(deb); /* detail shard only on drawer open */deb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncSortNote();applyFilters()}));

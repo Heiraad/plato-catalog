@@ -2352,3 +2352,19 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:.35;transform:translateY(4
 img.curIcon{border-radius:0!important;object-fit:contain!important;flex:none}
 img.curIcon[src$="pip.png"]{transform:scale(1.08)}
 img.curIcon[src$="coin.png"]{transform:scale(.97)}
+
+/* v207 ghost overlap fix (owner video): old/new views were semi
+   transparent over each other. Sequential only now. Layout morph
+   clips inside the section, cards opaque, no scaled text. See all
+   fades fully out, swaps invisible, fades in. Containment stops
+   any paint escaping the section box during the morph. */
+.new-week{isolation:isolate}
+.new-week.nw-morphing{overflow:hidden;contain:layout paint}
+.new-week.nw-morphing .new-week-row{overflow:hidden}
+.new-week.nw-morphing .card-wrap{opacity:1!important;transform:none!important}
+.new-week,#grid{transition:opacity .14s ease}
+body.nw-fading .new-week,body.nw-fading #grid{opacity:0;transform:none;pointer-events:none}
+body:not(.nw-fading) .new-week,body:not(.nw-fading) #grid{transition:opacity .22s ease}
+@media(prefers-reduced-motion:reduce){
+ .new-week,#grid{transition:none}
+ body.nw-fading .new-week,body.nw-fading #grid{opacity:1}}
