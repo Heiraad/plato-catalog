@@ -832,7 +832,10 @@ function finishCartImport(mode){
 }
 function loadCartFromHash(){
   if(!location.hash.startsWith('#cart='))return false;
-  let raw=''; try{raw=decodeURIComponent(location.hash.slice(6))}catch{return false}
+  /* Length guard: a real cart link holds at most CART_MAX ids (under
+     1.4k chars). Cap the work before decode/split so an absurd pasted
+     hash cannot jank a phone; legit links are never touched. */
+  let raw=''; try{raw=decodeURIComponent(location.hash.slice(6,6+16384))}catch{return false}
   const parts=raw.split(',').map(x=>toLatinDigits(x.trim())).filter(Boolean);
   const valid=parts.filter(id=>byId.has(id));
   const ids=[...new Set(valid)];
@@ -1394,6 +1397,23 @@ function renderPbIdentity(){
   syncSharedReadonly(); /* rebuilt star/skin/color buttons inherit the shared lock */
 }
 let lastFrameSig='', lastBannerSig='', lastBadgeSig='';
+/* Shuffle flicker fix: decode the incoming art before swapping it in,
+   so the old frame/banner/badge stays painted until the new one is
+   ready. A token per container makes rapid Shuffle clicks land on the
+   last pick only. First paint (empty container) swaps immediately. */
+const pbArtTokens=new WeakMap();
+function pbSwapArt(el,html,srcs){
+  if(!el)return;
+  const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
+  const apply=()=>{if(pbArtTokens.get(el)===token){el.innerHTML=html;watchAnim(el)}};
+  const urls=(srcs||[]).filter(Boolean);
+  if(!urls.length||!el.querySelector('img')){apply();return}
+  Promise.all(urls.map(u=>new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(res)};
+    im.onerror=res; im.src=u;
+  }))).then(apply);
+}
 function renderProfile(){
   if(!DATA)return;
   buildPbPickers();
@@ -1407,9 +1427,9 @@ function renderProfile(){
   const bannerSig=banner?banner[0]+'|'+(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'none|'+lang;
   if(bannerSig!==lastBannerSig){ /* rewriting innerHTML restarted animated banner/frame (GIF avatar included) on every render */
     lastBannerSig=bannerSig;
-    $('#pbBanner').innerHTML=banner
+    pbSwapArt($('#pbBanner'),banner
       ?`<img ${banner[8]?`class="anim anim-paused" data-anim-src="${esc(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner))}"`:''} ${banner[8]?'':`src="${esc(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner))}"`} alt="${esc(banner[1])}">`
-      :`<span>${t('banner')}</span>`;
+      :`<span>${t('banner')}</span>`,banner?[bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
@@ -1418,14 +1438,16 @@ function renderProfile(){
     lastFrameSig=frameSig;
     const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
     const frameHtml=frame?`<img class="pb2-frameImg" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="${esc(frame[1])}">`:'';
-    $('#pbFrame').innerHTML=layer==='under'?frameHtml+avatarHtml:avatarHtml+frameHtml;
+    pbSwapArt($('#pbFrame'),layer==='under'?frameHtml+avatarHtml:avatarHtml+frameHtml,
+      [frame?(frameAsset?cdn(frameAsset[0]):imgUrl(frame)):'',pbEffectiveAvatar()||PB_DEFAULT_AVATAR]);
   }
   const badgeAsset=badge?pbAsset('badge',badge[0]):null;
   const badgeSig=badge?badge[0]+'|'+(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'none';
   if(badgeSig!==lastBadgeSig){
     lastBadgeSig=badgeSig;
-    $('#pbBadgeArt').innerHTML=badge
-      ?`<img class="pb2-badgeImg" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="${esc(badge[1])}" title="${esc(badge[1])}">`:'';
+    pbSwapArt($('#pbBadgeArt'),badge
+      ?`<img class="pb2-badgeImg" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="${esc(badge[1])}" title="${esc(badge[1])}">`:'',
+      badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
   }
   watchAnim($('#pbBanner'));
   renderPbIdentity();
@@ -1693,7 +1715,7 @@ function switchView(v){
     if(location.hash.startsWith('#profile')||location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
     if(catalogStale&&DATA){buildFilters();applyFilters(true);rebuilt=true} /* deferred language-change rebuild */
   }
-  window.scrollTo({top:0,behavior:(reduceMotion.matches||scrollY>1200)?'auto':'smooth'}); /* deep catalog: no long smooth ride retriggering prepend */
+  window.scrollTo({top:0,behavior:'auto'}); /* instant: smooth ride + view fade read as a black flash on rapid tab switches */
   return rebuilt;
 }
 
@@ -2035,16 +2057,19 @@ function applyHash(){
   const hash=location.hash;
   if(hash.startsWith('#cart=')){loadCartFromHash();return}
   if(hash==='#cart'){openCart(true);return}
-  if(hash.startsWith('#item=')){let rawId=hash.slice(6);try{rawId=decodeURIComponent(rawId)}catch{}const it=byId.get(toLatinDigits(rawId.trim()));if(it)openDrawer(it,false,'deep');else toast(t('notFound'));return}
+  if(hash.startsWith('#item=')){let rawId=hash.slice(6,70);try{rawId=decodeURIComponent(rawId)}catch{}const it=byId.get(toLatinDigits(rawId.trim()));if(it)openDrawer(it,false,'deep');else toast(t('notFound'));return}
   if(hash.startsWith('#type=')){
-    const want=hash.slice(6).toLowerCase();
+    const want=hash.slice(6,70).toLowerCase();
     const idx=DATA.types.findIndex(tp=>tp.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')===want);
     if(idx>=0){state.types=new Set([idx]);if(filtersBuilt)$$('#typeList input').forEach(el=>{el.checked=+el.dataset.type===idx});switchView('catalog');applyFilters()}
     return;
   }
   if(hash==='#events'){switchView('events');return}
   if(hash==='#profile'||hash.startsWith('#profile?')){
-    const q=new URLSearchParams(hash.slice(9));
+    /* Length guard: a real shared profile link is well under 1k chars
+       even fully encoded. An absurd hash opens the visitor's own
+       profile instead of parsing megabytes of params. */
+    const q=new URLSearchParams(hash.length>4096?'':hash.slice(9));
     const localSig=store.get('plato-profile-local-sig',null);
     const isLocal=(history.state&&history.state.localProfile)||(localSig!==null&&hash.slice(9)===localSig);
     if(!isLocal&&([...q.keys()].length)){

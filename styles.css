@@ -1631,3 +1631,65 @@ body{font-synthesis-weight:none}
 @media(min-width:861px){
  body[data-view="profile"] .topbar{background:#0a0a0c!important}
 }
+
+/* v172 Gemini video review fixes (each verified in code + headless
+   mobile/desktop before changing):
+   1. Mobile sticky overlap: v165 set the profile tabs top:0, so at
+      scroll they sat ON the sticky preview (tabs 0-97px over the card,
+      cutting the avatar). Tabs now stick exactly under the preview.
+   2. Mobile preview height: preview+tabs took ~51% of an 844px phone.
+      Preview width is capped by stable svh (no dvh resize jank) and
+      tab buttons compact, so the sticky stack stays near 45%.
+   3. Bubble layout shift: bubble height is fixed, text clamps to two
+      lines, so art/bio changes never resize the sticky card or move
+      the tabs/list below it.
+   4. Shuffle flicker: profile art no longer fades from opacity 0
+      (JS preloads+decodes before swapping, see pbSwapArt).
+   5. Desktop stars: count was already 5 both widths; name row is
+      pinned nowrap so a long name ellipsizes instead of wrapping the
+      stars onto a second line where they look missing.
+   6. Events footer CLS: events view reserves height before its data
+      arrives, footer cannot jump up under the title.
+   7. Black flash: view entrance no longer fades from opacity 0.
+   8. Header pill text: tab colour change is delayed until the white
+      pill has mostly arrived, so text is never white-on-white or
+      dark-on-dark mid-glide. */
+@media(max-width:860px){
+ #view-profile .pb2-preview-wrap{top:0;width:min(420px,100%,calc(36svh/.917))!important}
+ #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,340px)}
+ #view-profile .pb2-editor .pb2-tabs button{min-height:36px;height:36px;padding-block:4px}
+}
+#view-profile .pb2-bubble{height:15.4cqw;min-height:15.4cqw;max-height:15.4cqw;background:#232329}
+#view-profile .pb2-bubble.has-art{background:#232329}
+#view-profile .pb2-bubble b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view-profile .pb2-bubble:not(.has-art) b{display:-webkit-box}
+#pbBanner img,#pbFrame img,#pbBadgeArt img,#pbMiniBubble img{animation:none!important}
+#view-profile .pb2-name-row{flex-wrap:nowrap!important}
+#view-profile #pbName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-profile .pb2-stars{flex:none}
+#view-events{min-height:70svh}
+#eventsRoot{min-height:60svh}
+#view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){animation:viewSoft2 .26s cubic-bezier(.22,1,.36,1) both}
+@keyframes viewSoft2{from{transform:translateY(5px)}to{transform:none}}
+.topbar .tab{transition:color .18s ease .2s!important}
+#view-profile .pb2-editor .pb2-tabs button{transition:color .18s ease .16s}
+@media(prefers-reduced-motion:reduce){
+ #view-catalog,#view-profile,#view-events{animation:none!important}
+ .topbar .tab,#view-profile .pb2-editor .pb2-tabs button{transition:none!important}
+}
+
+/* v172b second QA pass */
+@media(max-width:860px){
+ #view-profile .pb2-preview-wrap{width:min(420px,100%,calc(33svh/.917))!important}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom));max-width:min(88vw,380px)}
+}
+.pb2-panel:not([hidden]){animation:viewSoft2 .24s cubic-bezier(.22,1,.36,1) both}
+#view-profile .pb2-frame{filter:drop-shadow(0 0 14px rgba(255,255,255,.16))}
+#view-profile .pb2-body{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.055),transparent 70%)}
+.pb2-count{min-height:20px}
+.pb2-results{min-height:220px}
+.pb2-sort{height:44px}
+#toast{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(prefers-reduced-motion:reduce){.pb2-panel{animation:none!important}}
+#view-profile .pb2-bubble.has-art b{padding-block:3cqw}
+#view-profile .pb2-starskin-img{background:radial-gradient(circle,#ffcf3f 0 32%,rgba(255,207,63,.25) 55%,transparent 72%);border-radius:50%}
