@@ -2808,3 +2808,6 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
 #eventsRoot{min-height:0}
 #eventsRoot:empty{min-height:60svh}
 body[data-view="events"] .layout{min-height:0}
+
+/* v242 toast sits low, just above the safe-area bottom edge. */
+#toast{bottom:calc(18px + env(safe-area-inset-bottom))!important}
