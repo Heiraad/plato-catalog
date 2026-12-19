@@ -2710,3 +2710,7 @@ html[data-setglass="on"] .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3p
 /* v233: view entrance is WAAPI only in switchView. The old CSS
    viewIn175 entrance fought it and made the motion nearly invisible. */
 #view-catalog:not([hidden]),#view-profile:not([hidden]),#view-events:not([hidden]){animation:none!important}
+
+/* v234 calm motion experiment toggle: stays in the catalog result
+   row, exact 44px touch height, never squeezes the count. */
+#motionExpToggle{flex:none;align-self:center}

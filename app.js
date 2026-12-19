@@ -177,11 +177,28 @@ Object.assign(I18N.fa,{cartImportMore:'+{n} مورد دیگر',itemsShowingOne:'
 Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objeto',resultsOne:'{n} resultado',cartLoadedOne:'Carrito cargado: {n} objeto',cartImportTextOne:'{n} objeto en este enlace ({new} nuevo, {already} ya en tu carrito{dup}{invalid}). Tu carrito aún no ha cambiado.',cartMergedOne:'{added} objeto añadido{skipped}',cartReplacedOne:'Carrito reemplazado con {added} objeto{skipped}'});
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
-Object.assign(I18N.en,{glassPrev:'Previous',glassExp:'Glass'});
-Object.assign(I18N.fa,{glassPrev:'قبلی',glassExp:'شیشه ای'});
-Object.assign(I18N.es,{glassPrev:'Anterior',glassExp:'Cristal'});
-Object.assign(I18N.fr,{glassPrev:'Précédent',glassExp:'Verre'});
-Object.assign(I18N.ar,{glassPrev:'السابق',glassExp:'زجاجي'});
+Object.assign(I18N.en,{glassPrev:'Previous',glassExp:'Glass',motionCalm:'Calm'});
+Object.assign(I18N.fa,{glassPrev:'قبلی',glassExp:'شیشه ای',motionCalm:'آرام'});
+Object.assign(I18N.es,{glassPrev:'Anterior',glassExp:'Cristal',motionCalm:'Calma'});
+Object.assign(I18N.fr,{glassPrev:'Précédent',glassExp:'Verre',motionCalm:'Calme'});
+Object.assign(I18N.ar,{glassPrev:'السابق',glassExp:'زجاجي',motionCalm:'هادئ'});
+/* v234 experiment (owner): calm currency/tab motion. No directional
+   slide; incoming views and grids crossfade from scale .99 to 1 in
+   280ms, cards stagger only a few ms. Previous restores the exact
+   v233 directional model. Choice is stored on this device. */
+let motionExpOn=true;
+try{motionExpOn=localStorage.getItem('plato-motion-exp')!=='off'}catch{}
+function syncMotionExp(){
+  document.documentElement.dataset.motionExp=motionExpOn?'calm':'previous';
+  const b=$('#motionExpToggle');
+  if(b){b.textContent=t(motionExpOn?'glassPrev':'motionCalm');b.setAttribute('aria-pressed',String(motionExpOn))}
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest||!e.target.closest('#motionExpToggle'))return;
+  motionExpOn=!motionExpOn;
+  try{localStorage.setItem('plato-motion-exp',motionExpOn?'on':'off')}catch{}
+  syncMotionExp();
+});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
@@ -202,7 +219,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncSetGlassExp();
+  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout(); syncSetGlassExp(); syncMotionExp();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -230,23 +247,26 @@ function syncCurrencyThumb(instant){
   thumb.style.transform='translateX('+(br.left-sr.left-1)+'px)';
   if(instant)requestAnimationFrame(()=>thumb.classList.remove('no-anim'));
 }
-/* v232 desktop currency switch: the item grid eases out, rebuilds
-   while invisible, then eases back with a short stagger on the
-   visible cards. Outgoing and incoming cards never paint together
-   (no ghost), scroll position is kept, rapid clicks restart from
-   the current frame via a token. Mobile keeps the instant rebuild
-   inside the filter sheet; reduced motion is instant everywhere. */
+/* v234 calm experiment / v232 previous: the item grid fades out,
+   rebuilds while invisible, then crossfades back from scale .99
+   with a tiny card stagger. Previous keeps the desktop-only v232
+   rise. Outgoing and incoming cards never paint together (no
+   ghost), scroll is kept, rapid clicks restart via a token, and
+   reduced motion is instant everywhere. */
 let curGridToken=0;
 function animateCurrencyGrid(){
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce||!matchMedia('(min-width:861px)').matches||!grid||!grid.animate){applyFilters();return}
+  const desktop=matchMedia('(min-width:861px)').matches;
+  if(reduce||!grid||!grid.animate||(!motionExpOn&&!desktop)){applyFilters();return}
   const token=++curGridToken,y=scrollY;
   const visible=()=>[grid,rail&&!rail.hidden?rail:null].filter(Boolean);
   for(const el of visible()){
     el.getAnimations().forEach(a=>a.cancel());
-    el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px) scale(.997)'}],
-      {duration:150,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    el.animate(motionExpOn
+      ?[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.99)'}]
+      :[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px) scale(.997)'}],
+      {duration:motionExpOn?110:150,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
   }
   setTimeout(()=>{
     if(token!==curGridToken)return;
@@ -255,16 +275,20 @@ function animateCurrencyGrid(){
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
     for(const el of visible()){
       el.getAnimations().forEach(a=>a.cancel());
-      el.animate([{opacity:0,transform:'translateY(10px) scale(.997)'},{opacity:1,transform:'none'}],
-        {duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
+      el.animate(motionExpOn
+        ?[{opacity:0,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}]
+        :[{opacity:0,transform:'translateY(10px) scale(.997)'},{opacity:1,transform:'none'}],
+        {duration:motionExpOn?280:300,easing:'cubic-bezier(.22,1,.36,1)'});
     }
     [...grid.children].slice(0,18).forEach((c,i)=>{
       const r=c.getBoundingClientRect();
       if(r.bottom<0||r.top>innerHeight||!c.animate)return;
-      c.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],
-        {duration:340,delay:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+      c.animate(motionExpOn
+        ?[{opacity:0,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}]
+        :[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],
+        {duration:motionExpOn?280:340,delay:motionExpOn?i*6:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
     });
-  },160);
+  },motionExpOn?120:160);
 }
 addEventListener('resize',()=>syncCurrencyThumb(true));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncCurrencyThumb(true));
@@ -2233,10 +2257,11 @@ async function renderEvents(){
  eventsTick=tick; if(!document.hidden){tick(); if(eventsTick)eventsTimer=setInterval(tick,1000)}
 }
 
-/* v233 view transitions: outgoing view hard-hides in the same
-   frame (no ghost over the incoming one), incoming view eases in
-   from the tab direction on mobile and desktop, both ways. Each
-   view remembers its scroll position and returns to it. */
+/* v234 calm experiment / v233 previous view transitions: outgoing
+   view hard-hides in the same frame (no ghost over the incoming
+   one). Calm crossfades scale .99 to 1 with no directional slide;
+   Previous restores the v233 directional entrance. Each view
+   remembers its scroll position and returns to it. */
 const VIEW_ORDER={catalog:0,profile:1,events:2};
 const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
@@ -2274,10 +2299,12 @@ function switchView(v){
       const dirSign=document.documentElement.dir==='rtl'?-1:1;
       const dx=Math.sign(VIEW_ORDER[v]-VIEW_ORDER[prevView])*44*dirSign;
       sec.style.willChange='transform,opacity';
-      const anim=sec.animate(
-        [{opacity:0,transform:`translate3d(${dx}px,14px,0) scale(.985)`},
-         {opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
-        {duration:380,easing:'cubic-bezier(.33,0,.2,1)',fill:'both'});
+      const anim=sec.animate(motionExpOn
+        ?[{opacity:0,transform:'scale(.99)'},
+          {opacity:1,transform:'scale(1)'}]
+        :[{opacity:0,transform:`translate3d(${dx}px,14px,0) scale(.985)`},
+          {opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
+        {duration:motionExpOn?280:380,easing:'cubic-bezier(.33,0,.2,1)',fill:'both'});
       const done=()=>{sec.style.willChange='';try{anim.cancel()}catch(e){}};
       anim.finished.then(done).catch(done);
     }
