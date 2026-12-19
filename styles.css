@@ -2428,41 +2428,34 @@ html[lang="ar"] .new-week.is-compact .card .name{
 html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
  height:40px;min-height:40px;max-height:40px}
 
-/* v216 adaptive experiment batch (see app.js syncAdaptive).
-   Everything scoped to html[data-adaptive="on"]; the Previous
-   toggle removes the attribute effect and JS clears inline fits,
-   so revert is exact. Badge row: 3 badges one row, stepwise
+/* v218 adaptive layout, finalized by owner (see app.js
+   syncAdaptiveLayout). Badge row: 3 badges one row, stepwise
    shrink, never overflow, baseline kept. Picker sort width comes
    from --sort-w measured in JS from the real label. */
-.adaptive-toggle{margin-inline-start:auto;min-height:32px;height:32px;padding:0 11px;
- display:inline-flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
-#view-profile>.resultbar .adaptive-toggle{margin-inline-start:auto}
-html[data-adaptive="on"] .card .badges:has(>.badge:nth-child(3)){
+.card .badges:has(>.badge:nth-child(3)){
  flex-wrap:nowrap;gap:3px;overflow:hidden}
-html[data-adaptive="on"] .card .badges:has(>.badge:nth-child(3)) .badge{
+.card .badges:has(>.badge:nth-child(3)) .badge{
  font-size:8.5px;padding:2px 4px;letter-spacing:0;white-space:nowrap}
-html[data-adaptive="on"] .new-week.is-compact .card .badges:has(>.badge:nth-child(3)){
+.new-week.is-compact .card .badges:has(>.badge:nth-child(3)){
  padding-inline-end:0}
-html[data-adaptive="on"] .new-week.is-compact .card .badges:has(>.badge:nth-child(3)) .badge{
+.new-week.is-compact .card .badges:has(>.badge:nth-child(3)) .badge{
  padding:2px 3px}
-html[data-adaptive="on"] .card .sub{text-overflow:clip}
+.card .sub{text-overflow:clip}
 @media(max-width:860px){
- html[data-adaptive="on"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
   flex:0 0 var(--sort-w,112px)!important;width:var(--sort-w,112px)!important}
- html[data-adaptive="on"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
   width:var(--sort-w,88px)!important}
- html[data-adaptive="on"] body.pb-compact .pb-bar .pb2-picker-tools{width:fit-content!important}
+ body.pb-compact .pb-bar .pb2-picker-tools{width:fit-content!important}
 }
 @media(min-width:861px){
- html[data-adaptive="on"] .pb2-picker-tools .pb2-sort{
+ .pb2-picker-tools .pb2-sort{
   flex:0 0 var(--sort-w,170px);width:var(--sort-w,170px)}
 }
-.adaptive-toggle{min-height:36px!important;height:36px!important}
 @media(max-width:700px){
  #view-catalog .resultbar{flex-wrap:nowrap;gap:6px;align-items:center}
  #view-catalog .resultbar strong{white-space:nowrap;font-size:17px}
  #view-catalog .data-sync{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;text-align:end}
- #view-catalog .adaptive-toggle{flex:none;padding:0 9px;font-size:13px}
  #view-catalog #activeFilters:empty{display:none}
 }
 
@@ -2513,8 +2506,8 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 .topbar .tab::after{content:"";position:absolute;inset:-4px 0}
 .topbar-cart{position:relative}
 .topbar-cart::after{content:"";position:absolute;inset:-2px;border-radius:50%}
-.adaptive-toggle,.ghost.small{position:relative}
-.adaptive-toggle::after,.ghost.small::after{content:"";position:absolute;inset:-4px 0}
+.ghost.small{position:relative}
+.ghost.small::after{content:"";position:absolute;inset:-4px 0}
 .pb2-tabs button,.seg button{position:relative}
 .pb2-tabs button::after,.seg button::after{content:"";position:absolute;inset:-4px 0}
 .footer-categories a,.site-footer a{position:relative}

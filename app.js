@@ -117,11 +117,6 @@ Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',pric
 Object.assign(I18N.es,{avatar:'Avatar',priceMin:'Precio mínimo',priceMax:'Precio máximo',newWeek:'Novedades de la semana',sortNew:'Nuevos',seeAll:'Ver todo',nwCompact:'Compacto',nwClassic:'Clásico',footer:'Hecho por {heiraad} · Datos de {platopedia} · Sin afiliación con {plato} ni {platopedia2}'});
 Object.assign(I18N.fr,{avatar:'Avatar',priceMin:'Prix minimum',priceMax:'Prix maximum',newWeek:'Nouveautés de la semaine',sortNew:'Nouveautés',seeAll:'Tout voir',nwCompact:'Compact',nwClassic:'Classique',footer:'Créé par {heiraad} · Données de {platopedia} · Non affilié à {plato} ni à {platopedia2}'});
 Object.assign(I18N.ar,{avatar:'الصورة',priceMin:'السعر الأدنى',priceMax:'السعر الأعلى',newWeek:'جديد هذا الأسبوع',sortNew:'الجديد',seeAll:'عرض الكل',nwCompact:'مضغوط',nwClassic:'كلاسيكي',footer:'من صنع {heiraad} · البيانات من {platopedia} · غير تابع لـ {plato} أو {platopedia2}'});
-Object.assign(I18N.en,{expSmart:'Smart',expPrev:'Previous'});
-Object.assign(I18N.fa,{expSmart:'هوشمند',expPrev:'قبلی'});
-Object.assign(I18N.es,{expSmart:'Inteligente',expPrev:'Anterior'});
-Object.assign(I18N.fr,{expSmart:'Intelligent',expPrev:'Précédent'});
-Object.assign(I18N.ar,{expSmart:'ذكي',expPrev:'السابق'});
 Object.assign(I18N.en,{skipResults:'Skip to results'});
 Object.assign(I18N.fa,{skipResults:'رفتن به نتایج'});
 Object.assign(I18N.es,{skipResults:'Ir a resultados'});
@@ -193,7 +188,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptive();
+  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -671,8 +666,7 @@ if(document.fonts&&document.fonts.ready)
   document.fonts.ready.then(()=>queueFitTitles(document.body));
 
 
-/* v216 adaptive experiment batch (owner: smart adaptive, experiment
-   first, finalize only if good). One master toggle reverts all:
+/* v218 adaptive layout, finalized by owner. Permanent behavior:
    1. Badge row: 3 badges shrink stepwise and stay one row instead
       of wrapping and stretching the card (115 items have 3).
    2. Type line: long type names shrink to fit one line instead of
@@ -682,23 +676,12 @@ if(document.fonts&&document.fonts.ready)
       label + language, search keeps the rest, placeholder stays full.
    Rejected experiments are not redone: image stage and short-title
    card layout stay as they were. Header language untouched (v192
-   balance is owner-approved). Choice stored locally. */
-let adaptiveExp=true;
-try{adaptiveExp=localStorage.getItem('plato-adaptive-exp')!=='off'}catch{}
-function syncAdaptive(){
-  document.documentElement.dataset.adaptive=adaptiveExp?'on':'off';
-  $$('.adaptive-toggle').forEach(b=>{b.textContent=adaptiveExp?t('expPrev'):t('expSmart');
-    b.setAttribute('aria-pressed',String(adaptiveExp));
-    b.title=adaptiveExp?t('expPrev'):t('expSmart');
-    b.setAttribute('aria-label',t('expSmart')+' / '+t('expPrev'))});
-  if(!adaptiveExp){
-    $$('.card .sub,.card .price,.pb2-item-price,.card .badge').forEach(el=>el.style.fontSize='');
-    $$('.pb2-picker-tools').forEach(el=>el.style.removeProperty('--sort-w'));
-  }else{queueFitTitles(document.body);syncSortWidths()}
-}
+   balance is owner-approved). The old experiment choice is removed
+   during migration so a stored off state cannot disable this. */
+try{localStorage.removeItem('plato-adaptive-exp')}catch{}
+function syncAdaptiveLayout(){queueFitTitles(document.body);syncSortWidths()}
 const fitCache=new Map();
 function fitOneLine(el,base,min,weight){
-  if(!adaptiveExp){el.style.fontSize='';return}
   const width=el.clientWidth; if(width<30)return;
   const text=el.textContent.trim(); if(!text)return;
   const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
@@ -719,7 +702,6 @@ function fitSub(el){
   fitOneLine(el,compact?11:12,compact?9.5:10,400);
 }
 function fitPrice(el){
-  if(!adaptiveExp){el.style.fontSize='';return}
   const picker=el.classList.contains('pb2-item-price');
   const compact=!!el.closest('.new-week.is-compact');
   const base=picker?12:compact?11.5:15, min=picker?10.5:compact?10:12;
@@ -741,7 +723,7 @@ function fitPrice(el){
 function fitBadges(el){
   const badges=[...el.children];
   badges.forEach(b=>b.style.fontSize='');
-  if(!adaptiveExp||badges.length<3)return;
+  if(badges.length<3)return;
   const avail=el.clientWidth; if(avail<40)return;
   const compact=!!el.closest('.new-week.is-compact');
   const base=8.5,min=compact?6:6.5;
@@ -753,7 +735,6 @@ function fitBadges(el){
   badges.forEach(b=>b.style.fontSize=(Math.round(size*4)/4)+'px');
 }
 function syncSortWidths(){
-  if(!adaptiveExp)return;
   $$('.pb2-picker-tools').forEach(tools=>{
     const sel=tools.querySelector('.pb2-sort'); if(!sel)return;
     const label=sel.options[sel.selectedIndex]?.text||'';
@@ -2098,11 +2079,6 @@ function bind(){
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=cart.filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}));$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
   $('.skip-link')?.addEventListener('click',e=>{e.preventDefault();$('#mainContent')?.focus({preventScroll:false})});
-  $$('.adaptive-toggle').forEach(b=>b.addEventListener('click',()=>{
-    adaptiveExp=!adaptiveExp;
-    try{localStorage.setItem('plato-adaptive-exp',adaptiveExp?'on':'off')}catch{}
-    syncAdaptive(); b.blur();
-  }));
   $('#newWeekLayout')?.addEventListener('click',()=>{
     /* v207 no ghost: never scale cards (scaled text collided with
        neighbours) and never translate the grid over the section.

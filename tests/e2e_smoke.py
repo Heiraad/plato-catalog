@@ -67,11 +67,11 @@ def main():
     checks = [
         # (route, must-contain markers, must-not-contain)
         ("", ["PLATO CATALOG", 'id="grid"', f"{total} items",
-              "adaptive-toggle", "skip-link", "Content-Security-Policy",
+              "skip-link", "Content-Security-Policy",
               "object-src 'none'", "base-uri 'self'"],
-         ["Loading…"]),
-        ("#profile", ['data-view="profile"', "Username",
-                      "adaptive-toggle"], []),
+         ["Loading…", "adaptive-toggle"]),
+        ("#profile", ['data-view="profile"', "Username"],
+         ["adaptive-toggle"]),
         ("#events", ['data-view="events"', "Ranked"], []),
         # Real state, not shell ids: the drawer must show this item.
         ("#item=32060", [f'id="dName">{item[1]}<', "#32060"],

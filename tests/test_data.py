@@ -905,6 +905,19 @@ class RepoDataTests(unittest.TestCase):
         self.assertIn(f"styles.css?v={v}", sw)
         self.assertIn(f"app.js?v={v}", sw)
 
+    def test_adaptive_layout_is_permanent(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            idx = f.read()
+        with open(os.path.join(ROOT, "app.js"), encoding="utf-8") as f:
+            app = f.read()
+        with open(os.path.join(ROOT, "styles.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertNotIn("adaptive-toggle", idx + app + css)
+        self.assertNotIn("data-adaptive", idx + app + css)
+        self.assertNotIn("adaptiveExp", app)
+        self.assertIn("localStorage.removeItem('plato-adaptive-exp')", idx)
+        self.assertIn("localStorage.removeItem('plato-adaptive-exp')", app)
+
     def test_profile_assets_and_id_colors(self):
         with open(os.path.join(ROOT, "data", "profile-assets.json"),
                   encoding="utf-8") as f:
