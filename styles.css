@@ -2281,3 +2281,20 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  .new-week.is-compact .new-week-count{display:none}
  .new-week.is-compact .new-week-row .card-wrap{flex-basis:118px}
 }
+
+/* v195 RTL bubble text optical centre (owner: FA/AR text sits too
+   high). Root: the v172 line-clamp rule set display:-webkit-box,
+   which killed the flex centring from the base rule, so text hung
+   from the top padding and RTL font metrics pushed it higher.
+   Flex centring restored, clamp kept via max-height, FA/AR get a
+   taller line-height and a small optical drop. */
+#view-profile .pb2-bubble b{
+ display:flex!important;align-items:center;justify-content:center;
+ text-align:center;max-height:100%}
+#view-profile .pb2-bubble.has-art b{padding-block:1.2cqw}
+html[lang="fa"] #view-profile .pb2-bubble b,
+html[lang="ar"] #view-profile .pb2-bubble b{
+ line-height:1.55;transform:translateY(.07em)}
+@media(prefers-reduced-motion:reduce){
+ html[lang="fa"] #view-profile .pb2-bubble b,
+ html[lang="ar"] #view-profile .pb2-bubble b{transform:translateY(.07em)}}
