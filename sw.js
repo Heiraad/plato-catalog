@@ -16,13 +16,13 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v249';
+const VERSION='v250';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
 /* logo-icon (101 KB, install/apple-touch only) and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
-const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'data/items.json','assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
@@ -53,8 +53,8 @@ function expectedType(u,r){
   if(u==='index.html'||u.endsWith('.html'))return type.includes('text/html');
   if(u.endsWith('.txt'))return type.includes('text/plain');
   if(u.endsWith('.xml'))return type.includes('xml');
-  if(u.startsWith('styles.css'))return type.includes('text/css');
-  if(u.startsWith('app.js'))return type.includes('javascript')||type.includes('ecmascript');
+  if(/\.css(\?|$)/.test(u))return type.includes('text/css');
+  if(/\.js(\?|$)/.test(u))return type.includes('javascript')||type.includes('ecmascript');
   if(u.endsWith('.json')||u.endsWith('.webmanifest'))return isJson(r);
   if(u.endsWith('.woff2'))return type.includes('font')||type.includes('woff');
   return isImage(r);
@@ -103,7 +103,7 @@ self.addEventListener('install',e=>{
          copied from the previous cache instead of re-downloaded on
          every version bump; only shell/code is fetched fresh. If no
          old copy exists it is fetched, so first install is complete. */
-      const fresh=new Set(REQUIRED.slice(0,3));
+      const fresh=new Set(REQUIRED.slice(0,5));
       const staged=await Promise.all(REQUIRED.map(async u=>{
         if(!fresh.has(u)){
           const old=await caches.match(u,{ignoreSearch:true});
@@ -281,17 +281,19 @@ async function data(e){
   const key=new URL(e.request.url); key.search='';
   const cached=await cache.match(key.href);
   const hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
-  /* Large data (items 1.1 MB, profile-assets, detail shards) updates
-     weekly: revalidating it on every single load burned the full
-     download + cache rewrite each visit. Serve the cached copy with
-     no network at all while it is under 6 hours old (Date header is
-     the fetch time); small files keep plain SWR freshness. */
-  if(hit&&/\/(?:items|profile-assets)\.json$|\/details\//.test(key.pathname)){
-    const age=Date.now()-Date.parse(hit.headers.get('date')||'');
-    if(age>=0&&age<6*60*60*1000)return hit;
-  }
+  /* v250 weekly data delay root: large data was served blind for 6h
+     with no network check, so a weekly refresh could reach a user
+     6 hours late. Now every load serves cache instantly and
+     revalidates in the background; no-cache sends validators, so an
+     unchanged file costs a 304, not the full download. The cache is
+     only rewritten when validators/length actually changed. */
   const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{
-    if(r.ok&&isJson(r))await cache.put(key.href,r.clone()).catch(()=>{});
+    if(r.ok&&isJson(r)){
+      const changed=!hit||r.headers.get('etag')!==hit.headers.get('etag')
+        ||r.headers.get('last-modified')!==hit.headers.get('last-modified')
+        ||r.headers.get('content-length')!==hit.headers.get('content-length');
+      if(changed)await cache.put(key.href,r.clone()).catch(()=>{});
+    }
     return r;
   });
   if(hit){e.waitUntil(net.catch(()=>{}));return hit;}
