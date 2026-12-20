@@ -2714,7 +2714,8 @@ body #view-profile .pb2-panel .pb2-starskin-btn{
  white-space:nowrap;font-size:12.5px;line-height:1;text-align:end}
 #pbSummary .pb2-total-part{display:inline-flex;align-items:center;gap:5px;line-height:1}
 #pbSummary .pb2-total-part .curIcon{
- display:block;width:16px;height:16px;flex:none;margin:0;vertical-align:baseline}
+ display:block;width:16px!important;height:16px!important;max-width:16px!important;
+ flex:none;margin:0!important;vertical-align:baseline;transform:none!important}
 #pbSummary .pb2-total-dot{
  display:inline-flex;align-items:center;justify-content:center;
  width:7px;height:16px;flex:none;line-height:1}
