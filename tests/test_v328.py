@@ -1,0 +1,33 @@
+import unittest
+from pathlib import Path
+R=Path(__file__).resolve().parents[1]
+class V328(unittest.TestCase):
+ def test_no_toast_quick_add(self):
+  js=(R/'app.js').read_text(encoding='utf-8')
+  toggle=js[js.index('function toggleCart(it)'):js.index('/* Animated WebP',js.index('function toggleCart(it)'))]
+  self.assertNotIn('toast(',toggle)
+  self.assertIn('cart=before',toggle)  # silent rollback on save failure
+ def test_in_cart_subtle(self):
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  tail=css[css.index('/* v328 in-cart'):]
+  self.assertIn('background:rgba(20,20,24,.88)!important',tail)
+  self.assertIn('border:1px solid rgba(232,197,106,.85)!important',tail)
+  self.assertIn('color:var(--gold2)!important',tail)
+ def test_cart_undo_toast_compact(self):
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  tail=css[css.index('/* v328 cart Undo toast'):]
+  self.assertIn('max-width:min(86vw,300px)!important',tail)
+  self.assertIn('-webkit-line-clamp:2',tail)
+  self.assertIn('font-size:12px!important',tail)
+  self.assertIn('height:26px',tail)
+ def test_empty_cart_footer_hidden_compact(self):
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  tail=css[css.index('/* v328 empty cart footer'):]
+  self.assertIn('.cart-actions[hidden],.cart-totals[hidden]{display:none!important}',tail)
+  self.assertIn('min-height:48px!important;height:48px',tail)
+  js=(R/'app.js').read_text(encoding='utf-8')
+  self.assertIn("document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0",js)
+ def test_version(self):
+  self.assertIn('?v=328',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v328'",(R/'sw.js').read_text(encoding='utf-8'))
+if __name__=='__main__':unittest.main()

@@ -695,25 +695,22 @@ function syncQuickAdd(onlyId){
 }
 function latestCart(){return [...new Set(arrStore('plato-cart'))].slice(0,CART_MAX)}
 function toggleCart(it){
-  cart=latestCart(); /* another tab may have changed it since this tab loaded */
+  const before=latestCart(); cart=[...before]; /* another tab may have changed it since this tab loaded */
   refreshCartSet();
-  let added;
-  if(cartSet.has(it[0])){cart=cart.filter(id=>id!==it[0]);added=false}
+  if(cartSet.has(it[0]))cart=cart.filter(id=>id!==it[0]);
   else{
-    if(cart.length>=CART_MAX){toast(t('cartFull'));syncQuickAdd(it[0]);return}
-    cart.push(it[0]);added=true;
+    if(cart.length>=CART_MAX){syncQuickAdd(it[0]);return}
+    cart.push(it[0]);
   }
-  /* v325 tap path: paint the button and count first, persist next,
-     and never rebuild the closed cart drawer on a catalog tap.
-     No Undo outside the cart drawer (owner): short toast only. */
-  /* v327: a catalog tap paints only this item's quick-add buttons
-     and the header badge (transform bump). The closed drawer's
-     Add button is not touched and nothing forces layout, so
-     no reflow rides the tap. */
+  /* v328: no toast at all outside the cart for quick add (owner).
+     The button state and header badge are the whole feedback.
+     A catalog tap paints only this item's quick-add buttons and
+     the header badge (transform bump); the closed drawer's Add
+     button is not touched and nothing forces layout. If saving
+     fails the change rolls back silently to the stored cart. */
   refreshCartSet();syncQuickAdd(it[0]);if(!$('#drawer').hidden)syncCartBtn();syncCartCount();
-  const saved=saveCart();
+  if(!saveCart()){cart=before;refreshCartSet();syncQuickAdd(it[0]);if(!$('#drawer').hidden)syncCartBtn();syncCartCount()}
   if(!$('#cartDrawer').hidden||pendingCartImport)renderCart();
-  toast(saved?(it[1]+(added?' \u2713':' \u2715')):t('saveFailed'));
 }
 
 /* Animated WebP: only decode/play near viewport. Offscreen src is dropped
