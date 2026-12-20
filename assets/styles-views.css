@@ -2830,7 +2830,7 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    pfp-to-username gap is 6.34cqw. */
 #view-profile .pb2-frame{
  width:37.33cqw!important;height:37.33cqw!important;
- margin-top:-15.66cqw!important;margin-bottom:-2.55cqw!important;
+ margin-top:-15.66cqw!important;margin-bottom:-2.07cqw!important;
  max-width:100%;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
 #view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}
 .pb2-identity-tools:has(#pbAvatarEdit:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -2900,3 +2900,9 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    gold accent border; disabled stays clearly muted. */
 #pbUndo:not(:disabled),#pbRedo:not(:disabled){color:#fff!important;border-color:rgba(216,198,144,.72)!important;background:rgba(216,198,144,.10)!important;opacity:1!important}
 #pbUndo:disabled,#pbRedo:disabled{color:#777984!important;border-color:rgba(255,255,255,.08)!important;background:transparent!important;opacity:.58!important}
+
+/* v360 exact Plato ratios: pfp diameter 26.00cqw;
+   pfp-to-username gap 22.86% of diameter = 5.94cqw;
+   username-to-bubble gap 15.84% of diameter = 4.12cqw.
+   Name-row slack is 0.40cqw, so bubble margin-top is 3.72cqw. */
+#view-profile .pb2-bubble{margin-top:3.72cqw!important}
