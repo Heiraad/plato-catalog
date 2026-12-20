@@ -1523,7 +1523,7 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069); /* v362: name up 0.69cqw, optical centre */
+  let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069)-Math.round(W*0.01); /* v374: name and bubble up 1cqw toward pfp */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));

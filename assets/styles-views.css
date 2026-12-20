@@ -2996,3 +2996,9 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 #view-profile .pb2-bubble{padding:0!important}
 #view-profile .pb2-bubble b{position:absolute!important;inset:0!important;width:auto!important;height:100%!important;box-sizing:border-box!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-box-pack:center!important;-webkit-line-clamp:2!important;justify-content:center!important;align-content:center!important;text-align:center!important;text-wrap:balance!important;padding-block:0!important;padding-inline:9.5%!important;line-height:1.28!important;transform:translateY(.10cqw)!important}
 html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{line-height:1.45!important;transform:translateY(.16cqw)!important}
+
+/* v374 username and bubble closer to pfp: shift the whole name unit
+   up 1cqw (name margin-top 1.31cqw -> 0.31cqw). Bubble margin and
+   every v373 bubble-text centring rule stay untouched, so the bubble
+   follows by the same 1cqw and its text remains exactly centred. */
+#view-profile .pb2-name-row{margin-top:.31cqw!important}
