@@ -39,7 +39,7 @@ jobs:
           match=re.search(r"VERSION='v(\d+)'",sw)
           assert match and versions=={match.group(1)}, (versions, match.group(1) if match else None)
           for name in ('app.js','assets/app-views.js','styles.css','assets/styles-views.css'):
-              assert name in index, name
+              assert f"{name}?v={match.group(1)}" in index, name
           print('version',match.group(1))
           PY
       - name: Python syntax checks
@@ -58,8 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      # Pin to a known immutable SHA when one is verified; do not guess a SHA.
-      - uses: gitleaks/gitleaks-action@v3
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_CONFIG: .gitleaks.toml
