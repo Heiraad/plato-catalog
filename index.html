@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=293">
-<link rel="stylesheet" href="assets/styles-views.css?v=293">
+<link rel="stylesheet" href="styles.css?v=294">
+<link rel="stylesheet" href="assets/styles-views.css?v=294">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -135,8 +135,8 @@
             
             <div class="pb2-id-section">
               <h3 data-i18n="username">Username</h3>
-              <label class="pb2-label"><input id="pbUsername" name="plato-display-name" maxlength="24" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></label>
-              <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input id="pbBio" name="plato-profile-bio" maxlength="80" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></label>
+              <label class="pb2-label"><input type="search" enterkeyhint="done" id="pbUsername" name="plato-display-name" maxlength="24" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></label>
+              <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><input type="search" enterkeyhint="done" id="pbBio" name="plato-profile-bio" maxlength="80" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></label>
               <div class="pb2-identity-tools"><button type="button" id="pbUndoIdentity" class="ghost small" data-i18n="undo" disabled>Undo</button>
                 <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
                 <button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
@@ -230,7 +230,7 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=293"></script>
-<script defer src="assets/app-views.js?v=293"></script>
+<script defer src="app.js?v=294"></script>
+<script defer src="assets/app-views.js?v=294"></script>
 </body>
 </html>

@@ -2007,6 +2007,11 @@ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!i
  body.pb-keyboard.pb-compact #pbUsername,body.pb-keyboard.pb-compact #pbBio,
  body.pb-keyboard.pb-compact #pbColorSearch,body.pb-keyboard.pb-compact .pb2-search{scroll-margin-top:calc(var(--pb-preview-h,345px) + 74px);scroll-margin-bottom:18px}
 }
+/* v294: Username/Bio are type=search so Android Chrome drops its
+   manual-filling accessory bar (key/card/location). Hide the native
+   search clear/decoration so the fields look exactly as before. */
+#pbUsername::-webkit-search-cancel-button,#pbBio::-webkit-search-cancel-button,
+#pbUsername::-webkit-search-decoration,#pbBio::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 /* Keyboard resize can trip the short-height landscape cap and
    shrink the card mid-edit. Editing keeps the exact phone width. */
 @media(max-width:560px){
