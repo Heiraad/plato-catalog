@@ -3044,3 +3044,15 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important;width:min(var(--sort-w,88px),42vw)!important;min-width:0!important;height:42px!important;min-height:42px!important;border-radius:999px!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-shuffle{display:none!important}
 }
+
+
+/* v383 Concept A adaptive toolbar (mobile): opening compact
+   search hides the Identity/Banner tab strip, the field expands
+   into the freed width, X stays next to it, and sort stays beside
+   X. One opaque docked bar, no travelling labels or ghost. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open) .pb2-tabs{display:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{flex:1 1 auto!important;width:auto!important;min-width:0!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important}
+}

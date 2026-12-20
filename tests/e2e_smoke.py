@@ -290,7 +290,7 @@ def animation_checks(chrome, base):
    barTop:Math.round(br.top),barBottom:Math.round(br.bottom),barH:Math.round(br.height),
    barPos:getComputedStyle(bar).position,barDisplay:getComputedStyle(bar).display,
    barTopCss:getComputedStyle(bar).top,innerW:innerWidth,
-   selMatch:document.body.matches('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open)'),
+   selMatch:document.body.matches('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open)'),tabsDisplay:getComputedStyle(document.querySelector('.pb-bar .pb2-tabs')).display,
    toolsInBar:!!dockTools.closest('.pb-bar'),inputInBar:!!dockInput.closest('.pb-bar'),
    toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
    close:{w:Math.round(cr.width),h:Math.round(cr.height),left:Math.round(cr.left),right:Math.round(cr.right),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
@@ -387,7 +387,8 @@ def animation_checks(chrome, base):
                     or dock['input']['h'] != 42 \
                     or dock['input']['top'] < 0 \
                     or dock['sort']['display'] == 'none' or dock['sort']['w'] < 70 \
-                    or dock['sort']['left'] < dock['close']['right'] - 1:
+                    or dock['sort']['left'] < dock['close']['right'] - 1 \
+                    or dock['tabsDisplay'] != 'none' or dock['input']['bottom'] <= dock['input']['top']:
                 failures.append(f"compact search not docked/previous-model: {dock}")
         if out['dock1']['barTop'] != out['dock2']['barTop']:
             failures.append(f"compact search dock moved: {out['dock1']} {out['dock2']}")

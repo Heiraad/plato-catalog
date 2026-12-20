@@ -30,7 +30,7 @@ class KeyboardClose(unittest.TestCase):
         self.assertNotIn("setPbKeyboard(false)},180)", JS)
         self.assertIn("setPbKeyboard(false)},50)", JS)  # v300 grace
         self.assertIn("if(e.relatedTarget){setPbKeyboard(false);return}", JS)
-        self.assertIn("if(pbTextField(e.relatedTarget))return", JS)
+        self.assertIn("e.relatedTarget!==e.target&&pbTextField(e.relatedTarget)", JS)
 
     def test_back_close_same_frame_and_reveal(self):
         self.assertIn("ae.blur();setPbKeyboard(false)", JS)
