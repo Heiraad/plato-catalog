@@ -426,33 +426,6 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
    the page scrolls in flow with no layer over another, and keeps
    the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
-/* v311 owner experiment: live card while typing Username/Bio.
-   Previous is the exact v310 behaviour and the default. A is a
-   small sticky card, B is a larger sticky card. Choice is saved;
-   neither is final until the owner says so. */
-let pbLiveMode='prev';try{const v=localStorage.getItem('plato-pb-live-exp');if(v==='a'||v==='b')pbLiveMode=v}catch(e){}
-function syncPbLiveExp(){
-  document.body.classList.toggle('pb-live-a',pbLiveMode==='a');
-  document.body.classList.toggle('pb-live-b',pbLiveMode==='b');
-  document.querySelectorAll('[data-pb-live]').forEach(b=>{
-    const on=b.dataset.pbLive===pbLiveMode;
-    b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
-  });
-}
-function pbLiveIdentity(el){
-  return (pbLiveMode==='a'||pbLiveMode==='b')&&innerWidth<=860&&el&&el.matches&&el.matches('#pbUsername,#pbBio');
-}
-document.querySelectorAll('[data-pb-live]').forEach(b=>{
-  /* Keep the keyboard and caret while comparing A/B/Previous. */
-  b.addEventListener('pointerdown',e=>{if(pbKeyboard)e.preventDefault()});
-  b.addEventListener('click',()=>{
-    pbLiveMode=b.dataset.pbLive;syncPbLiveExp();
-    try{localStorage.setItem('plato-pb-live-exp',pbLiveMode)}catch(e){}
-    const ae=document.activeElement;
-    if(pbKeyboard&&pbTextField(ae))schedulePbAlign(ae,true,40);
-  });
-});
-syncPbLiveExp();
 /* v300: interactive-widget=resizes-visual. Layout height stays
    full behind the keyboard, so closing it paints the real page
    (Bio, Undo, Upload, Stars) instead of the black hole that
@@ -485,20 +458,6 @@ function alignPbField(el,pinBottom){
   const r=el.getBoundingClientRect();
   const visTop=r.top-vOff,visBot=r.bottom-vOff;
   const padBot=22,padTop=12;
-  if(pbLiveIdentity(el)){
-    document.documentElement.style.setProperty('--pb-kb-vh',Math.round(vh)+'px');
-    const preview=document.querySelector('#view-profile .pb2-preview-wrap');
-    if(preview){
-      const exp=el.id==='pbUsername'?document.querySelector('.pb-live-exp'):null;
-      const desiredTop=(preview.getBoundingClientRect().bottom-vOff)+12+(exp?exp.offsetHeight+14:0);
-      if(!pinBottom&&visTop>=desiredTop-2&&visBot<=vh-padBot+4)return;
-      let liveDelta=visTop-desiredTop;
-      if(visBot-liveDelta>vh-padBot)liveDelta=visBot-(vh-padBot);
-      if(Math.abs(liveDelta)<3)return;
-      scrollTo({top:Math.max(0,Math.round(scrollY+liveDelta)),behavior:'auto'});
-      return;
-    }
-  }
   const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
   if(!needFix)return;
   let delta=visBot-(vh-padBot);
