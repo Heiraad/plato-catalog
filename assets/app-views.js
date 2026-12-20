@@ -2049,7 +2049,7 @@ function bind(){
           if(pos==='sticky'||pos==='fixed')stickyBottom=Math.max(stickyBottom,Math.ceil(el.getBoundingClientRect().bottom));
         }
         const tr0=toggle.getBoundingClientRect();
-        const avail=Math.max(176,Math.floor(vh-stickyBottom-tr0.height-28));
+        const avail=Math.max(210,Math.floor(vh-stickyBottom-tr0.height-20));
         pop.style.setProperty('--pb-pop-max',Math.min(420,avail)+'px');
       }else pop.style.removeProperty('--pb-pop-max');
       const tr=toggle.getBoundingClientRect(),pr=pop.getBoundingClientRect();

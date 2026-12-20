@@ -5,20 +5,19 @@ CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
 JS = (ROOT / "assets/app-views.js").read_text(encoding="utf-8")
 
 class ColorPop(unittest.TestCase):
-    def test_flex_column_only_colors_scroll(self):
-        block = CSS[CSS.rindex("v297: ID color pop"):]
+    def test_only_colors_scroll_search_visible(self):
+        # v298 superseded the v297 fixed header with a floating
+        # Liquid Glass pill; invariants kept: search always visible,
+        # only #pbColors scrolls, no corner bleed.
+        block = CSS[CSS.rindex("v298: borderless color drawer"):]
         self.assertIn("#pbColorPop:not([hidden])", block)
-        self.assertIn("flex-direction:column!important", block)
         self.assertIn("overflow:hidden!important", block)
+        self.assertIn("background:transparent!important", block)
         self.assertIn("#pbColorPop #pbColorSearch", block)
-        self.assertIn("position:static!important", block)
-        self.assertIn("box-shadow:none!important", block)
+        self.assertIn("position:absolute!important", block)
         self.assertIn("#pbColorPop #pbColors", block)
         self.assertIn("overflow-y:auto!important", block)
-        self.assertIn("min-height:0!important", block)
-        self.assertIn("border-top:1px solid", block)
-        # gold focus ring preserved
-        self.assertIn("#pbColorSearch:focus{border-color:var(--gold)", block)
+        self.assertIn("mask-image:linear-gradient", block)
 
     def test_inner_scroll_reset_open_and_search(self):
         self.assertIn("pop.querySelector('#pbColors')", JS)

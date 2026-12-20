@@ -2055,25 +2055,70 @@ html[data-boot-view="profile"],body[data-view="profile"],body[data-view="profile
  body.pb-keyboard #pbColorPop{max-height:min(44svh,280px)!important}
 }
 
-/* v297: ID color pop is a flex column, search is a fixed header
-   and only #pbColors scrolls below the divider. The old sticky
-   pill search with capsule box-shadow let color cards bleed
-   around its rounded corners and cut the first row. */
+/* v298: borderless color drawer + floating Liquid Glass search
+   pill. Color cards scroll behind the glass (blur+saturate), soft
+   top mask so no clipped edge pokes above the pill. Replaces the
+   v297 fixed-header block; search stays visible, only #pbColors
+   scrolls, no bleed around rounded corners. */
 #pbColorPop:not([hidden]){
- display:flex!important;flex-direction:column!important;gap:0!important;
- padding:0!important;overflow:hidden!important;
- max-height:var(--pb-pop-max,min(50svh,420px))!important}
+ position:relative!important;display:block!important;
+ padding:0!important;margin-top:10px!important;
+ background:transparent!important;border:0!important;
+ border-radius:18px!important;overflow:hidden!important;
+ max-height:var(--pb-pop-max,min(52svh,420px))!important}
 #pbColorPop #pbColorSearch{
- position:static!important;top:auto!important;z-index:auto!important;
- flex:0 0 auto!important;width:calc(100% - 24px)!important;
- margin:12px 12px 10px!important;box-shadow:none!important}
-#pbColorPop #pbColorSearch:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a22733!important}
+ position:absolute!important;top:6px!important;inset-inline:2px!important;
+ z-index:4!important;width:calc(100% - 4px)!important;margin:0!important;
+ color:#fff!important;background-color:transparent!important;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d8d8e2' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"),
+  linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 44%,rgba(0,0,0,.18)),
+  linear-gradient(180deg,rgba(8,9,14,.52),rgba(8,9,14,.72))!important;
+ background-repeat:no-repeat,no-repeat,no-repeat!important;
+ background-size:16px 16px,100% 100%,100% 100%!important;
+ background-position:left 14px center,0 0,0 0!important;
+ padding-inline-start:38px!important;
+ -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+ backdrop-filter:blur(22px) saturate(175%)!important;
+ border:1px solid rgba(255,255,255,.22)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),
+  inset 1px 0 0 rgba(255,255,255,.08),
+  inset 0 -1px 0 rgba(0,0,0,.38),
+  0 10px 26px rgba(0,0,0,.42)!important}
+[dir="rtl"] #pbColorPop #pbColorSearch{
+ background-position:right 14px center,0 0,0 0!important}
+#pbColorPop #pbColorSearch::placeholder{
+ color:rgba(236,236,244,.78)!important;opacity:1}
+#pbColorPop #pbColorSearch:focus{
+ border-color:rgba(216,198,144,.65)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+  0 0 0 2px rgba(201,162,39,.28),
+  0 10px 26px rgba(0,0,0,.46)!important}
 #pbColorPop #pbColors{
- flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+ max-height:var(--pb-pop-max,min(52svh,420px))!important;
  overflow-y:auto!important;overflow-x:hidden!important;
- padding:10px 12px 12px!important;
- border-top:1px solid rgba(255,255,255,.08);
+ padding:60px 2px 16px!important;border-top:0!important;
  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
- touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+ touch-action:pan-y;scrollbar-width:thin;
+ scrollbar-color:#3a3a42 transparent;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 14px),transparent 100%);
+ mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 14px),transparent 100%)}
 #pbColorPop #pbColors::-webkit-scrollbar{width:6px}
 #pbColorPop #pbColors::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:999px}
+#pbColorPop .pb2-color{
+ background:#17171d!important;border-color:rgba(255,255,255,.08)!important}
+#pbColorPop .pb2-color.active{border-color:var(--gold2)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #pbColorPop #pbColorSearch{background-color:rgba(14,15,22,.95)!important}}
+@media(prefers-reduced-transparency:reduce),(prefers-reduced-data:reduce){
+ #pbColorPop #pbColorSearch{
+  background-color:rgba(14,15,22,.96)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] #pbColorPop #pbColorSearch{
+ background-color:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(forced-colors:active){
+ #pbColorPop #pbColorSearch{
+  background:Canvas!important;color:CanvasText!important;
+  border-color:CanvasText!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
