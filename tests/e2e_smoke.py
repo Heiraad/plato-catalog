@@ -225,7 +225,21 @@ def animation_checks(chrome, base):
  const total={h:Math.round(tr.height),padTop:tcs.paddingTop,padBottom:tcs.paddingBottom,
   parts,dotCentre:Math.round(((dot.top+dot.bottom)/2-tr.top)*10)/10,
   rowCentre:Math.round(tr.height/2*10)/10};
+ document.querySelector('[data-pb-tab="banner"]').click(); await sleep(600);
+ scrollTo(0,0); await sleep(700);
+ const bar=document.querySelector('.pb-bar');
+ const barSample=()=>({h:Math.round(bar.getBoundingClientRect().height),
+  compact:document.body.classList.contains('pb-compact'),
+  anims:bar.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
+   frames:a.effect.getKeyframes().map(k=>k.height)}))});
+ const compactIn=[]; scrollTo(0,520);
+ for(let i=0;i<8;i++){await sleep(50);compactIn.push(barSample())}
+ await sleep(500);
+ const compactOut=[]; scrollTo(0,0);
+ for(let i=0;i<8;i++){await sleep(50);compactOut.push(barSample())}
+ await sleep(500);
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,
+  compactIn,compactOut,compactFinal:document.body.classList.contains('pb-compact'),
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
         res = ws.call('Runtime.evaluate',
@@ -263,6 +277,16 @@ def animation_checks(chrome, base):
         if not out['tap'][-1]['active'] or \
                 out['tap'][-1]['dotTransform'] == out['before']['dotTransform']:
             failures.append(f"colour tap did not move the ring/dot: {out['tap']}")
+        def bar_morph(samples, want_compact):
+            hs = [x['h'] for x in samples]
+            return max(hs) - min(hs) > 20 and \
+                any(min(hs) + 4 < h < max(hs) - 4 for h in hs) and \
+                samples[-1]['compact'] is want_compact and \
+                any(a['dur'] == 340 for x in samples for a in x['anims'])
+        if not bar_morph(out['compactIn'], True):
+            failures.append(f"compact controller did not animate in: {out['compactIn']}")
+        if not bar_morph(out['compactOut'], False) or out['compactFinal']:
+            failures.append(f"compact controller did not animate out: {out['compactOut']}")
         tot = out['total']
         if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")

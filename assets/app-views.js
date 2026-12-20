@@ -461,10 +461,12 @@ function updatePbCompact(){
      on transform only after. The 360ms lock above means the
      animation scroll can never retrigger the toggle (no loop),
      and opacity stays 1 on an opaque bar (no ghost). */
+  const barEl=document.querySelector('.pb-bar');
+  const barOldH=barEl?barEl.getBoundingClientRect().height:0;
   const flipEls=[document.querySelector('.pb2-tabs'),
     document.querySelector(`.pb2-picker-tools [data-slot="${pbActiveTab}"]`)?.closest('.pb2-picker-tools')]
     .filter(el=>el&&el.offsetParent!==null)
-    .map(el=>({el,r:el.getBoundingClientRect()}));
+    .map((el,i)=>({el,r:el.getBoundingClientRect(),tools:i===1}));
   pbCompactLockUntil=performance.now()+360;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
   /* v325: compact and expanded are the same single bar in two
@@ -486,16 +488,34 @@ function updatePbCompact(){
   if(on)scrollActivePbTab(false);
   movePbPill(true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    for(const {el,r} of flipEls){
+    /* v338 visible compact morph: the bar itself expands/collapses
+       by height (expanded 3x2 tab grid <-> compact strip), so the
+       content below glides instead of snapping. Tabs/tools FLIP on
+       transform in the same 340ms. Opaque throughout, no ghost. */
+    if(barEl&&barOldH){
+      const barNewH=barEl.getBoundingClientRect().height;
+      if(Math.abs(barNewH-barOldH)>2){
+        barEl.getAnimations().forEach(a=>a.cancel());
+        barEl.style.overflow='hidden';
+        barEl.style.height=barNewH+'px';
+        const barAnim=barEl.animate([
+          {height:barOldH+'px',opacity:1},
+          {height:barNewH+'px',opacity:1}
+        ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+        const settleBar=()=>{barEl.style.removeProperty('height');barEl.style.removeProperty('overflow')};
+        barAnim.onfinish=settleBar;barAnim.oncancel=settleBar;
+      }
+    }
+    for(const {el,r,tools} of flipEls){
       if(!el.isConnected||el.offsetParent===null)continue;
       const nr=el.getBoundingClientRect();
       const dx=Math.round(r.left-nr.left),dy=Math.round(r.top-nr.top);
-      if(!dx&&!dy)continue;
+      if(!dx&&!dy&&!tools)continue;
       el.getAnimations().forEach(a=>a.cancel());
       el.animate([
-        {transform:`translate3d(${dx}px,${dy}px,0)`,opacity:1},
+        {transform:`translate3d(${dx}px,${dy+(tools?6:0)}px,0)`,opacity:tools?.35:1},
         {transform:'translate3d(0,0,0)',opacity:1}
-      ],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
+      ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
     }
   }
 }
