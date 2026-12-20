@@ -266,7 +266,7 @@ def animation_checks(chrome, base):
  const searchFocus={focused:document.activeElement===search,
   outlineW:getComputedStyle(search).outlineWidth,outlineStyle:getComputedStyle(search).outlineStyle,
   shadow:getComputedStyle(search).boxShadow,border:getComputedStyle(search).borderColor};
- /* v381: exact pre-v378 compact search (42px circles) docked fully
+ /* v382: previous compact search (no side circles) docked fully
     at the top while typing and scrolling down, never clipped. */
  const compactFinal=document.body.classList.contains('pb-compact');
  search.blur(); await sleep(500);
@@ -378,12 +378,12 @@ def animation_checks(chrome, base):
                     or dock['barPos'] != 'sticky' \
                     or not 0 <= dock['barTop'] <= 16 \
                     or dock['barBottom'] > 80 \
-                    or dock['toggle']['w'] != 42 or dock['toggle']['h'] != 42 \
-                    or dock['toggle']['display'] == 'none' \
-                    or dock['close']['w'] != 42 or dock['close']['h'] != 42 \
+                    or dock['toggle']['display'] != 'none' \
+                    or dock['close']['w'] != 38 or dock['close']['h'] != 38 \
+                    or dock['close']['radius'] != '10px' \
                     or dock['input']['h'] != 42 \
                     or dock['input']['top'] < 0:
-                failures.append(f"compact search not docked/pre-v378: {dock}")
+                failures.append(f"compact search not docked/previous-model: {dock}")
         if out['dock1']['barTop'] != out['dock2']['barTop']:
             failures.append(f"compact search dock moved: {out['dock1']} {out['dock2']}")
         tot = out['total']
