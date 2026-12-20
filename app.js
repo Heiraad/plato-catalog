@@ -791,6 +791,7 @@ const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
     const img=e.target;
     if(img.dataset.frozen)continue;
     if(e.isIntersecting){animNear.add(img);applyAnimState(img)}
+    else if(img.closest&&img.closest('#pbBanner')){animNear.add(img);animGranted.add(img);applyAnimState(img)} /* sticky preview banner never blanks on full scroll */
     else{animNear.delete(img);animGranted.delete(img);applyAnimState(img)}
   }
   scheduleAnim();

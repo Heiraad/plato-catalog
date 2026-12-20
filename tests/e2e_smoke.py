@@ -115,7 +115,7 @@ def main():
             # catalog route must actually render item cards, not just shell
             if route == "" and dom.count("quick-add") < 10:
                 failures.append("catalog: fewer than 10 item cards rendered")
-            if route == "#profile":
+            if route == "#profile" or route.startswith("#profile?"):
                 sec = re.search(r'<section id="view-profile"[^>]*>', dom)
                 if not sec or "hidden" in sec.group(0):
                     failures.append("profile: view-profile still hidden "

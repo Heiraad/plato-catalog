@@ -2221,3 +2221,13 @@ html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle[data-view] .pb-bar{
 @media(min-width:561px) and (max-width:860px){
  body[data-view] .topbar.header-morph{grid-template-columns:minmax(0,420px) 58px 40px!important}
 }
+
+/* v310 urgent desktop QA: sticky profile subtabs/tools let grid
+   cards read through as a ghost strip while scrolling. Same glass,
+   deeper tint so colour hints through and cards never read.
+   Header stat line never wraps to two lines at narrow widths. */
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools{
+ background:linear-gradient(180deg,rgba(10,10,14,.94),rgba(10,10,14,.96))!important}
+#metaLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){#metaLine{font-size:11px}}

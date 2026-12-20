@@ -2389,7 +2389,7 @@ async function init(){
     applyLang();
     renderCart();
     if(initialHash&&location.hash!==initialHash)history.replaceState(null,'',initialHash);
-    if(location.hash&&!bootHandled)applyHash(); else if(state.view==='profile'&&!bootHandled)openProfile(); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
+    if(location.hash&&!bootHandled)applyHash(); else if(state.view==='profile')switchView('profile',true); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
   }catch(err){
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');
