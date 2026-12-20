@@ -425,37 +425,81 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
    the page scrolls in flow with no layer over another, and keeps
    the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
+let pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
+let pbKbSeenOpen=false;
+function framePbField(el){
+  if(!el||!el.isConnected)return;
+  const vh=window.visualViewport?visualViewport.height:innerHeight;
+  const r=el.getBoundingClientRect();
+  /* v296: nothing sticks while the keyboard is open (CSS below), so
+     plain viewport framing is exact: field fully above the keyboard,
+     lower preview with live name/bio still in view above it. Never
+     push the field top above 16px to satisfy the bottom. */
+  if(r.bottom>vh-20)scrollBy(0,Math.round(Math.min(r.bottom-(vh-20),Math.max(0,r.top-16))));
+  else if(r.top<16)scrollBy(0,Math.round(r.top-16));
+}
 function setPbKeyboard(on){
   clearTimeout(pbKeyboardTimer);
   if(on===pbKeyboard)return;
+  if(on)pbBaseVH=Math.max(pbBaseVH,window.visualViewport?visualViewport.height:innerHeight);
+  pbKbSeenOpen=false;
   pbKeyboard=on;document.body.classList.toggle('pb-keyboard',on);
   if(on){document.body.classList.remove('pb-animating');
-    document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill').forEach(el=>el.getAnimations().forEach(a=>a.cancel()))}
-  else requestAnimationFrame(updatePbCompact);
+    document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+    requestAnimationFrame(()=>{if(pbTextField(document.activeElement))framePbField(document.activeElement)})}
+  else requestAnimationFrame(()=>{pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;updatePbCompact()});
 }
-document.addEventListener('focusin',e=>{if(pbTextField(e.target))setPbKeyboard(true)});
+document.addEventListener('focusin',e=>{
+  if(!pbTextField(e.target))return;
+  setPbKeyboard(true);
+  /* Direct Username to Bio switch: keyboard stays, frame new field. */
+  requestAnimationFrame(()=>framePbField(e.target));
+});
 document.addEventListener('focusout',e=>{
   if(!pbTextField(e.target))return;
   clearTimeout(pbKeyboardTimer);
-  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},450);
+  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},180);
 });
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
-  if(!pbKeyboard||!pbTextField(document.activeElement))return;
+  const vh=visualViewport.height;
+  if(!pbKeyboard){pbBaseVH=vh;return}
+  const ae=document.activeElement;
+  if(!pbTextField(ae))return;
+  /* v296: Android Back closes the keyboard without blur. Viewport
+     shrink marks keyboard seen open; grow back to base means Back
+     closed it, so blur now and the native caret handle (painted
+     above every z-index) disappears instead of floating over the
+     preview/tabs while scrolling. */
+  if(vh<pbBaseVH-120){pbKbSeenOpen=true;requestAnimationFrame(()=>framePbField(ae))}
+  else if(pbKbSeenOpen&&vh>=pbBaseVH-60){pbKbSeenOpen=false;ae.blur()}
+},{passive:true});
+addEventListener('orientationchange',()=>{
+  pbKbSeenOpen=false;
+  setTimeout(()=>{if(!pbKeyboard)pbBaseVH=window.visualViewport?visualViewport.height:innerHeight},250);
+},{passive:true});
+/* v296 caret guard: floating/external keyboard with no viewport
+   shrink, or focus left behind after close. If a focused field
+   scrolls under the sticky preview/bar stack, blur it so the
+   Android caret handle cannot float over the card or Identity. */
+let pbCaretTick=false;
+addEventListener('scroll',()=>{
+  if(pbCaretTick||pbKeyboard||state.view!=='profile')return;
+  const ae=document.activeElement;
+  if(!pbTextField(ae))return;
+  pbCaretTick=true;
   requestAnimationFrame(()=>{
-    const el=document.activeElement,r=el.getBoundingClientRect(),vh=visualViewport.height;
-    /* Compact keeps the sticky preview plus bar stack, so the field
-       must clear that stack, not just the viewport top. Expanded
-       has nothing sticky while editing, plain 12px is exact. A
-       field inside the bar itself is already in the stack. */
-    let floor=12;
-    if(document.body.classList.contains('pb-compact')&&!el.closest('.pb-bar')){
-      const bar=document.querySelector('#view-profile .pb-bar');
-      if(bar)floor=Math.max(floor,Math.round(bar.getBoundingClientRect().bottom)+12);
+    pbCaretTick=false;
+    if(pbKeyboard||document.activeElement!==ae)return;
+    let coverBottom=0;
+    for(const sel of ['#view-profile .pb2-preview-wrap','#view-profile .pb-bar','#view-profile .pb2-tabs']){
+      const el=document.querySelector(sel);
+      if(!el||el.offsetParent===null)continue;
+      const pos=getComputedStyle(el).position;
+      if(pos==='sticky'||pos==='fixed')coverBottom=Math.max(coverBottom,el.getBoundingClientRect().bottom);
     }
-    if(r.top<floor)scrollBy(0,Math.round(r.top-floor));
-    else if(r.bottom>vh-12)scrollBy(0,Math.round(Math.min(r.bottom-(vh-12),Math.max(0,r.top-floor)))); /* never push the field top under the sticky stack to satisfy the bottom */
+    if(coverBottom>0&&ae.getBoundingClientRect().top<coverBottom+4)ae.blur();
   });
-});
+},{passive:true});
 addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});
 /* Header pill (owner fast-switch check): motion starts in the same
    frame as the tap, from wherever the pill visually is right now,
@@ -1947,19 +1991,55 @@ function bind(){
     im.src=url;
   });
   $('#pbAvatarClear').addEventListener('click',()=>{if(pbGuardShared())return;pbAvatarReq++;pbPushHistory();setPbAvatar('');saveAvatar();renderProfile();toast(t('avatarRemoved'))});
+  /* v296: Identity dropdowns jumped behind the sticky preview/bar.
+     Footer scroll anchoring hijacked the open (overflow-anchor was
+     none only inside #view-profile, footer outside it), pop height
+     exceeded the space under the bar, scrollTop was retained, and
+     the other pop closed after this one opened, shifting layout.
+     Now: close other first, reset scroll, measure real space below
+     the sticky stack into --pb-pop-max, scroll only the needed
+     amount so toggle + search + first options sit below the bar,
+     and never flip compact state unintentionally. */
+  function pbToggleIdentityPop(popId,toggleId,otherPopId,otherToggleId,onBeforeOpen){
+    const pop=document.getElementById(popId),toggle=document.getElementById(toggleId);
+    if(!pop||!toggle)return;
+    const opening=pop.hidden;
+    const otherPop=document.getElementById(otherPopId);
+    if(otherPop&&!otherPop.hidden){otherPop.hidden=true;document.getElementById(otherToggleId)?.setAttribute('aria-expanded','false')}
+    if(opening&&onBeforeOpen)onBeforeOpen();
+    pop.hidden=!opening;
+    toggle.setAttribute('aria-expanded',String(opening));
+    if(!opening){pop.style.removeProperty('--pb-pop-max');return}
+    pop.scrollTop=0;
+    requestAnimationFrame(()=>{
+      if(pop.hidden)return;
+      const vh=window.visualViewport?visualViewport.height:innerHeight;
+      let stickyBottom=0;
+      if(innerWidth<=1100&&!pbKeyboard){
+        const bar=document.querySelector(pbCompact?'#view-profile .pb-bar':'#view-profile .pb2-tabs');
+        for(const el of [document.querySelector('#view-profile .pb2-preview-wrap'),bar]){
+          if(!el||el.offsetParent===null)continue;
+          const pos=getComputedStyle(el).position;
+          if(pos==='sticky'||pos==='fixed')stickyBottom=Math.max(stickyBottom,Math.ceil(el.getBoundingClientRect().bottom));
+        }
+        const tr0=toggle.getBoundingClientRect();
+        const avail=Math.max(176,Math.floor(vh-stickyBottom-tr0.height-28));
+        pop.style.setProperty('--pb-pop-max',Math.min(420,avail)+'px');
+      }else pop.style.removeProperty('--pb-pop-max');
+      const tr=toggle.getBoundingClientRect(),pr=pop.getBoundingClientRect();
+      const safeTop=stickyBottom+8,safeBottom=vh-14;
+      let delta=0;
+      if(tr.top<safeTop)delta=tr.top-safeTop;
+      else if(pr.bottom>safeBottom)delta=Math.min(pr.bottom-safeBottom,Math.max(0,tr.top-safeTop));
+      if(pbCompact&&delta<0)delta=Math.max(delta,126-scrollY);
+      if(Math.abs(delta)>2)scrollBy({top:Math.round(delta),behavior:reduceMotion.matches?'auto':'smooth'});
+    });
+  }
   $('#pbStarSkinToggle')?.addEventListener('click',e=>{e.stopPropagation();
-    const pop=$('#pbStarSkinPop'); if(!pop)return;
-    pop.hidden=!pop.hidden;
-    $('#pbStarSkinToggle').setAttribute('aria-expanded',String(!pop.hidden));
-    const cp=$('#pbColorPop'); if(cp&&!pop.hidden){cp.hidden=true;$('#pbColorToggle')?.setAttribute('aria-expanded','false')}
+    pbToggleIdentityPop('pbStarSkinPop','pbStarSkinToggle','pbColorPop','pbColorToggle');
   });
   $('#pbColorToggle')?.addEventListener('click',e=>{e.stopPropagation();
-    loadPbColors();
-    const pop=$('#pbColorPop'); if(!pop)return;
-    pop.hidden=!pop.hidden;
-    $('#pbColorToggle').setAttribute('aria-expanded',String(!pop.hidden));
-    const sp=$('#pbStarSkinPop'); if(sp&&!pop.hidden){sp.hidden=true;$('#pbStarSkinToggle')?.setAttribute('aria-expanded','false')}
-    
+    pbToggleIdentityPop('pbColorPop','pbColorToggle','pbStarSkinPop','pbStarSkinToggle',loadPbColors);
   });
   $('#pbColorSearch')?.addEventListener('input',e=>{pbColorQuery=e.target.value.trim().toLowerCase();renderPbIdentity()});
   document.addEventListener('click',e=>{

@@ -2018,3 +2018,39 @@ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!i
 @media(max-width:560px){
  body.pb-keyboard #view-profile .pb2-preview-wrap{width:100%!important;max-width:100%!important}
 }
+
+/* v296: keyboard open on mobile, NOTHING sticks. v288 kept the
+   compact preview+bar stack sticky, so preview (~330px) plus tabs
+   (~56px) filled all space above the keyboard, Username/Bio were
+   buried behind them, and the Android caret handle (native layer,
+   above every z-index) floated over banner/avatar/Identity.
+   Static in flow means zero layout shift, overlap geometrically
+   impossible, field frames above keyboard with live name/bio in
+   view. Last block wins over v286/v288/v293 compact rules. */
+@media(max-width:1100px){
+ body.pb-keyboard #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact #view-profile .pb2-preview-wrap,
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-keyboard.pb-compact #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard.pb-compact #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard #view-profile .pb2-picker-tools,
+ body.pb-keyboard.pb-compact #view-profile .pb2-picker-tools{
+  position:static!important;top:auto!important;z-index:auto!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  animation:none!important;transition:none!important}
+ body.pb-keyboard #view-profile .pb2-preview-wrap{width:100%!important;max-width:520px!important;margin-inline:auto!important}
+ body.pb-keyboard #pbUsername,body.pb-keyboard #pbBio,
+ body.pb-keyboard #pbColorSearch,body.pb-keyboard .pb2-search{
+  scroll-margin-top:16px;scroll-margin-bottom:24px}
+}
+/* v296: stop footer scroll-anchoring hijack in profile view only
+   (footer/categoryNav sit outside #view-profile; catalog anchoring
+   untouched) and fit Identity dropdowns below the sticky bar with
+   contained internal scroll. */
+html[data-boot-view="profile"],body[data-view="profile"],body[data-view="profile"] *{overflow-anchor:none}
+#pbStarSkinPop{max-height:var(--pb-pop-max,min(44svh,320px))!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pbColorPop{max-height:var(--pb-pop-max,min(50svh,420px))!important;overscroll-behavior:contain}
+@media(max-width:1100px){
+ body.pb-keyboard #pbColorPop{max-height:min(44svh,280px)!important}
+}

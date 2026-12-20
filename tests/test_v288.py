@@ -14,5 +14,7 @@ class V288(unittest.TestCase):
   self.assertIn("background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important",css)
   self.assertIn("body.pb-keyboard:not(.pb-compact) #pbUsername",css)
   self.assertIn("scroll-margin-top:18px",css)
-  self.assertIn("el.closest('.pb-bar')",views)
+  # v296 superseded the compact sticky stack: nothing sticks while
+  # the keyboard is open, field framing is plain viewport math
+  self.assertIn("function framePbField",views)
 if __name__=='__main__':unittest.main()
