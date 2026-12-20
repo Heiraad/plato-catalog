@@ -207,7 +207,6 @@ Object.assign(I18N.fr,{catBanners:'Bannières',catFrames:'Cadres',catChats:'Bull
 Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات',catChats:'فقاعات الدردشة',catBadges:'الشارات',video:'فيديو',removeCart:'إزالة من السلة',nwLayout:'تخطيط جديد هذا الأسبوع: {mode}. التبديل إلى {target}',updateReady:'إصدار جديد جاهز. حدّث الصفحة.'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
-Object.assign(I18N.en,{lightAnim:'Light animations'});Object.assign(I18N.fa,{lightAnim:'انیمیشن سبک'});Object.assign(I18N.es,{lightAnim:'Animaciones ligeras'});Object.assign(I18N.fr,{lightAnim:'Animations légères'});Object.assign(I18N.ar,{lightAnim:'رسوم خفيفة'});
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
 Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
@@ -254,11 +253,11 @@ Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} ob
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
 
 Object.assign(I18N.en,{soundPreview:'Sound preview'});Object.assign(I18N.fa,{soundPreview:'پیش‌نمایش صدا'});Object.assign(I18N.es,{soundPreview:'Vista previa de sonido'});Object.assign(I18N.fr,{soundPreview:'Aperçu sonore'});Object.assign(I18N.ar,{soundPreview:'معاينة الصوت'});
-Object.assign(I18N.en,{redo:'Redo',addSetCart:'Add whole set to cart',setAddedCart:'Set added to cart',confirm:'Confirm',cancel:'Cancel',play:'Play',pause:'Pause',backTop:'Back to top',defaultWhite:'Default White',semanticBadges:'Semantic badge colors',selectedColors:'Selected colors'});
-Object.assign(I18N.fa,{redo:'جلو',addSetCart:'افزودن کل ست به سبد',setAddedCart:'ست به سبد اضافه شد',confirm:'تایید',cancel:'لغو',play:'پخش',pause:'مکث',backTop:'برگشت به بالا',defaultWhite:'سفید پیشفرض',semanticBadges:'رنگ معنایی بجها',selectedColors:'رنگهای انتخاب شده'});
-Object.assign(I18N.es,{redo:'Rehacer',addSetCart:'Añadir todo el set al carrito',setAddedCart:'Set añadido al carrito',confirm:'Confirmar',cancel:'Cancelar',play:'Reproducir',pause:'Pausar',backTop:'Volver arriba',defaultWhite:'Blanco predeterminado',semanticBadges:'Colores semánticos',selectedColors:'Colores seleccionados'});
-Object.assign(I18N.fr,{redo:'Refaire',addSetCart:'Ajouter tout le set au panier',setAddedCart:'Set ajouté au panier',confirm:'Confirmer',cancel:'Annuler',play:'Lire',pause:'Pause',backTop:'Retour en haut',defaultWhite:'Blanc par défaut',semanticBadges:'Couleurs sémantiques',selectedColors:'Couleurs sélectionnées'});
-Object.assign(I18N.ar,{redo:'إعادة',addSetCart:'إضافة المجموعة كاملة إلى السلة',setAddedCart:'أُضيفت المجموعة إلى السلة',confirm:'تأكيد',cancel:'إلغاء',play:'تشغيل',pause:'إيقاف',backTop:'العودة للأعلى',defaultWhite:'الأبيض الافتراضي',semanticBadges:'ألوان الشارات الدلالية',selectedColors:'الألوان المحددة'});
+Object.assign(I18N.en,{redo:'Redo',addSetCart:'Add whole set to cart',setAddedCart:'Set added to cart',confirm:'Confirm',cancel:'Cancel',play:'Play',pause:'Pause',backTop:'Back to top',defaultWhite:'Default White',selectedColors:'Selected colors'});
+Object.assign(I18N.fa,{redo:'جلو',addSetCart:'افزودن کل ست به سبد',setAddedCart:'ست به سبد اضافه شد',confirm:'تایید',cancel:'لغو',play:'پخش',pause:'مکث',backTop:'برگشت به بالا',defaultWhite:'سفید پیشفرض',selectedColors:'رنگهای انتخاب شده'});
+Object.assign(I18N.es,{redo:'Rehacer',addSetCart:'Añadir todo el set al carrito',setAddedCart:'Set añadido al carrito',confirm:'Confirmar',cancel:'Cancelar',play:'Reproducir',pause:'Pausar',backTop:'Volver arriba',defaultWhite:'Blanco predeterminado',selectedColors:'Colores seleccionados'});
+Object.assign(I18N.fr,{redo:'Refaire',addSetCart:'Ajouter tout le set au panier',setAddedCart:'Set ajouté au panier',confirm:'Confirmer',cancel:'Annuler',play:'Lire',pause:'Pause',backTop:'Retour en haut',defaultWhite:'Blanc par défaut',selectedColors:'Couleurs sélectionnées'});
+Object.assign(I18N.ar,{redo:'إعادة',addSetCart:'إضافة المجموعة كاملة إلى السلة',setAddedCart:'أُضيفت المجموعة إلى السلة',confirm:'تأكيد',cancel:'إلغاء',play:'تشغيل',pause:'إيقاف',backTop:'العودة للأعلى',defaultWhite:'الأبيض الافتراضي',selectedColors:'الألوان المحددة'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
@@ -759,7 +758,7 @@ function freezeAnim(img){
    off = every visible thumb animates, as before. Data Saver or
    reduced-motion: static poster only, never the full animation
    (both together used to fall through to the animated download). */
-let lightAnim=true; try{lightAnim=localStorage.getItem('plato-light-anim')!=='off'}catch(e){}
+try{localStorage.removeItem('plato-light-anim');localStorage.removeItem('plato-semantic-badges')}catch(e){} /* v398 finalized: always on, no toggles, stored off cannot disable */
 const animNear=new Set(), animGranted=new Set();
 let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
@@ -793,7 +792,7 @@ function scheduleAnim(){
   if(animSchedTick)return; animSchedTick=true;
   const run=()=>{
     if(!animSchedTick)return; animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;
-    const cap=lightAnim?(innerWidth<=700?6:12):Infinity;
+    const cap=innerWidth<=700?6:12; /* v398 light animations always on */
     const vh=innerHeight, scored=[];
     /* IO can miss the first delivery for cards observed while
        detached and moved through a fragment; a bounded DOM scan
@@ -1302,16 +1301,41 @@ function renderDrawerAudio(it){
   list=(Array.isArray(list)?list:[]).filter(x=>Array.isArray(x)&&x[1]);
   if(!list.length){box.classList.remove('audio-hybrid-mode');box.innerHTML='';return}
   const pickedIndex=0;
-  const opts=list.map(([kind,uri],i)=>`<option value="${i}"${i===pickedIndex?' selected':''}>${esc(kind||(t('audioSample')+' '+(i+1)))}</option>`).join('');
+  const label=i=>list[i][0]||(t('audioSample')+' '+(i+1));
+  const opts=list.map((x,i)=>`<button type="button" role="option" class="audio-hybrid-option" data-index="${i}" aria-selected="${i===pickedIndex}"><span>${esc(label(i))}</span>${i===pickedIndex?'<span class="audio-hybrid-check" aria-hidden="true">✓</span>':''}</button>`).join('');
   const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}">▶</button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
   box.classList.add('audio-hybrid-mode');
-  box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<select id="dAudioSel" class="audio-hybrid-sel" aria-label="${esc(t('audioSample'))}">${opts}</select>`:`<span class="audio-hybrid-kind">${esc(list[0][0]||t('audioSample'))}</span>`}</div>`+player;
-  const sel=$('#dAudioSel'); const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');
+  /* v398 custom in-site sound selector: no native Android picker */
+  box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true">⌄</span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
+  const selBtn=box.querySelector('#dAudioSelBtn'),menu=box.querySelector('#dAudioMenu');
+  const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');
+  const closeMenu=()=>{if(menu){menu.hidden=true;selBtn.setAttribute('aria-expanded','false')}};
+  const openMenu=()=>{if(!menu)return;menu.hidden=false;selBtn.setAttribute('aria-expanded','true');
+    menu.querySelector('[aria-selected="true"]')?.focus({preventScroll:true})};
+  if(selBtn&&menu){
+    selBtn.onclick=()=>menu.hidden?openMenu():closeMenu();
+    selBtn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu()}};
+    menu.onclick=e=>{const opt=e.target.closest('.audio-hybrid-option');if(!opt)return;
+      const picked=list[Number(opt.dataset.index)];if(!picked)return;
+      stopDrawerAudio();a.src=DATA.meta.audio_base+picked[1];seek.value='0';seek.style.setProperty('--p','0%');time.textContent='0:00';
+      selBtn.querySelector('.audio-hybrid-sel-label').textContent=label(Number(opt.dataset.index));
+      menu.querySelectorAll('.audio-hybrid-option').forEach(o=>{const on=o===opt;o.setAttribute('aria-selected',String(on));
+        o.querySelector('.audio-hybrid-check')?.remove();
+        if(on)o.insertAdjacentHTML('beforeend','<span class="audio-hybrid-check" aria-hidden="true">✓</span>')});
+      closeMenu();selBtn.focus({preventScroll:true})};
+    menu.onkeydown=e=>{const opts2=[...menu.querySelectorAll('.audio-hybrid-option')];
+      const i=opts2.indexOf(document.activeElement);
+      if(e.key==='Escape'){e.preventDefault();closeMenu();selBtn.focus({preventScroll:true})}
+      else if(e.key==='ArrowDown'){e.preventDefault();opts2[Math.min(opts2.length-1,i+1)]?.focus()}
+      else if(e.key==='ArrowUp'){e.preventDefault();opts2[Math.max(0,i-1)]?.focus()}
+      else if(e.key==='Home'){e.preventDefault();opts2[0]?.focus()}
+      else if(e.key==='End'){e.preventDefault();opts2[opts2.length-1]?.focus()}};
+    box.onfocusout=e=>{if(!box.contains(e.relatedTarget))closeMenu()};
+  }
  const fmtT=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
  if(play)play.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause()};
  if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}time.textContent=fmtT(a.currentTime)};a.onloadedmetadata=()=>{time.textContent='0:00 / '+fmtT(a.duration)}}
  if(seek)seek.oninput=()=>{seek.style.setProperty('--p',seek.value+'%');if(a.duration)a.currentTime=seek.value/100*a.duration};
- if(sel)sel.addEventListener('change',()=>{stopDrawerAudio();const picked=list[Number(sel.value)];if(picked){a.src=DATA.meta.audio_base+picked[1];seek.value='0';seek.style.setProperty('--p','0%');time.textContent='0:00'}});
 }
 /* Item info is untrusted text: escape everything, then re-allow only
    platoapp.com anchors (65 Monsterpedia links) as real links with

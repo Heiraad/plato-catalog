@@ -2072,7 +2072,7 @@ function buildFilters(){
 
 function syncHueSelected(){const el=$('#hueSelected');if(!el||!DATA)return;const names=[...state.hues].map(i=>hueLabel(DATA.hues[i]));el.textContent=names.length?t('selectedColors')+': '+names.join(', '):''}
 function initUx316(){
- const sem=$('#semanticBadges');if(sem){sem.checked=localStorage.getItem('plato-semantic-badges')!=='off';document.body.classList.toggle('semantic-badges',sem.checked);sem.onchange=()=>{document.body.classList.toggle('semantic-badges',sem.checked);try{localStorage.setItem('plato-semantic-badges',sem.checked?'on':'off')}catch(e){}}}
+ document.body.classList.add('semantic-badges'); /* v398 finalized always on, no toggle */
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
  const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(menu)menu.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))};
  if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitem" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
@@ -2217,7 +2217,6 @@ function bind(){initUx316();
       clearTimeout(el._deb);el._deb=setTimeout(()=>applyFilters(),150);
     });
   $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;applyFilters()});
-  const la=$('#lightAnim'); if(la){la.checked=lightAnim;la.addEventListener('change',()=>{lightAnim=la.checked;try{localStorage.setItem('plato-light-anim',lightAnim?'on':'off')}catch(e){}scheduleAnim()})}
   const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
   $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();applyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
   $('#reverseSort')?.addEventListener('click',()=>{

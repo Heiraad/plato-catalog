@@ -90,9 +90,9 @@ class UiFixSourceTests(unittest.TestCase):
 
     def test_light_animation_cap_and_toggle(self):
         self.assertIn("innerWidth<=700?6:12", self.app)
-        self.assertIn('id="lightAnim"', self.index)
+        self.assertNotIn('id="lightAnim"', self.index)  # v398 finalized always on, toggle removed
         self.assertIn("plato-light-anim", self.app)
-        self.assertIn("plato-light-anim", self.views)
+        self.assertNotIn("plato-light-anim", self.views)
 
     def test_sw_no_reload_refetch(self):
         self.assertNotIn("cache:'reload'", self.sw)
