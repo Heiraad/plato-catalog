@@ -440,9 +440,17 @@ def main():
                 tab = re.search(r'<button[^>]*id="tab-profile"[^>]*>', dom)
                 if not tab or 'aria-selected="true"' not in tab.group(0):
                     failures.append("profile: tab-profile not selected")
-                if dom.count("pb2-item") < 10:
-                    failures.append("profile: fewer than 10 picker tiles "
-                                    "rendered (profile JS/data dead)")
+                # v376: Profile Builder opens on Identity, so picker
+                # tiles are not rendered until a picker tab is tapped.
+                # JS proof = Identity tab active + its panel unhidden
+                # + JS-built star picker present.
+                if 'data-pb-tab="identity" aria-selected="true"' not in dom:
+                    failures.append("profile: Identity is not the default tab")
+                if 'data-pb-panel="identity" hidden' in dom:
+                    failures.append("profile: Identity panel hidden by default")
+                if "pb2-star-btn" not in dom and "pbStarPicker" not in dom:
+                    failures.append("profile: identity controls missing "
+                                    "(profile JS/data dead)")
             if route.startswith("#item="):
                 tag = re.search(r'<div id="drawer"[^>]*>', dom)
                 if not tag or "hidden" in tag.group(0):

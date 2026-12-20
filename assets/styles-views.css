@@ -3007,3 +3007,8 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    .31cqw -> -.39cqw (another .7cqw toward pfp). Bubble follows,
    v373 bubble-text centring untouched. */
 #view-profile .pb2-name-row{margin-top:-.39cqw!important}
+
+/* v377 currency All pill invisible fix: before the sliding thumb is
+   measured (filter sheet hidden at boot, width 0), the active button
+   paints its own light pill so dark active text never sits on dark. */
+#currencySeg:not(.seg-ready) button.active{background:#f3f5f9!important}

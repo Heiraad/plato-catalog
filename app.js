@@ -320,6 +320,7 @@ function syncCurrencyThumb(instant){
   const sr=seg.getBoundingClientRect(),br=btn.getBoundingClientRect();
   thumb.style.width=br.width+'px';
   thumb.style.transform='translateX('+(br.left-sr.left-1)+'px)';
+  seg.classList.add('seg-ready'); /* v377: fallback pill off only once thumb measured */
   if(instant)requestAnimationFrame(()=>thumb.classList.remove('no-anim'));
 }
 /* Calm currency motion, finalized by the owner: the item grid

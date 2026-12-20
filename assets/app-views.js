@@ -2240,6 +2240,7 @@ function bind(){initUx316();
     if(!open&&was&&!fromHistory&&history.state&&history.state.filter){history.back();return} /* popstate closes the sheet */
     if(!open){const sc=side.querySelector('.side-scroll');if(sc){sc.style.removeProperty('padding-bottom');side.style.removeProperty('height')}}
     side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));
+    if(open)requestAnimationFrame(()=>syncCurrencyThumb(true)); /* v377: sheet was hidden, thumb had width 0 */
     const sheet=open&&innerWidth<=860;
     if(sheet){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true')}else{side.removeAttribute('role');side.removeAttribute('aria-modal')}
     document.body.style.overflow=sheet?'hidden':'';
