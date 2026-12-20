@@ -236,7 +236,7 @@ function renderPbBubble(){
   txt.textContent=profile.bio||sampleBio();
   const a=bubble?pbAsset('bubble',bubble[0]):null;
   const mini=$('#pbMiniBubble'), miniSrc=a?cdn(a[1]||a[0]):'';
-  if(mini&&mini.dataset.src!==miniSrc){mini.dataset.src=miniSrc;mini.innerHTML=a?`<img class="pb2-mini-bubble" src="${esc(miniSrc)}" alt="" title="${esc(bubble[1])}">`:''}
+  if(mini&&mini.dataset.src!==miniSrc){mini.classList.remove('pb-reserve');mini.dataset.src=miniSrc;mini.innerHTML=a?`<img class="pb2-mini-bubble" src="${esc(miniSrc)}" alt="" title="${esc(bubble[1])}">`:''}
   box.classList.toggle('has-art',!!a);
   txt.style.color=a?(a[2]||'#ffffff'):'';
   if(!a){cv.width=0;cv.height=0;pbBubbleSrc='';pbBubbleImg=null;pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc='';return}
@@ -1377,7 +1377,7 @@ function pbSwapArt(el,html,srcs){
     if(html.includes('class="anim')){bootImg.classList.add('anim','anim-paused');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.removeAttribute('src');watchAnim(el)}
     return}
   const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
-  const apply=()=>{if(pbArtTokens.get(el)===token){el.innerHTML=html;watchAnim(el)}};
+  const apply=()=>{if(pbArtTokens.get(el)===token){el.classList.remove('pb-reserve');el.innerHTML=html;watchAnim(el)}};
   let urls=(srcs||[]).filter(Boolean);
   if(html.includes('class="anim')&&(saveData()||reduceMotion.matches))
     urls=urls.map(u=>weservStatic(u)).filter(Boolean); /* preload poster, never full animation in saver/reduced */
@@ -1521,7 +1521,7 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.0487); /* 6.00cqw pfp-to-username gap */
+  let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069); /* v362: name up 0.69cqw, optical centre */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));
@@ -1537,7 +1537,7 @@ async function downloadProfilePng(){
     nameW=x.measureText(name).width;
     const k=fontPx/50;
     starsW=sim&&stars?(stars*48-3)*k:0; badgeW=badgeIm?56*k:0; miniW=miniIm?56*k:0;
-    groupW=nameW+(starsW?16*k+starsW:0)+(badgeW?16*k+badgeW:0)+(miniW?12*k+miniW:0);
+    groupW=nameW+(starsW?16*k+starsW:0)+(badgeW?16*k+badgeW:0)+(miniW?(badgeW?12:16)*k+miniW:0);
     if(groupW<=W-80||fontPx<=24)break;
     fontPx-=2;
   }
@@ -1545,11 +1545,11 @@ async function downloadProfilePng(){
   x.fillStyle=snapProfile.color||PB_DEFAULT_COLOR;x.direction=firstStrongDir(name);
   let sx=(W-groupW)/2;
   x.textAlign='left'; x.fillText(name,sx,y); sx+=nameW;
-  if(starsW){sx+=16*k;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40*k,45*k,45*k);sx+=48*k}sx-=2*k}
+  if(starsW){sx+=16*k;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40*k,45*k,45*k);sx+=48*k}sx-=3*k}
   if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
-  y+=Math.round(W*0.0513); /* 4.13cqw username-to-bubble gap */
+  y+=Math.round(W*0.0513)+Math.round(W*0.0069); /* bubble stays fixed */
   const bubbleIm=await need('bubble',snapProfile.bubble);
   const bw=Math.round(W*0.773),bh2=Math.round(W*0.125),bx=(W-bw)/2;
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);

@@ -2916,3 +2916,15 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 #view-profile .pb2-avatarImg{width:69.64%!important;height:69.64%!important}
 #view-profile .pb2-bubble{width:77.30%!important;height:12.50cqw!important;min-height:12.50cqw!important;max-height:12.50cqw!important;margin-top:3.73cqw!important}
 #view-profile .pb2-bubble canvas{width:100%!important;height:12.50cqw!important}
+
+/* v362 optical centre: screenshot gaps were 50px above Username
+   and 36px below it on a 1021px card. Move only the rigid name
+   unit up half the difference (7px = 0.69cqw); pfp and bubble
+   stay fixed, so bubble margin absorbs the same 0.69cqw.
+   Horizontally the whole username+stars+badge+mini unit is a
+   max-content flex row centred by auto margins in every language;
+   empty slots own no width or margin and cannot shift it. */
+#view-profile .pb2-name-row{width:max-content;max-width:100%;margin-top:1.31cqw!important;margin-inline:auto!important;justify-content:center!important}
+#view-profile #pbName{letter-spacing:0!important;text-align:center}
+#view-profile #pbBadgeArt:empty,#view-profile #pbMiniBubble:empty{display:none!important;width:0!important;margin-inline-start:0!important}
+#view-profile .pb2-bubble{margin-top:4.42cqw!important}
