@@ -3056,3 +3056,29 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important}
 }
+
+/* v384 ChatGPT redesigns: Signature Gold soft tint toolbar,
+   unified avatar editor, Your Set action hierarchy. */
+#view-profile .pb-bar{border-radius:20px!important;border:1px solid #2c2c34!important;background:#15151b!important;box-shadow:none!important}
+#view-profile .pb2-tabs button{border-radius:13px!important;font-size:14px!important;font-weight:600!important;transition:background-color .18s ease,color .18s ease,border-color .18s ease!important}
+#view-profile .pb2-tabs button.active,#view-profile .pb2-tabs button[aria-selected="true"]{background:rgba(213,189,128,.18)!important;color:#e8d5a3!important;border:1px solid rgba(213,189,128,.38)!important;box-shadow:none!important}
+#view-profile .pb2-picker-tools .pb2-search,#view-profile .pb2-picker-tools .pb2-sort,#view-profile .pb2-picker-tools .pb2-search-toggle,#view-profile .pb2-picker-tools .pb2-search-close{border-radius:13px!important;border-color:#2c2c34!important;background:#222229!important;box-shadow:none!important}
+.avatar-editor-sheet{background:#15151b!important;border-color:#2c2c34!important;border-radius:24px 24px 0 0!important;box-shadow:none!important}
+@media(min-width:700px){.avatar-editor-sheet{border-radius:24px!important}}
+.avatar-stage{border-radius:18px!important;background:#0b0b0e!important}
+.avatar-stage::before,.avatar-stage::after{content:"";position:absolute;inset:11%;pointer-events:none;opacity:.34;transition:opacity .2s ease}
+.avatar-stage::before{background:linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) 33.333%,transparent calc(33.333% + .5px)),linear-gradient(90deg,transparent calc(66.666% - .5px),rgba(255,255,255,.55) 66.666%,transparent calc(66.666% + .5px));border-radius:50%}
+.avatar-stage::after{background:linear-gradient(180deg,transparent calc(33.333% - .5px),rgba(255,255,255,.55) 33.333%,transparent calc(33.333% + .5px)),linear-gradient(180deg,transparent calc(66.666% - .5px),rgba(255,255,255,.55) 66.666%,transparent calc(66.666% + .5px));border-radius:50%}
+.avatar-stage:active::before,.avatar-stage:active::after{opacity:.72}
+.avatar-editor-tools{gap:1px!important;padding:1px!important;background:#2c2c34!important;border:1px solid #2c2c34!important;border-radius:14px!important;overflow:hidden}
+.avatar-editor-tools button{min-height:54px!important;border:0!important;border-radius:0!important;background:#222229!important;box-shadow:none!important}
+.avatar-editor-actions{position:sticky!important;bottom:0!important;padding-top:10px!important;background:#15151b!important}
+.avatar-editor-actions button,.pb2-actions button{border-radius:12px!important;box-shadow:none!important}
+#avatarApply{background:#d5bd80!important;color:#171106!important}
+.pb2-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+#shareProfile{grid-column:1/-1!important;min-height:50px!important;background:#d5bd80!important;color:#171106!important;font-weight:800!important}
+#downloadProfile,#pbAddSetCart{min-height:46px!important;background:#222229!important;border:1px solid #2c2c34!important}
+#pbUndo,#pbRedo{min-height:40px!important;background:transparent!important;border:1px solid #2c2c34!important}
+#clearProfile{grid-column:1/-1!important;min-height:42px!important;background:transparent!important;color:#e87777!important;border:1px solid rgba(232,119,119,.35)!important}
+.pb2-summary-card .hint{display:flex!important;align-items:center!important;gap:7px!important;color:#a8a8b3!important}
+.pb2-summary-card .hint::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fc98a;flex:none}
