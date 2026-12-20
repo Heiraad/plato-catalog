@@ -292,6 +292,16 @@ function revealPbBarInstant(){
   document.body.classList.remove('pb-bar-hide');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('pb-bar-instant')));
 }
+/* v399 search tap ghost/jump: opening or closing compact search is
+   a layout change (tab strip hides, field expands, keyboard rises).
+   Paint that change in one opaque, transition-free frame even when
+   the bar was not hidden, so Android cannot composite the old
+   Identity/Banner/Search/New layer over the expanded field. */
+function pbSearchInstant(){
+  document.body.classList.add('pb-bar-instant');
+  document.body.classList.remove('pb-bar-hide');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('pb-bar-instant')));
+}
 /* v346 identity pop animation: grid-template-rows 0fr to 1fr
    with an inner min-height:0 clip. No guessed max-height, no
    padding transition, no opacity or transform, so closing stays
@@ -1085,12 +1095,12 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    cancelPbGhostAnimations();revealPbBarInstant();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
+    cancelPbGhostAnimations();pbSearchInstant();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
     if(inp.value){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))}
-    cancelPbGhostAnimations();revealPbBarInstant();tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
+    cancelPbGhostAnimations();pbSearchInstant();tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
     tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
   }));
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('keydown',e=>{

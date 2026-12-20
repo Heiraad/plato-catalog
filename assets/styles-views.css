@@ -3141,3 +3141,55 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 .audio-hybrid-option:hover,.audio-hybrid-option:focus-visible{background:rgba(216,198,144,.14);outline:none}
 .audio-hybrid-option[aria-selected="true"]{background:rgba(216,198,144,.18);color:#f0d99a;font-weight:800}
 .audio-hybrid-check{flex:none;color:#d8c690;font-weight:900}
+
+/* v399 compact toolbar Liquid Glass (experimental, owner request)
+   + search-tap ghost/jump root fix.
+   Jump root: v381/v383 moved the sticky bar from under the preview
+   (top:var(--pb-preview-h)) to top:8px and unstuck the preview the
+   moment compact search opened, so the bar, preview and cards all
+   jumped up in one frame and Android painted the old layer over
+   the new one (ghost). Search now opens in place: preview and bar
+   keep the exact closed-state sticky geometry before, during and
+   after keyboard open/close, so nothing moves. The field sits
+   under the preview, above the keyboard, and stays docked while
+   scrolling because both sticky layers stay stuck.
+   Liquid Glass is the resting surface only: while the bar hides,
+   while search is open, while the keyboard is up and during the
+   instant open/close frame it paints opaque with no backdrop
+   sampling, which is what kept stale layers off Android. */
+@media(max-width:860px){
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb2-preview-wrap{
+  position:sticky!important;top:0!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{
+  position:sticky!important;top:var(--pb-preview-h,340px)!important;z-index:60!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 42%,rgba(216,198,144,.10))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(165%)!important;
+  backdrop-filter:blur(16px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.42)!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-tabs,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools{
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-sort{
+  background-color:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important}
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar,
+ body.pb-compact.pb-bar-instant #view-profile .pb-bar,
+ body.pb-compact.pb-keyboard #view-profile .pb-bar,
+ body.pb-compact.pb-kb-settle #view-profile .pb-bar,
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:rgba(14,15,22,.97)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(max-width:860px) and (prefers-reduced-transparency:reduce){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
+  background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+html[data-saver="on"] body.pb-compact #view-profile .pb-bar{
+ background:rgba(14,15,22,.97)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
