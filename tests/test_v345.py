@@ -10,8 +10,8 @@ class V345(unittest.TestCase):
   self.assertIn('object-fit:contain!important',tail)
   self.assertIn('#view-profile .pb2-card{overflow:hidden}',tail)
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn('W*0.3980',js);self.assertIn('W*0.1690',js)
+  self.assertIn('W*0.3821',js);self.assertIn('W*0.1610',js)
  def test_version(self):
-  self.assertIn('?v=350',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v350'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=351',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v351'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

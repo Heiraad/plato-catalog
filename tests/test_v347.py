@@ -4,12 +4,12 @@ R=Path(__file__).resolve().parents[1]
 class V347(unittest.TestCase):
  def test_frame_previous_size_position(self):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
-  tail=css[css.index('/* v347 owner revert'):css.index('/* v348 Platopedia ratios')]
+  tail=css[css.index('/* v347 owner revert'):css.index('/* v351 owner order')]
   self.assertIn('width:33cqw!important;height:33cqw!important',tail)
   self.assertIn('margin-top:-13.5cqw!important',tail)
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn('W*0.3980',js);self.assertIn('W*0.1690',js)
+  self.assertIn('W*0.3821',js);self.assertIn('W*0.1610',js)
  def test_version(self):
-  self.assertIn('?v=350',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v350'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=351',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v351'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

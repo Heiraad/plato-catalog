@@ -1506,8 +1506,8 @@ async function downloadProfilePng(){
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
     drawCover(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=Math.round(W*0.3980),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.1690); /* v348 frame/avatar = Platopedia 112/78, avatar/card unchanged */
-  const avatarSize=Math.round(W*0.2772),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
+  const frameSize=Math.round(W*0.3821),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.1610); /* v351 pfp/frame 4% smaller, same centre and ratio */
+  const avatarSize=Math.round(W*0.2661),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await need('frame',snapProfile.frame);
   const frameAsset=pbAsset('frame',snapProfile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
