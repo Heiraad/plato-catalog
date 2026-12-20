@@ -706,7 +706,11 @@ function toggleCart(it){
   /* v325 tap path: paint the button and count first, persist next,
      and never rebuild the closed cart drawer on a catalog tap.
      No Undo outside the cart drawer (owner): short toast only. */
-  refreshCartSet();syncQuickAdd(it[0]);syncCartBtn();syncCartCount();
+  /* v327: a catalog tap paints only this item's quick-add buttons
+     and the header badge (transform bump). The closed drawer's
+     Add button is not touched and nothing forces layout, so
+     no reflow rides the tap. */
+  refreshCartSet();syncQuickAdd(it[0]);if(!$('#drawer').hidden)syncCartBtn();syncCartCount();
   const saved=saveCart();
   if(!$('#cartDrawer').hidden||pendingCartImport)renderCart();
   toast(saved?(it[1]+(added?' \u2713':' \u2715')):t('saveFailed'));

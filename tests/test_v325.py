@@ -15,7 +15,7 @@ class V325(unittest.TestCase):
   self.assertIn('backdrop-filter:none!important',tail)
   self.assertIn('#pbSummary{display:grid;gap:0}',tail)
   self.assertIn('position:static!important',tail)
-  self.assertIn("content:'\\21B6'",tail)
+  self.assertNotIn('pb-history-tools',css)  # v327 removed the row entirely
  def test_catalog_toast_no_undo_fast_quick(self):
   js=(R/'app.js').read_text(encoding='utf-8')
   views=(R/'assets/app-views.js').read_text(encoding='utf-8')
@@ -39,6 +39,6 @@ class V325(unittest.TestCase):
   self.assertIn('html[data-liquid-glass="on"] .topbar #langBtn',tail)
   self.assertIn('backdrop-filter:blur(24px) saturate(1.5)!important',tail)
  def test_version(self):
-  self.assertIn('?v=326',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v326'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=327',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v327'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

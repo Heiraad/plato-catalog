@@ -64,7 +64,6 @@ html[lang="ar"] body,html[lang="ar"] #view-profile .pb2-card{font-family:"Noto S
 /* Identity tools: real 2-col grid (v129 flex !important squeezed 3 buttons) */
 .pb2-identity-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 .pb2-identity-tools>*{flex:none!important;width:100%!important;height:auto!important;min-height:46px!important;white-space:normal!important;line-height:1.25!important}
-.pb2-identity-tools:has(#pbAvatarClear:not([hidden])) #pbUndoIdentity{grid-column:1/-1}
 @media(min-width:861px){
  /* no empty sticky apply bar on desktop; sidebar bottom breathing room */
  .apply-footer{display:none!important}
@@ -2279,7 +2278,6 @@ body.semantic-badges .badge.event{background:#164e63!important;color:#a5f3fc!imp
 .pb2-summary-row{grid-template-columns:44px 76px 1fr auto 34px!important;cursor:pointer}
 .pb2-summary-thumb{width:44px;height:34px;border-radius:8px;overflow:hidden;background:#1a1a20;display:grid;place-items:center}
 .pb2-summary-thumb img{width:100%;height:100%;object-fit:cover}
-.pb-history-tools{display:flex;gap:6px;padding:6px 0 0}
 .pb2-tabs button.has-slot .pb-tab-label::after{content:'';display:inline-block;width:6px;height:6px;margin-inline-start:5px;border-radius:50%;background:#d9a62e;vertical-align:middle}
 .char-count{display:block;text-align:end;color:#9a9aa5;font-size:11px;margin-top:3px}
 .dark-confirm{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.62);padding:18px}
@@ -2442,15 +2440,6 @@ body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-ins
  body #view-profile .pb2-panel:not([hidden]){
   opacity:1!important;transform:none!important;background:#111114}
  body #view-profile .pb2-panel[hidden]{display:none!important;visibility:hidden!important}
- /* Undo/Redo stay in the compact bar as compact icons only, so the
-    tab strip keeps real width and labels never squeeze under them. */
- body.pb-compact .pb-history-tools{flex:none;display:flex;gap:4px;padding:0}
- body.pb-compact .pb-history-tools button{
-  width:34px;min-width:34px;height:42px;min-height:42px;padding:0;
-  border-radius:999px;font-size:0;line-height:1;display:grid;place-items:center}
- body.pb-compact .pb-history-tools #pbUndoPicker::after{content:'\21B6';font-size:17px;line-height:1}
- body.pb-compact .pb-history-tools #pbRedoPicker::after{content:'\21B7';font-size:17px;line-height:1}
- body.pb-compact .pb-bar:has(.search-open) .pb-history-tools{display:none!important}
  body.pb-compact.pb-no-tools .pb-bar .pb2-picker-tools{display:none!important}
  /* Your set is plain normal flow: no absolute rows, no transforms,
     no fading copy of Banner/Frame/Chat Bubble/Badge/Total. */
@@ -2504,6 +2493,20 @@ html[data-saver="on"] .topbar #langBtn,html[data-saver="on"] .lang-menu{
    of painting over Identity/search, and the bar never restarts an
    opacity animation on toggle. Expanded layout keeps Undo/Redo. */
 @media(max-width:860px){
- body.pb-compact .pb-history-tools{display:none!important}
  body #view-profile .pb-bar{opacity:1!important;animation:none!important;transition:none!important}
 }
+
+/* v327: no permanent Undo/Redo row on the profile tabs or in
+   compact (owner) - they live in Your set only, plus short toasts.
+   Identity tools are one full-width upload button, splitting into
+   two equal columns only while Remove avatar is visible. */
+.pb2-identity-tools{grid-template-columns:1fr!important}
+.pb2-identity-tools:has(#pbAvatarClear:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* v327 language pill edge: the Liquid Glass rim was a hard white
+   outline. Border and inset highlights go translucent and soft,
+   one backdrop layer only, no extra backdrop behind the pill. */
+html[data-liquid-glass="on"] .topbar #langBtn{
+ border:1px solid rgba(255,255,255,.07)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.03),inset -1px 0 0 rgba(0,0,0,.18),inset 0 -1px 0 rgba(0,0,0,.22),0 8px 20px rgba(0,0,0,.22)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.4)!important;
+ backdrop-filter:blur(18px) saturate(1.4)!important}

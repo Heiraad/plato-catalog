@@ -104,7 +104,7 @@ function pbPruneAvatarRegistry(){
   for(const tok of [...pbAvatarRegistry.keys()])if(!keep.has(tok)){const v=pbAvatarRegistry.get(tok);if(v&&v.blob&&v.url.startsWith('blob:'))URL.revokeObjectURL(v.url);pbAvatarRegistry.delete(tok)}
 }
 function pbSnapshot(){return{profile:JSON.parse(JSON.stringify(profile)),pbUser,pbAvatarToken:pbAvatarToken(pbAvatar)}}
-function syncUndoBtn(){for(const id of ['#pbUndo','#pbUndoIdentity','#pbUndoPicker']){const b=$(id);if(b)b.disabled=!pbHistory.length||pbSharedView}for(const id of ['#pbRedo','#pbRedoPicker']){const b=$(id);if(b)b.disabled=!pbRedoStack.length||pbSharedView}}
+function syncUndoBtn(){const u=$('#pbUndo');if(u)u.disabled=!pbHistory.length||pbSharedView;const r=$('#pbRedo');if(r)r.disabled=!pbRedoStack.length||pbSharedView} /* v327: Undo/Redo live only in Your set */
 const pbEffectiveAvatar=()=>pbSharedView?'':pbAvatar; /* shared link: default avatar, never the visitor's photo */
 function pbGuardShared(){if(!pbSharedView)return false;toast(t('sharedCopyFirst'));return true}
 function renderSharedBar(){
@@ -128,7 +128,6 @@ function syncSharedReadonly(){
   for(const sel of ['#pbAvatar','#pbAvatarClear','#pbStarSkinToggle','#pbColorToggle','#pbColorSearch',
       '#pbStarPicker button','#pbStarSkinPicker button','#pbColors button'])
     $$(sel).forEach(el=>{el.disabled=shared;if(shared)el.title=hint;else el.removeAttribute('title')});
-  const undo=$('#pbUndoIdentity'); if(undo)undo.disabled=shared||!pbHistory.length;
   const label=document.querySelector('.filelabel');
   if(label){label.setAttribute('aria-disabled',String(shared));label.tabIndex=shared?-1:0;
     if(shared)label.title=hint;else label.removeAttribute('title')}
@@ -2103,11 +2102,10 @@ function bind(){initUx316();
     catch(err){toast(t('downloadFailed'))}
     finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
   });
-  $('#pbUndo')?.addEventListener('click',pbUndo);$('#pbUndoPicker')?.addEventListener('click',pbUndo);$('#pbRedo')?.addEventListener('click',pbRedo);$('#pbRedoPicker')?.addEventListener('click',pbRedo);
+  $('#pbUndo')?.addEventListener('click',pbUndo);$('#pbRedo')?.addEventListener('click',pbRedo);
   $('#pbAddSetCart')?.addEventListener('click',()=>{cart=latestCart();const ids=[...PB_SLOTS.map(([k])=>profile[k]),skinItemId()].filter(id=>id&&byId.has(id));let added=0;for(const id of ids){if(!cart.includes(id)&&cart.length<CART_MAX){cart.push(id);added++}}saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(added?t('setAddedCart'):t('inCart'))});
   const cardTap=(sel,tab)=>{const el=$(sel);if(el){el.style.cursor='pointer';el.addEventListener('click',()=>setPbTab(tab))}};
   cardTap('#pbBanner','banner');cardTap('#pbFrame','frame');cardTap('#pbBubble','bubble');cardTap('#pbBadgeArt','badge');cardTap('#pbName','identity');cardTap('#pbStars','identity');
-  $('#pbUndoIdentity')?.addEventListener('click',pbUndo);
   $('#clearProfile').addEventListener('click',async()=>{
     if(pbGuardShared())return;
     const dirty=PB_SLOTS.some(([k])=>profile[k])||profile.bio||profile.stars!==5||profile.starskin||String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR;

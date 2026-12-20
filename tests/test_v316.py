@@ -5,11 +5,11 @@ def read(p): return (R/p).read_text(encoding='utf-8')
 class Ux316(unittest.TestCase):
  def test_features(self):
   html,app,views,css=read('index.html'),read('app.js'),read('assets/app-views.js'),read('assets/styles-views.css')
-  for x in ['langBtn','langMenu','semanticBadges','hueSelected','pbUsernameCount','pbBioCount','pbUndoPicker','pbRedoPicker','pbAddSetCart','backTop']: self.assertIn(x,html)
+  for x in ['langBtn','langMenu','semanticBadges','hueSelected','pbUsernameCount','pbBioCount','pbUndo','pbRedo','pbAddSetCart','backTop']: self.assertIn(x,html)
   self.assertNotIn('confirm(t(',views)
   for x in ['darkConfirm','audio-player','cartImportTotals','pendingCartImport']: self.assertIn(x,app)
   for x in ['pbRedoStack','pb2-summary-thumb','pb2-clear-skin','cardTap','syncHueSelected','initUx316','defaultWhite']: self.assertIn(x,views)
   for x in ['semantic-badges','.cart-totals,.cart-actions{position:sticky','.hue.active::after','.lang-menu']: self.assertIn(x,css)
-  self.assertIn('?v=326',html);self.assertIn("VERSION='v326'",read('sw.js'))
+  self.assertIn('?v=327',html);self.assertIn("VERSION='v327'",read('sw.js'))
   self.assertNotIn('pb-live-a',html+views+css)
 if __name__=='__main__':unittest.main()

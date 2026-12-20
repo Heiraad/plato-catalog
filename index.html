@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=326">
-<link rel="stylesheet" href="assets/styles-views.css?v=326">
+<link rel="stylesheet" href="styles.css?v=327">
+<link rel="stylesheet" href="assets/styles-views.css?v=327">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -131,15 +131,14 @@
             <button type="button" role="tab" data-pb-tab="bubble" aria-selected="false"><span class="pb-tab-label" data-i18n="chatBubble">Chat Bubble</span></button>
             <button type="button" role="tab" data-pb-tab="badge" aria-selected="false"><span class="pb-tab-label" data-i18n="badge">Badge</span></button>
             <button type="button" role="tab" data-pb-tab="set" aria-selected="false"><span class="pb-tab-label" data-i18n="yourSet">Your set</span></button>
-          </nav><div class="pb-history-tools"><button type="button" id="pbUndoPicker" class="ghost small" data-i18n="undo" disabled>Undo</button><button type="button" id="pbRedoPicker" class="ghost small" data-i18n="redo" disabled>Redo</button></div></div>
+          </nav></div>
           <section class="pb2-picker pb2-panel" data-pb-panel="identity" hidden>
             
             <div class="pb2-id-section">
               <h3 data-i18n="username">Username</h3>
               <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" maxlength="24" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label><span class="char-count" id="pbUsernameCount">0/24</span>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" maxlength="80" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label><span class="char-count" id="pbBioCount">0/80</span>
-              <div class="pb2-identity-tools"><button type="button" id="pbUndoIdentity" class="ghost small" data-i18n="undo" disabled>Undo</button>
-                <label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+              <div class="pb2-identity-tools"><label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
                 <button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
               </div>
             </div>
@@ -231,7 +230,7 @@
   </article>
 </div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=326"></script>
-<script defer src="assets/app-views.js?v=326"></script>
+<script defer src="app.js?v=327"></script>
+<script defer src="assets/app-views.js?v=327"></script>
 </body>
 </html>
