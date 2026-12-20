@@ -1571,9 +1571,9 @@ async function downloadProfilePng(){
     lines=[];let line='';
     const pushWord=w=>{
       const next=line?line+' '+w:w;
-      if(line&&x.measureText(next).width>bw*0.784){lines.push(line);line=w}else line=next;
-      while(x.measureText(line).width>bw*0.784){ /* one over-wide word */
-        let cut=''; for(const g of graphemesOf(line)){if(cut&&x.measureText(cut+g).width>bw*0.784)break;cut+=g}
+      if(line&&x.measureText(next).width>bw*0.81){lines.push(line);line=w}else line=next;
+      while(x.measureText(line).width>bw*0.81){ /* one over-wide word */
+        let cut=''; for(const g of graphemesOf(line)){if(cut&&x.measureText(cut+g).width>bw*0.81)break;cut+=g}
         if(!cut)break; lines.push(cut); line=line.slice(cut.length);
       }
     };
@@ -1582,8 +1582,8 @@ async function downloadProfilePng(){
     if(lines.length<=2)break;
   }
   if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/\s*$/,'')+'…'}
-  const lineH=Math.round(bioPx*1.333);
-  lines.forEach((l,i)=>x.fillText(l,W/2,y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.35)); /* v371: no optical offset */
+  const lineH=Math.round(bioPx*1.28); /* v373: matches CSS line box */
+  lines.forEach((l,i)=>{const m=x.measureText(l),asc=m.actualBoundingBoxAscent||bioPx*0.72,desc=m.actualBoundingBoxDescent||bioPx*0.21,cy=y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.022;x.fillText(l,W/2,cy+(asc-desc)/2)}); /* v373: glyph-box optical centre */
   x.direction='ltr';x.fillStyle='#9a9aa3';x.font='24px Inter,Vazirmatn,sans-serif';
   x.fillText('Plato Catalog by Heiraad',W/2,Math.min(H-28,y+bh2+52));
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}

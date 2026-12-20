@@ -2987,3 +2987,12 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    ratio and the 30.4/69.6 banner overlap stay unchanged. */
 #view-profile .pb2-banner{height:36cqw!important}
 #view-profile .pb2-bubble{width:88%!important;margin-top:2.49cqw!important}
+
+/* v373 bubble text exact optical centre: -webkit-box is kept for the
+   two-line clamp, but the full-height text box now packs its line boxes
+   in the centre instead of hanging from the top padding. Equal inline
+   padding, balanced wraps and a hair of baseline drop compensate Roboto
+   metrics; FA/AR keep a taller line box for their glyphs. */
+#view-profile .pb2-bubble{padding:0!important}
+#view-profile .pb2-bubble b{position:absolute!important;inset:0!important;width:auto!important;height:100%!important;box-sizing:border-box!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-box-pack:center!important;-webkit-line-clamp:2!important;justify-content:center!important;align-content:center!important;text-align:center!important;text-wrap:balance!important;padding-block:0!important;padding-inline:9.5%!important;line-height:1.28!important;transform:translateY(.10cqw)!important}
+html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{line-height:1.45!important;transform:translateY(.16cqw)!important}
