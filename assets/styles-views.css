@@ -2498,3 +2498,12 @@ html[data-liquid-glass="on"] .lang-menu{
   background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 html[data-saver="on"] .topbar #langBtn,html[data-saver="on"] .lang-menu{
  background:rgba(14,15,22,.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v326 compact flip-flop + Undo/Redo overlap (owner video): in
+   compact state the history tools leave the bar entirely instead
+   of painting over Identity/search, and the bar never restarts an
+   opacity animation on toggle. Expanded layout keeps Undo/Redo. */
+@media(max-width:860px){
+ body.pb-compact .pb-history-tools{display:none!important}
+ body #view-profile .pb-bar{opacity:1!important;animation:none!important;transition:none!important}
+}

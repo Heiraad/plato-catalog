@@ -15,6 +15,6 @@ class V318(unittest.TestCase):
   self.assertIn('pbKbManualField=null;pbLastField=e.target;schedulePbAlign(e.target,true,70);',JS)
   self.assertIn('const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;',JS)
  def test_version(self):
-  self.assertIn('?v=325',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v325'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=326',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v326'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

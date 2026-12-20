@@ -330,7 +330,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    once scrolled, full layout returns near the top. Hysteresis stops
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
-let pbCompact=false,pbCompactTick=false,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0,pbKbClosing=false;
+let pbCompact=false,pbCompactTick=false,pbCompactLockUntil=0,pbCompactRecheck=0,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0,pbKbClosing=false;
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
@@ -358,11 +358,23 @@ function syncPbBar(){
 }
 function updatePbCompact(){
   if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
-  /* v262: hysteresis 90px. The anchor adjustment on toggle can
-     shift scrollY by ~80px, more than the old 55px band, so the
-     bar flip-flopped compact/expanded and controls ghosted over
-     each other frame after frame. */
-  const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>95:scrollY>185);
+  /* v326 flip-flop root fix (owner video): toggling compact moves
+     the anchor and this function scrollBy()s to compensate. That
+     programmatic scroll fired the scroll listener, crossed the
+     opposite threshold and toggled straight back every ~250ms,
+     restarting the bar paint forever. Two locks stop it: a 360ms
+     guard ignores scroll events caused by our own adjustment
+     (one recheck is queued so a real user scroll in that window
+     is not lost), and the hysteresis band is now 190px
+     (enter >260, exit <=70), wider than the full expanded vs
+     compact height difference including Undo/Redo, so even after
+     the guard expires the compensated scrollY can never land in
+     the return zone. */
+  if(performance.now()<pbCompactLockUntil){
+    if(!pbCompactRecheck)pbCompactRecheck=setTimeout(()=>{pbCompactRecheck=0;updatePbCompact()},Math.max(0,pbCompactLockUntil-performance.now())+16);
+    return;
+  }
+  const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>70:scrollY>260);
   if(on===pbCompact)return;
   /* Smooth both ways, no jump (owner): the tab buttons + gold pill
      FLIP from their current visual spots to the new layout in 340ms.
@@ -372,7 +384,7 @@ function updatePbCompact(){
      count. Instead the count line is anchored across the toggle and
      scroll is adjusted by its exact shift (scroll anchoring already
      does this in some browsers; then the measured shift is zero).
-     The 55px hysteresis exceeds the shift, so the adjustment cannot
+     The 190px hysteresis exceeds the shift, so the adjustment cannot
      toggle straight back. Reduced motion and desktop stay instant.
      Text jitter root fix (owner phone): one motion clock only. The
      tab strip layout itself never transitions, the active tab is
@@ -386,6 +398,7 @@ function updatePbCompact(){
      owner video), so anchoring on it kept that clipped position. */
   const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-results`);
   const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
+  pbCompactLockUntil=performance.now()+360;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
   /* v325: compact and expanded are the same single bar in two
      layouts. No pb-animating state, no opacity fade, no travelling
