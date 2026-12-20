@@ -3022,6 +3022,6 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    While that search is focused the preview stays static and the
    bar alone docks fully visible at the top; design unchanged. */
 @media(max-width:860px){
- body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open .pb2-search:focus) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
- body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open .pb2-search:focus) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
 }

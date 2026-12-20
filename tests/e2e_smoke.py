@@ -290,7 +290,7 @@ def animation_checks(chrome, base):
    barTop:Math.round(br.top),barBottom:Math.round(br.bottom),barH:Math.round(br.height),
    barPos:getComputedStyle(bar).position,barDisplay:getComputedStyle(bar).display,
    barTopCss:getComputedStyle(bar).top,innerW:innerWidth,
-   selMatch:document.body.matches('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open .pb2-search:focus)'),
+   selMatch:document.body.matches('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open)'),
    toolsInBar:!!dockTools.closest('.pb-bar'),inputInBar:!!dockInput.closest('.pb-bar'),
    toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
    close:{w:Math.round(cr.width),h:Math.round(cr.height),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
