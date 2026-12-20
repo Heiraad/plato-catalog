@@ -2143,3 +2143,16 @@ html[data-saver="on"] #pbColorPop #pbColorSearch{
 @media(max-width:1100px){
  body.pb-keyboard #view-profile{padding-bottom:var(--pb-kb-pad,0px)}
 }
+
+/* v301 owner order: desktop filter panel back to previous
+   non-glass opaque state. Liquid Glass stays only on the
+   mobile sheet (max-width 860px). Wide layout is opaque even
+   in desktop-mode-on-phone (dm-touch, innerWidth >= 861). */
+@media(min-width:861px){
+ #sidebar{background:#101014!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--line);box-shadow:none}
+ #sidebar .side-head{background:#101014!important;border-bottom:1px solid rgba(255,255,255,.09);box-shadow:0 10px 0 #101014}
+ #sidebar .apply-footer{background:#101014!important;border-top:1px solid rgba(255,255,255,.09);box-shadow:0 -10px 0 #101014}
+ #sidebar select,#sidebar .seg,#sidebar .price-row input{background:var(--bg2)!important;border-color:var(--line);box-shadow:none}
+ #sidebar .ghost{background:var(--card)!important;border-color:var(--line);box-shadow:none}
+ #typeList .type-sec{background:#1b1b20!important;border-color:rgba(255,255,255,.07);box-shadow:none}
+}
