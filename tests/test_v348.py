@@ -5,12 +5,12 @@ class V348(unittest.TestCase):
  def test_frame_proportional_avatar_previous(self):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   tail=css[css.index('/* v354 Plato screenshot proportions'):]
-  self.assertIn('width:37.33cqw!important;height:37.33cqw!important',tail)
-  self.assertIn('margin-top:-15.66cqw!important;margin-bottom:-2.07cqw!important',tail)
+  self.assertIn('width:37.52cqw!important;height:37.52cqw!important',tail)
+  self.assertIn('margin-top:-18.76cqw!important;margin-bottom:0.31cqw!important',tail)
   self.assertIn('#view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}',tail)
   self.assertAlmostEqual(26.61*112/78,38.21,places=2)
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn('W*0.3733',js);self.assertIn('W*0.2600',js)
+  self.assertIn('W*0.3752',js);self.assertIn('W*0.2613',js)
  def test_accordion_wrapper_and_editor(self):
   html=(R/'index.html').read_text(encoding='utf-8')
   self.assertEqual(html.count('class="pb-pop-inner"'),2)

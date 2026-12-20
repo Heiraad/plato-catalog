@@ -5,8 +5,8 @@ class V360(unittest.TestCase):
  def test_exact_plato_ratios(self):
   self.assertAlmostEqual(26*0.2286,5.9436,places=4);self.assertAlmostEqual(26*0.1584,4.1184,places=4)
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8');js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn('margin-bottom:-2.07cqw!important',css);self.assertIn('#view-profile .pb2-bubble{margin-top:3.72cqw!important}',css)
-  self.assertIn('W*0.0483',js);self.assertIn('W*0.0512',js)
+  self.assertIn('margin-bottom:0.31cqw!important',css);self.assertIn('margin-top:3.73cqw!important',css)
+  self.assertIn('W*0.0487',js);self.assertIn('W*0.0513',js)
  def test_version(self):
   self.assertIn('?v=361',(R/'index.html').read_text(encoding='utf-8'))
   self.assertIn("VERSION='v361'",(R/'sw.js').read_text(encoding='utf-8'))
