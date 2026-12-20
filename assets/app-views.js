@@ -1623,7 +1623,7 @@ async function downloadProfilePng(){
   if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
-  y+=Math.round(W*0.0319)+Math.round(W*0.0069); /* v372: bubble closer, matches CSS margin 2.49cqw */
+  y+=Math.round(W*0.0399)+Math.round(W*0.0069); /* v401: bubble a few px lower, matches CSS margin 3.29cqw */
   const bubbleIm=await need('bubble',snapProfile.bubble);
   const bioText=snapProfile.bio||sampleBio();
   const bw=Math.round(W*0.88),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v372 fixed wider Plato bubble 88% x 18.52% */

@@ -3228,3 +3228,19 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar{
 html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
  background:rgba(14,15,22,.97)!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v401 bubble a few px lower relative to username (owner request):
+   margin-top 2.49cqw -> 3.29cqw, about 3px on a phone card.
+   Bubble size and every text-centring rule stay untouched, so the
+   text remains exactly centred; PNG export shifts by the same
+   0.80cqw. Also the v381 keyboard rule outranked the v399 in-place
+   search geometry (one extra class), so the bar still jumped to
+   top:8px while the keyboard was up and back under the preview
+   when it closed. Same-specificity later rule keeps one geometry. */
+#view-profile .pb2-bubble{margin-top:3.29cqw!important}
+@media(max-width:860px){
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{
+  position:sticky!important;top:var(--pb-preview-h,340px)!important;z-index:60!important}
+ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{
+  top:var(--pb-preview-h,340px)!important}
+}
