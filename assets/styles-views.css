@@ -3084,3 +3084,19 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
   flex:0 0 min(calc(var(--sort-w,88px) + 8px),42vw)!important;
   width:min(calc(var(--sort-w,88px) + 8px),42vw)!important}
 }
+
+/* v395 hybrid compact experimental audio player: screenshot-style
+   sound preview header + selector, circular play and progress in
+   one compact card. Previous toggle restores the v394 player. */
+#dAudio.audio-exp-mode{display:grid;gap:8px;padding:10px 12px;border:1px solid rgba(216,198,144,.28);border-radius:18px;background:linear-gradient(135deg,#191923,#101017);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.audio-exp-head{display:flex;align-items:center;gap:8px;min-width:0}
+.audio-exp-title{font-size:12px;font-weight:800;color:#d8c690;white-space:nowrap}
+.audio-exp-sel{flex:1 1 auto;min-width:0;height:32px;min-height:32px;padding:0 30px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background-color:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:13px}
+[dir="rtl"] .audio-exp-sel{padding:0 10px 0 30px}
+.audio-exp-kind{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#c9c9d2}
+.audio-mode-toggle{flex:none;min-height:32px;height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(216,198,144,.38);background:rgba(216,198,144,.10);color:#f0d99a;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.audio-prev-head{display:flex;justify-content:flex-end}
+#dAudio.audio-exp-mode .audio-player-exp{min-height:44px;padding:2px 2px 0;background:transparent;border:0;box-shadow:none}
+#dAudio.audio-exp-mode .audio-play{width:40px;height:40px;min-width:40px;min-height:40px;font-size:13px}
+#dAudio.audio-exp-mode .audio-seek{height:7px}
+#dAudio.audio-exp-mode .audio-time{min-width:64px;font-size:11px}

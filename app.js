@@ -253,6 +253,7 @@ Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objet
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
 
+Object.assign(I18N.en,{soundPreview:'Sound preview',previous:'Previous',experimental:'Experimental'});Object.assign(I18N.fa,{soundPreview:'پیش‌نمایش صدا',previous:'قبلی',experimental:'آزمایشی'});Object.assign(I18N.es,{soundPreview:'Vista previa de sonido',previous:'Anterior',experimental:'Experimental'});Object.assign(I18N.fr,{soundPreview:'Aperçu sonore',previous:'Précédent',experimental:'Expérimental'});Object.assign(I18N.ar,{soundPreview:'معاينة الصوت',previous:'السابق',experimental:'تجريبي'});
 Object.assign(I18N.en,{redo:'Redo',addSetCart:'Add whole set to cart',setAddedCart:'Set added to cart',confirm:'Confirm',cancel:'Cancel',play:'Play',pause:'Pause',backTop:'Back to top',defaultWhite:'Default White',semanticBadges:'Semantic badge colors',selectedColors:'Selected colors'});
 Object.assign(I18N.fa,{redo:'جلو',addSetCart:'افزودن کل ست به سبد',setAddedCart:'ست به سبد اضافه شد',confirm:'تایید',cancel:'لغو',play:'پخش',pause:'مکث',backTop:'برگشت به بالا',defaultWhite:'سفید پیشفرض',semanticBadges:'رنگ معنایی بجها',selectedColors:'رنگهای انتخاب شده'});
 Object.assign(I18N.es,{redo:'Rehacer',addSetCart:'Añadir todo el set al carrito',setAddedCart:'Set añadido al carrito',confirm:'Confirmar',cancel:'Cancelar',play:'Reproducir',pause:'Pausar',backTop:'Volver arriba',defaultWhite:'Blanco predeterminado',semanticBadges:'Colores semánticos',selectedColors:'Colores seleccionados'});
@@ -1292,17 +1293,26 @@ function restoreLastFocus(fallbackSel){
   if(fallbackSel){const fb=$(fallbackSel);if(fb&&!(fb.closest('.topbar')&&$('.topbar')?.classList.contains('hide')))fb.focus({preventScroll:true})}
 }
 function stopDrawerAudio(){$$('#dAudio audio').forEach(a=>{try{a.pause();a.currentTime=0}catch{}})}
-function renderDrawerAudio(it){
+let audioExp=true;try{audioExp=localStorage.getItem('plato-audio-exp')!=='off'}catch(e){}
+function renderDrawerAudio(it,keep){
   const box=$('#dAudio'); if(!box)return;
   let list=(detailFor(it)||{}).audio||[];
   if(typeof list==='string')list=list?[[t('audioSample'),list]]:[];
   if(Array.isArray(list)&&list.length&&typeof list[0]==='string')list=[list];
   list=(Array.isArray(list)?list:[]).filter(x=>Array.isArray(x)&&x[1]);
   if(!list.length){box.innerHTML='';return}
-  const opts=list.map(([kind,uri],i)=>`<option value="${i}">${esc(kind||(t('audioSample')+' '+(i+1)))}</option>`).join('');
-  box.innerHTML=(list.length>1?`<label class="audio-pick"><span>${esc(t('audioSample'))}</span><select id="dAudioSel" aria-label="${esc(t('audioSample'))}">${opts}</select></label>`:'')+
-    `<div class="audio-player"><button type="button" class="audio-play" aria-label="${esc(t('play'))}">▶</button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[0][1])}"></audio></div>`;
+  const pickedIndex=Math.min(list.length-1,Math.max(0,keep?.index||0));
+  const opts=list.map(([kind,uri],i)=>`<option value="${i}"${i===pickedIndex?' selected':''}>${esc(kind||(t('audioSample')+' '+(i+1)))}</option>`).join('');
+  const toggle=`<button type="button" class="audio-mode-toggle" aria-pressed="${audioExp}">${esc(audioExp?t('previous'):t('experimental'))}</button>`;
+  const player=`<div class="audio-player${audioExp?' audio-player-exp':''}"><button type="button" class="audio-play" aria-label="${esc(t('play'))}">▶</button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
+  box.classList.toggle('audio-exp-mode',audioExp);
+  box.innerHTML=audioExp
+    ?`<div class="audio-exp-head"><span class="audio-exp-title">${esc(t('soundPreview'))}</span>${list.length>1?`<select id="dAudioSel" class="audio-exp-sel" aria-label="${esc(t('audioSample'))}">${opts}</select>`:`<span class="audio-exp-kind">${esc(list[0][0]||t('audioSample'))}</span>`}${toggle}</div>`+player
+    :`<div class="audio-prev-head">${toggle}</div>`+(list.length>1?`<label class="audio-pick"><span>${esc(t('audioSample'))}</span><select id="dAudioSel" aria-label="${esc(t('audioSample'))}">${opts}</select></label>`:'')+player;
   const sel=$('#dAudioSel'); const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');
+ const modeBtn=box.querySelector('.audio-mode-toggle');
+ if(modeBtn)modeBtn.onclick=()=>{const keepState={index:sel?Number(sel.value):pickedIndex,time:a?.currentTime||0};audioExp=!audioExp;try{localStorage.setItem('plato-audio-exp',audioExp?'on':'off')}catch(e){}renderDrawerAudio(it,keepState)};
+ if(keep?.time&&a){a.addEventListener('loadedmetadata',()=>{try{a.currentTime=Math.min(keep.time,a.duration||keep.time)}catch(e){}},{once:true})}
  const fmtT=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
  if(play)play.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause()};
  if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}time.textContent=fmtT(a.currentTime)};a.onloadedmetadata=()=>{time.textContent='0:00 / '+fmtT(a.duration)}}
