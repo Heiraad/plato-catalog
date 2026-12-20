@@ -10,8 +10,8 @@ class V381(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}',css)
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn("el.closest('.pb-bar .pb2-picker-tools.search-open')&&visTop>=8&&visBot<=vh-12)return",js)
+  self.assertIn("el.closest('.pb-bar .pb2-picker-tools.search-open'))return;",js)  # v405: never align/drop compact search
  def test_version(self):
-  self.assertIn('?v=404',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v404'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=405',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v405'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

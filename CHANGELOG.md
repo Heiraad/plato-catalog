@@ -1,5 +1,6 @@
 # Changelog
 
+- v405: expanded compact search bar is dark Liquid Glass; tapping search holds the exact pre-tap scroll position through the keyboard slide, so the bar no longer drops to the middle/bottom or ghosts.
 - v383: compact search keeps sort beside X; keyboard Back closes only the keyboard, with no scroll restore, jump, or ghost.
 - v382: compact search restored to the previous no-side-circles model, keeping the v381 dock fix.
 - v379: reverted the v378 experimental lab completely at the owner request, restoring v377 behavior.

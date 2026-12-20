@@ -17,7 +17,7 @@ class V327(unittest.TestCase):
   tail=css[css.index('/* v327 language pill edge'):]
   self.assertIn('border:1px solid rgba(255,255,255,.07)!important',tail)
   self.assertIn('inset 0 1px 0 rgba(255,255,255,.07)',tail)
-  self.assertEqual(tail.count('backdrop-filter:blur(18px)'),2)  # webkit + standard, one layer
+  self.assertEqual(tail.count('backdrop-filter:blur(18px)'),4)  # v327 lang pill + v405 search glass, webkit + standard each
  def test_quick_add_clicked_and_badge_only(self):
   js=(R/'app.js').read_text(encoding='utf-8')
   toggle=js[js.index('function toggleCart(it)'):js.index('/* Animated WebP',js.index('function toggleCart(it)'))]
@@ -28,6 +28,6 @@ class V327(unittest.TestCase):
   self.assertNotIn('offsetWidth',count)
   self.assertIn("classList.add('bump')",count)
  def test_version(self):
-  self.assertIn('?v=404',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v404'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=405',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v405'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

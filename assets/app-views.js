@@ -725,6 +725,20 @@ let pbKbSeenOpen=false,pbLastField=null;
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null,pbKbTouchMoveAt=0;
 let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0;
+/* v405: Chrome native IME scroll still moved the page after
+   preventScroll focus, dropping the compact search bar to the
+   middle/bottom while the keyboard rose (owner video). Hold the
+   exact pre-tap scrollY through the keyboard slide; a real finger
+   scroll cancels the hold at once. */
+let pbSearchHoldY=null,pbSearchHoldUntil=0;
+function pbHoldCompactSearch(){
+  if(pbSearchHoldY===null||performance.now()>pbSearchHoldUntil||pbUserScrolledInKb)return;
+  if(Math.abs(scrollY-pbSearchHoldY)>1){pbAligningUntil=performance.now()+160;scrollTo(0,pbSearchHoldY)}
+}
+function pbArmSearchHold(){
+  pbSearchHoldY=scrollY;pbSearchHoldUntil=performance.now()+1200;
+  [0,90,250,500,900].forEach(ms=>setTimeout(pbHoldCompactSearch,ms));
+}
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
 /* v303 debounced absolute align. Relative scrollBy on every
    visualViewport resize frame doubled Chrome native focus scroll
@@ -745,7 +759,12 @@ function alignPbField(el,pinBottom){
      fully visible field is never pinBottom-scrolled back down to
      the keyboard; that scroll undocked and clipped the bar. Only
      a genuinely clipped field is aligned. */
-  if(el.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&el.closest('.pb-bar .pb2-picker-tools.search-open')&&visTop>=8&&visBot<=vh-12)return;
+  /* v405 owner video: compact search stays exactly where it was
+     tapped. pinBottom seated it just above the keyboard, so the
+     bar dropped to the bottom/middle of the screen on tap. The
+     sticky bar under the preview is already above the keyboard;
+     never align it at all. */
+  if(el.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&el.closest('.pb-bar .pb2-picker-tools.search-open'))return;
   const padBot=22,padTop=12;
   const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
   if(!needFix)return;
@@ -857,7 +876,7 @@ addEventListener('touchmove',e=>{
        session. Cancel pending align and never let typing or a
        viewport resize pull the page back down. Only a new tap
        on a field re-enables one align. */
-    pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
+    pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();pbSearchHoldY=null;
   }
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
@@ -865,6 +884,7 @@ addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
    page scroll while the keyboard is open that our own align did
    not cause (160ms guard) locks manual mode for the session. */
 addEventListener('scroll',()=>{
+  if(pbSearchHoldY!==null&&performance.now()<=pbSearchHoldUntil&&!pbUserScrolledInKb){pbHoldCompactSearch();return}
   if(!pbKeyboard||!pbKbSeenOpen||performance.now()<pbAligningUntil)return;
   if(performance.now()-pbFocusAt<700&&performance.now()-pbKbTouchMoveAt>1500)return; /* native focus scroll is not manual; a real finger scroll is, even right after focus */
   if(pbTextField(document.activeElement)){
@@ -882,6 +902,7 @@ document.addEventListener('focusin',e=>{
   if(!pbTextField(e.target)||document.activeElement!==e.target)return; /* v383: stale focusin after Back cannot reopen keyboard state */
   pbKbManualField=null;
   pbLastField=e.target;pbFocusAt=performance.now();
+  if(e.target.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&e.target.closest('.pb-bar .pb2-picker-tools.search-open')&&!(pbSearchHoldY!==null&&performance.now()<=pbSearchHoldUntil))pbArmSearchHold();
   const alreadyOpen=pbKeyboard&&pbKbSeenOpen;
   setPbKeyboard(true);
   /* First tap: defer to visualViewport resize so the IME is not
@@ -920,6 +941,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      glide back to the pre-keyboard pixel. The 250ms guard
      ignores the resize burst right after first focus. */
   if(vh<fullH-120){pbKbSeenOpen=true;
+    pbHoldCompactSearch(); /* v405: keyboard slide never drops the search bar */
     if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
     document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
     schedulePbAlign(ae,true,90)}
@@ -1101,7 +1123,7 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    cancelPbGhostAnimations();pbSearchInstant();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
+    cancelPbGhostAnimations();pbSearchInstant();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');pbArmSearchHold();inp.focus({preventScroll:true}); /* v405: hold pre-tap position through IME slide */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
