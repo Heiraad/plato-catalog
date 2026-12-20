@@ -2156,3 +2156,10 @@ html[data-saver="on"] #pbColorPop #pbColorSearch{
  #sidebar .ghost{background:var(--card)!important;border-color:var(--line);box-shadow:none}
  #typeList .type-sec{background:#1b1b20!important;border-color:rgba(255,255,255,.07);box-shadow:none}
 }
+
+/* v302: pinch zoom and horizontal pan unlocked over picker
+   cards and Identity popups. Tap selection stays fast.
+   Overscroll chaining on color/star lists is untouched. */
+#view-profile .pb2-results,#view-profile .pb2-item,
+#pbColorPop,#pbColorSearch,#pbColors,#pbStarSkinPop{
+ touch-action:pan-x pan-y pinch-zoom}

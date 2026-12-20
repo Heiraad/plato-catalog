@@ -448,7 +448,7 @@ function framePbField(el,instant){
   let delta=0;
   /* Never push the field top above the visual top to satisfy
      the bottom clearance. */
-  if(r.bottom>vBot-28)delta=Math.min(r.bottom-(vBot-28),Math.max(0,r.top-(vTop+16)));
+  if(r.bottom>vBot-44)delta=Math.min(r.bottom-(vBot-44),Math.max(0,r.top-(vTop+16)));
   else if(r.top<vTop+16)delta=r.top-(vTop+16);
   if(Math.abs(delta)>2)scrollBy({top:Math.round(delta),
     behavior:(instant||reduceMotion.matches)?'auto':'smooth'});
