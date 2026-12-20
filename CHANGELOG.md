@@ -3,7 +3,7 @@
 Notable releases of Plato Catalog. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
-## v290 — 2026-12-20
+## v291 — 2026-12-20
 
 - External audit verified claim by claim; verified bugs fixed at root:
   category-page animated-image freeze loop, raw HTML in item

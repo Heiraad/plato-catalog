@@ -990,7 +990,7 @@ function renderProfile(){
   watchAnim($('#pbBanner'));
   /* v250: remember exact preview art so the boot script can preload
      and paint it on refresh before data loads, no blank banner. */
-  if(!pbSharedView)try{store.set('plato-pb-preview-art',{banner:banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'',frame:frame?(frameAsset?cdn(frameAsset[0]):imgUrl(frame)):'',badge:badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'',stars:profile.stars,badgeOn:!!badge,bubbleOn:!!profile.bubble,user:pbUser||PB_DEFAULT_USER,color:profile.color||PB_DEFAULT_COLOR,bio:profile.bio||''})}catch(e){}
+  if(!pbSharedView)try{store.set('plato-pb-preview-art',{bannerAnim:banner?!!banner[8]:false,banner:banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'',frame:frame?(frameAsset?cdn(frameAsset[0]):imgUrl(frame)):'',badge:badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'',stars:profile.stars,badgeOn:!!badge,bubbleOn:!!profile.bubble,user:pbUser||PB_DEFAULT_USER,color:profile.color||PB_DEFAULT_COLOR,bio:profile.bio||''})}catch(e){}
   renderPbIdentity();
   renderPbBubble();
   syncPbTabs();
