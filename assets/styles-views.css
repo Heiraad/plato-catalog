@@ -3056,3 +3056,23 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important}
 }
+
+/* v390: search open/close smooth + compact bar hide on scroll
+   down, show on scroll up (transform/opacity only, no ghost). */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease!important}
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar{transform:translate3d(0,-150%,0);opacity:0;pointer-events:none}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{animation:pbSearchIn .26s cubic-bezier(.22,1,.36,1)}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{animation:pbSearchIn .26s cubic-bezier(.22,1,.36,1)}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-closing .pb2-search,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-closing .pb2-search-close,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-closing .pb2-sort{animation:pbSearchOut .17s ease forwards}
+ @keyframes pbSearchIn{from{opacity:.35;transform:translate3d(0,5px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+ @keyframes pbSearchOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:.25;transform:translate3d(0,4px,0) scale(.985)}}
+}
+@media(prefers-reduced-motion:reduce){
+ body.pb-compact #view-profile .pb-bar{transition:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-closing .pb2-search{animation:none!important}
+}
