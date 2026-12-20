@@ -2537,3 +2537,6 @@ html[data-liquid-glass="on"] .topbar #langBtn{
    the footer buttons come down to a compact 48px. */
 .cart-actions[hidden],.cart-totals[hidden]{display:none!important}
 .cart-actions>*{min-height:48px!important;height:48px;padding-block:8px!important}
+/* v329 Your set total labels fit one line beside the icons. */
+.pb2-summary-row.total>span:last-of-type{white-space:nowrap;font-size:12.5px}
+.pb2-summary-row.total .curIcon{width:16px;height:16px;vertical-align:-3px}

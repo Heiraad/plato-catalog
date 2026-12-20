@@ -1308,6 +1308,7 @@ function renderInfoHtml(raw){
   return String(raw||'').split(/\s*\|\s*/).map(s=>'<span class="d-info-line" dir="auto">'+line(s)+'</span>').join('');
 }
 function openDrawer(it,keepFocus,fromHistory,opener){
+  hideToast(); /* v329: cart Undo toast never follows into the item drawer */
   const changed=!current||current[0]!==it[0];
   if(changed)stopDrawerAudio();
   current=it;
@@ -1422,9 +1423,10 @@ function openCart(fromHistory){
   if(wasHidden)$('#cartDrawer .close')?.focus();
   if(!fromHistory&&!(history.state&&history.state.cart))history.pushState({cart:1},'','#cart');
 }
-function closeCartUI(){hideDrawer($('#cartDrawer'),()=>{const list=$('#cartList');if(list){unwatchImgs(list);list.innerHTML=''}const tt=$('#cartTotals');if(tt)tt.innerHTML='';const il=$('#cartImportList');if(il){unwatchImgs(il);il.innerHTML=''};if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})} /* closed cart frees its DOM/bitmaps; reopen rebuilds via renderCart */
+function closeCartUI(){hideToast();hideDrawer($('#cartDrawer') /* v329: leaving the cart clears the Undo toast and its timer */,()=>{const list=$('#cartList');if(list){unwatchImgs(list);list.innerHTML=''}const tt=$('#cartTotals');if(tt)tt.innerHTML='';const il=$('#cartImportList');if(il){unwatchImgs(il);il.innerHTML=''};if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})} /* closed cart frees its DOM/bitmaps; reopen rebuilds via renderCart */
 let cartDeep=false;
 function closeCart(){
+  hideToast();
   if($('#cartDrawer').hidden)return;
   if(history.state&&history.state.cart&&!cartDeep){history.back()} /* popstate closes cart */
   else{cartDeep=false;closeCartUI();history.replaceState({view:state.view},'',location.pathname+location.search)} /* deep #cart entry: close in place, no stale hash */

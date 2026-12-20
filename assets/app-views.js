@@ -1153,7 +1153,7 @@ function renderProfile(){
   for(const [key] of PB_SLOTS)addItemToTotals(tt,byId.get(profile[key]));
   const skinItem=starSkinItem(); if(profile.stars>0)addItemToTotals(tt,skinItem);
   let c=tt.c,p=tt.p;
-  const setValHtml=`${t('setValue')} <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}`;const pill=$('#pbSetValuePill');if(pill)pill.innerHTML=setValHtml;
+  const setValHtml=`${t('setValue')} <img class="curIcon" src="assets/coin.png" alt="${t('coins')}"> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt="${t('pips')}"> ${fmt(p)} ${t('pips')}`;const pill=$('#pbSetValuePill');if(pill)pill.innerHTML=setValHtml;
   const banner=byId.get(profile.banner), frame=byId.get(profile.frame), badge=byId.get(profile.badge);
   const bannerAsset=banner?pbAsset('banner',banner[0]):null;
   const bannerSig=banner?banner[0]+'|'+(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'none|'+lang;
@@ -1190,7 +1190,7 @@ function renderProfile(){
   $('#pbSummary').innerHTML=PB_SLOTS.map(([key])=>{
     const it=byId.get(profile[key]);
     return `<div class="pb2-summary-row" data-summary-slot="${key}" role="button" tabindex="0"><span class="pb2-summary-thumb">${it?`<img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}">`:''}</span><span>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[key])}</span><strong dir="auto">${it?'<bdi>'+esc(it[1])+'</bdi>':t('none')}</strong><span class="${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span>${it?`<button type="button" class="pb2-clear-slot" data-slot="${key}" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`:'<span></span>'}</div>`;
-  }).join('')+(profile.starskin&&skinItem?`<div class="pb2-summary-row" data-summary-slot="identity" role="button" tabindex="0"><span class="pb2-summary-thumb"><img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(skinItem,180))}" data-orig="${esc(imgUrl(skinItem))}"></span><span>${t('starSkin')}</span><strong dir="auto"><bdi>${esc(skinItem[1])}</bdi></strong><span class="${skinItem[4]?'pips':''}">${priceLabel(skinItem)}</span><button type="button" class="pb2-clear-skin" aria-label="${esc(t('remove'))}: ${esc(skinItem[1])}">✕</button></div>`:'')+`<div class="pb2-summary-row total"><span></span><span>${t('total')}</span><strong></strong><span><img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)}</span><span></span></div>`;
+  }).join('')+(profile.starskin&&skinItem?`<div class="pb2-summary-row" data-summary-slot="identity" role="button" tabindex="0"><span class="pb2-summary-thumb"><img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(skinItem,180))}" data-orig="${esc(imgUrl(skinItem))}"></span><span>${t('starSkin')}</span><strong dir="auto"><bdi>${esc(skinItem[1])}</bdi></strong><span class="${skinItem[4]?'pips':''}">${priceLabel(skinItem)}</span><button type="button" class="pb2-clear-skin" aria-label="${esc(t('remove'))}: ${esc(skinItem[1])}">✕</button></div>`:'')+`<div class="pb2-summary-row total"><span></span><span>${t('total')}</span><strong></strong><span><img class="curIcon" src="assets/coin.png" alt="${t('coins')}"> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt="${t('pips')}"> ${fmt(p)} ${t('pips')}</span><span></span></div>`;
   $$('#pbSummary .pb2-clear-slot').forEach(b=>b.onclick=e=>{e.stopPropagation();const slot=b.dataset.slot;pbSetSlot(slot,'',false);toast(t('slotCleared'));document.querySelector('[data-pb-tab="'+slot+'"]')?.focus({preventScroll:true})});
   const clearSkin=$('#pbSummary .pb2-clear-skin');if(clearSkin)clearSkin.onclick=e=>{e.stopPropagation();if(pbGuardShared())return;pbPushHistory();profile.starskin='';renderProfile();toast(t('slotCleared'))};
   $$('#pbSummary [data-summary-slot]').forEach(row=>{const go=()=>setPbTab(row.dataset.summarySlot);row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
@@ -1481,6 +1481,7 @@ let viewRenderToken=0;let morphAnims=[];let switchGuardTimer=0;
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
+  if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
   /* v250 rapid-switch ghost root: a morph still in flight left the
      header at the old height with the search row forced visible, so
