@@ -19,7 +19,7 @@ class V307(unittest.TestCase):
   self.assertIn('innerWidth<=700?4:8',build_seo.ANIM_SCRIPT)
  def test_head_https_and_parallel(self):
   s=self.read('update_catalog.py')
-  self.assertIn('resp.geturl().startswith("https://")',s)
+  self.assertIn('final.scheme == "https"',s)
   self.assertGreaterEqual(s.count('ThreadPoolExecutor(max_workers=8)'),3)
  def test_parse_once(self):
   live={"rows":[["1","Banner","X",{"display":'<i class="c">',"@data-order":"5"},"info",0,0,0,0,0,0]],"media":{}}
