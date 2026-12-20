@@ -2728,3 +2728,11 @@ body.pb-compact .pb-bar .pb2-tabs.pb-morphing{height:auto!important}
 #toast{max-width:min(94vw,440px)!important;font-size:12.5px!important}
 #toast>span{white-space:nowrap!important;overflow:hidden!important;
  text-overflow:ellipsis!important;overflow-wrap:normal!important;line-height:1.25}
+
+/* v340 search focus: one subtle inner ring only. The old gold
+   border + 3px outer shadow + global outline stacked into a
+   thick double ring outside the pill radius. */
+#search:focus,.pb2-search:focus,
+body #pbColorPop #pbColorSearch:focus{
+ outline:none!important;border-color:rgba(201,162,39,.38)!important;
+ box-shadow:inset 0 0 0 1px rgba(201,162,39,.38)!important}

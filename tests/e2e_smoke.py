@@ -245,7 +245,7 @@ def animation_checks(chrome, base):
   whiteSpace:getComputedStyle(toastEl.querySelector('span')).whiteSpace};
  tile.click(); await sleep(350);
  const toastRemoved={text:toastEl.textContent.trim(),h:Math.round(toastEl.getBoundingClientRect().height)};
- const sort=document.querySelector('[data-picker="banner"] .pb2-sort');
+ const sort=document.querySelector('.pb2-sort[data-slot="banner"]');
  sort.scrollIntoView({block:'center'}); await sleep(300);
  sort.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
  await sleep(300);
@@ -257,8 +257,12 @@ def animation_checks(chrome, base):
  const sortFocus={outlineW:getComputedStyle(sort).outlineWidth,
   outlineColor:getComputedStyle(sort).outlineColor};
  scrollTo(0,scrollY+40); await sleep(200);
+ const search=document.querySelector('.pb2-search[data-slot="banner"]')||document.querySelector('#search');
+ search.focus(); await sleep(120);
+ const searchFocus={outlineW:getComputedStyle(search).outlineWidth,
+  shadow:getComputedStyle(search).boxShadow,border:getComputedStyle(search).borderColor};
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
-  sortAfter,sortFocus,
+  sortAfter,sortFocus,searchFocus,
   compactIn,compactOut,compactFinal:document.body.classList.contains('pb-compact'),
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
@@ -318,6 +322,9 @@ def animation_checks(chrome, base):
             failures.append(f"sort kept focus ring after select: {out['sortAfter']}")
         if out['sortFocus']['outlineW'] not in ('1px', '0px'):
             failures.append(f"sort focus ring too thick: {out['sortFocus']}")
+        if out['searchFocus']['outlineW'] not in ('0px', 'none') or \
+                'inset' not in out['searchFocus']['shadow']:
+            failures.append(f"search focus ring not single inner: {out['searchFocus']}")
         tot = out['total']
         if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")
