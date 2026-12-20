@@ -2657,3 +2657,37 @@ html[data-saver="on"] .topbar .tabs{background:rgba(18,18,24,.96)!important;-web
    no layout shift. Colour cards get the same treatment. */
 .pb2-item.selected{border-color:rgba(238,214,136,.85);box-shadow:0 0 0 .5px rgba(238,214,136,.85),0 0 14px rgba(201,162,39,.18)}
 #pbColorPop .pb2-color.active,.pb2-color.active{border-color:rgba(238,214,136,.85)!important;box-shadow:0 0 0 .5px rgba(238,214,136,.85),0 0 12px rgba(201,162,39,.16)}
+
+/* v336 Star Skin / ID color menus: visible expand and collapse.
+   JS animates height+opacity+translate; these rules give the
+   chevron the same duration and make a colour tap visibly move
+   the gold ring, dot and name from the old card to the new one. */
+#pbColorToggle .chev,#pbStarSkinToggle .chev{
+ transition:transform .34s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
+#pbColorPop,#pbStarSkinPop{transform-origin:50% 0}
+#pbColorPop .pb2-color{
+ transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop .pb2-color-dot{
+ transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease!important}
+#pbColorPop .pb2-color.active .pb2-color-dot{
+ transform:scale(1.18);box-shadow:0 0 0 1.5px rgba(238,214,136,.55),0 4px 12px rgba(0,0,0,.35)}
+#pbColorPop .pb2-color-name{transition:color .28s ease!important}
+.pb2-starskin-btn{
+ transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.22,1,.36,1)!important}
+.pb2-starskin-btn.active{box-shadow:0 0 0 .5px rgba(238,214,136,.55),0 0 12px rgba(201,162,39,.14)}
+@media(prefers-reduced-motion:reduce){
+ #pbColorToggle .chev,#pbStarSkinToggle .chev,#pbColorPop .pb2-color,
+ #pbColorPop .pb2-color-dot,#pbColorPop .pb2-color-name,.pb2-starskin-btn{transition:none!important}}
+
+/* v336 profile tab item dot: label and dot are one centred inline
+   group. The dot can never wrap under the label, in the expanded
+   grid or the compact strip, in LTR or RTL. */
+#view-profile .pb2-tabs button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important}
+#view-profile .pb2-tabs .pb-tab-label{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-width:0;max-width:100%;white-space:nowrap;line-height:1}
+#view-profile .pb2-tabs button.has-slot .pb-tab-label::after{
+ content:'';flex:0 0 6px;width:6px;height:6px;margin:0;border-radius:50%;
+ background:#d9a62e;vertical-align:middle}

@@ -14,9 +14,16 @@ import json
 import os
 import re
 import shutil
+import base64
+import os as _os
+import select
+import socket
+import struct
 import subprocess
 import sys
+import tempfile
 import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -42,6 +49,224 @@ def dump_dom(chrome, url):
     if r.returncode != 0:
         raise RuntimeError(f"chrome exited {r.returncode}: {r.stderr[-500:]}")
     return r.stdout
+
+
+class _WS:
+    """Minimal RFC6455 client, just enough for CDP in CI."""
+    def __init__(self, url):
+        m = re.match(r'ws://([^:/]+):(\d+)(/.*)', url)
+        self.sock = socket.create_connection((m.group(1), int(m.group(2))), timeout=20)
+        key = base64.b64encode(_os.urandom(16)).decode()
+        req = (f"GET {m.group(3)} HTTP/1.1\r\nHost: {m.group(1)}:{m.group(2)}\r\n"
+               "Upgrade: websocket\r\nConnection: Upgrade\r\n"
+               f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n")
+        self.sock.sendall(req.encode())
+        buf = b''
+        while b'\r\n\r\n' not in buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise RuntimeError('CDP websocket handshake closed')
+            buf += chunk
+        if b' 101 ' not in buf.split(b'\r\n', 1)[0]:
+            raise RuntimeError('CDP websocket handshake failed')
+        self.buf = buf.split(b'\r\n\r\n', 1)[1]
+        self.next_id = 0
+
+    def _read(self, n):
+        while len(self.buf) < n:
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise RuntimeError('CDP websocket closed')
+            self.buf += chunk
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def _send_frame(self, opcode, payload):
+        mask = _os.urandom(4)
+        head = bytearray([0x80 | opcode])
+        ln = len(payload)
+        if ln < 126:
+            head.append(0x80 | ln)
+        elif ln < 65536:
+            head.append(0x80 | 126); head += struct.pack('>H', ln)
+        else:
+            head.append(0x80 | 127); head += struct.pack('>Q', ln)
+        masked = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+        self.sock.sendall(bytes(head) + mask + masked)
+
+    def _recv_msg(self):
+        parts = []
+        while True:
+            b0, b1 = self._read(2)
+            fin, opcode = b0 & 0x80, b0 & 0x0f
+            ln = b1 & 0x7f
+            if ln == 126:
+                ln = struct.unpack('>H', self._read(2))[0]
+            elif ln == 127:
+                ln = struct.unpack('>Q', self._read(8))[0]
+            mask = self._read(4) if b1 & 0x80 else None
+            payload = self._read(ln) if ln else b''
+            if mask:
+                payload = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+            if opcode == 9:
+                self._send_frame(0x0a, payload); continue
+            if opcode == 8:
+                raise RuntimeError('CDP websocket close frame')
+            parts.append(payload)
+            if fin:
+                return b''.join(parts).decode('utf-8', 'replace')
+
+    def call(self, method, params=None, session=None):
+        self.next_id += 1
+        mid = self.next_id
+        msg = {'id': mid, 'method': method, 'params': params or {}}
+        if session:
+            msg['sessionId'] = session
+        self._send_frame(1, json.dumps(msg).encode())
+        while True:
+            reply = json.loads(self._recv_msg())
+            if reply.get('id') == mid:
+                if 'error' in reply:
+                    raise RuntimeError(f"CDP {method}: {reply['error']}")
+                return reply.get('result', {})
+
+    def close(self):
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+def animation_checks(chrome, base):
+    """v336: computed-style proof in a real browser that the Star
+    Skin / ID colour menus expand and collapse (height, opacity,
+    transform sampled mid-flight), the chevron rotates on a .34s
+    transition, a colour tap transitions the ring/dot, and the
+    profile tab dot sits inline beside a centred label."""
+    failures = []
+    proc = subprocess.Popen(
+        [chrome, '--headless=new', '--disable-gpu', '--no-sandbox',
+         '--remote-debugging-port=0', '--window-size=390,844',
+         '--user-data-dir=' + tempfile.mkdtemp(prefix='plato-e2e-'),
+         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+         'about:blank'],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    ws = None
+    try:
+        ws_url = ''
+        deadline = time.time() + 20
+        while time.time() < deadline and not ws_url:
+            ready, _, _ = select.select([proc.stderr], [], [], 1)
+            if ready:
+                line = proc.stderr.readline()
+                m = re.search(r'DevTools listening on (ws://\S+)', line or '')
+                if m:
+                    ws_url = m.group(1)
+        if not ws_url:
+            return ['animation: Chrome DevTools endpoint never appeared']
+        ws = _WS(ws_url)
+        targets = ws.call('Target.getTargets')['targetInfos']
+        page = next(t for t in targets if t['type'] == 'page')
+        sid = ws.call('Target.attachToTarget',
+                      {'targetId': page['targetId'], 'flatten': True})['sessionId']
+        ws.call('Page.enable', session=sid)
+        ws.call('Runtime.enable', session=sid)
+        ws.call('Emulation.setDeviceMetricsOverride',
+                {'width': 390, 'height': 844, 'deviceScaleFactor': 2,
+                 'mobile': True}, session=sid)
+        ws.call('Page.navigate', {'url': base + '#profile'}, session=sid)
+        time.sleep(3.5)
+        expr = r"""(async()=>{
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const sample=(pop,tog)=>{const cs=getComputedStyle(pop),ch=getComputedStyle(tog.querySelector('.chev'));
+  return {h:Math.round(pop.getBoundingClientRect().height),opacity:+cs.opacity,transform:cs.transform,
+   chevTransform:ch.transform,chevDur:ch.transitionDuration,
+   anims:pop.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
+     frames:a.effect.getKeyframes().map(k=>({height:k.height,opacity:k.opacity}))}))}};
+ document.querySelector('[data-pb-tab="identity"]').click(); await sleep(600);
+ const star=document.querySelector('#pbStarSkinToggle'),starPop=document.querySelector('#pbStarSkinPop');
+ star.scrollIntoView({block:'center'}); await sleep(300); star.click();
+ const starOpen=[]; for(let i=0;i<7;i++){await sleep(50);starOpen.push(sample(starPop,star))}
+ await sleep(300); star.click();
+ const starClose=[]; for(let i=0;i<6;i++){await sleep(45);starClose.push(sample(starPop,star))}
+ await sleep(400);
+ const col=document.querySelector('#pbColorToggle'),colPop=document.querySelector('#pbColorPop');
+ col.scrollIntoView({block:'center'}); await sleep(300); col.click();
+ const colOpen=[]; for(let i=0;i<8;i++){await sleep(50);colOpen.push(sample(colPop,col))}
+ await sleep(300);
+ const target=[...colPop.querySelectorAll('.pb2-color')].find(c=>!c.classList.contains('active'));
+ const before={dur:getComputedStyle(target).transitionDuration,
+  dotDur:getComputedStyle(target.querySelector('.pb2-color-dot')).transitionDuration,
+  dotTransform:getComputedStyle(target.querySelector('.pb2-color-dot')).transform};
+ target.scrollIntoView({block:'center'}); await sleep(200); target.click();
+ const tap=[]; for(let i=0;i<7;i++){await sleep(45);tap.push({active:target.classList.contains('active'),
+  dotTransform:getComputedStyle(target.querySelector('.pb2-color-dot')).transform,
+  shadow:getComputedStyle(target).boxShadow})}
+ col.click();
+ const colClose=[]; for(let i=0;i<6;i++){await sleep(45);colClose.push(sample(colPop,col))}
+ await sleep(400);
+ document.querySelectorAll('[data-pb-tab]').forEach(b=>b.classList.add('has-slot'));
+ await sleep(80);
+ const tabs=[...document.querySelectorAll('[data-pb-tab]')].map(b=>{
+  const l=b.querySelector('.pb-tab-label'),br=b.getBoundingClientRect(),lr=l.getBoundingClientRect(),
+   after=getComputedStyle(l,'::after');
+  return {tab:b.dataset.pbTab,labelH:Math.round(lr.height),
+   centre:Math.abs((lr.left+lr.right)/2-(br.left+br.right)/2),
+   display:getComputedStyle(l).display,whiteSpace:getComputedStyle(l).whiteSpace,
+   dotW:after.width,dotH:after.height}});
+ return {starOpen,starClose,colOpen,colClose,before,tap,tabs,
+  starHidden:starPop.hidden,colHidden:colPop.hidden};
+})()"""
+        res = ws.call('Runtime.evaluate',
+                      {'expression': expr, 'awaitPromise': True,
+                       'returnByValue': True}, session=sid)
+        if 'exceptionDetails' in res:
+            return ['animation: page script failed: ' +
+                    json.dumps(res['exceptionDetails'])[:400]]
+        out = res['result']['value']
+        print('E2E animation samples:', json.dumps(out)[:1200])
+        def grew(samples):
+            hs = [s['h'] for s in samples]
+            return max(hs) > 80 and any(5 < h < max(hs) - 5 for h in hs)
+        def shrank(samples):
+            hs = [s['h'] for s in samples]
+            return max(hs) > 80 and any(5 < h < max(hs) - 5 for h in hs)
+        if not grew(out['starOpen']):
+            failures.append(f"star menu did not expand by height: {out['starOpen']}")
+        if not shrank(out['starClose']) or not out['starHidden']:
+            failures.append(f"star menu did not collapse by height: {out['starClose']}")
+        if not grew(out['colOpen']):
+            failures.append(f"colour menu did not expand by height: {out['colOpen']}")
+        if not shrank(out['colClose']) or not out['colHidden']:
+            failures.append(f"colour menu did not collapse by height: {out['colClose']}")
+        mid = [s for s in out['starOpen'] + out['colOpen']
+               if 0.05 < s['opacity'] < 0.95 and s['transform'] != 'none']
+        if not mid:
+            failures.append('menus showed no mid-flight opacity/transform')
+        if not any('0.34s' in s['chevDur'] for s in out['starOpen'] + out['colOpen']):
+            failures.append('chevron transition is not .34s')
+        if not any(s['chevTransform'] != 'none' for s in out['starOpen']):
+            failures.append('chevron did not rotate')
+        if '0.28s' not in out['before']['dur'] or '0.28s' not in out['before']['dotDur']:
+            failures.append(f"colour transition durations wrong: {out['before']}")
+        if not out['tap'][-1]['active'] or \
+                out['tap'][-1]['dotTransform'] == out['before']['dotTransform']:
+            failures.append(f"colour tap did not move the ring/dot: {out['tap']}")
+        for t in out['tabs']:
+            if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
+                    or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
+                failures.append(f"tab dot not inline/centred: {t}")
+    except Exception as e:  # browser proof must fail loudly in CI
+        failures.append(f'animation check error: {e}')
+    finally:
+        if ws:
+            ws.close()
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    return failures
 
 
 def main():
@@ -137,6 +362,7 @@ def main():
                 if dom.count("quick-add") < 10:
                     failures.append("type filter: fewer than 10 cards")
             print(f"E2E {route or '/'}: {len(dom)}B DOM")
+        failures += animation_checks(chrome, base)
     finally:
         srv.shutdown(); srv.server_close()
 

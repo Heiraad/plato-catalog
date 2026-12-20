@@ -279,20 +279,47 @@ function cancelPbGhostAnimations(){
   const pill=document.querySelector('.pb-pill');
   if(pill)pill.style.opacity='1'
 }
-/* v332 identity pop animation: transform/opacity on the panel
-   only, opaque surface, rapid toggle cancels and retargets, the
-   chevron rotates via aria-expanded in CSS. */
+/* v336 identity pop animation: a real expand/collapse, not a
+   fade over an instantly-open box. Height, opacity, translate
+   and the top margin move together so the content below glides
+   instead of jumping. Rapid toggles retarget from the height
+   currently on screen; the chevron rotates via aria-expanded. */
 function pbAnimatePop(pop,opening){
   if(!pop||!pop.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
-  pop.getAnimations().forEach(a=>a.cancel());
+  const running=pop.getAnimations().filter(a=>a.playState==='running');
+  const currentH=pop.getBoundingClientRect().height;
+  const currentOpacity=parseFloat(getComputedStyle(pop).opacity)||0;
+  running.forEach(a=>a.cancel());
+  pop.style.removeProperty('height');
+  const naturalH=pop.getBoundingClientRect().height;
+  const naturalMargin=parseFloat(getComputedStyle(pop).marginTop)||0;
+  const fromH=opening?(running.length?currentH:0):currentH;
+  const toH=opening?naturalH:0;
+  const fromMargin=opening?(running.length?naturalMargin*(naturalH?currentH/naturalH:0):0):naturalMargin;
+  const toMargin=opening?naturalMargin:0;
   pop.style.transformOrigin='50% 0';
-  return pop.animate(opening?[
-    {transform:'translate3d(0,-6px,0) scale(.985)',opacity:0},
-    {transform:'translate3d(0,0,0) scale(1)',opacity:1}
-  ]:[
-    {transform:'translate3d(0,0,0) scale(1)',opacity:1},
-    {transform:'translate3d(0,-4px,0) scale(.99)',opacity:0}
-  ],{duration:opening?220:160,easing:'cubic-bezier(.22,1,.36,1)'});
+  pop.style.overflow='hidden';
+  pop.style.willChange='height,opacity,transform';
+  pop.style.pointerEvents=opening?'':'none';
+  pop.dataset.pbPopAnimating=opening?'opening':'closing';
+  pop.style.height=toH+'px';pop.style.marginTop=toMargin+'px';
+  const anim=pop.animate([
+    {height:fromH+'px',marginTop:fromMargin+'px',opacity:opening&&!running.length?0:currentOpacity,
+     transform:`translate3d(0,${opening?-10:0}px,0) scale(${opening?.985:1})`},
+    {height:toH+'px',marginTop:toMargin+'px',opacity:opening?1:0,
+     transform:`translate3d(0,${opening?0:-8}px,0) scale(${opening?1:.985})`}
+  ],{duration:opening?340:260,easing:'cubic-bezier(.22,1,.36,1)'});
+  const settle=()=>{
+    if(pop.dataset.pbPopAnimating!==(opening?'opening':'closing'))return;
+    delete pop.dataset.pbPopAnimating;
+    pop.style.removeProperty('height');
+    pop.style.removeProperty('margin-top');
+    pop.style.removeProperty('overflow');
+    pop.style.removeProperty('will-change');
+    pop.style.removeProperty('pointer-events');
+  };
+  anim.onfinish=settle;
+  return anim;
 }
 function pbCloseIdentityPop(popId,toggleId){
   const pop=document.getElementById(popId),tg=document.getElementById(toggleId);
@@ -300,7 +327,7 @@ function pbCloseIdentityPop(popId,toggleId){
   tg?.setAttribute('aria-expanded','false');
   const anim=pbAnimatePop(pop,false);
   if(anim){const done=()=>{if(tg?.getAttribute('aria-expanded')==='false')pop.hidden=true};
-    anim.onfinish=done;anim.oncancel=done}
+    anim.finished.then(done).catch(done)}
   else pop.hidden=true;
 }
 function setPbTab(tab){
@@ -1615,7 +1642,7 @@ function switchView(v,fromHistory){
          leaving, and fading in place at its final position (no
          travel) when entering. Only the header clip moves. */
       if(leaving){bar.style.height=headerBefore.height+'px';if(search)search.style.display='none'}
-      else if(search)searchAnim=search.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      else if(search)searchAnim=search.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
       /* v259: search morph was untracked, so a rapid second switch
          left its fill-forwards ghost over the next view. Track it. */
       const opt={duration:340,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
@@ -2268,10 +2295,10 @@ function bind(){initUx316();
     if(opening&&onBeforeOpen)onBeforeOpen();
     toggle.setAttribute('aria-expanded',String(opening));
     if(!opening){pbCloseIdentityPop(popId,toggleId);pop.style.removeProperty('--pb-pop-max');return}
-    pop.hidden=false;pbAnimatePop(pop,true);
+    pop.hidden=false;const openAnim=pbAnimatePop(pop,true);
     pop.scrollTop=0;
     const innerColors=pop.querySelector('#pbColors');if(innerColors)innerColors.scrollTop=0;
-    requestAnimationFrame(()=>{
+    const measureOpen=()=>requestAnimationFrame(()=>{
       if(pop.hidden)return;
       const vh=window.visualViewport?visualViewport.height:innerHeight;
       let stickyBottom=0;
@@ -2294,6 +2321,8 @@ function bind(){initUx316();
       if(pbCompact&&delta<0)delta=Math.max(delta,126-scrollY);
       if(Math.abs(delta)>2)scrollBy({top:Math.round(delta),behavior:reduceMotion.matches?'auto':'smooth'});
     });
+    if(openAnim)openAnim.finished.then(()=>{if(toggle.getAttribute('aria-expanded')==='true')measureOpen()}).catch(()=>{});
+    else measureOpen();
   }
   $('#pbStarSkinToggle')?.addEventListener('click',e=>{e.stopPropagation();
     pbToggleIdentityPop('pbStarSkinPop','pbStarSkinToggle','pbColorPop','pbColorToggle');
