@@ -1765,7 +1765,7 @@ function syncHueSelected(){const el=$('#hueSelected');if(!el||!DATA)return;const
 function initUx316(){
  const sem=$('#semanticBadges');if(sem){sem.checked=localStorage.getItem('plato-semantic-badges')==='on';document.body.classList.toggle('semantic-badges',sem.checked);sem.onchange=()=>{document.body.classList.toggle('semantic-badges',sem.checked);try{localStorage.setItem('plato-semantic-badges',sem.checked?'on':'off')}catch(e){}}}
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
- const syncLang=()=>{if(btn)btn.textContent=lang.toUpperCase();if(menu)menu.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))};
+ const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(menu)menu.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))};
  if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitem" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
   btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));syncLang()};
   menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;menu.hidden=true;btn.setAttribute('aria-expanded','false');sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};

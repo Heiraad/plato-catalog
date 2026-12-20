@@ -2381,3 +2381,10 @@ body.semantic-badges .badge.event{background:#164e63!important;color:#a5f3fc!imp
 .audio-seek{flex:1 1 auto;min-width:0;height:6px;min-height:6px;padding:0;margin:0}
 .audio-time{min-width:34px;font-variant-numeric:tabular-nums}
 .audio-pick select{min-height:36px;height:36px}
+
+/* v321 language pill exact optical centre: code and chevron are one
+   flex group with a fixed 7px gap, equal space on both outer sides
+   in LTR and RTL. The old background chevron sat under centred text. */
+.topbar #langBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding-inline:0!important;background-image:none!important;text-align:center!important;line-height:1!important}
+.topbar #langBtn .lang-code{display:block;line-height:1;letter-spacing:.01em}
+.topbar #langBtn .lang-chevron{display:block;flex:0 0 12px;width:12px;height:12px;transform:translateY(.5px)}
