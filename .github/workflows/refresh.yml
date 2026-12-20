@@ -44,6 +44,8 @@ jobs:
       app_views_js_sha256: ${{ steps.final_fingerprints.outputs.app_views_js_sha256 }}
       styles_views_css_sha256: ${{ steps.final_fingerprints.outputs.styles_views_css_sha256 }}
       sw_js_sha256: ${{ steps.final_fingerprints.outputs.sw_js_sha256 }}
+      profile_fingerprint: ${{ steps.final_fingerprints.outputs.profile_fingerprint }}
+      tested_sha: ${{ steps.final_fingerprints.outputs.tested_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -132,14 +134,20 @@ jobs:
         id: final_fingerprints
         run: |
           python - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, subprocess
+          from catalog_common import fingerprint_of
           meta = json.load(open("data/items.json"))["meta"]
           events = json.load(open("data/events.json"))
+          profile = json.load(open("data/profile-assets.json"))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"catalog_fingerprint={meta['catalog_fingerprint']}\n")
               f.write(f"source_fingerprint={meta['source_fingerprint']}\n")
               f.write(f"count={meta['count']}\n")
               f.write(f"events_fingerprint={events['fingerprint']}\n")
+              f.write(f"profile_fingerprint={fingerprint_of(profile)}\n")
+              tested = subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"], text=True).strip()
+              f.write(f"tested_sha={tested}\n")
               for name, key in (("app.js","app_js_sha256"),("styles.css","styles_css_sha256"),("index.html","index_html_sha256"),("assets/app-views.js","app_views_js_sha256"),("assets/styles-views.css","styles_views_css_sha256"),("sw.js","sw_js_sha256")):
                   f.write(f"{key}={hashlib.sha256(open(name,'rb').read()).hexdigest()}\n")
           PY
@@ -170,12 +178,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Publish guard: never publish the tested artifact over a
+      # newer human deploy. If main advanced past the tested SHA,
+      # stop here; the alert job reports it and the newer push's
+      # own Deploy Pages run owns the site.
+      - name: Check main still equals tested SHA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TESTED_SHA: ${{ needs.refresh.outputs.tested_sha }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$head_sha" != "$TESTED_SHA" ]; then
+            echo "::error::main advanced to $head_sha past tested $TESTED_SHA; not publishing stale artifact"
+            exit 1
+          fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Deploy tested artifact to GitHub Pages
         id: deployment
@@ -203,6 +226,7 @@ jobs:
             --expect-source-fingerprint "${{ needs.refresh.outputs.source_fingerprint }}" \
             --expect-count "${{ needs.refresh.outputs.count }}" \
             --expect-events-fingerprint "${{ needs.refresh.outputs.events_fingerprint }}" \
+            --expect-profile-fingerprint "${{ needs.refresh.outputs.profile_fingerprint }}" \
             --expect-app-js-sha256 "${{ needs.refresh.outputs.app_js_sha256 }}" \
             --expect-styles-css-sha256 "${{ needs.refresh.outputs.styles_css_sha256 }}" \
             --expect-index-html-sha256 "${{ needs.refresh.outputs.index_html_sha256 }}" \
