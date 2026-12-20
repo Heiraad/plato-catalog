@@ -851,13 +851,15 @@ document.addEventListener('click',e=>{
      never re-aligns. Manual scroll position stays put. */
   if(pbTextField(e.target))pbLastField=e.target;
 });
-document.addEventListener('focusout',e=>{
+const pbFocusOut=e=>{
   if(!pbTextField(e.target))return;
   if(e.relatedTarget&&e.relatedTarget!==e.target&&pbTextField(e.relatedTarget))return; /* v383: self relatedTarget is still a blur */
   clearTimeout(pbKeyboardTimer);cancelPbAlign();
   if(e.relatedTarget){setPbKeyboard(false);return}
   pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},50);
-});
+};
+document.addEventListener('focusout',pbFocusOut);
+document.addEventListener('blur',pbFocusOut,true); /* v383: some Android/headless blurs skip focusout */
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   const vh=visualViewport.height,fullH=pbFullVH();
   if(!pbKeyboard){if(vh>=innerHeight-40)pbBaseVH=Math.max(innerHeight,vh);return}
