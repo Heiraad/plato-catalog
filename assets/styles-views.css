@@ -2762,3 +2762,11 @@ html body #sort:focus{
  outline-width:1px!important;outline-style:solid!important;
  outline-color:rgba(201,162,39,.45)!important;outline-offset:1px!important;
  box-shadow:0 0 0 1px rgba(201,162,39,.12)!important}
+
+/* v343 owner revert: quick-cart in-cart button returns to its
+   exact v323 state, before the dark-centre gold-ring changes. */
+.quick-add.in-cart{
+ background:rgba(201,162,39,.9)!important;color:#1a1305!important;
+ border:1px solid rgba(255,232,170,.75)!important;
+ font-size:15px!important;line-height:1!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.30)!important}
