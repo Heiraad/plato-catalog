@@ -73,8 +73,8 @@ let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
 let pbAvatar=store.get('plato-pb-avatar',''); if(typeof pbAvatar!=='string'||(pbAvatar&&pbAvatar!==PB_AVATAR_IDB&&!/^data:image\//.test(pbAvatar)))pbAvatar='';
 const pbAvatarInIdb=pbAvatar===PB_AVATAR_IDB; if(pbAvatarInIdb)pbAvatar='';
-let pbAvatarVer=0, pbAvatarReq=0, pbAvatarBlob=null; /* async avatar race guard; big animated avatar is a Blob + object URL, never a multi-MB base64 string in heap/IDB */
-function setPbAvatar(v,blob){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';if(pbAvatar&&pbAvatar.startsWith('blob:')&&pbAvatar!==v)URL.revokeObjectURL(pbAvatar);pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
+let pbAvatarVer=0, pbAvatarReq=0, pbAvatarBlob=null, pbAvatarSourceBlob=null; /* original upload retained for re-edit, separate from cropped avatar */ /* async avatar race guard; big animated avatar is a Blob + object URL, never a multi-MB base64 string in heap/IDB */
+function setPbAvatar(v,blob,source){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';if(pbAvatar&&pbAvatar.startsWith('blob:')&&pbAvatar!==v)URL.revokeObjectURL(pbAvatar);pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(arguments.length>=3)pbAvatarSourceBlob=(v&&source instanceof Blob)?source:null;if(!v)pbAvatarSourceBlob=null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
 function setPbAvatarBlob(blob){setPbAvatar(URL.createObjectURL(blob),blob)} /* version, not the huge string, goes in render signatures */
 function idbKv(mode,fn){return new Promise((res,rej)=>{try{
   const rq=indexedDB.open('plato-catalog',1);
@@ -99,7 +99,8 @@ function dataUrlToBlob(u){
   }catch{return null}
 }
 async function saveAvatar(){
-  if(!pbAvatar){store.set('plato-pb-avatar','');idbDel('avatar');return true}
+  if(!pbAvatar){store.set('plato-pb-avatar','');idbDel('avatar');idbDel('avatar-source');return true}
+  if(pbAvatarSourceBlob)idbSet('avatar-source',pbAvatarSourceBlob).catch(()=>{});else idbDel('avatar-source');
   if(!pbAvatarBlob&&pbAvatar.length<3000000&&store.set('plato-pb-avatar',pbAvatar)){idbDel('avatar');return true}
   try{await idbSet('avatar',pbAvatarBlob||pbAvatar);return store.set('plato-pb-avatar',PB_AVATAR_IDB)}
   catch{return false} /* stays in memory for this session */
@@ -109,6 +110,7 @@ if(pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar').then(async v=>{if(req!=
   else if(typeof v==='string'&&/^data:image\//.test(v)){setPbAvatar(v);try{const b=dataUrlToBlob(v);if(b&&req===pbAvatarReq&&pbAvatar===v){setPbAvatarBlob(b);saveAvatar()}}catch{}}
   else return;
   if(state.view==='profile')renderProfile()}).catch(()=>{})}
+if(pbAvatar||pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar-source').then(v=>{if(req===pbAvatarReq&&v instanceof Blob&&v.size)pbAvatarSourceBlob=v}).catch(()=>{})}
 const ESC_MAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc=s=>{s=String(s);return /[&<>"']/.test(s)?s.replace(/[&<>"']/g,c=>ESC_MAP[c]):s};
 /* One cached formatter per locale: toLocaleString rebuilt the whole

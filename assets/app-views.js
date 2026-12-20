@@ -96,7 +96,7 @@ const pbAvatarRegistry=new Map(); let pbAvatarTokenSeq=0;
 function pbAvatarToken(str){
   if(!str)return '';
   for(const [tok,val] of pbAvatarRegistry)if(val.url===str)return tok;
-  const tok='av'+(++pbAvatarTokenSeq); pbAvatarRegistry.set(tok,{url:str,blob:pbAvatarBlob}); return tok;
+  const tok='av'+(++pbAvatarTokenSeq); pbAvatarRegistry.set(tok,{url:str,blob:pbAvatarBlob,source:pbAvatarSourceBlob}); return tok;
 } /* snapshots hold a token, never another copy of a multi-MB GIF */
 function pbPruneAvatarRegistry(){
   const keep=new Set(pbHistory.map(x=>x&&x.pbAvatarToken).filter(Boolean));
@@ -156,12 +156,12 @@ function pbTrimHistory(){
   pbPruneAvatarRegistry(); syncUndoBtn();
 }
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbRedoStack.length=0;pbTrimHistory()}
-function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(s.pbUser,PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
+function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(s.pbUser,PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
 function pbRedo(){const next=pbRedoStack.pop();if(!next)return;pbHistory.push(pbSnapshot());pbApplySnapshot(next)}
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return; pbRedoStack.push(pbSnapshot());
   try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(s.pbUser,PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;
-    if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob);else if(!s.pbAvatarToken)setPbAvatar('')}
+    if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}
     else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return}
   pbPruneAvatarRegistry();
   if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();
@@ -384,7 +384,7 @@ async function applyAvatarEditor(){
   const req=++pbAvatarReq;
   pbPushHistory();
   if(e.animated&&$('#avatarKeepGif').checked){
-    setPbAvatarBlob(e.file);
+    setPbAvatarBlob(e.file);pbAvatarSourceBlob=e.file;
   }else{
     const size=512,cv=document.createElement('canvas');cv.width=size;cv.height=size;
     const x=cv.getContext('2d'),k=size/avatarEditorCrop();
@@ -394,7 +394,7 @@ async function applyAvatarEditor(){
     x.drawImage(e.img,-dw/2,-dh/2,dw,dh);
     let data=cv.toDataURL('image/webp',0.92);
     if(!data.startsWith('data:image/webp'))data=cv.toDataURL('image/png');
-    setPbAvatar(data);
+    setPbAvatar(data,null,e.file); /* retain original for re-edit */
   }
   pbTrimHistory();
   const saved=await saveAvatar();
@@ -2388,8 +2388,8 @@ function bind(){initUx316();
   });
   $('#pbAvatarEdit')?.addEventListener('click',async e=>{
     if(pbGuardShared()||!pbAvatar)return;
-    let file=pbAvatarBlob;
-    if(!file){try{file=await (await fetch(pbAvatar)).blob()}catch{toast(t('downloadFailed'));return}}
+    let file=pbAvatarSourceBlob||pbAvatarBlob||dataUrlToBlob(pbAvatar); /* never fetch(data:): CSP blocks it */
+    if(!file){toast(t('downloadFailed'));return}
     const type=file.type||'image/png';
     openAvatarEditor(new File([file],'avatar.'+(type.split('/')[1]||'png'),{type}),e.currentTarget);
   });
