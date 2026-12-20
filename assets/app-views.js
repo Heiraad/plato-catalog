@@ -544,6 +544,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
 let pbCompact=false,pbCompactTick=false,pbCompactLockUntil=0,pbCompactRecheck=0,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0,pbKbClosing=false;
+let pbBarLastY=Math.max(0,scrollY),pbBarAcc=0,pbBarTick=false; /* v402 scroll-hide state, reset on compact toggle */
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
@@ -623,7 +624,7 @@ function updatePbCompact(){
     .filter(el=>el&&el.offsetParent!==null)
     .map((el,i)=>({el,r:el.getBoundingClientRect(),tools:i===1}));
   pbCompactLockUntil=performance.now()+360;
-  pbCompact=on;document.body.classList.toggle('pb-compact',on);revealPbBarInstant();syncPbBar();
+  pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();
   /* v325: compact and expanded are the same single bar in two
      layouts. No pb-animating state, no opacity fade, no travelling
      labels: the final opaque layout paints in one frame. */
@@ -682,18 +683,23 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
    and returns on scroll up. Identity and Your set never hide it.
    Search, keyboard, focus, menus and modals hold it visible;
    transform/opacity keep it smooth. */
-let pbBarLastY=Math.max(0,scrollY),pbBarAcc=0,pbBarTick=false;
 addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimationFrame(()=>{pbBarTick=false;
   const y=Math.max(0,scrollY),dy=y-pbBarLastY;pbBarLastY=y;
   const ae=document.activeElement;
-  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||!['banner','frame','bubble','badge'].includes(pbActiveTab)||y<=300||pbKeyboard||pbKbClosing||
-    performance.now()<pbCompactLockUntil||document.querySelector('.pb-bar .search-open,.sort-menu')||
-    (ae&&ae.closest&&ae.closest('.pb-bar'))||
+  /* v402: a tapped tab/search/sort BUTTON keeps focus inside the bar
+     forever on Android, and the old any-focus hold meant scroll-hide
+     never worked until the tab was reselected. Only real text entry
+     holds the bar now. Scroll distance also accumulates through the
+     compact lock and the top band instead of being thrown away, so
+     hiding starts immediately on the first deliberate scroll down. */
+  const textHold=ae&&ae.closest&&ae.closest('.pb-bar')&&ae.matches&&ae.matches('input,select,textarea,[contenteditable="true"]');
+  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||!['banner','frame','bubble','badge'].includes(pbActiveTab)||pbKeyboard||pbKbClosing||
+    document.querySelector('.pb-bar .search-open,.sort-menu')||textHold||
     !$('#drawer').hidden||!$('#cartDrawer').hidden||document.querySelector('#sidebar')?.classList.contains('open');
   if(hold){pbBarAcc=0;document.body.classList.remove('pb-bar-hide');return}
   if(!dy)return;
   pbBarAcc=(pbBarAcc*dy<0)?dy:Math.max(-120,Math.min(120,pbBarAcc+dy));
-  if(pbBarAcc>28){pbBarAcc=0;document.body.classList.add('pb-bar-hide')}
+  if(pbBarAcc>18&&y>300&&performance.now()>=pbCompactLockUntil){pbBarAcc=0;document.body.classList.add('pb-bar-hide')}
   else if(pbBarAcc<-12){pbBarAcc=0;document.body.classList.remove('pb-bar-hide')}
 })},{passive:true});
 /* v288 owner screenshots: v286 kept the preview sticky while the
