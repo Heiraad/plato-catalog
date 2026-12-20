@@ -230,18 +230,19 @@ function drawNineSlice(x,img,dx,dy,dw,dh){
 }
 let pbBubbleImg=null, pbBubbleSrc='', pbBubbleCanvas=null, pbBubbleCanvasSrc='', pbBubblePaintedSrc='';
 
-/* v367 smart bubble: measured text chooses width/height.
-   Short text stays narrow, two-line text balances its lines,
-   long text wraps at Plato max width 78.53cqw. Height grows
-   per line (1:12.40, 2:18.52, 3:24.64, 4:30.76cqw); very
-   long bios shrink the font a little instead of clipping. */
+/* v368 balanced bubble: only a genuinely short one-line bio
+   narrows. Anything needing two or more lines keeps the exact
+   Plato width 78.53% (v367 narrowed two-line text, which then
+   wrapped to three lines in the real font and clipped). Height
+   grows per measured line with a safety factor for font
+   fallback, so the bottom line is never cut. */
 let pbMeasureCtx=null;
 function pbBubbleMetrics(text){
  const clean=String(text||'').replace(/\s+/g,' ').trim()||'Hey';
  if(!pbMeasureCtx)pbMeasureCtx=document.createElement('canvas').getContext('2d');
- pbMeasureCtx.font='400 100px Roboto,Arial,sans-serif';
- const measure=t=>pbMeasureCtx.measureText(t).width/100*4.59;
- const maxW=78.53,minW=34,padRatio=0.216,textRatio=1-padRatio;
+ pbMeasureCtx.font='400 100px Roboto,Vazirmatn,"Noto Sans Arabic",Arial,sans-serif';
+ const measure=t=>pbMeasureCtx.measureText(t).width/100*4.59*1.08; /* fallback-font safety */
+ const maxW=78.53,minW=38,padRatio=0.216,textRatio=1-padRatio;
  const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
  const graphemes=t=>seg?[...seg.segment(t)].map(z=>z.segment):[...t];
  const wrap=textW=>{
@@ -260,13 +261,8 @@ function pbBubbleMetrics(text){
  };
  let w,lines;
  const one=measure(clean);
- if(one<=maxW*textRatio){w=Math.max(minW,Math.min(maxW,one/textRatio));lines=1}
- else{
-  w=maxW;lines=wrap(maxW*textRatio).length;
-  for(let cand=48;cand<=maxW;cand+=2){
-   if(wrap(cand*textRatio).length<=2){w=cand;lines=2;break}
-  }
- }
+ if(one<=maxW*textRatio*0.92){w=Math.max(minW,Math.min(maxW,one/textRatio));lines=1}
+ else{w=maxW;lines=wrap(maxW*textRatio).length} /* two-plus lines: Plato width, never narrowed */
  const fontScale=lines>4?Math.max(0.72,4/lines):1;
  const shown=Math.min(4,Math.max(1,Math.ceil(lines*fontScale)));
  return{w:+w.toFixed(2),h:+(6.28+shown*6.12).toFixed(2),lines:shown,font:+(4.59*fontScale).toFixed(2)};

@@ -2964,3 +2964,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 #view-profile .pb2-bubble canvas{width:100%!important;height:var(--pb-bubble-h,18.52cqw)!important;transition:height .32s cubic-bezier(.22,1,.36,1)}
 #view-profile .pb2-bubble b{font-size:var(--pb-bubble-font,4.59cqw)!important;padding-inline:10.8%!important;transition:font-size .32s cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){#view-profile .pb2-bubble,#view-profile .pb2-bubble canvas,#view-profile .pb2-bubble b{transition:none!important}}
+
+/* v368 bubble balance: balanced line breaks, no legacy two-line
+   clamp, no hidden overflow on the text itself. */
+#view-profile .pb2-bubble b{text-wrap:balance;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important}
