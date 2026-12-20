@@ -87,22 +87,6 @@ jobs:
           node --check sw.js
           python tests/e2e_smoke.py
 
-      - name: Record tested data fingerprints
-        id: fingerprints
-        run: |
-          python - <<'PY'
-          import json, os
-          meta = json.load(open("data/items.json"))["meta"]
-          events = json.load(open("data/events.json"))
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"catalog_fingerprint={meta['catalog_fingerprint']}\n")
-              f.write(f"source_fingerprint={meta['source_fingerprint']}\n")
-              f.write(f"count={meta['count']}\n")
-              f.write(f"events_fingerprint={events['fingerprint']}\n")
-          print(meta["count"], meta["catalog_fingerprint"],
-                meta["source_fingerprint"], events["fingerprint"])
-          PY
-
       - name: Commit refreshed data
         run: |
           rm -rf __pycache__ tests/__pycache__
@@ -110,16 +94,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data categories sitemap.xml index.html manifest.webmanifest README.md
           if git diff --cached --quiet; then
-            echo "No catalog changes to commit; deploying current data anyway."
+            echo "No catalog changes; fast-forwarding to latest main so an older checkout never redeploys over a newer human deploy."
+            git pull --ff-only origin main
           else
             git commit -m "Weekly catalog refresh"
-            # A human push during the run must not kill the refresh:
-            # rebase the data commit onto the new main and retry.
-            for attempt in 1 2 3; do
-              git push && break
-              git pull --rebase origin main
-              if [ "$attempt" = 3 ]; then git push; fi
-            done
           fi
 
       # The commit step may have rebased onto a human push that landed
@@ -135,6 +113,20 @@ jobs:
           node --check assets/app-views.js
           node --check sw.js
           python tests/e2e_smoke.py
+
+      - name: Push tested refresh commit
+        env:
+          E2E_REQUIRED: "1"
+        run: |
+          if git diff --quiet origin/main..HEAD; then echo "Nothing to push."; exit 0; fi
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase origin main
+            python -m unittest discover -s tests -v
+            node --check app.js && node --check assets/app-views.js && node --check sw.js
+            python tests/e2e_smoke.py
+          done
+          git push
 
       - name: Record final tested fingerprints
         id: final_fingerprints
@@ -160,6 +152,7 @@ jobs:
           cp index.html 404.html app.js styles.css sw.js manifest.webmanifest \
              robots.txt sitemap.xml _site/
           cp -R assets categories data _site/
+          rm -f _site/data/visual.json # build cache, not runtime data
           test -f _site/index.html
           test -f _site/404.html
           test -f _site/data/items.json
@@ -254,22 +247,16 @@ jobs:
           if [ "$VERIFY_RESULT" = "failure" ]; then
             title="Weekly catalog refresh: live site fingerprint mismatch"
           fi
-          body="Weekly catalog refresh needs attention.
-
-          - refresh job: $REFRESH_RESULT
-          - events step failed: ${EVENTS_FAILED:-unknown}
-          - Pages deploy job: $DEPLOY_RESULT
-          - live verification job: $VERIFY_RESULT
-          - tested catalog fingerprint: ${CATALOG_FINGERPRINT:-unknown}
-          - run: $RUN_URL
-
-          An events-only failure keeps the previous data/events.json and
-          marks data/health.json events.status=error; the catalog data
-          was still committed and deployed. A live-verification failure
-          means the deployed data/items.json, data/health.json or
-          data/events.json fingerprints did not match the tested
-          artifact after polling."
-          existing=$(gh issue list --state open --search "$title in:title" \
+          body=$(printf '%s\n' \
+            "Weekly catalog refresh needs attention." "" \
+            "- refresh job: $REFRESH_RESULT" \
+            "- events step failed: ${EVENTS_FAILED:-unknown}" \
+            "- Pages deploy job: $DEPLOY_RESULT" \
+            "- live verification job: $VERIFY_RESULT" \
+            "- tested catalog fingerprint: ${CATALOG_FINGERPRINT:-unknown}" \
+            "- run: $RUN_URL" "" \
+            "An events-only failure keeps the previous data/events.json and marks data/health.json events.status=error; the catalog data was still committed and deployed. A live-verification failure means the deployed fingerprints did not match the tested artifact after polling.")
+          existing=$(gh issue list --state open --search "\"$title\" in:title" \
             --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
