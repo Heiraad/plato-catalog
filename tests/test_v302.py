@@ -20,8 +20,9 @@ class TouchAction(unittest.TestCase):
 
 class Clearance(unittest.TestCase):
     def test_44px(self):
-        self.assertIn("r.bottom>vBot-44", JS)
-        self.assertNotIn("r.bottom>vBot-28", JS)
+        # v303 superseded 44px frame with 22px pinned align
+        self.assertIn("const padBot=22,padTop=12;", JS)
+        self.assertNotIn("framePbField", JS)
 
 if __name__ == "__main__":
     unittest.main()

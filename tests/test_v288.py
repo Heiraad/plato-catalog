@@ -16,5 +16,5 @@ class V288(unittest.TestCase):
   self.assertIn("scroll-margin-top:18px",css)
   # v296 superseded the compact sticky stack: nothing sticks while
   # the keyboard is open, field framing is plain viewport math
-  self.assertIn("function framePbField",views)
+  self.assertIn("function alignPbField",views)
 if __name__=='__main__':unittest.main()

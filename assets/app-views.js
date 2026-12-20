@@ -439,20 +439,38 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null;
-let pbKbSettleTimer=0,pbFocusAt=0;
+let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0;
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
-function framePbField(el,instant){
-  if(!el||!el.isConnected)return;
-  const vv=window.visualViewport,vTop=vv?vv.offsetTop:0;
-  const vBot=vTop+(vv?vv.height:innerHeight),r=el.getBoundingClientRect();
-  let delta=0;
-  /* Never push the field top above the visual top to satisfy
-     the bottom clearance. */
-  if(r.bottom>vBot-44)delta=Math.min(r.bottom-(vBot-44),Math.max(0,r.top-(vTop+16)));
-  else if(r.top<vTop+16)delta=r.top-(vTop+16);
-  if(Math.abs(delta)>2)scrollBy({top:Math.round(delta),
-    behavior:(instant||reduceMotion.matches)?'auto':'smooth'});
+/* v303 debounced absolute align. Relative scrollBy on every
+   visualViewport resize frame doubled Chrome native focus scroll
+   and overshot, losing the preview / clipping Bio at top. Now:
+   pinBottom (keyboard settled / field switch) seats the field
+   bottom 22px above the keyboard so the whole field and the live
+   name/bio preview stay visible; input only fixes real clipping;
+   touch cancels pending align so manual scroll is never fought.
+   Coordinates subtract visualViewport.offsetTop. */
+function alignPbField(el,pinBottom){
+  if(!el||!el.isConnected||!pbKeyboard)return;
+  const vv=window.visualViewport;
+  const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;
+  const r=el.getBoundingClientRect();
+  const visTop=r.top-vOff,visBot=r.bottom-vOff;
+  const padBot=22,padTop=12;
+  const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
+  if(!needFix)return;
+  let delta=visBot-(vh-padBot);
+  if(visTop-delta<padTop)delta=visTop-padTop;
+  if(Math.abs(delta)<3)return;
+  const targetY=Math.max(0,Math.round(scrollY+delta));
+  if(Math.abs(targetY-scrollY)<2)return;
+  scrollTo({top:targetY,behavior:reduceMotion.matches?'auto':'smooth'});
 }
+function schedulePbAlign(el,pinBottom,delay){
+  clearTimeout(pbAlignTimer);
+  pbAlignTimer=setTimeout(()=>{pbAlignTimer=0;
+    if(pbKeyboard&&document.activeElement===el)alignPbField(el,pinBottom)},delay);
+}
+function cancelPbAlign(){clearTimeout(pbAlignTimer);pbAlignTimer=0}
 /* v297: after sticky stack returns, reveal the edited field just
    below it (user-scrolled case). v300: glide, do not snap. */
 function revealFieldAfterKeyboard(){
@@ -482,7 +500,7 @@ function finishPbKeyboardClose(reveal){
   if(reveal)revealFieldAfterKeyboard();
 }
 function setPbKeyboard(on){
-  clearTimeout(pbKeyboardTimer);
+  clearTimeout(pbKeyboardTimer);cancelPbAlign();
   if(on&&pbKbClosing){/* retap during the close glide: stop the
        restore scroll where it is, keep the class and pad */
     clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
@@ -517,6 +535,7 @@ function setPbKeyboard(on){
    color/star lists is not page scrolling and does not count.
    A touch during the close glide settles it at once. */
 addEventListener('touchstart',e=>{
+  cancelPbAlign();
   if(pbKbClosing)finishPbKeyboardClose(false);
   if(!pbKeyboard||!e.touches||!e.touches.length)return;
   if(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop'))return;
@@ -528,6 +547,7 @@ addEventListener('touchmove',e=>{
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
 addEventListener('wheel',e=>{
+  cancelPbAlign();
   if(pbKbClosing)finishPbKeyboardClose(false);
   if(pbKeyboard&&!(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop')))pbUserScrolledInKb=true;
 },{passive:true});
@@ -539,12 +559,16 @@ document.addEventListener('focusin',e=>{
   /* First tap: defer to visualViewport resize so the IME is not
      cancelled. Direct Username to Bio switch with keyboard
      already open: glide the new field into place. */
-  if(alreadyOpen)requestAnimationFrame(()=>framePbField(e.target));
+  if(alreadyOpen)schedulePbAlign(e.target,true,70);
+});
+document.addEventListener('input',e=>{
+  if(!pbKeyboard||!pbTextField(e.target))return;
+  schedulePbAlign(e.target,false,50);
 });
 document.addEventListener('focusout',e=>{
   if(!pbTextField(e.target))return;
   if(pbTextField(e.relatedTarget))return;
-  clearTimeout(pbKeyboardTimer);
+  clearTimeout(pbKeyboardTimer);cancelPbAlign();
   if(e.relatedTarget){setPbKeyboard(false);return}
   pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},50);
 });
@@ -560,12 +584,12 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      ignores the resize burst right after first focus. */
   if(vh<fullH-120){pbKbSeenOpen=true;
     document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
-    requestAnimationFrame(()=>framePbField(ae))}
+    schedulePbAlign(ae,true,90)}
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
 addEventListener('orientationchange',()=>{
-  pbKbSeenOpen=false;pbPreKbScrollY=null;pbUserScrolledInKb=true;
+  cancelPbAlign();pbKbSeenOpen=false;pbPreKbScrollY=null;pbUserScrolledInKb=true;
   if(pbKbClosing)finishPbKeyboardClose(false);
   setTimeout(()=>{if(!pbKeyboard)pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight)},250);
 },{passive:true});

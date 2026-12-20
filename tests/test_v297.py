@@ -41,8 +41,8 @@ class KeyboardClose(unittest.TestCase):
         self.assertIn("stickyBottom+12", JS)
 
     def test_frame_margin(self):
-        # v302: visual-viewport bottom minus 44px clearance
-        self.assertIn("r.bottom>vBot-44", JS)
+        # v303: field bottom pinned 22px above keyboard
+        self.assertIn("const padBot=22,padTop=12;", JS)
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,15 +30,15 @@ class KeyboardPad(unittest.TestCase):
 
 class SmoothGlide(unittest.TestCase):
     def test_frame_smooth_visual_coords(self):
-        self.assertIn("const vv=window.visualViewport,vTop=vv?vv.offsetTop:0;", JS)
-        self.assertIn("behavior:(instant||reduceMotion.matches)?'auto':'smooth'", JS)
+        self.assertIn("const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;", JS)
+        self.assertIn("behavior:reduceMotion.matches?'auto':'smooth'", JS)
 
     def test_first_tap_defers_to_resize(self):
         self.assertIn("const alreadyOpen=pbKeyboard&&pbKbSeenOpen;", JS)
-        self.assertIn("if(alreadyOpen)requestAnimationFrame(()=>framePbField(e.target));", JS)
+        self.assertIn("if(alreadyOpen)schedulePbAlign(e.target,true,70);", JS)
         # setPbKeyboard(true) itself must not scroll
         on_block = JS[JS.index("if(on){\n    pbBaseVH=pbFullVH();"):JS.index("pbKeyboard=false;pbKbSeenOpen=false;")]
-        self.assertNotIn("framePbField", on_block)
+        self.assertNotIn("alignPbField", on_block)
         self.assertNotIn("scrollBy", on_block)
         self.assertNotIn("scrollTo", on_block)
 
