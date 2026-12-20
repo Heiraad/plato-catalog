@@ -1758,6 +1758,11 @@ function initUx316(){
  syncHueSelected();
 }
 function bind(){initUx316();
+  document.addEventListener('pointerdown',e=>{
+    const cardEl=e.target.closest('.card[data-id]');const open=e.target.closest('.cart-open');
+    const id=cardEl?.dataset.id||open?.closest('.cart-row')?.dataset.id;const it=id&&byId.get(id);
+    if(it)ensureDetails(it);
+  },{passive:true});
   /* One delegated listener for every card/quick-add/cart row, however deep
      the windowed grid scrolls: listeners stay flat instead of 2 per card. */
   document.addEventListener('error',e=>{
@@ -1773,9 +1778,9 @@ function bind(){initUx316();
     const q=e.target.closest('.quick-add');
     if(q){e.stopPropagation();const it=byId.get(q.dataset.id);if(it)toggleCart(it);return}
     const cardEl=e.target.closest('.card[data-id]');
-    if(cardEl){const it=byId.get(cardEl.dataset.id);if(it)openDrawer(it);return}
+    if(cardEl){const it=byId.get(cardEl.dataset.id);if(it)openDrawer(it,false,false,cardEl);return}
     const open=e.target.closest('.cart-open');
-    if(open){const row=open.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(it){closeCartUI();openDrawer(it)}return}
+    if(open){const row=open.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(it){closeCartUI();openDrawer(it,false,false,open)}return}
     const rem=e.target.closest('.cart-remove');
     if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=latestCart().filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}),t('undo'),()=>{cart=latestCart();if(!cart.includes(it[0]))cart.push(it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd()});$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
@@ -2508,7 +2513,7 @@ addEventListener('scroll',tbOnScroll,{passive:true});
 addEventListener('resize',syncTopbarScroll,{passive:true});
 addEventListener('orientationchange',syncTopbarScroll,{passive:true});
 addEventListener('pageshow',syncTopbarScroll);
-addEventListener('hashchange',syncTopbarScroll);
+addEventListener('hashchange',()=>{tbLastY=Math.max(0,scrollY)}); /* item/cart close must not reveal a hidden header */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTopbarScroll()});
 topbarEl?.addEventListener('focusin',e=>{
   if(e.target.matches?.('input,select,textarea,[contenteditable="true"],:focus-visible'))tbShow();

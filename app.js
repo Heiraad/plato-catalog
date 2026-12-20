@@ -1266,7 +1266,7 @@ function restoreLastFocus(fallbackSel){
   const el=lastFocus;
   const reveal=target=>{if(target?.closest?.('.topbar')){$('.topbar')?.classList.remove('hide');syncDialogInert()}};
   if(el&&el!==document.body&&document.contains(el)&&!el.disabled&&!el.closest('#drawer,#cartDrawer')){reveal(el);el.focus({preventScroll:true});if(document.activeElement===el)return}
-  if(fallbackSel){const fb=$(fallbackSel);reveal(fb);fb?.focus({preventScroll:true})}
+  if(fallbackSel){const fb=$(fallbackSel);if(fb&&!(fb.closest('.topbar')&&$('.topbar')?.classList.contains('hide')))fb.focus({preventScroll:true})}
 }
 function stopDrawerAudio(){$$('#dAudio audio').forEach(a=>{try{a.pause();a.currentTime=0}catch{}})}
 function renderDrawerAudio(it){
@@ -1282,9 +1282,9 @@ function renderDrawerAudio(it){
   const sel=$('#dAudioSel'); const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');
  const fmtT=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
  if(play)play.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause()};
- if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration)seek.value=String(a.currentTime/a.duration*100);time.textContent=fmtT(a.currentTime)};a.onloadedmetadata=()=>{time.textContent='0:00 / '+fmtT(a.duration)}}
- if(seek)seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/100*a.duration};
- if(sel)sel.addEventListener('change',()=>{stopDrawerAudio();const picked=list[Number(sel.value)];if(picked){a.src=DATA.meta.audio_base+picked[1];seek.value='0';time.textContent='0:00'}});
+ if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}time.textContent=fmtT(a.currentTime)};a.onloadedmetadata=()=>{time.textContent='0:00 / '+fmtT(a.duration)}}
+ if(seek)seek.oninput=()=>{seek.style.setProperty('--p',seek.value+'%');if(a.duration)a.currentTime=seek.value/100*a.duration};
+ if(sel)sel.addEventListener('change',()=>{stopDrawerAudio();const picked=list[Number(sel.value)];if(picked){a.src=DATA.meta.audio_base+picked[1];seek.value='0';seek.style.setProperty('--p','0%');time.textContent='0:00'}});
 }
 /* Item info is untrusted text: escape everything, then re-allow only
    platoapp.com anchors (65 Monsterpedia links) as real links with
@@ -1297,7 +1297,7 @@ function renderInfoHtml(raw){
     .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
   return String(raw||'').split(/\s*\|\s*/).map(s=>'<span class="d-info-line" dir="auto">'+line(s)+'</span>').join('');
 }
-function openDrawer(it,keepFocus,fromHistory){
+function openDrawer(it,keepFocus,fromHistory,opener){
   const changed=!current||current[0]!==it[0];
   if(changed)stopDrawerAudio();
   current=it;
@@ -1308,9 +1308,19 @@ function openDrawer(it,keepFocus,fromHistory){
   dImg.fetchPriority='high'; const dSrc=saverStatic?weservStatic(imgUrl(it)):imgUrl(it);
   const needFreeze=it[8]&&reduceMotion.matches&&!saveData()&&dSrc===imgUrl(it); /* static weserv frame needs no canvas freeze */
   if(needFreeze){dImg.crossOrigin='anonymous';const myId=it[0];dImg.onload=()=>{dImg.onload=null;if(current&&current[0]===myId)freezeAnim(dImg)}}else dImg.removeAttribute('crossorigin');
-  if(dSrc&&dImg.getAttribute('src')!==dSrc)dImg.classList.remove('img-loaded');
-  if(dSrc)dImg.src=dSrc;else{dImg.removeAttribute('src');dImg.classList.remove('img-loaded')} dImg.alt=it[1];
-  if(dImg.complete&&dImg.naturalWidth&&dImg.getAttribute('src')===dSrc)dImg.classList.add('img-loaded');
+  const poster=opener?.querySelector?.('img')?.currentSrc||opener?.querySelector?.('img')?.src||'';
+  delete dImg.dataset.poster;
+  if(dSrc&&poster&&poster!==dSrc){
+    dImg.dataset.poster='1';dImg.src=poster;dImg.classList.add('img-loaded');
+    const full=new Image();if(needFreeze)full.crossOrigin='anonymous';
+    full.onload=()=>{const swap=()=>{if(current&&current[0]===it[0]&&dImg.dataset.poster){delete dImg.dataset.poster;dImg.src=dSrc;dImg.classList.add('img-loaded');if(needFreeze)freezeAnim(dImg)}};if(full.decode)full.decode().then(swap).catch(swap);else swap()};
+    full.src=dSrc;
+  }else{
+    if(dSrc&&dImg.getAttribute('src')!==dSrc)dImg.classList.remove('img-loaded');
+    if(dSrc)dImg.src=dSrc;else{dImg.removeAttribute('src');dImg.classList.remove('img-loaded')}
+    if(dImg.complete&&dImg.naturalWidth&&dImg.getAttribute('src')===dSrc)dImg.classList.add('img-loaded');
+  }
+  dImg.alt=it[1];
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
@@ -1329,7 +1339,7 @@ function openDrawer(it,keepFocus,fromHistory){
   if(wasHidden)window.__drawerOpenedAt=performance.now();
   /* item-switch slide only after the soft open settled, details repaint must not restart it */
   if(!wasHidden&&!reduceMotion.matches&&performance.now()-(window.__drawerOpenedAt||0)>500){const panel=$('#drawer .drawer-panel');panel.classList.remove('item-in');void panel.offsetWidth;panel.classList.add('item-in')}
-  if(wasHidden&&!keepFocus){lastFocus=document.activeElement;$('#dBack')?.focus()}
+  if(wasHidden&&!keepFocus){lastFocus=opener||(document.activeElement!==document.body?document.activeElement:null);$('#dBack')?.focus({preventScroll:true})}
   if(fromHistory==='deep'){drawerStack=[it[0]];drawerDeep=true;history.replaceState({drawer:it[0],deep:1},'','#item='+it[0])}
   else if(!fromHistory&&!keepFocus&&drawerStack[drawerStack.length-1]!==it[0]){
     drawerStack.push(it[0]);history.pushState({drawer:it[0]},'','#item='+it[0]);
@@ -1409,7 +1419,7 @@ function renderCartImport(){
     dup:dup?t('cartImportDup',{n:fmt(dup)}):'',invalid:invalid?t('cartImportInvalid',{n:fmt(invalid)}):''});
   const importList=$('#cartImportList');
   unwatchImgs(importList);
-  importList.innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><span class="cart-thumb cart-import-thumb"><img crossorigin="anonymous" loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cartSet.has(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
+  importList.innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><span class="cart-thumb cart-import-thumb"><img crossorigin="anonymous" loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-import-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cartSet.has(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}</span><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
   watchAnim(importList);sweepLoadedImgs(importList);
   let itot=$('#cartImportTotals');if(!itot){itot=document.createElement('div');itot.id='cartImportTotals';itot.className='cart-import-totals';importList.after(itot)}const st=totals(new Set(ids));itot.innerHTML=`<span><img class="curIcon" src="assets/coin.png" alt=""> ${fmt(st.c)} ${t('coins')}</span><span><img class="curIcon" src="assets/pip.png" alt=""> ${fmt(st.p)} ${t('pips')}</span>`;$('#cartImportMerge').textContent=t('cartImportMerge');
   $('#cartImportReplace').textContent=t('cartImportReplace');
