@@ -2928,3 +2928,12 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 #view-profile #pbName{letter-spacing:0!important;text-align:center}
 #view-profile #pbBadgeArt:empty,#view-profile #pbMiniBubble:empty{display:none!important;width:0!important;margin-inline-start:0!important}
 #view-profile .pb2-bubble{margin-top:4.42cqw!important}
+
+/* v363 exact Plato chat bubble: screenshot bubble 782x186 on a
+   1045px screen (74.83% x 17.80% of screen). Our card is 94.5%
+   of the phone screen, hence 79.20% x 18.84cqw on the card.
+   Text and inline padding use the same screen-to-card ratio. */
+#view-profile .pb2-bubble{width:79.20%!important;height:18.84cqw!important;min-height:18.84cqw!important;max-height:18.84cqw!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:18.84cqw!important}
+#view-profile .pb2-bubble b{font-size:5.00cqw!important;line-height:1.22!important;padding-inline:8.50cqw!important}
+#view-profile .pb2-bubble:not(.has-art) b{padding-block:2.20cqw!important}

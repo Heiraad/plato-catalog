@@ -10,6 +10,6 @@ class V347(unittest.TestCase):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn('W*0.3752',js);self.assertIn('W*0.1876',js)
  def test_version(self):
-  self.assertIn('?v=362',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v362'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=363',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v363'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

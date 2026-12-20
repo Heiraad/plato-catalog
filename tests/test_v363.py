@@ -1,0 +1,15 @@
+import unittest
+from pathlib import Path
+R=Path(__file__).resolve().parents[1]
+class V363(unittest.TestCase):
+ def test_plato_bubble_size(self):
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  for s in ['width:79.20%!important;height:18.84cqw!important','canvas{width:100%!important;height:18.84cqw!important','font-size:5.00cqw!important;line-height:1.22!important;padding-inline:8.50cqw!important']:
+   self.assertIn(s,css)
+  for s in ['W*0.792','W*0.1884','bioPx=45','bw-Math.round(W*0.17)']:
+   self.assertIn(s,js)
+ def test_version(self):
+  self.assertIn('?v=363',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v363'",(R/'sw.js').read_text(encoding='utf-8'))
+if __name__=='__main__':unittest.main()

@@ -1551,7 +1551,7 @@ async function downloadProfilePng(){
   x.textAlign='center';
   y+=Math.round(W*0.0513)+Math.round(W*0.0069); /* bubble stays fixed */
   const bubbleIm=await need('bubble',snapProfile.bubble);
-  const bw=Math.round(W*0.773),bh2=Math.round(W*0.125),bx=(W-bw)/2;
+  const bw=Math.round(W*0.792),bh2=Math.round(W*0.1884),bx=(W-bw)/2; /* v363 Plato bubble 79.20% x 18.84cqw */
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);
@@ -1562,15 +1562,15 @@ async function downloadProfilePng(){
      word wider than the bubble falls back to grapheme splitting. */
   const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
   const graphemesOf=w=>seg?[...seg.segment(w)].map(z=>z.segment):[...w];
-  let bioPx=38,lines=[];
+  let bioPx=45,lines=[]; /* v363: 5.00cqw at W=900 */
   for(;bioPx>=22;bioPx-=2){
     x.font=`600 ${bioPx}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
     lines=[];let line='';
     const pushWord=w=>{
       const next=line?line+' '+w:w;
-      if(line&&x.measureText(next).width>bw-120){lines.push(line);line=w}else line=next;
-      while(x.measureText(line).width>bw-120){ /* one over-wide word */
-        let cut=''; for(const g of graphemesOf(line)){if(cut&&x.measureText(cut+g).width>bw-120)break;cut+=g}
+      if(line&&x.measureText(next).width>bw-Math.round(W*0.17)){lines.push(line);line=w}else line=next;
+      while(x.measureText(line).width>bw-Math.round(W*0.17)){ /* one over-wide word */
+        let cut=''; for(const g of graphemesOf(line)){if(cut&&x.measureText(cut+g).width>bw-Math.round(W*0.17))break;cut+=g}
         if(!cut)break; lines.push(cut); line=line.slice(cut.length);
       }
     };
