@@ -2331,3 +2331,30 @@ body.semantic-badges .badge.event{background:#164e63!important;color:#a5f3fc!imp
  @keyframes drawerSlideIn{from{transform:translateX(100%);opacity:1}to{transform:none;opacity:1}}
  @keyframes drawerSlideInRtl{from{transform:translateX(-100%);opacity:1}to{transform:none;opacity:1}}
 }
+
+/* v319 cart geometry + working Undo toast. Footer is real flex
+   layout, not sticky black strips behind the pills. */
+.cart-panel{overflow:hidden!important}
+.cart-panel>*{flex:none}
+.cart-panel .cart-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:2px}
+.cart-panel #cartImport{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.cart-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%}
+.cart-open{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;width:100%;min-width:0;padding:10px}
+.cart-main{display:grid;gap:3px;min-width:0;text-align:start}
+.cart-main strong{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;overflow-wrap:anywhere}
+.cart-main small,.cart-main .price{min-width:0}
+.cart-remove{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;align-self:center;justify-self:center}
+.cart-totals{position:static!important;background:transparent!important;margin-top:14px;padding:14px 2px 0;border-top:1px solid var(--line);display:grid;gap:9px}
+.cart-total-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:24px;padding:0}
+.cart-total-row>span{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.cart-total-row .curIcon{width:20px;height:20px;flex:none}
+.cart-total-row strong{font-variant-numeric:tabular-nums}
+.cart-note{margin:0}
+.cart-actions{position:static!important;background:transparent!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0 0}
+.cart-actions>*{width:100%;min-width:0;min-height:52px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px;line-height:1.2}
+#toast{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:min(92vw,420px)!important;padding:9px 10px 9px 16px!important;border-radius:18px!important;text-align:start;line-height:1.35}
+#toast>span{min-width:0;overflow-wrap:anywhere}
+#toast .toast-action{flex:none;pointer-events:auto!important;min-height:38px;margin:0;padding:7px 13px;border:1px solid rgba(232,197,106,.45);border-radius:999px;background:rgba(232,197,106,.14);color:#f5d67b;font:inherit;font-weight:900;cursor:pointer}
+#toast .toast-action:active{transform:scale(.96)}
+[dir="rtl"] #toast{padding:9px 16px 9px 10px!important}
+@media(max-width:380px){.cart-open{grid-template-columns:56px minmax(0,1fr);gap:10px;padding:9px}.cart-thumb{width:56px;height:48px}.cart-actions>*{padding-inline:8px}}
