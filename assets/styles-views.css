@@ -2752,3 +2752,13 @@ body #pbColorPop #pbColorSearch:focus{
  border:1px solid rgba(201,162,39,.55)!important;
  box-shadow:none!important;font-size:13px!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v342 colour swatch has no gold ring; only the card border is
+   subtle gold. Sort focus ring wins over the no-ring rule. */
+body #view-profile .pb2-panel #pbColorPop .pb2-color.active .pb2-color-dot{
+ box-shadow:none!important}
+html body #view-profile .pb2-picker-tools select.pb2-sort:focus,
+html body #sort:focus{
+ outline-width:1px!important;outline-style:solid!important;
+ outline-color:rgba(201,162,39,.45)!important;outline-offset:1px!important;
+ box-shadow:0 0 0 1px rgba(201,162,39,.12)!important}

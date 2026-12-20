@@ -10,8 +10,8 @@ class V339(unittest.TestCase):
   self.assertIn('else if(a&&document.activeElement===a)a.blur()',js)
  def test_toast_icon_name_one_line(self):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn("toast('✓ '+byId.get(id)[1])",js)
-  self.assertIn("toast(it?'✕ '+it[1]",js)
+  self.assertIn("pbSetSlot(slot,id)",js)
+  self.assertIn("pbSetSlot(slot,'',false)",js)
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   tail=css[css.index('/* v339'):]
   self.assertIn('white-space:nowrap!important',tail)
@@ -19,6 +19,6 @@ class V339(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('.pb2-tabs.pb-morphing{height:auto!important}',css)
  def test_version(self):
-  self.assertIn('?v=341',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v341'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=342',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v342'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

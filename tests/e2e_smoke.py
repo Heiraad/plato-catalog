@@ -231,7 +231,7 @@ def animation_checks(chrome, base):
  const barSample=()=>({h:Math.round(bar.getBoundingClientRect().height),
   compact:document.body.classList.contains('pb-compact'),
   anims:bar.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
-   frames:a.effect.getKeyframes().map(k=>k.minHeight||k.height)}))});
+   frames:a.effect.getKeyframes().map(k=>k.minHeight||k.maxHeight||k.height)}))});
  const compactIn=[]; scrollTo(0,520);
  for(let i=0;i<8;i++){await sleep(50);compactIn.push(barSample())}
  await sleep(500);
@@ -241,10 +241,11 @@ def animation_checks(chrome, base):
  const tile=document.querySelector('[data-picker="banner"] .pb2-item');
  tile.scrollIntoView({block:'center'}); await sleep(300); tile.click(); await sleep(350);
  const toastEl=document.querySelector('#toast');
- const toastAdded={text:toastEl.textContent.trim(),h:Math.round(toastEl.getBoundingClientRect().height),
-  whiteSpace:getComputedStyle(toastEl.querySelector('span')).whiteSpace};
+ const toastAdded={text:toastEl.textContent.trim(),shown:toastEl.classList.contains('show'),
+  selected:tile.classList.contains('selected')};
  tile.click(); await sleep(350);
- const toastRemoved={text:toastEl.textContent.trim(),h:Math.round(toastEl.getBoundingClientRect().height)};
+ const toastRemoved={text:toastEl.textContent.trim(),shown:toastEl.classList.contains('show'),
+  selected:tile.classList.contains('selected')};
  const sort=document.querySelector('.pb2-sort[data-slot="banner"]');
  sort.scrollIntoView({block:'center'}); await sleep(300);
  sort.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
@@ -315,13 +316,10 @@ def animation_checks(chrome, base):
             failures.append(f"compact controller did not animate in: {out['compactIn']}")
         if not bar_morph(out['compactOut'], False) or out['compactFinal']:
             failures.append(f"compact controller did not animate out: {out['compactOut']}")
-        if not out['toastAdded']['text'].startswith('✓ ') or \
-                'applied' in out['toastAdded']['text'] or out['toastAdded']['h'] > 44 or \
-                out['toastAdded']['whiteSpace'] != 'nowrap':
-            failures.append(f"added toast not one-line check+name: {out['toastAdded']}")
-        if not out['toastRemoved']['text'].startswith('✕ ') or \
-                'removed' in out['toastRemoved']['text'] or out['toastRemoved']['h'] > 44:
-            failures.append(f"removed toast not one-line X+name: {out['toastRemoved']}")
+        if out['toastAdded']['shown'] or not out['toastAdded']['selected']:
+            failures.append(f"profile add should select silently: {out['toastAdded']}")
+        if out['toastRemoved']['shown'] or out['toastRemoved']['selected']:
+            failures.append(f"profile remove should deselect silently: {out['toastRemoved']}")
         if out['sortAfter']['focused']:
             failures.append(f"sort kept focus ring after select: {out['sortAfter']}")
         if not out['sortFocus']['focused'] or out['sortFocus']['outlineW'] != '1px':

@@ -183,7 +183,6 @@ function pbSetSlot(slot,id,announce=true){
   pbPushHistory();
   profile[slot]=id;
   renderProfile();
-  if(announce&&id&&byId.get(id))toast('✓ '+byId.get(id)[1]);
 }
 function pbParams(shared){
   const o=shared?{share:1}:{}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
@@ -510,12 +509,12 @@ function updatePbCompact(){
       if(Math.abs(barNewH-barOldH)>2){
         barEl.classList.add('pb-morphing');
         barEl.style.overflow='hidden';
-        barEl.style.minHeight=barNewH+'px';
+        const morphProp=barNewH<barOldH?'minHeight':'maxHeight';barEl.style[morphProp]=barNewH+'px';
         const barAnim=barEl.animate([
-          {minHeight:barOldH+'px',opacity:1},
-          {minHeight:barNewH+'px',opacity:1}
+          {[morphProp]:barOldH+'px',opacity:1},
+          {[morphProp]:barNewH+'px',opacity:1}
         ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-        const settleBar=()=>{barEl.classList.remove('pb-morphing');barEl.style.removeProperty('min-height');barEl.style.removeProperty('overflow')};
+        const settleBar=()=>{barEl.classList.remove('pb-morphing');barEl.style.removeProperty('min-height');barEl.style.removeProperty('max-height');barEl.style.removeProperty('overflow')};
         barAnim.onfinish=settleBar;barAnim.oncancel=settleBar;
       }
     }
@@ -967,7 +966,7 @@ function pbTile(slot,it){
     <span class="pb2-item-name" dir="auto" style="--fit:${titleTier(it[1])}px"><bdi>${esc(it[1])}</bdi></span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></button>`;
 }
-function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?'✕ '+it[1]:t('slotCleared'))}else pbSetSlot(slot,id)})}
+function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false)}else pbSetSlot(slot,id)})}
 const pbListCache=new Map();
 function pbPickerList(slot){
   const cacheKey=slot+'|'+(pbQuery[slot]||'')+'|'+pbSort[slot]+'|'+(PB_ASSETS?1:0);
@@ -1318,8 +1317,8 @@ function renderProfile(){
     const it=byId.get(profile[key]);
     return `<div class="pb2-summary-row" data-summary-slot="${key}" role="button" tabindex="0"><span class="pb2-summary-thumb">${it?`<img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}">`:''}</span><span>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[key])}</span><strong dir="auto">${it?'<bdi>'+esc(it[1])+'</bdi>':t('none')}</strong><span class="${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span>${it?`<button type="button" class="pb2-clear-slot" data-slot="${key}" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`:'<span></span>'}</div>`;
   }).join('')+(profile.starskin&&skinItem?`<div class="pb2-summary-row" data-summary-slot="identity" role="button" tabindex="0"><span class="pb2-summary-thumb"><img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(skinItem,180))}" data-orig="${esc(imgUrl(skinItem))}"></span><span>${t('starSkin')}</span><strong dir="auto"><bdi>${esc(skinItem[1])}</bdi></strong><span class="${skinItem[4]?'pips':''}">${priceLabel(skinItem)}</span><button type="button" class="pb2-clear-skin" aria-label="${esc(t('remove'))}: ${esc(skinItem[1])}">✕</button></div>`:'')+`<div class="pb2-summary-row total"><span></span><span>${t('total')}</span><strong></strong><span class="pb2-total-value"><span class="pb2-total-part"><img class="curIcon" src="assets/coin.png" alt="${t('coins')}"><span>${fmt(c)}</span><span>${t('coins')}</span></span><span class="pb2-total-dot" aria-hidden="true">·</span><span class="pb2-total-part"><img class="curIcon" src="assets/pip.png" alt="${t('pips')}"><span>${fmt(p)}</span><span>${t('pips')}</span></span></span><span></span></div>`;
-  $$('#pbSummary .pb2-clear-slot').forEach(b=>b.onclick=e=>{e.stopPropagation();const slot=b.dataset.slot;pbSetSlot(slot,'',false);toast(t('slotCleared'));document.querySelector('[data-pb-tab="'+slot+'"]')?.focus({preventScroll:true})});
-  const clearSkin=$('#pbSummary .pb2-clear-skin');if(clearSkin)clearSkin.onclick=e=>{e.stopPropagation();if(pbGuardShared())return;pbPushHistory();profile.starskin='';renderProfile();toast(t('slotCleared'))};
+  $$('#pbSummary .pb2-clear-slot').forEach(b=>b.onclick=e=>{e.stopPropagation();const slot=b.dataset.slot;pbSetSlot(slot,'',false);document.querySelector('[data-pb-tab="'+slot+'"]')?.focus({preventScroll:true})});
+  const clearSkin=$('#pbSummary .pb2-clear-skin');if(clearSkin)clearSkin.onclick=e=>{e.stopPropagation();if(pbGuardShared())return;pbPushHistory();profile.starskin='';renderProfile()};
   $$('#pbSummary [data-summary-slot]').forEach(row=>{const go=()=>setPbTab(row.dataset.summarySlot);row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   renderSharedBar();
   if(!pbSharedView){if(!store.set('plato-profile',profile)&&!renderProfile._warned){renderProfile._warned=true;toast(t('saveFailed'))}store.set('plato-profile-local-sig',pbParams())}
@@ -2221,7 +2220,6 @@ function bind(){initUx316();
       else applied=false; /* unknown skin / shared lock: no fake success toast */
     }else{const before=profile[slot];pbSetSlot(slot,it[0],false);if(profile[slot]!==it[0]&&before!==it[0])applied=false}
     const q=pbParams();history.replaceState({view:'profile',localProfile:1},'',q?'#profile?'+q:'#profile');
-    if(applied)toast('✓ '+it[1]);
   });
   $('#downloadProfile').addEventListener('click',async e=>{
     const btn=e.currentTarget; if(btn.disabled)return;
