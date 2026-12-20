@@ -296,10 +296,12 @@ def animation_checks(chrome, base):
     blurs the field; on a real phone the keyboard stays open while
     scrolling (owner screenshot). Refocus without scrolling after
     each scroll down to measure the real focused+docked state. */
- scrollBy(0,700); await sleep(700);
- dockInput.focus({preventScroll:true}); await sleep(80); const dock1=dockMeas();
- scrollBy(0,700); await sleep(700);
- dockInput.focus({preventScroll:true}); await sleep(80); const dock2=dockMeas();
+ const dockRefocus=async()=>{dockInput.blur();await sleep(120);
+  dockInput.focus({preventScroll:true});
+  dockInput.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));
+  await sleep(80)};
+ scrollBy(0,700); await sleep(700); await dockRefocus(); const dock1=dockMeas();
+ scrollBy(0,700); await sleep(700); await dockRefocus(); const dock2=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,
   compactIn,compactOut,compactFinal,
