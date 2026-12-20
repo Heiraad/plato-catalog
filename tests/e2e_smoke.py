@@ -385,9 +385,9 @@ def animation_checks(chrome, base):
                     or not 0 <= dock['barTop'] <= 16 \
                     or dock['barBottom'] > 80 \
                     or dock['toggle']['display'] != 'none' \
-                    or dock['close']['w'] != 44 or dock['close']['h'] != 44 \
-                    or dock['close']['radius'] != '12px' \
-                    or dock['input']['h'] != 44 \
+                    or dock['close']['w'] != 38 or dock['close']['h'] != 38 \
+                    or dock['close']['radius'] != '10px' \
+                    or dock['input']['h'] != 42 \
                     or dock['input']['top'] < 0 \
                     or dock['sort']['display'] == 'none' or dock['sort']['w'] < 70 \
                     or dock['sort']['left'] < dock['close']['right'] - 1 \

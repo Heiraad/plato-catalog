@@ -431,8 +431,8 @@ function initAvatarEditor(){
   $('#avatarFlipH').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.flipX*=-1;avatarEditorPaint()}});
   $('#avatarFlipV').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.flipY*=-1;avatarEditorPaint()}});
   $('#avatarZoom').addEventListener('input',ev=>{const e=avatarEditorState;if(!e)return;e.zoom=+ev.target.value;e.scale=e.baseScale*e.zoom;avatarEditorPaint()});
-  stage.addEventListener('wheel',ev=>{const e=avatarEditorState;if(!e)return;ev.preventDefault();stage.classList.add('is-manipulating');clearTimeout(stage._guideTimer);stage._guideTimer=setTimeout(()=>stage.classList.remove('is-manipulating'),450);e.zoom=Math.max(1,Math.min(4,e.zoom*(ev.deltaY<0?1.08:0.92)));e.scale=e.baseScale*e.zoom;avatarEditorPaint()},{passive:false});
-  stage.addEventListener('pointerdown',ev=>{const e=avatarEditorState;if(!e)return;stage.classList.add('is-manipulating');stage.setPointerCapture(ev.pointerId);e.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(e.pointers.size===2){const a=[...e.pointers.values()];e.pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
+  stage.addEventListener('wheel',ev=>{const e=avatarEditorState;if(!e)return;ev.preventDefault();e.zoom=Math.max(1,Math.min(4,e.zoom*(ev.deltaY<0?1.08:0.92)));e.scale=e.baseScale*e.zoom;avatarEditorPaint()},{passive:false});
+  stage.addEventListener('pointerdown',ev=>{const e=avatarEditorState;if(!e)return;stage.setPointerCapture(ev.pointerId);e.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(e.pointers.size===2){const a=[...e.pointers.values()];e.pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
   stage.addEventListener('pointermove',ev=>{
     const e=avatarEditorState;if(!e||!e.pointers.has(ev.pointerId))return;
     const prev=e.pointers.get(ev.pointerId);e.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
@@ -440,7 +440,7 @@ function initAvatarEditor(){
     else if(e.pointers.size===2){const a=[...e.pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(e.pinchDist>0){e.zoom=Math.max(1,Math.min(4,e.zoom*d/e.pinchDist));e.scale=e.baseScale*e.zoom}e.pinchDist=d}
     avatarEditorPaint();
   });
-  const end=ev=>{const e=avatarEditorState;if(e){e.pointers.delete(ev.pointerId);e.pinchDist=0;if(!e.pointers.size)setTimeout(()=>stage.classList.remove('is-manipulating'),180)}};
+  const end=ev=>{const e=avatarEditorState;if(e){e.pointers.delete(ev.pointerId);e.pinchDist=0}};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   stage.addEventListener('keydown',ev=>{
     const e=avatarEditorState;if(!e)return;const step=ev.shiftKey?12:4;let used=true;
@@ -451,16 +451,8 @@ function initAvatarEditor(){
     else used=false;
     if(used){ev.preventDefault();avatarEditorPaint()}
   });
-  $('#avatarEditor').addEventListener('keydown',ev=>{
-    if(ev.key!=='Tab'||!avatarEditorState)return;
-    const focusable=[...document.querySelectorAll('#avatarEditor button:not([hidden]),#avatarEditor input:not([hidden]),#avatarStage')].filter(el=>!el.disabled&&el.offsetParent!==null);
-    if(!focusable.length)return;
-    const first=focusable[0],last=focusable[focusable.length-1];
-    if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
-    else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
-  });
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&avatarEditorState){ev.preventDefault();closeAvatarEditor()}});
-  addEventListener('resize',()=>{const e=avatarEditorState;if(!e||!e.img)return;const crop=avatarEditorCrop();e.baseScale=Math.max(crop/e.img.naturalWidth,crop/e.img.naturalHeight);e.scale=e.baseScale*e.zoom;avatarEditorPaint()});
+  addEventListener('resize',()=>{if(avatarEditorState)avatarEditorReset()});
 }
 function pbCloseIdentityPop(popId,toggleId){
   const pop=document.getElementById(popId),tg=document.getElementById(toggleId);
@@ -1034,7 +1026,6 @@ function buildPbPickers(){
         <div class="pb2-picker-tools">
           <button type="button" class="pb2-search-toggle" data-slot="${slot}" aria-label="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
           <input type="search" maxlength="200" class="pb2-search" data-slot="${slot}" value="${esc(pbQuery[slot]||'')}" placeholder="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-label="${esc(label)}" autocomplete="off">
-          <button type="button" class="pb2-search-clear" data-slot="${slot}" aria-label="${esc(t('clearSearch'))}" hidden>⌫</button>
           <button type="button" class="pb2-search-close" data-slot="${slot}" aria-label="${esc(t('close'))}">✕</button>
           <select class="pb2-sort" data-slot="${slot}" aria-label="${esc(t('sort'))} ${esc(label)}">
             
@@ -1051,29 +1042,20 @@ function buildPbPickers(){
       </div>
     </section>`}).join('');
   const deb={};
-  const syncSearchClear=inp=>{const tools=inp.closest('.pb2-picker-tools'),clear=tools&&tools.querySelector('.pb2-search-clear');if(clear)clear.hidden=!inp.value;if(tools)tools.classList.toggle('has-query',!!inp.value)};
-  host.querySelectorAll('.pb2-search').forEach(inp=>{syncSearchClear(inp);inp.addEventListener('input',e=>{
-    syncSearchClear(inp);
-    if(e.isComposing)return; /* IME: render once on compositionend */
+  host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('input',()=>{
     const slot=inp.dataset.slot;clearTimeout(deb[slot]);
     deb[slot]=setTimeout(()=>{pbQuery[slot]=inp.value;pbShown[slot]=PB_PAGE;pbStart[slot]=0;const r=$('#results-'+slot);if(r){r.scrollTop=0;r.style.paddingTop='0px'}renderPicker(slot)},130);
-  });inp.addEventListener('compositionend',()=>inp.dispatchEvent(new Event('input',{bubbles:true})))});
+  }));
   host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);syncSortWidths()}));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    tools.classList.add('search-open');b.setAttribute('aria-expanded','true');syncSearchClear(inp);inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
-  }));
-  host.querySelectorAll('.pb2-search-clear').forEach(b=>b.addEventListener('click',()=>{
-    const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    inp.value='';syncSearchClear(inp);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus({preventScroll:true});
+    tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
-    const tools=b.closest('.pb2-picker-tools');
-    /* Close only exits search mode. Clear is the separate action
-       that removes the query, so category/filter/sort/query state
-       all survive closing and reopening. */
+    const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
+    if(inp.value){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))}
     tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
     tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
   }));
@@ -2409,8 +2391,7 @@ function bind(){initUx316();
     }
   });
   let pbSaveDeb;
-  const pbSaveStatus=(stateName,key)=>{const el=$('#pbSaveStatus');if(!el)return;el.hidden=!!pbSharedView;el.dataset.state=stateName;el.removeAttribute('data-i18n');el.textContent=t(key)};
-  const pbLightSave=()=>{clearTimeout(pbSaveDeb);if(!pbSharedView)pbSaveStatus('saving','savingChanges');pbSaveDeb=setTimeout(()=>{if(!pbSharedView){const ok=store.set('plato-profile',profile)&&store.set('plato-pb-user',pbUser)&&store.set('plato-profile-local-sig',pbParams());pbSaveStatus(ok?'saved':'failed',ok?'savedOnDevice':'saveStatusFailed');if(!ok)toast(t('saveFailed'))}if(state.view==='profile'&&!pbSharedView){const q=pbParams();history.replaceState({view:'profile',localProfile:1},'',q?'#profile?'+q:'#profile')}},250)};
+  const pbLightSave=()=>{clearTimeout(pbSaveDeb);pbSaveDeb=setTimeout(()=>{if(!pbSharedView){const ok=store.set('plato-profile',profile)&&store.set('plato-pb-user',pbUser);if(!ok)toast(t('saveFailed'));store.set('plato-profile-local-sig',pbParams())}if(state.view==='profile'&&!pbSharedView){const q=pbParams();history.replaceState({view:'profile',localProfile:1},'',q?'#profile?'+q:'#profile')}},250)};
   /* name/bio undo: one history step per edit session (focus..blur),
      snapshot taken before the first keystroke, empty values included */
   let pbTextSnap=null;
