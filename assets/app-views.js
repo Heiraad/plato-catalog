@@ -1123,7 +1123,7 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    cancelPbGhostAnimations();pbSearchInstant();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');pbArmSearchHold();inp.focus({preventScroll:true}); /* v405: hold pre-tap position through IME slide */
+    cancelPbGhostAnimations();pbSearchInstant();pbArmSearchHold();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v406: capture scroll before dock geometry changes, hold it through IME slide */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');

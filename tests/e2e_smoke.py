@@ -382,7 +382,7 @@ def animation_checks(chrome, base):
         for dock in (out['dock1'], out['dock2']):
             if not dock['compact'] or not dock['keyboard'] or not dock['open'] \
                     or dock['barPos'] != 'sticky' \
-                    or not 300 <= dock['barTop'] <= 420 \
+                    or not 0 <= dock['barTop'] <= 24 \
                     or dock['barBottom'] != dock['barTop'] + dock['barH'] \
                     or dock['toggle']['display'] != 'none' \
                     or dock['close']['w'] != 38 or dock['close']['h'] != 38 \

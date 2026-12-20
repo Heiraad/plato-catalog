@@ -3323,3 +3323,24 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
  background:#07080c!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v406 owner screenshots: compact search still sat in the middle /
+   just above the keyboard. Root cause was geometry, not scroll:
+   v399-v405 kept the open search bar sticky at
+   top:var(--pb-preview-h) (about 340px), under the sticky preview.
+   With the keyboard up that offset is the middle/bottom of the
+   visible screen. Open compact search now docks at the very top
+   and the preview unsticks, so the bar can never drop there.
+   Closed toolbar geometry is untouched; Android Back only closes
+   the keyboard and search stays docked at the top. */
+@media(max-width:860px){
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{
+  position:static!important;top:auto!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar,
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar,
+ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{
+  position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{
+  scroll-margin-top:calc(8px + env(safe-area-inset-top))!important;scroll-margin-bottom:18px!important}
+}

@@ -11,10 +11,10 @@ class V405(unittest.TestCase):
  def test_search_tap_stays_in_place(self):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn('function pbHoldCompactSearch()',js)
-  self.assertIn('pbArmSearchHold();inp.focus({preventScroll:true})',js)
+  self.assertIn('pbArmSearchHold();tools.classList.add',js)
   # align never pinBottom-drops compact search
   self.assertIn("el.closest('.pb-bar .pb2-picker-tools.search-open'))return;",js)
  def test_version(self):
-  self.assertIn('?v=405',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v405'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=406',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v406'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
