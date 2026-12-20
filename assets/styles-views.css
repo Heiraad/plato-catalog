@@ -2824,3 +2824,53 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
  width:33cqw!important;height:33cqw!important;
  margin-top:-13.5cqw!important;margin-bottom:0!important;
  max-width:none;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
+
+/* v348 Platopedia ratios measured from its profilebuilder CSS:
+   card 390, banner 150, frame 112, avatar 78. Owner order:
+   card and avatar stay at the previous size (avatar 27.72cqw,
+   centre 41.5cqw); only the frame becomes proportional to that
+   avatar: 27.72 * 112/78 = 39.80cqw, same centre. */
+#view-profile .pb2-frame{
+ width:39.80cqw!important;height:39.80cqw!important;
+ margin-top:-16.90cqw!important;margin-bottom:-6.80cqw!important;
+ max-width:100%;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
+#view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}
+.pb2-identity-tools:has(#pbAvatarEdit:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pb2-identity-tools:has(#pbAvatarEdit:not([hidden]))>*{font-size:13px!important;padding-inline:6px!important}
+
+/* v348 accordion clip wrapper: padding/max-height live on the
+   inner content, wrapper is the grid item that can reach 0. */
+#pbColorPop.pb-pop-grid>.pb-pop-inner,
+#pbStarSkinPop.pb-pop-grid>.pb-pop-inner{
+ position:relative;min-height:0!important;overflow:hidden!important}
+#pbColorPop.pb-pop-grid.is-open>.pb-pop-inner{overflow:visible!important}
+#pbStarSkinPop.pb-pop-grid.is-open{overflow:hidden!important;overflow:clip!important}
+#pbStarSkinPop.pb-pop-grid.is-open>.pb-pop-inner{overflow-y:auto!important;overflow-x:hidden!important;max-height:var(--pb-pop-max,min(44svh,320px))}
+
+/* v348 local avatar editor: mobile bottom sheet, circular crop. */
+.avatar-editor{position:fixed;inset:0;z-index:120;display:grid;align-items:end;justify-items:center}
+.avatar-editor[hidden]{display:none!important}
+.avatar-editor-scrim{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.avatar-editor-sheet{position:relative;width:min(100%,520px);max-height:94dvh;overflow-y:auto;box-sizing:border-box;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(24,24,30,.98),rgba(10,10,14,.99));border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 -18px 50px rgba(0,0,0,.55);animation:avatarSheetIn .28s cubic-bezier(.22,1,.36,1)}
+@keyframes avatarSheetIn{from{transform:translateY(28px)}to{transform:none}}
+@media(min-width:700px){.avatar-editor{align-items:center;padding:20px}.avatar-editor-sheet{border-radius:24px;border-bottom:1px solid rgba(255,255,255,.12)}}
+.avatar-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.avatar-editor-head h2{margin:0;font-size:19px;line-height:1.2}
+.avatar-stage{position:relative;width:min(100%,420px);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:20px;background:#050507;touch-action:none;cursor:grab;outline:none}
+.avatar-stage:active{cursor:grabbing}
+.avatar-stage:focus-visible{box-shadow:0 0 0 2px rgba(201,162,39,.65)}
+.avatar-stage img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:transform}
+.avatar-crop-ring{position:absolute;left:50%;top:50%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.92);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.58),inset 0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.avatar-editor-hint{margin:10px 0 4px;text-align:center;color:#b9b9c4;font-size:13px;line-height:1.45}
+.avatar-zoom{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin:8px 2px 12px;font-weight:600}
+.avatar-zoom input{width:100%;accent-color:#c9a227}
+.avatar-editor-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.avatar-editor-tools button{min-height:44px;padding:8px 6px;font-size:13px;line-height:1.25}
+.avatar-keep-gif{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.035)}
+.avatar-keep-gif[hidden]{display:none!important}
+.avatar-keep-gif input{width:20px;height:20px;margin:1px 0 0;accent-color:#c9a227;flex:none}
+.avatar-keep-gif strong,.avatar-keep-gif small{display:block}
+.avatar-keep-gif small{margin-top:3px;color:#b9b9c4;line-height:1.45}
+.avatar-editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.avatar-editor-actions button{min-height:50px}
+@media(prefers-reduced-motion:reduce){.avatar-editor-sheet{animation:none}}

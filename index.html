@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=347">
-<link rel="stylesheet" href="assets/styles-views.css?v=347">
+<link rel="stylesheet" href="styles.css?v=348">
+<link rel="stylesheet" href="assets/styles-views.css?v=348">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -139,7 +139,7 @@
               <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" maxlength="24" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label><span class="char-count" id="pbUsernameCount">0/24</span>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" maxlength="80" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label><span class="char-count" id="pbBioCount">0/80</span>
               <div class="pb2-identity-tools"><label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
-                <button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
+                <button type="button" id="pbAvatarEdit" hidden class="ghost small" data-i18n="editAvatar">Edit avatar</button><button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
               </div>
             </div>
             <div class="pb2-id-section">
@@ -150,7 +150,7 @@
                   <img id="pbStarSkinIcon" alt=""><span id="pbStarSkinName">Default</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <div id="pbStarSkinPop" class="pb2-color-pop pb2-skin-pop" hidden>
-                  <div class="pb2-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin" data-i18n-aria="starSkin"></div>
+                  <div class="pb-pop-inner"><div class="pb2-starskin-picker" id="pbStarSkinPicker" role="radiogroup" aria-label="Star Skin" data-i18n-aria="starSkin"></div></div>
                 </div>
               </div>
             </div>
@@ -160,8 +160,8 @@
                 <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div id="pbColorPop" class="pb2-color-pop" hidden>
-                <input id="pbColorSearch" type="search" maxlength="200" placeholder="Search 211 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color" data-i18n-aria="searchColors" autocomplete="off">
-                <div class="pb2-colors" id="pbColors"></div>
+                <div class="pb-pop-inner"><input id="pbColorSearch" type="search" maxlength="200" placeholder="Search 211 Plato colors…" data-i18n-ph="searchColors" aria-label="Search ID color" data-i18n-aria="searchColors" autocomplete="off">
+                <div class="pb2-colors" id="pbColors"></div></div>
               </div>
             </div>
           </section>
@@ -229,8 +229,26 @@
     </div>
   </article>
 </div>
+<div id="avatarEditor" class="avatar-editor" hidden role="dialog" aria-modal="true" aria-labelledby="avatarEditorTitle">
+  <div class="avatar-editor-scrim" data-avatar-close aria-hidden="true"></div>
+  <section class="avatar-editor-sheet">
+    <div class="avatar-editor-head"><h2 id="avatarEditorTitle" data-i18n="avatarEditor">Edit avatar</h2><button type="button" class="ghost close" data-avatar-close aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <div id="avatarStage" class="avatar-stage" tabindex="0" aria-label="Edit avatar" data-i18n-aria="avatarEditor"><img id="avatarEditorImg" alt="" draggable="false"><div class="avatar-crop-ring" aria-hidden="true"></div></div>
+    <p class="avatar-editor-hint" data-i18n="avatarDragHint">Drag to move · pinch or scroll to zoom</p>
+    <label class="avatar-zoom"><span data-i18n="zoom">Zoom</span><input id="avatarZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom" data-i18n-aria="zoom"></label>
+    <div class="avatar-editor-tools">
+      <button type="button" id="avatarRotateLeft" class="ghost small" data-i18n="rotateLeft">Rotate left</button>
+      <button type="button" id="avatarRotateRight" class="ghost small" data-i18n="rotateRight">Rotate right</button>
+      <button type="button" id="avatarFlipH" class="ghost small" data-i18n="flipHorizontal">Flip horizontal</button>
+      <button type="button" id="avatarFlipV" class="ghost small" data-i18n="flipVertical">Flip vertical</button>
+      <button type="button" id="avatarReset" class="ghost small" data-i18n="reset">Reset</button>
+    </div>
+    <label id="avatarKeepGifRow" class="avatar-keep-gif" hidden><input id="avatarKeepGif" type="checkbox" checked><span><strong data-i18n="keepGif">Keep GIF animation</strong><small data-i18n="keepGifHint">On: original animation is kept. Off: cropped still image is used.</small></span></label>
+    <div class="avatar-editor-actions"><button type="button" id="avatarCancel" class="ghost" data-i18n="cancel">Cancel</button><button type="button" id="avatarApply" class="primary" data-i18n="apply">Apply</button></div>
+  </section>
+</div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=347"></script>
-<script defer src="assets/app-views.js?v=347"></script>
+<script defer src="app.js?v=348"></script>
+<script defer src="assets/app-views.js?v=348"></script>
 </body>
 </html>

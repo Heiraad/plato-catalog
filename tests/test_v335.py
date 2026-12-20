@@ -11,11 +11,11 @@ class V335(unittest.TestCase):
   self.assertNotIn('max-width:58%',tail)
  def test_selected_ring_thin(self):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
-  tail=css[css.index('/* v335 selected'):]
+  tail=css[css.index('/* v335 selected'):css.index('/* v336 Star Skin')]
   self.assertIn('0 0 0 .5px rgba(238,214,136,.85)',tail)
   self.assertIn('0 0 14px rgba(201,162,39,.18)',tail)
   self.assertNotIn('0 0 0 2px',tail)
  def test_version(self):
-  self.assertIn('?v=347',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v347'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=348',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v348'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
