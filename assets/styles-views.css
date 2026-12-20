@@ -2950,3 +2950,9 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    and down 3.25px at 392px (0.38cqw / 0.83cqw). */
 #view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;transform:translate(.38cqw,.83cqw)}
 html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:translate(.38cqw,.83cqw)}
+
+/* v366 Plato pfp/banner overlap: 30.4% of the 26.13cqw pfp
+   sits on the banner and 69.6% below it. Centre is 5.12cqw
+   below the banner edge; frame size and all gaps stay fixed,
+   so margin-top moves from -18.76cqw to -13.64cqw. */
+#view-profile .pb2-frame{margin-top:-13.64cqw!important}

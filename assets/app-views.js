@@ -1506,7 +1506,7 @@ async function downloadProfilePng(){
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
     drawCover(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.311-W*0.1876); /* pfp centred on banner edge */
+  const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.311-W*0.1876+W*0.0512); /* v366: 30.4% pfp on banner, 69.6% below */
   const avatarSize=Math.round(W*0.2613),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await need('frame',snapProfile.frame);
   const frameAsset=pbAsset('frame',snapProfile.frame);
