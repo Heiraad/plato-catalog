@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=378">
-<link rel="stylesheet" href="assets/styles-views.css?v=378">
+<link rel="stylesheet" href="styles.css?v=379">
+<link rel="stylesheet" href="assets/styles-views.css?v=379">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -174,16 +174,6 @@
               <button type="button" id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
             </div>
             <p class="hint" data-i18n="liveHint">Live preview. Your set auto-saves on this device and in the share link.</p>
-            <div class="exp-lab" id="expLab">
-              <div class="exp-head"><div><h4 data-i18n="expLab">Experimental lab</h4><p data-i18n="expLabHint">Named saved sets, set comparison and visual similar search. Turn it off to revert.</p></div>
-              <label class="exp-switch"><input type="checkbox" id="expToggle" checked><span aria-hidden="true"></span><b data-i18n="expOn">On</b></label></div>
-              <div id="expBody">
-                <div class="exp-save"><input id="expSetName" type="text" maxlength="40" autocomplete="off" data-i18n-ph="expSetNamePh" placeholder="Set name, e.g. Golden"><button type="button" id="expSaveSet" class="primary" data-i18n="expSaveSet">Save current set</button></div>
-                <div id="expSavedSets" class="exp-saved"></div>
-                <div class="exp-compare-head"><h4 data-i18n="expCompare">Compare two sets</h4><p data-i18n="expCompareHint">Pick A and B on saved sets, or compare with your current set.</p></div>
-                <div id="expCompare" class="exp-compare"></div>
-              </div>
-            </div>
           </section>
         </div>
       </div>
@@ -213,9 +203,6 @@
     </div>
     <p id="dInfo" class="dinfo" dir="auto"></p><div id="dAudio"></div>
     <h3 data-i18n="similar">Similar items</h3>
-    <div id="dSimilarTools" class="sim-tools" role="group" aria-label="Similar search mode">
-      <button type="button" data-sim-mode="all" class="active" data-i18n="simAll">Best match</button><button type="button" data-sim-mode="color" data-i18n="color">Color</button><button type="button" data-sim-mode="type" data-i18n="type">Type</button><button type="button" data-sim-mode="name" data-i18n="simName">Name</button>
-    </div>
     <div id="dSimilar" class="similar"></div>
   </article>
 </div>
@@ -262,7 +249,7 @@
   </section>
 </div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=378"></script>
-<script defer src="assets/app-views.js?v=378"></script>
+<script defer src="app.js?v=379"></script>
+<script defer src="assets/app-views.js?v=379"></script>
 </body>
 </html>

@@ -7,6 +7,6 @@ class V367(unittest.TestCase):
   self.assertNotIn('function pbBubbleMetrics',js)
   self.assertNotIn('sizePbBubble',js)
  def test_version(self):
-  self.assertIn('?v=378',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v378'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=379',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v379'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

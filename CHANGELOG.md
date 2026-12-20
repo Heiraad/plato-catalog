@@ -1,6 +1,6 @@
 # Changelog
 
-- v378: experimental lab with named saved sets, two-set comparison and visual similar search by color/type/name, with a revert toggle.
+- v379: reverted the v378 experimental lab completely at the owner request, restoring v377 behavior.
 Notable releases of Plato Catalog. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 

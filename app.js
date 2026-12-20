@@ -258,15 +258,6 @@ Object.assign(I18N.fa,{redo:'جلو',addSetCart:'افزودن کل ست به س�
 Object.assign(I18N.es,{redo:'Rehacer',addSetCart:'Añadir todo el set al carrito',setAddedCart:'Set añadido al carrito',confirm:'Confirmar',cancel:'Cancelar',play:'Reproducir',pause:'Pausar',backTop:'Volver arriba',defaultWhite:'Blanco predeterminado',semanticBadges:'Colores semánticos (experimental)',selectedColors:'Colores seleccionados'});
 Object.assign(I18N.fr,{redo:'Refaire',addSetCart:'Ajouter tout le set au panier',setAddedCart:'Set ajouté au panier',confirm:'Confirmer',cancel:'Annuler',play:'Lire',pause:'Pause',backTop:'Retour en haut',defaultWhite:'Blanc par défaut',semanticBadges:'Couleurs sémantiques (expérimental)',selectedColors:'Couleurs sélectionnées'});
 Object.assign(I18N.ar,{redo:'إعادة',addSetCart:'إضافة المجموعة كاملة إلى السلة',setAddedCart:'أُضيفت المجموعة إلى السلة',confirm:'تأكيد',cancel:'إلغاء',play:'تشغيل',pause:'إيقاف',backTop:'العودة للأعلى',defaultWhite:'الأبيض الافتراضي',semanticBadges:'ألوان الشارات الدلالية (تجريبي)',selectedColors:'الألوان المحددة'});
-
-/* v378 experimental lab: named sets, compare, visual similar */
-Object.assign(I18N.en,{expLab:'Experimental lab',expLabHint:'Named saved sets, set comparison and visual similar search. Turn it off to revert.',expOn:'On',expSetNamePh:'Set name, e.g. Golden',expSaveSet:'Save current set',expCompare:'Compare two sets',expCompareHint:'Pick A and B on saved sets, or compare with your current set.',expSavedEmpty:'No saved sets yet. Build a set, name it and save it here.',expApply:'Apply',expDelete:'Delete',expRename:'Rename',expSaved:'Set saved',expApplied:'Saved set applied',expDeleted:'Saved set deleted',expFull:'Saved sets are full (12). Delete one first.',expNameNeeded:'Give the set a name first',expCurrent:'Current set',expPickTwo:'Pick two sets to compare them side by side.',expSame:'Same',expDiff:'Different',simAll:'Best match',simName:'Name',simReasonColor:'same color',simReasonNearColor:'near color',simReasonType:'same type',simReasonName:'name match',expOffToast:'Experimental lab off. Previous behavior restored.'});
-Object.assign(I18N.fa,{expLab:'آزمایشگاه آزمایشی',expLabHint:'ذخیره چند ست با اسم، مقایسه دو ست و جستجوی مشابه تصویری. خاموشش کن تا برگرده به قبل.',expOn:'روشن',expSetNamePh:'اسم ست، مثلا طلایی',expSaveSet:'ذخیره ست فعلی',expCompare:'مقایسه دو ست',expCompareHint:'روی ستهای ذخیره شده A و B رو انتخاب کن، یا با ست فعلی مقایسه کن.',expSavedEmpty:'هنوز ستی ذخیره نشده. یه ست بچین، اسمش رو بنویس و ذخیره کن.',expApply:'اعمال',expDelete:'حذف',expRename:'تغییر اسم',expSaved:'ست ذخیره شد',expApplied:'ست ذخیره شده اعمال شد',expDeleted:'ست ذخیره شده حذف شد',expFull:'ستهای ذخیره شده پره (۱۲). اول یکیش رو حذف کن.',expNameNeeded:'اول برای ست اسم بنویس',expCurrent:'ست فعلی',expPickTwo:'دو ست انتخاب کن تا کنار هم مقایسه بشن.',expSame:'یکیه',expDiff:'فرق داره',simAll:'بهترین تطابق',simName:'اسم',simReasonColor:'رنگ یکی',simReasonNearColor:'رنگ نزدیک',simReasonType:'نوع یکی',simReasonName:'اسم شبیه',expOffToast:'آزمایشگاه خاموش شد. رفتار قبلی برگشت.'});
-Object.assign(I18N.es,{expLab:'Laboratorio experimental',expLabHint:'Sets guardados con nombre, comparación y búsqueda visual similar. Apágalo para revertir.',expOn:'On',expSetNamePh:'Nombre del set, ej. Dorado',expSaveSet:'Guardar set actual',expCompare:'Comparar dos sets',expCompareHint:'Elige A y B en los sets guardados, o compara con tu set actual.',expSavedEmpty:'Aún no hay sets guardados.',expApply:'Aplicar',expDelete:'Borrar',expRename:'Renombrar',expSaved:'Set guardado',expApplied:'Set guardado aplicado',expDeleted:'Set guardado borrado',expFull:'Sets guardados llenos (12).',expNameNeeded:'Ponle un nombre primero',expCurrent:'Set actual',expPickTwo:'Elige dos sets para compararlos.',expSame:'Igual',expDiff:'Diferente',simAll:'Mejor coincidencia',simName:'Nombre',simReasonColor:'mismo color',simReasonNearColor:'color cercano',simReasonType:'mismo tipo',simReasonName:'nombre parecido',expOffToast:'Laboratorio apagado. Comportamiento anterior restaurado.'});
-Object.assign(I18N.fr,{expLab:'Labo expérimental',expLabHint:'Sets nommés, comparaison et recherche visuelle similaire. Éteignez pour revenir.',expOn:'On',expSetNamePh:'Nom du set, ex. Doré',expSaveSet:'Enregistrer le set actuel',expCompare:'Comparer deux sets',expCompareHint:'Choisissez A et B, ou comparez avec votre set actuel.',expSavedEmpty:'Aucun set enregistré.',expApply:'Appliquer',expDelete:'Supprimer',expRename:'Renommer',expSaved:'Set enregistré',expApplied:'Set enregistré appliqué',expDeleted:'Set enregistré supprimé',expFull:'Sets enregistrés pleins (12).',expNameNeeded:'Donnez d’abord un nom au set',expCurrent:'Set actuel',expPickTwo:'Choisissez deux sets à comparer.',expSame:'Identique',expDiff:'Différent',simAll:'Meilleure correspondance',simName:'Nom',simReasonColor:'même couleur',simReasonNearColor:'couleur proche',simReasonType:'même type',simReasonName:'nom proche',expOffToast:'Labo éteint. Comportement précédent restauré.'});
-Object.assign(I18N.ar,{expLab:'المختبر التجريبي',expLabHint:'مجموعات محفوظة بالاسم ومقارنة وبحث بصري مشابه. أوقفه للعودة.',expOn:'مفعّل',expSetNamePh:'اسم المجموعة، مثل ذهبي',expSaveSet:'حفظ المجموعة الحالية',expCompare:'مقارنة مجموعتين',expCompareHint:'اختر A و B أو قارن مع مجموعتك الحالية.',expSavedEmpty:'لا مجموعات محفوظة بعد.',expApply:'تطبيق',expDelete:'حذف',expRename:'إعادة تسمية',expSaved:'تم حفظ المجموعة',expApplied:'تم تطبيق المجموعة المحفوظة',expDeleted:'تم حذف المجموعة المحفوظة',expFull:'المجموعات المحفوظة ممتلئة (12).',expNameNeeded:'سمِّ المجموعة أولًا',expCurrent:'المجموعة الحالية',expPickTwo:'اختر مجموعتين للمقارنة.',expSame:'متطابق',expDiff:'مختلف',simAll:'أفضل تطابق',simName:'الاسم',simReasonColor:'نفس اللون',simReasonNearColor:'لون قريب',simReasonType:'نفس النوع',simReasonName:'اسم مشابه',expOffToast:'أُوقف المختبر. عاد السلوك السابق.'});
-let expLab=true; try{expLab=localStorage.getItem('plato-exp-lab')!=='off'}catch(e){}
-let simMode='all';
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice){
@@ -1234,92 +1225,34 @@ addEventListener('scroll',()=>{
 
 /* ---------- drawer ---------- */
 const similarCache=new Map();
-/* v378 visual similar search: color wheel adjacency + type + name
-   tokens + price/animated/currency. Experimental lab off (or the
-   drawer mode buttons hidden) restores the exact pre-v378 ranking. */
-const HUE_WHEEL=['red','orange','yellow','yellow-green','green','cyan','blue','purple','pink'];
-function hueDist(a,b){
-  const ha=DATA.hues[a],hb=DATA.hues[b]; if(ha===hb)return 0;
-  const neut=['black','grey','white'];
-  if(neut.includes(ha)&&neut.includes(hb))return 1;
-  const ia=HUE_WHEEL.indexOf(ha),ib=HUE_WHEEL.indexOf(hb);
-  if(ia<0||ib<0)return 3;
-  const d=Math.abs(ia-ib); return Math.min(d,HUE_WHEEL.length-d);
-}
 function similar(it){
-  const mode=expLab?simMode:'legacy';
-  const key=it[0]+'|'+mode;
-  const hit=similarCache.get(key);
-  if(hit){similarCache.delete(key);similarCache.set(key,hit);return hit}
+  const hit=similarCache.get(it[0]);
+  if(hit){similarCache.delete(it[0]);similarCache.set(it[0],hit);return hit}
+  /* Tokenize only this item's category, transiently: the old code
+     split all 12,320 names on first drawer and retained the token
+     arrays for the session. Top-12 kept by insertion, no full sort
+     of every scored candidate. Scoring identical to before. */
   const toks=new Set((NORM_NAME[it._i]||'').split(' ').filter(t=>t.length>2));
   const itNfs=isNotForSale(it), itLog=Math.log10(it[3]+1), top=[];
   const better=(s,x,o)=>s>o[0]||(s===o[0]&&nameCmp(x,o[1])<0);
-  const pool=expLab?ITEMS:(BY_TYPE[it[2]]||[]);
-  const profileTypes=new Set(['Banner','Frame','Chat','Badge']);
-  for(const x of pool){
+  for(const x of BY_TYPE[it[2]]||[]){
     if(x[0]===it[0])continue;
-    let s=0,nameHit=false,nameScore=0,exactName=0;
-    for(const tok of (NORM_NAME[x._i]||'').split(' ')){
-      if(toks.has(tok)){nameHit=true;exactName++;nameScore+=18}
-      else if(tok.length>3)for(const t of toks)if(t.length>3&&(tok.startsWith(t)||t.startsWith(tok))){nameScore+=7;break}
-    }
-    nameScore=Math.min(nameScore,42);
-    const hd=hueDist(it[7],x[7]);
-    const hueScore=hd===0?30:hd===1?17:hd===2?6:0;
-    const sameType=x[2]===it[2];
-    const typeScore=sameType?34:(profileTypes.has(typeName(it))&&profileTypes.has(typeName(x))?9:0);
-    let extra=0;
-    if(x[4]===it[4])extra+=3;
-    if(!!x[8]===!!it[8])extra+=3;
-    if(!itNfs&&!isNotForSale(x))extra+=Math.max(0,6-Math.round(Math.abs(Math.log10(x[3]+1)-itLog)*10));
-    if((x[5]&it[5]&28))extra+=2; /* shared rare/tournament/ranked/event */
-    const reasons=[];
-    if(hd===0)reasons.push(t('simReasonColor'));else if(hd===1)reasons.push(t('simReasonNearColor'));
-    if(sameType)reasons.push(t('simReasonType'));
-    if(nameHit)reasons.push(t('simReasonName'));
-    if(!expLab){
-      s=3+exactName*4+(hd===0?2:0)+(x[4]===it[4]?1:0)+(x[8]&&it[8]?1:0)+((!itNfs&&!isNotForSale(x)&&Math.abs(Math.log10(x[3]+1)-itLog)<0.4)?1:0);
-      if(!(nameHit||hd===0)||s<5)continue;
-    }else if(mode==='color'){
-      if(hd>1)continue;
-      s=hueScore*2.2+typeScore*.55+nameScore*.7+extra;
-    }else if(mode==='type'){
-      if(!sameType)continue;
-      s=typeScore+hueScore+nameScore+extra;
-    }else if(mode==='name'){
-      if(!nameHit&&nameScore<7)continue;
-      s=nameScore*2+hueScore*.7+typeScore*.7+extra;
-    }else{
-      s=typeScore+hueScore+nameScore+extra;
-      if(s<24)continue;
-    }
-    x._simReasons=reasons.slice(0,2);
+    let s=3,nameHit=false; /* same type by construction (BY_TYPE) */
+    for(const t of (NORM_NAME[x._i]||'').split(' ')) if(toks.has(t)){s+=4;nameHit=true}
+    const hueHit=x[7]===it[7];
+    if(hueHit)s+=2; if(x[4]===it[4])s+=1;
+    if(x[8]&&it[8])s+=1;
+    if(!itNfs&&!isNotForSale(x)&&Math.abs(Math.log10(x[3]+1)-itLog)<0.4)s+=1;
+    if(!(nameHit||hueHit)||s<5)continue;
     if(top.length===12&&!better(s,x,top[11]))continue;
     let i=top.length; top.push([s,x]);
     while(i>0&&better(s,x,top[i-1])){top[i]=top[i-1];i--}
     top[i]=[s,x]; if(top.length>12)top.pop();
   }
   const out=top.map(x=>x[1]);
-  similarCache.set(key,out);
+  similarCache.set(it[0],out);
   while(similarCache.size>24)similarCache.delete(similarCache.keys().next().value);
   return out;
-}
-function renderSimilar(it){
-  const sim=$('#dSimilar'); if(!sim)return;
-  unwatchImgs(sim); sim.innerHTML='';
-  const tools=$('#dSimilarTools'); if(tools)tools.hidden=!expLab;
-  const items=similar(it);
-  items.forEach(x=>{const c=card(x);
-    if(expLab&&x._simReasons&&x._simReasons.length){
-      const r=document.createElement('span');r.className='sim-reason';r.textContent=x._simReasons.join(' · ');
-      c.querySelector('.body')?.appendChild(r);
-    }
-    sim.appendChild(c)});
-  watchAnim(sim);scheduleAnim();
-  const head=sim.previousElementSibling;
-  const title=tools?tools.previousElementSibling:head;
-  if(title)title.hidden=!items.length;
-  if(tools)tools.hidden=!expLab||!items.length;
 }
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge','Star Skins':'starskin'}[typeName(it)]||null}
 let lastFocus=null, drawerStack=[], drawerDeep=false;
@@ -1420,7 +1353,10 @@ function openDrawer(it,keepFocus,fromHistory,opener){
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
   syncCartBtn();
-  renderSimilar(it);
+  const sim=$('#dSimilar'); unwatchImgs(sim); sim.innerHTML='';
+  const simItems=similar(it);
+  simItems.forEach(x=>sim.appendChild(card(x)));watchAnim(sim);scheduleAnim();
+  const simHead=sim.previousElementSibling; if(simHead)simHead.hidden=!simItems.length;
   const wasHidden=$('#drawer').hidden||$('#drawer').classList.contains('closing');
   showDrawer($('#drawer')); document.body.style.overflow='hidden';
   if(changed&&!wasHidden){const panel=$('#drawer .drawer-panel');if(panel)panel.scrollTop=0;$('#dBack')?.focus({preventScroll:true})}

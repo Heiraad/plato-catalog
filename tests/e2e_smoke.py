@@ -266,24 +266,7 @@ def animation_checks(chrome, base):
  const searchFocus={focused:document.activeElement===search,
   outlineW:getComputedStyle(search).outlineWidth,outlineStyle:getComputedStyle(search).outlineStyle,
   shadow:getComputedStyle(search).boxShadow,border:getComputedStyle(search).borderColor};
- document.querySelector('[data-pb-tab="set"]').click(); await sleep(450);
- const expName=document.querySelector('#expSetName');
- expName.value='E2E Golden'; document.querySelector('#expSaveSet').click(); await sleep(350);
- const expSavedCount=document.querySelectorAll('.exp-set').length;
- const expCompareCount=document.querySelectorAll('.exp-mini').length;
- const expOverflow=document.documentElement.scrollWidth>innerWidth+1;
- document.querySelector('#expToggle').click(); await sleep(250);
- const expOffHidden=document.querySelector('#expBody').hidden;
- document.querySelector('#expToggle').click(); await sleep(250);
- const expOnVisible=!document.querySelector('#expBody').hidden;
- document.querySelector('#tab-catalog').click(); await sleep(700);
- const firstCard=document.querySelector('#grid .card'); if(firstCard)firstCard.click(); await sleep(700);
- const simToolsVisible=!document.querySelector('#dSimilarTools').hidden;
- document.querySelector('[data-sim-mode="color"]').click(); await sleep(350);
- const simColorCount=document.querySelectorAll('#dSimilar .card').length;
- const simReasonCount=document.querySelectorAll('#dSimilar .sim-reason').length;
- const exp={expSavedCount,expCompareCount,expOverflow,expOffHidden,expOnVisible,simToolsVisible,simColorCount,simReasonCount};
- return {exp,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+ return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,
   compactIn,compactOut,compactFinal:document.body.classList.contains('pb-compact'),
   starHidden:starPop.hidden,colHidden:colPop.hidden};
@@ -351,11 +334,6 @@ def animation_checks(chrome, base):
                 out['searchFocus']['outlineStyle'] != 'none' or \
                 'inset' not in out['searchFocus']['shadow']:
             failures.append(f"search focus ring not single inner: {out['searchFocus']}")
-        exp = out['exp']
-        if exp['expSavedCount'] < 1 or exp['expCompareCount'] != 2 or exp['expOverflow'] or not exp['expOffHidden'] or not exp['expOnVisible']:
-            failures.append(f"experimental lab failed: {exp}")
-        if not exp['simToolsVisible'] or exp['simColorCount'] < 1 or exp['simReasonCount'] < 1:
-            failures.append(f"visual similar search failed: {exp}")
         tot = out['total']
         if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")

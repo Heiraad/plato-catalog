@@ -11,6 +11,6 @@ class V373(unittest.TestCase):
   self.assertIn('actualBoundingBoxAscent',js)
   self.assertIn('const lineH=Math.round(bioPx*1.28)',js)
  def test_version(self):
-  self.assertIn('?v=378',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v378'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=379',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v379'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
