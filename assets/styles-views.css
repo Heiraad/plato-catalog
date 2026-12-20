@@ -2972,3 +2972,11 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 #view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important;transition:none!important}
 #view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important;transition:none!important}
 #view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;padding-inline:10.8%!important;transition:none!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-overflow:ellipsis}
+
+/* v371 bubble closer to username: margin-top 4.42cqw -> 3.32cqw,
+   a 25% smaller gap; bubble size and username stay fixed. */
+#view-profile .pb2-bubble{margin-top:3.32cqw!important}
+
+/* v371 bubble text true optical centre: the old right/down
+   offset is removed in every language. */
+#view-profile .pb2-bubble b,html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:none!important}

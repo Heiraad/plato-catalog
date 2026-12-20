@@ -8,6 +8,6 @@ class V350(unittest.TestCase):
   self.assertIn('pb-pop-inner',seg);self.assertIn('duration:250',seg)
   self.assertNotIn('opacity',seg);self.assertNotIn('transform',seg)
  def test_version(self):
-  self.assertIn('?v=370',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v370'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=371',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v371'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

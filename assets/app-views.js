@@ -1551,7 +1551,7 @@ async function downloadProfilePng(){
   if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
-  y+=Math.round(W*0.0513)+Math.round(W*0.0069); /* bubble stays fixed */
+  y+=Math.round(W*0.0402)+Math.round(W*0.0069); /* v371: bubble gap 25% smaller, matches CSS margin 3.32cqw */
   const bubbleIm=await need('bubble',snapProfile.bubble);
   const bioText=snapProfile.bio||sampleBio();
   const bw=Math.round(W*0.7853),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v370 fixed Plato 78.53% x 18.52% */
@@ -1583,7 +1583,7 @@ async function downloadProfilePng(){
   }
   if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/\s*$/,'')+'…'}
   const lineH=Math.round(bioPx*1.333);
-  lines.forEach((l,i)=>x.fillText(l,W/2+W*0.0038,y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.35+W*0.0083));
+  lines.forEach((l,i)=>x.fillText(l,W/2,y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.35)); /* v371: no optical offset */
   x.direction='ltr';x.fillStyle='#9a9aa3';x.font='24px Inter,Vazirmatn,sans-serif';
   x.fillText('Plato Catalog by Heiraad',W/2,Math.min(H-28,y+bh2+52));
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
