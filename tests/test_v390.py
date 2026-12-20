@@ -9,6 +9,6 @@ class V390(unittest.TestCase):
   self.assertIn('search-closing',v);self.assertIn('@keyframes pbSearchIn',css);self.assertIn('@keyframes pbSearchOut',css)
   self.assertIn('body.pb-compact.pb-bar-hide #view-profile .pb-bar',css)
  def test_version(self):
-  self.assertIn('?v=390',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v390'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=391',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v391'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

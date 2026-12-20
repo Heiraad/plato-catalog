@@ -3076,3 +3076,8 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-closing .pb2-search{animation:none!important}
 }
+/* v391: open compact search always docked visible (v383 model);
+   scroll-hide applies to the closed compact bar only. */
+@media(max-width:860px){
+ body.pb-compact.pb-bar-hide:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{transform:none!important;opacity:1!important;pointer-events:auto!important}
+}
