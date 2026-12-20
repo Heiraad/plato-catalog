@@ -2796,3 +2796,24 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
  inset:0!important;width:100%!important;height:100%!important;
  max-width:100%;max-height:100%;object-fit:contain!important;
  object-position:center!important;transform:none!important}
+
+/* v346 Star Skin / ID colour accordion without ghost or jump:
+   grid rows 0fr-1fr, inner clip min-height:0, static padding
+   inside, opaque surface, no opacity/transform on the pop. */
+#pbColorPop.pb-pop-grid,#pbStarSkinPop.pb-pop-grid{
+ display:grid!important;grid-template-rows:0fr!important;
+ margin-top:0!important;padding:0!important;border:0!important;
+ background:#0a0a0c!important;opacity:1!important;transform:none!important;
+ overflow:hidden!important;overflow:clip!important;isolation:isolate;
+ transition:grid-template-rows .25s cubic-bezier(.22,1,.36,1),margin-top .25s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop.pb-pop-grid.is-open,#pbStarSkinPop.pb-pop-grid.is-open{
+ grid-template-rows:1fr!important;margin-top:10px!important}
+#pbColorPop.pb-pop-grid>#pbColors,
+#pbStarSkinPop.pb-pop-grid>.pb2-starskin-picker{
+ min-height:0!important;overflow:hidden!important}
+#pbColorPop.pb-pop-grid.is-open>#pbColors{overflow-y:auto!important;overflow-x:hidden!important}
+#pbStarSkinPop.pb-pop-grid>.pb2-starskin-picker{
+ padding:12px;background:#0a0a0c;border:1px solid #2a2a30;border-radius:14px}
+@media(prefers-reduced-motion:reduce){
+ #pbColorPop.pb-pop-grid,#pbStarSkinPop.pb-pop-grid{transition:none!important}}
+#pbStarSkinPop.pb-pop-grid.is-open{overflow-y:auto!important;overflow-x:hidden!important}

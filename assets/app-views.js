@@ -278,47 +278,35 @@ function cancelPbGhostAnimations(){
   const pill=document.querySelector('.pb-pill');
   if(pill)pill.style.opacity='1'
 }
-/* v336 identity pop animation: a real expand/collapse, not a
-   fade over an instantly-open box. Height, opacity, translate
-   and the top margin move together so the content below glides
-   instead of jumping. Rapid toggles retarget from the height
-   currently on screen; the chevron rotates via aria-expanded. */
+/* v346 identity pop animation: grid-template-rows 0fr to 1fr
+   with an inner min-height:0 clip. No guessed max-height, no
+   padding transition, no opacity or transform, so closing stays
+   fully opaque and content below cannot ghost through. Static
+   padding lives inside the clipped child. 250ms both ways. */
 function pbAnimatePop(pop,opening){
-  if(!pop||!pop.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
-  const running=pop.getAnimations().filter(a=>a.playState==='running');
-  const currentH=pop.getBoundingClientRect().height;
-  const currentOpacity=parseFloat(getComputedStyle(pop).opacity)||0;
-  running.forEach(a=>a.cancel());
-  pop.style.removeProperty('height');
-  const naturalH=pop.getBoundingClientRect().height;
-  const naturalMargin=parseFloat(getComputedStyle(pop).marginTop)||0;
-  const fromH=opening?(running.length?currentH:0):currentH;
-  const toH=opening?naturalH:0;
-  const fromMargin=opening?(running.length?naturalMargin*(naturalH?currentH/naturalH:0):0):naturalMargin;
-  const toMargin=opening?naturalMargin:0;
-  pop.style.transformOrigin='50% 0';
-  pop.style.overflow='hidden';
-  pop.style.willChange='height,opacity,transform';
-  pop.style.pointerEvents=opening?'':'none';
+  if(!pop)return null;
+  pop.classList.add('pb-pop-grid');
   pop.dataset.pbPopAnimating=opening?'opening':'closing';
-  pop.style.height=toH+'px';pop.style.marginTop=toMargin+'px';
-  const anim=pop.animate([
-    {height:fromH+'px',marginTop:fromMargin+'px',opacity:opening&&!running.length?0:currentOpacity,
-     transform:`translate3d(0,${opening?-10:0}px,0) scale(${opening?.985:1})`},
-    {height:toH+'px',marginTop:toMargin+'px',opacity:opening?1:0,
-     transform:`translate3d(0,${opening?0:-8}px,0) scale(${opening?1:.985})`}
-  ],{duration:opening?340:260,easing:'cubic-bezier(.22,1,.36,1)'});
-  const settle=()=>{
-    if(pop.dataset.pbPopAnimating!==(opening?'opening':'closing'))return;
+  pop.style.pointerEvents=opening?'':'none';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    pop.classList.toggle('is-open',opening);
     delete pop.dataset.pbPopAnimating;
-    pop.style.removeProperty('height');
-    pop.style.removeProperty('margin-top');
-    pop.style.removeProperty('overflow');
-    pop.style.removeProperty('will-change');
     pop.style.removeProperty('pointer-events');
-  };
-  anim.onfinish=settle;
-  return anim;
+    return null;
+  }
+  if(opening){
+    pop.classList.remove('is-open');
+    void pop.offsetHeight; /* commit 0fr before opening */
+    requestAnimationFrame(()=>{if(pop.dataset.pbPopAnimating==='opening')pop.classList.add('is-open')});
+  }else pop.classList.remove('is-open');
+  const finished=new Promise(resolve=>setTimeout(()=>{
+    if(pop.dataset.pbPopAnimating===(opening?'opening':'closing')){
+      delete pop.dataset.pbPopAnimating;
+      pop.style.removeProperty('pointer-events');
+    }
+    resolve();
+  },270));
+  return {finished};
 }
 function pbCloseIdentityPop(popId,toggleId){
   const pop=document.getElementById(popId),tg=document.getElementById(toggleId);

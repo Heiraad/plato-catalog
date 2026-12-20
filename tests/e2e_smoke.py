@@ -139,8 +139,8 @@ class _WS:
 
 def animation_checks(chrome, base):
     """v336: computed-style proof in a real browser that the Star
-    Skin / ID colour menus expand and collapse (height, opacity,
-    transform sampled mid-flight), the chevron rotates on a .34s
+    Skin / ID colour menus expand and collapse (grid rows sampled
+    mid-flight, fully opaque, no transform), the chevron rotates on a .34s
     transition, a colour tap transitions the ring/dot, and the
     profile tab dot sits inline beside a centred label."""
     failures = []
@@ -179,10 +179,10 @@ def animation_checks(chrome, base):
         expr = r"""(async()=>{
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const sample=(pop,tog)=>{const cs=getComputedStyle(pop),ch=getComputedStyle(tog.querySelector('.chev'));
-  return {h:Math.round(pop.getBoundingClientRect().height),opacity:+cs.opacity,transform:cs.transform,
+  return {h:Math.round(pop.getBoundingClientRect().height),opacity:+cs.opacity,transform:cs.transform,rows:cs.gridTemplateRows,
    chevTransform:ch.transform,chevDur:ch.transitionDuration,
    anims:pop.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
-     frames:a.effect.getKeyframes().map(k=>({height:k.height,opacity:k.opacity}))}))}};
+     frames:a.effect.getKeyframes().map(k=>({rows:k.gridTemplateRows}))}))}};
  document.querySelector('[data-pb-tab="identity"]').click(); await sleep(600);
  const star=document.querySelector('#pbStarSkinToggle'),starPop=document.querySelector('#pbStarSkinPop');
  star.scrollIntoView({block:'center'}); await sleep(300); star.click();
@@ -293,10 +293,11 @@ def animation_checks(chrome, base):
             failures.append(f"colour menu did not expand by height: {out['colOpen']}")
         if not shrank(out['colClose']) or not out['colHidden']:
             failures.append(f"colour menu did not collapse by height: {out['colClose']}")
-        mid = [s for s in out['starOpen'] + out['colOpen']
-               if 0.05 < s['opacity'] < 0.95 and s['transform'] != 'none']
-        if not mid:
-            failures.append('menus showed no mid-flight opacity/transform')
+        ghost = [s for s in out['starOpen'] + out['starClose'] +
+                 out['colOpen'] + out['colClose']
+                 if s['opacity'] != 1 or s['transform'] != 'none']
+        if ghost:
+            failures.append(f'menus ghosted mid-flight: {ghost}')
         if not any('0.34s' in s['chevDur'] for s in out['starOpen'] + out['colOpen']):
             failures.append('chevron transition is not .34s')
         if not any(s['chevTransform'] != 'none' for s in out['starOpen']):

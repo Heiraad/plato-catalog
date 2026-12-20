@@ -5,11 +5,10 @@ class V336(unittest.TestCase):
  def test_identity_pop_height_animation(self):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   fn=js[js.index('function pbAnimatePop'):js.index('function pbCloseIdentityPop')]
-  self.assertIn("height:fromH+'px'",fn)
-  self.assertIn("height:toH+'px'",fn)
-  self.assertIn('opacity:opening?1:0',fn)
-  self.assertIn('translate3d(0,',fn)
-  self.assertIn('duration:opening?340:260',fn)
+  self.assertIn("classList.toggle('is-open',opening)",fn)
+  self.assertIn("classList.add('is-open')",fn)
+  self.assertIn('270',fn)
+  self.assertNotIn('opacity',fn)
   self.assertIn('openAnim.finished.then',js)
  def test_chevron_and_color_transition(self):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
@@ -25,6 +24,6 @@ class V336(unittest.TestCase):
   self.assertIn('white-space:nowrap',tail)
   self.assertIn('flex:0 0 6px',tail)
  def test_version(self):
-  self.assertIn('?v=345',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v345'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=346',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v346'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
