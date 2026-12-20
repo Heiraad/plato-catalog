@@ -231,7 +231,7 @@ def animation_checks(chrome, base):
  const barSample=()=>({h:Math.round(bar.getBoundingClientRect().height),
   compact:document.body.classList.contains('pb-compact'),
   anims:bar.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
-   frames:a.effect.getKeyframes().map(k=>k.height)}))});
+   frames:a.effect.getKeyframes().map(k=>k.minHeight||k.height)}))});
  const compactIn=[]; scrollTo(0,520);
  for(let i=0;i<8;i++){await sleep(50);compactIn.push(barSample())}
  await sleep(500);
@@ -254,12 +254,16 @@ def animation_checks(chrome, base):
  const sortAfter={focused:document.activeElement===sort,
   outlineW:getComputedStyle(sort).outlineWidth,outlineColor:getComputedStyle(sort).outlineColor};
  sort.focus(); await sleep(80);
- const sortFocus={outlineW:getComputedStyle(sort).outlineWidth,
+ const sortFocus={focused:document.activeElement===sort,
+  outlineW:getComputedStyle(sort).outlineWidth,outlineStyle:getComputedStyle(sort).outlineStyle,
   outlineColor:getComputedStyle(sort).outlineColor};
  scrollTo(0,scrollY+40); await sleep(200);
  const search=document.querySelector('.pb2-search[data-slot="banner"]')||document.querySelector('#search');
+ const searchToggle=document.querySelector('.pb2-search-toggle[data-slot="banner"]');
+ if(searchToggle&&search.offsetParent===null){searchToggle.click();await sleep(300)}
  search.focus(); await sleep(120);
- const searchFocus={outlineW:getComputedStyle(search).outlineWidth,
+ const searchFocus={focused:document.activeElement===search,
+  outlineW:getComputedStyle(search).outlineWidth,outlineStyle:getComputedStyle(search).outlineStyle,
   shadow:getComputedStyle(search).boxShadow,border:getComputedStyle(search).borderColor};
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,
@@ -320,9 +324,10 @@ def animation_checks(chrome, base):
             failures.append(f"removed toast not one-line X+name: {out['toastRemoved']}")
         if out['sortAfter']['focused']:
             failures.append(f"sort kept focus ring after select: {out['sortAfter']}")
-        if out['sortFocus']['outlineW'] not in ('1px', '0px'):
+        if not out['sortFocus']['focused'] or out['sortFocus']['outlineW'] != '1px':
             failures.append(f"sort focus ring too thick: {out['sortFocus']}")
-        if out['searchFocus']['outlineW'] not in ('0px', 'none') or \
+        if not out['searchFocus']['focused'] or \
+                out['searchFocus']['outlineStyle'] != 'none' or \
                 'inset' not in out['searchFocus']['shadow']:
             failures.append(f"search focus ring not single inner: {out['searchFocus']}")
         tot = out['total']

@@ -510,12 +510,12 @@ function updatePbCompact(){
       if(Math.abs(barNewH-barOldH)>2){
         barEl.classList.add('pb-morphing');
         barEl.style.overflow='hidden';
-        barEl.style.height=barNewH+'px';
+        barEl.style.minHeight=barNewH+'px';
         const barAnim=barEl.animate([
-          {height:barOldH+'px',opacity:1},
-          {height:barNewH+'px',opacity:1}
+          {minHeight:barOldH+'px',opacity:1},
+          {minHeight:barNewH+'px',opacity:1}
         ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-        const settleBar=()=>{barEl.classList.remove('pb-morphing');barEl.style.removeProperty('height');barEl.style.removeProperty('overflow')};
+        const settleBar=()=>{barEl.classList.remove('pb-morphing');barEl.style.removeProperty('min-height');barEl.style.removeProperty('overflow')};
         barAnim.onfinish=settleBar;barAnim.oncancel=settleBar;
       }
     }

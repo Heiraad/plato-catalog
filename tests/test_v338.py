@@ -6,8 +6,8 @@ class V338(unittest.TestCase):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   fn=js[js.index('function updatePbCompact'):js.index("addEventListener('scroll'")]
   self.assertIn('barOldH',fn)
-  self.assertIn("{height:barOldH+'px',opacity:1}",fn)
-  self.assertIn("{height:barNewH+'px',opacity:1}",fn)
+  self.assertIn("{minHeight:barOldH+'px',opacity:1}",fn)
+  self.assertIn("{minHeight:barNewH+'px',opacity:1}",fn)
   self.assertIn('duration:340',fn)
  def test_e2e_samples_both_ways(self):
   e=(R/'tests/e2e_smoke.py').read_text(encoding='utf-8')
