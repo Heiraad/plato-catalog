@@ -25,6 +25,12 @@ const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the 
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
 const PB_DEFAULT_AVATAR='assets/default-avatar.jpg'; /* neutral portrait so frame preview reads like a real pfp */
+const PB_USERNAME_MAX=12,PB_BIO_MAX=150;
+/* v352: limits count user-perceived characters, so truncating an old
+   saved/shared value never splits an emoji or combining sequence. */
+function pbGraphemes(v){const s=String(v??'');try{return [...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s)].map(z=>z.segment)}catch{return [...s]}}
+function pbClip(v,max){return pbGraphemes(v).slice(0,max).join('')}
+function pbTextLen(v){return pbGraphemes(v).length}
 /* Stored profile is untrusted (old versions, manual edits, other tabs):
    normalise every field to its real type/range once, here, so render and
    PNG export never meet a non-string bio or an out-of-range star count. */
@@ -37,9 +43,9 @@ function sanitizeProfile(v){
     starskin:typeof o.starskin==='string'?o.starskin.slice(0,40):'',
     color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:PB_DEFAULT_COLOR,
     colorName:typeof o.colorName==='string'?o.colorName.slice(0,60):'Default White',
-    bio:typeof o.bio==='string'?o.bio.slice(0,80):''};
+    bio:typeof o.bio==='string'?pbClip(o.bio,PB_BIO_MAX):''};
 }
-let profile=sanitizeProfile(store.get('plato-profile',{}));
+const pbStoredProfile=store.get('plato-profile',{});let profile=sanitizeProfile(pbStoredProfile);if(JSON.stringify(profile)!==JSON.stringify(pbStoredProfile))store.set('plato-profile',profile);
 /* Single defaults check: only repair legacy defaults, never reset a
    custom colour/star choice (old v83/v88 resets removed). */
 if(!store.get('plato-pb-defaults-v127',false)){
@@ -57,11 +63,11 @@ const PB_DEFAULT_USER='Username';
 function pbStoredUser(){
   const v=store.get('plato-pb-user',null);
   if(!store.get('plato-pb-empty-user-v285',false)){
-    const user=(typeof v!=='string'||v==='Heiraad'||v===PB_DEFAULT_USER)?'':v.slice(0,24);
+    const user=(typeof v!=='string'||v==='Heiraad'||v===PB_DEFAULT_USER)?'':pbClip(v,PB_USERNAME_MAX);
     store.set('plato-pb-user',user);store.set('plato-pb-empty-user-v285',true);
     return user;
   }
-  return typeof v==='string'?v.slice(0,24):'';
+  const user=typeof v==='string'?pbClip(v,PB_USERNAME_MAX):'';if(user!==v)store.set('plato-pb-user',user);return user;
 }
 let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
