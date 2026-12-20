@@ -1,4 +1,5 @@
 'use strict';
+try{localStorage.removeItem('plato-pb-live-exp')}catch(e){} /* v315 owner rejected live-card experiment */
 /* v250 split: profile/events/filters/bind/init, loaded defer after
    app.js in exact original order. Chunks live under assets/ so the
    existing deploy staging copies them with no workflow change. */
