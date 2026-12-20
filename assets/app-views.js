@@ -427,6 +427,14 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
 let pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
 let pbKbSeenOpen=false,pbLastField=null;
+/* v299: exact pre-keyboard scroll restore. framePbField scrolls
+   200-250px to fit the keyboard, crossing the 185px compact
+   threshold; on close updatePbCompact then flipped tabs to the
+   one-row bar and buried Username. Save scrollY on the closed to
+   open transition only (direct Username to Bio switch keeps the
+   original), restore that exact pixel on close unless the user
+   scrolled the page themselves while typing. */
+let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbRestoreRaf=0;
 function framePbField(el){
   if(!el||!el.isConnected)return;
   const vh=window.visualViewport?visualViewport.height:innerHeight;
@@ -457,17 +465,48 @@ function revealFieldAfterKeyboard(){
 }
 function setPbKeyboard(on){
   clearTimeout(pbKeyboardTimer);
+  if(pbRestoreRaf){cancelAnimationFrame(pbRestoreRaf);pbRestoreRaf=0}
   if(on===pbKeyboard)return;
-  if(on)pbBaseVH=Math.max(pbBaseVH,window.visualViewport?visualViewport.height:innerHeight);
+  if(on){pbBaseVH=Math.max(pbBaseVH,window.visualViewport?visualViewport.height:innerHeight);
+    pbPreKbScrollY=scrollY;pbUserScrolledInKb=false}
   pbKbSeenOpen=false;
   pbKeyboard=on;document.body.classList.toggle('pb-keyboard',on);
   if(on){document.body.classList.remove('pb-animating');
     document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
     requestAnimationFrame(()=>{if(pbTextField(document.activeElement))framePbField(document.activeElement)})}
-  else{/* same frame, before paint: no unsticky flash, no burial */
+  else{/* same frame, before paint: no unsticky flash, no burial.
+       v299: back to the exact pre-keyboard pixel and tab state
+       when the user did not scroll; if they did, keep the v297
+       reveal of the edited field below the sticky stack. */
+    const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
+    pbPreKbScrollY=null;pbUserScrolledInKb=false;
     pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
-    updatePbCompact();revealFieldAfterKeyboard()}
+    if(restoreY!==null){scrollTo(0,restoreY);updatePbCompact();
+      /* Chrome resizes-content can nudge scroll after keyboard
+         close; re-sync once next frame, cancelled by any touch. */
+      pbRestoreRaf=requestAnimationFrame(()=>{pbRestoreRaf=0;
+        if(pbKeyboard)return;
+        if(Math.abs(scrollY-restoreY)>1)scrollTo(0,restoreY);
+        updatePbCompact()})}
+    else{updatePbCompact();revealFieldAfterKeyboard()}}
 }
+/* v299: user scroll during keyboard cancels exact restore.
+   24px threshold ignores touch jitter; scrolling inside the
+   color/star lists is not page scrolling and does not count. */
+addEventListener('touchstart',e=>{
+  if(pbRestoreRaf){cancelAnimationFrame(pbRestoreRaf);pbRestoreRaf=0}
+  if(!pbKeyboard||!e.touches||!e.touches.length)return;
+  if(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop'))return;
+  pbKbTouchY=e.touches[0].clientY;
+},{passive:true});
+addEventListener('touchmove',e=>{
+  if(!pbKeyboard||pbKbTouchY===null||!e.touches||!e.touches.length)return;
+  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>24)pbUserScrolledInKb=true;
+},{passive:true});
+addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
+addEventListener('wheel',e=>{
+  if(pbKeyboard&&!(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop')))pbUserScrolledInKb=true;
+},{passive:true});
 document.addEventListener('focusin',e=>{
   if(!pbTextField(e.target))return;
   pbLastField=e.target;
@@ -499,7 +538,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   else if(pbKbSeenOpen&&vh>=pbBaseVH-60){pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
 addEventListener('orientationchange',()=>{
-  pbKbSeenOpen=false;
+  pbKbSeenOpen=false;pbPreKbScrollY=null;pbUserScrolledInKb=true;
   setTimeout(()=>{if(!pbKeyboard)pbBaseVH=window.visualViewport?visualViewport.height:innerHeight},250);
 },{passive:true});
 /* v296 caret guard: floating/external keyboard with no viewport

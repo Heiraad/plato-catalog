@@ -1,0 +1,47 @@
+"""v299: exact pre-keyboard scroll restore + scroll chaining."""
+import pathlib, unittest
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
+JS = (ROOT / "assets/app-views.js").read_text(encoding="utf-8")
+BLOCK = CSS[CSS.rindex("v299: allow scroll chaining"):]
+
+class ScrollRestore(unittest.TestCase):
+    def test_save_on_open_transition_only(self):
+        # setPbKeyboard early-returns when state unchanged, so a
+        # direct Username to Bio switch never overwrites the save.
+        self.assertIn("if(on===pbKeyboard)return;", JS)
+        self.assertIn("pbPreKbScrollY=scrollY;pbUserScrolledInKb=false", JS)
+
+    def test_restore_exact_pixel_unless_user_scrolled(self):
+        self.assertIn(
+            "const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null",
+            JS)
+        self.assertIn("scrollTo(0,restoreY);updatePbCompact();", JS)
+        self.assertIn("if(Math.abs(scrollY-restoreY)>1)scrollTo(0,restoreY);", JS)
+
+    def test_user_scrolled_keeps_v297_reveal(self):
+        self.assertIn("else{updatePbCompact();revealFieldAfterKeyboard()}", JS)
+
+    def test_touch_threshold_and_list_exclusion(self):
+        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>24", JS)
+        self.assertIn("e.target.closest('#pbColors,#pbStarSkinPop')", JS)
+        self.assertIn("addEventListener('wheel'", JS)
+
+    def test_restore_cancelled_by_touch_and_rotation(self):
+        self.assertIn(
+            "if(pbRestoreRaf){cancelAnimationFrame(pbRestoreRaf);pbRestoreRaf=0}",
+            JS)
+        self.assertIn("pbPreKbScrollY=null;pbUserScrolledInKb=true;", JS)
+
+class ScrollChaining(unittest.TestCase):
+    def test_overscroll_auto(self):
+        self.assertIn("overscroll-behavior:auto!important", BLOCK)
+        self.assertIn("overscroll-behavior-y:auto!important", BLOCK)
+        self.assertIn("#pbColorPop #pbColors,#pbStarSkinPop", BLOCK)
+
+    def test_pop_clip_and_pan_y(self):
+        self.assertIn("overflow:clip!important", BLOCK)
+        self.assertIn("#pbColorPop #pbColorSearch{touch-action:pan-y}", BLOCK)
+
+if __name__ == "__main__":
+    unittest.main()

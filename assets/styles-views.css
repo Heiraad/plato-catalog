@@ -2122,3 +2122,14 @@ html[data-saver="on"] #pbColorPop #pbColorSearch{
   background:Canvas!important;color:CanvasText!important;
   border-color:CanvasText!important;box-shadow:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v299: allow scroll chaining from ID color and Star Skin lists
+   to the page. overscroll-behavior contain (v296/v298) trapped
+   the finger at the list top (DEFAULT) so pulling down could
+   never reach the page top. overflow clip on the pop keeps the
+   rounded corners without creating a scroll container. */
+#pbColorPop:not([hidden]){overflow:hidden!important;overflow:clip!important}
+#pbColorPop #pbColorSearch{touch-action:pan-y}
+#pbColorPop #pbColors,#pbStarSkinPop{
+ overscroll-behavior:auto!important;overscroll-behavior-y:auto!important;
+ touch-action:pan-y}
