@@ -2906,3 +2906,13 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    username-to-bubble gap 15.84% of diameter = 4.12cqw.
    Name-row slack is 0.40cqw, so bubble margin-top is 3.72cqw. */
 #view-profile .pb2-bubble{margin-top:3.72cqw!important}
+
+/* v361 full Plato ratios, card-width basis: banner height
+   31.10cqw, pfp 26.13cqw centred on banner edge, frame
+   37.52cqw, pfp-to-username gap 6.00cqw, username-to-bubble
+   gap 4.13cqw, bubble 77.30% x 12.50cqw. */
+#view-profile .pb2-banner{height:31.10cqw!important}
+#view-profile .pb2-frame{width:37.52cqw!important;height:37.52cqw!important;margin-top:-18.76cqw!important;margin-bottom:0.31cqw!important}
+#view-profile .pb2-avatarImg{width:69.64%!important;height:69.64%!important}
+#view-profile .pb2-bubble{width:77.30%!important;height:12.50cqw!important;min-height:12.50cqw!important;max-height:12.50cqw!important;margin-top:3.73cqw!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:12.50cqw!important}

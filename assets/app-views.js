@@ -1502,12 +1502,12 @@ async function downloadProfilePng(){
   };
   const bannerIm=await need('banner',snapProfile.banner);
   if(bannerIm){
-    const bh=Math.round(W*0.385); /* Platopedia banner 150/390 */
+    const bh=Math.round(W*0.311); /* Plato banner height 31.10% card width */
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
     drawCover(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=Math.round(W*0.3733),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.1566); /* v354 Plato pfp/frame proportions, same centre */
-  const avatarSize=Math.round(W*0.2600),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
+  const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.311-W*0.1876); /* pfp centred on banner edge */
+  const avatarSize=Math.round(W*0.2613),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await need('frame',snapProfile.frame);
   const frameAsset=pbAsset('frame',snapProfile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
@@ -1521,7 +1521,7 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.0483); /* 5.94cqw pfp-to-username gap (22.86% of pfp diameter) */
+  let y=fy+frameSize+Math.round(W*0.0487); /* 6.00cqw pfp-to-username gap */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));
@@ -1549,9 +1549,9 @@ async function downloadProfilePng(){
   if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
-  y+=Math.round(W*0.0512); /* 4.12cqw username-to-bubble gap, 15.84% of pfp diameter */
+  y+=Math.round(W*0.0513); /* 4.13cqw username-to-bubble gap */
   const bubbleIm=await need('bubble',snapProfile.bubble);
-  const bw=Math.round(W*0.795),bh2=Math.round(W*0.1561),bx=(W-bw)/2;
+  const bw=Math.round(W*0.773),bh2=Math.round(W*0.125),bx=(W-bw)/2;
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);

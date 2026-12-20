@@ -8,6 +8,6 @@ class V360(unittest.TestCase):
   self.assertIn('margin-bottom:-2.07cqw!important',css);self.assertIn('#view-profile .pb2-bubble{margin-top:3.72cqw!important}',css)
   self.assertIn('W*0.0483',js);self.assertIn('W*0.0512',js)
  def test_version(self):
-  self.assertIn('?v=360',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v360'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=361',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v361'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
