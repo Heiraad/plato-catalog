@@ -2055,7 +2055,7 @@ function buildFilters(){
 
 function syncHueSelected(){const el=$('#hueSelected');if(!el||!DATA)return;const names=[...state.hues].map(i=>hueLabel(DATA.hues[i]));el.textContent=names.length?t('selectedColors')+': '+names.join(', '):''}
 function initUx316(){
- const sem=$('#semanticBadges');if(sem){sem.checked=localStorage.getItem('plato-semantic-badges')==='on';document.body.classList.toggle('semantic-badges',sem.checked);sem.onchange=()=>{document.body.classList.toggle('semantic-badges',sem.checked);try{localStorage.setItem('plato-semantic-badges',sem.checked?'on':'off')}catch(e){}}}
+ const sem=$('#semanticBadges');if(sem){sem.checked=localStorage.getItem('plato-semantic-badges')!=='off';document.body.classList.toggle('semantic-badges',sem.checked);sem.onchange=()=>{document.body.classList.toggle('semantic-badges',sem.checked);try{localStorage.setItem('plato-semantic-badges',sem.checked?'on':'off')}catch(e){}}}
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
  const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(menu)menu.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))};
  if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitem" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
