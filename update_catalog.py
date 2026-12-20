@@ -197,7 +197,7 @@ def _check(condition, message="validation failed"):
         raise ValueError(message)
 
 
-def validate(live, min_rows=10000):
+def validate(live, min_rows=10000, parsed_out=None):
     check = _check
     check(isinstance(live, dict) and "rows" in live and "media" in live, \
         "unexpected schema: no rows/media")
@@ -218,6 +218,8 @@ def validate(live, min_rows=10000):
         check(r[4] is None or (isinstance(r[4], str) and len(r[4]) <= 4000),
               f"bad info: {r[0]}")
         parsed = parse_row(r)
+        if parsed_out is not None:
+            parsed_out.append(parsed)
         check(isinstance(parsed["price"], int) and 0 <= parsed["price"] <= 100_000_000, \
             f"bad price: {r[0]}")
         check(parsed["currency"] in ("Coins", "Pips"), f"bad currency: {r[0]}")
@@ -241,13 +243,13 @@ def convert_live(live, min_rows=10000):
     with a KeyError after the primary was already accepted.
     Returns (rows, media).
     """
-    rows_raw = validate(live, min_rows=min_rows)
+    parsed_rows = []
+    validate(live, min_rows=min_rows, parsed_out=parsed_rows)
     media = live["media"]
     if not isinstance(media, dict):
         raise ValueError(f"media is not an object: {type(media).__name__}")
     rows = []
-    for r in rows_raw:
-        row = parse_row(r)
+    for row in parsed_rows:
         entry = media.get(row["id"], {})
         if not isinstance(entry, dict):
             raise ValueError(f"media {row['id']}: entry is not an object")

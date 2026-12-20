@@ -48,8 +48,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, atomic_write_many, fingerprint_of,
-                            image_fingerprint, iso_now, read_json, safe_uri,
-                            update_health)
+                            image_fingerprint, iso_now, merged_health,
+                            read_json, safe_uri)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.expanduser("~/workspace/plato-items-catalog.json")
@@ -635,12 +635,9 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
             shard_text,
             lambda t, shard=shard: json.loads(t) == shard or
             (_ for _ in ()).throw(ValueError("detail shard mismatch"))))
-    # Stage + validate ALL files before replacing ANY of them.
-    atomic_write_many(writes)
-
     meta = payload["meta"]
     if health_path:
-        update_health("build", {
+        health = merged_health("build", {
             "status": "ok", "built_at": iso_now(), "count": meta["count"],
             "types": len(payload["types"]), "hues": len(payload["hues"]),
             "animated": meta["animated"], "dual": meta["dual"],
@@ -651,6 +648,11 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
             "dataset_version": meta["dataset_version"],
             "catalog_fingerprint": meta["catalog_fingerprint"],
         }, path=health_path)
+        writes.append((health_path,
+                       json.dumps(health, indent=1, ensure_ascii=False) + "\n",
+                       lambda t: json.loads(t)))
+    # Stage + validate ALL files before replacing ANY of them.
+    atomic_write_many(writes)
     return {"meta": meta, "stats": stats, "sidecar": sidecar_stats,
             "items_path": items_path, "details_path": details_path,
             "items_bytes": len(items_text.encode("utf-8")),

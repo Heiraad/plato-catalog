@@ -182,6 +182,12 @@ def display_type(type_name):
 _FALLBACK_JS = (
     "document.addEventListener('error',e=>{const im=e.target;"
     "if(!im||im.tagName!=='IMG'||!im.dataset.orig||im.dataset.fb)return;"
+    # Animated card: origin is the full animation. In saver/reduced
+    # modes never fall back to it; the still weserv frame failing
+    # leaves the alt text instead of a multi-MB download.
+    "if(im.dataset.anim&&((navigator.connection&&navigator.connection.saveData)"
+    "||matchMedia('(prefers-reduced-motion: reduce)').matches"
+    "||matchMedia('(prefers-reduced-data: reduce)').matches))return;"
     "im.dataset.fb='1';im.onload=null;im.removeAttribute('crossorigin');"
     "if(im.getAttribute('src')!==im.dataset.orig)im.src=im.dataset.orig"
     "},true);")

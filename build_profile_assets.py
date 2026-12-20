@@ -25,7 +25,8 @@ import argparse, json, os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, atomic_write_many, fingerprint_of,
-                            iso_now, merged_health, safe_uri, update_health)
+                            iso_now, merged_health, read_json, safe_uri,
+                            update_health)
 
 SOURCES = [
     "https://platopedia.com/docs/assets/data/profile-options.json",
@@ -223,9 +224,13 @@ def main(argv=None):
         # profile-assets.json untouched (same contract as events).
         if health_path:
             try:
-                update_health("profile", {"status": "error",
-                                          "error": message},
-                              path=health_path)
+                old = read_json(health_path, default={})
+                old_fp = (old.get("profile") or {}).get("fingerprint") \
+                    if isinstance(old, dict) else None
+                entry = {"status": "error", "error": message}
+                if old_fp:
+                    entry["fingerprint"] = old_fp
+                update_health("profile", entry, path=health_path)
             except (OSError, ValueError):
                 pass
         sys.exit(f"profile-assets build failed, nothing changed: {message}")

@@ -418,7 +418,7 @@ function faQueryToEn(raw){
 const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){s=String(s);let x=(NON_ASCII.test(s)?toLatinDigits(normFa(s)):s).toLowerCase(); /* ASCII names skip 6 no-op replaces */ /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9|]+/g,' ').replace(/\|+/g,'|').replace(/^\||\|$/g,'').trim()} /* keep rose|pink OR groups */
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], nameRankReady=false;
+let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], TYPE_SLUG=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], nameRankReady=false;
 /* Item details are sharded (data/details/NN.json, int(id)%32): opening
    one drawer fetches ~28KB, not all 12k details (~888KB). Bounded LRU:
    at most 4 parsed shards stay in memory. */
@@ -441,6 +441,7 @@ function ensureNameRank(){
 function buildNormCache(){
   TYPE_NORM=DATA.types.map(x=>norm(x));
   TYPE_TOKS=TYPE_NORM.map(x=>x.split(' ').filter(Boolean));
+  TYPE_SLUG=DATA.types.map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''));
   HUE_CLEAN=(DATA.hues||[]).map(h=>h.replace(/-/g,''));
   HUE_PARTS=(DATA.hues||[]).map(h=>h.includes('-')?h.split('-'):null);
   const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
@@ -1055,7 +1056,7 @@ function syncSortWidths(){
 }
 function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
-  const b=document.createElement('button'); b.className='card type-'+typeName(it).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); b.type='button';
+  const b=document.createElement('button'); b.className='card type-'+(TYPE_SLUG[it[2]]||''); b.type='button';
   b.dataset.id=it[0]; b.dataset.type=it[2];
   b.innerHTML=`<span class="thumb"><img crossorigin="anonymous" ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"${prio?' data-prio="1"':''}`:`src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"`}></span>
     <span class="body"><span class="name" dir="auto" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}"><bdi>${esc(it[1])}</bdi></span>
