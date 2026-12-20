@@ -1164,7 +1164,7 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 #view-profile .pb2-stars.pb2-stars-animating .pb2-starskin-img.pb2-star-off{
  position:absolute;top:0;visibility:visible;pointer-events:none}
 #view-profile .pb2-panel:not([hidden]){
- animation:none!important;opacity:1!important;transform:none!important;isolation:isolate}
+ animation:none!important;opacity:1!important;isolation:isolate}
 #view-profile .pb2-panel[hidden]{display:none!important;visibility:hidden!important}
 #view-profile .pb-bar{isolation:isolate}
 #view-profile .pb2-editor .pb2-tabs{
@@ -2540,3 +2540,36 @@ html[data-liquid-glass="on"] .topbar #langBtn{
 /* v329 Your set total labels fit one line beside the icons. */
 .pb2-summary-row.total>span:last-of-type{white-space:nowrap;font-size:12.5px}
 .pb2-summary-row.total .curIcon{width:16px;height:16px;vertical-align:-3px}
+
+/* v330 profile tab grid: equal cells, equal padding, pill centred
+   in its cell and sliding between cells. Expanded is a 3x2 grid of
+   identical cells; compact keeps the scroll strip with equal-width
+   cells so the pill travel rhythm never changes. */
+@media(max-width:860px){
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;padding:6px!important;overflow:visible!important}
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs button{
+  width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+  padding:0 6px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;border-radius:999px!important}
+ body.pb-compact .pb-bar .pb2-tabs button{
+  flex:0 0 92px!important;width:92px!important;min-width:92px!important;
+  padding:0 6px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important}
+ #view-profile .pb-pill{border-radius:999px!important}
+ /* v330 Your set Total row balance: Total at the start edge, the
+    coin/pips values grouped close at the end edge, equal padding
+    both sides, no stranded empty columns. Copy button compact. */
+ #pbSummary .pb2-summary-row.total{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;padding:10px 4px!important;min-height:44px;box-sizing:border-box}
+ #pbSummary .pb2-summary-row.total>span:first-child,
+ #pbSummary .pb2-summary-row.total>strong,
+ #pbSummary .pb2-summary-row.total>span:last-child{display:none!important}
+ #pbSummary .pb2-summary-row.total>span:nth-child(2){flex:none;text-align:start}
+ #pbSummary .pb2-summary-row.total>span:nth-child(4){
+  display:inline-flex!important;align-items:center;gap:5px;margin-inline-start:auto;text-align:end}
+ .pb2-actions button{height:44px!important;min-height:44px!important;padding-block:0!important}
+ #shareProfile{height:46px!important;min-height:46px!important}
+}

@@ -265,7 +265,7 @@ function renderPbBubble(){
    image alone (natural + 900x100) and CSS scales it, so box resizes
    never needed a rebuild. */
 /* --- slot tabs: one panel at a time, preview stays in view --- */
-let pbTabJustChanged=false,pbTabSwitchAt=0,pbTabSyncGen=0,pbTabRapid=false;
+let pbTabJustChanged=false,pbTabSwitchAt=0,pbTabSyncGen=0,pbTabRapid=false,pbTabDir=1;
 function cancelPbGhostAnimations(){
   /* v325: one bar, one panel, no stale compositor layer. Rapid tab
      taps and compact toggles cancel every bar/panel animation before
@@ -273,10 +273,11 @@ function cancelPbGhostAnimations(){
      Identity/Undo/Search/New controls or the Your set rows. */
   clearTimeout(pbAnimTimer);document.body.classList.remove('pb-animating');
   document.querySelectorAll('.pb-bar,.pb-bar *,.pb2-panel,#pbSummary,#pbSummary *').forEach(el=>{
+    if(el.classList&&el.classList.contains('pb-pill'))return; /* v330: pill slide survives, retargeted below */
     if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel());
   });
   const pill=document.querySelector('.pb-pill');
-  if(pill){pill._pbPillAnim=null;pill.style.opacity='1'}
+  if(pill)pill.style.opacity='1'
 }
 function setPbTab(tab){
   if(tab===pbActiveTab)return; /* spam on the active tab is a no-op */
@@ -284,6 +285,8 @@ function setPbTab(tab){
   pbTabJustChanged=true;
   pbTabRapid=now-pbTabSwitchAt<650;
   pbTabSwitchAt=now;
+  const order=['identity','banner','frame','bubble','badge','set'];
+  pbTabDir=(order.indexOf(tab)>=order.indexOf(pbActiveTab)?1:-1)*(document.documentElement.dir==='rtl'?-1:1);
   pbActiveTab=tab;
   if(PB_SLOTS.some(([k])=>k===tab))pbOpenSlot=tab;
   syncPbTabs();
@@ -310,15 +313,20 @@ function movePbPill(instant){
   /* v225: transform-only pill motion. Width/height are set to final
      once, old size is replayed with scale, so no layout/paint width
      animation and no ghost copy of tab labels under the pill. */
-  if(pill._pbPillAnim){pill._pbPillAnim.cancel();pill._pbPillAnim=null}
+  let fromX=px,fromY=py,fromSx=Number.isFinite(pw)&&w?pw/w:1,fromSy=Number.isFinite(ph)&&h?ph/h:1;
+  if(pill._pbPillAnim){
+    /* v330 rapid switch: start from where the pill visually is now,
+       not its last target, so cancelling never snaps or ghosts. */
+    try{const m=new DOMMatrixReadOnly(getComputedStyle(pill).transform);fromX=m.e;fromY=m.f;fromSx=m.a;fromSy=m.d}catch(e){}
+    pill._pbPillAnim.cancel();pill._pbPillAnim=null}
   pill.style.width=w+'px';pill.style.height=h+'px';
   pill.style.transform=`translate3d(${x}px,${y}px,0)`;
   pill.dataset.x=x;pill.dataset.y=y;pill.dataset.w=w;pill.dataset.h=h;pill.dataset.ready='1';
-  if(first||instant||innerWidth<=860||matchMedia('(prefers-reduced-motion: reduce)').matches||!Number.isFinite(px))return;
+  if(first||instant||matchMedia('(prefers-reduced-motion: reduce)').matches||!Number.isFinite(fromX))return;
   const anim=pill.animate([
-    {transform:`translate3d(${px}px,${py}px,0) scale(${pw/w},${ph/h})`},
-    {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}
-  ],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+    {transform:`translate3d(${fromX}px,${fromY}px,0) scale(${fromSx},${fromSy})`,opacity:1},
+    {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`,opacity:1}
+  ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
   pill._pbPillAnim=anim;
   anim.onfinish=()=>{if(pill._pbPillAnim===anim)pill._pbPillAnim=null};
   anim.oncancel=()=>{if(pill._pbPillAnim===anim)pill._pbPillAnim=null};
@@ -704,7 +712,7 @@ function syncPbTabs(){
     const panel=document.querySelector(`[data-pb-panel="${b.dataset.pbTab}"]`);
     if(panel){if(!panel.id)panel.id='pb-panel-'+b.dataset.pbTab;b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id)}
   });
-  requestAnimationFrame(()=>{if(syncGen!==pbTabSyncGen)return;movePbPill(pbTabRapid||innerWidth<=860);if(pbCompact)scrollActivePbTab(true)});
+  requestAnimationFrame(()=>{if(syncGen!==pbTabSyncGen)return;movePbPill(false);if(pbCompact)scrollActivePbTab(false)}); /* v330: smooth pill slide both ways, mobile included */
   /* v225: outgoing panel is hard-hidden and its animations cancelled
      in the same frame the incoming panel shows. No crossfade layer,
      no semi-transparent copy under the glass tab bar. */
@@ -719,6 +727,18 @@ function syncPbTabs(){
   cancelPbGhostAnimations();
   if(pbTabJustChanged){
     pbTabJustChanged=false;
+    /* v330 content transition: incoming panel slides in on transform
+       only, opacity stays 1 the whole way, outgoing panel is already
+       hard-hidden above so no double-exposure ghost can form. A rapid
+       next tap cancels this cleanly in cancelPbGhostAnimations. */
+    const inPanel=document.querySelector(`[data-pb-panel="${pbActiveTab}"]`);
+    if(inPanel&&inPanel.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      inPanel.getAnimations().forEach(a=>a.cancel());
+      inPanel.animate([
+        {transform:`translate3d(${pbTabDir*18}px,0,0)`,opacity:1},
+        {transform:'translate3d(0,0,0)',opacity:1}
+      ],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
     /* New panel starts below the sticky glass tabs, never underneath
        them. Without this, a shorter panel (Your set) left its first
        gold button ghosting through the translucent tab bar.
