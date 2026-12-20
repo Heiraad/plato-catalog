@@ -2956,3 +2956,11 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    below the banner edge; frame size and all gaps stay fixed,
    so margin-top moves from -18.76cqw to -13.64cqw. */
 #view-profile .pb2-frame{margin-top:-13.64cqw!important}
+
+/* v367 smart adaptive bubble: JS measures the bio and sets
+   width/height/font vars. Short = narrow + one line, long =
+   Plato max width with wrapped lines. Smooth resize both ways. */
+#view-profile .pb2-bubble{width:var(--pb-bubble-w,78.53%)!important;height:var(--pb-bubble-h,18.52cqw)!important;min-height:var(--pb-bubble-h,18.52cqw)!important;max-height:var(--pb-bubble-h,18.52cqw)!important;transition:width .32s cubic-bezier(.22,1,.36,1),height .32s cubic-bezier(.22,1,.36,1),min-height .32s cubic-bezier(.22,1,.36,1),max-height .32s cubic-bezier(.22,1,.36,1)}
+#view-profile .pb2-bubble canvas{width:100%!important;height:var(--pb-bubble-h,18.52cqw)!important;transition:height .32s cubic-bezier(.22,1,.36,1)}
+#view-profile .pb2-bubble b{font-size:var(--pb-bubble-font,4.59cqw)!important;padding-inline:10.8%!important;transition:font-size .32s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){#view-profile .pb2-bubble,#view-profile .pb2-bubble canvas,#view-profile .pb2-bubble b{transition:none!important}}
