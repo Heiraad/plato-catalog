@@ -2937,3 +2937,10 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 #view-profile .pb2-bubble canvas{width:100%!important;height:18.84cqw!important}
 #view-profile .pb2-bubble b{font-size:5.00cqw!important;line-height:1.22!important;padding-inline:8.50cqw!important}
 #view-profile .pb2-bubble:not(.has-art) b{padding-block:2.20cqw!important}
+
+/* v364 owner-measured Plato bubble: width 78.53% of card,
+   aspect 4.24 (height 18.52cqw), two text lines. Roboto is
+   local/system only, no webfont download. */
+#view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important}
+#view-profile .pb2-bubble b{font-family:Roboto,"Roboto Light",Arial,sans-serif!important;font-weight:400!important}

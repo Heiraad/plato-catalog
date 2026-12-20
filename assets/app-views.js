@@ -1551,7 +1551,7 @@ async function downloadProfilePng(){
   x.textAlign='center';
   y+=Math.round(W*0.0513)+Math.round(W*0.0069); /* bubble stays fixed */
   const bubbleIm=await need('bubble',snapProfile.bubble);
-  const bw=Math.round(W*0.792),bh2=Math.round(W*0.1884),bx=(W-bw)/2; /* v363 Plato bubble 79.20% x 18.84cqw */
+  const bw=Math.round(W*0.7853),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v363 Plato bubble 79.20% x 18.84cqw */
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);
