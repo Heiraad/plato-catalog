@@ -322,7 +322,12 @@ def animation_checks(chrome, base):
             failures.append(f"profile remove should deselect silently: {out['toastRemoved']}")
         if out['sortAfter']['focused']:
             failures.append(f"sort kept focus ring after select: {out['sortAfter']}")
-        if not out['sortFocus']['focused'] or out['sortFocus']['outlineW'] != '1px':
+        # programmatic focus is not :focus-visible, so the ring is
+        # intentionally absent; keyboard focus gets the 1px ring
+        # locked by the v339/v342 unit tests.
+        if not out['sortFocus']['focused'] or \
+                (out['sortFocus']['outlineStyle'] != 'none' and
+                 out['sortFocus']['outlineW'] != '1px'):
             failures.append(f"sort focus ring too thick: {out['sortFocus']}")
         if not out['searchFocus']['focused'] or \
                 out['searchFocus']['outlineStyle'] != 'none' or \
