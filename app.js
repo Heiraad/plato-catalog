@@ -278,7 +278,7 @@ function applyLang(saveChoice){
 
 let toastTimer=0,toastClearTimer=0,toastGen=0;
 function hideToast(){const el=$('#toast');toastGen++;if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.remove('show','has-action');el.textContent=''}
-function toast(msg,actionLabel,actionFn){const el=$('#toast');if(!el)return;const gen=++toastGen;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.add('toast-instant');el.classList.toggle('has-action',!!(actionLabel&&actionFn));el.innerHTML='';const span=document.createElement('span');span.textContent=msg;el.appendChild(span);if(actionLabel&&actionFn){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=actionLabel;b.onclick=()=>{if(gen!==toastGen)return;hideToast();actionFn()};el.appendChild(b)}el.classList.add('show');void el.offsetWidth;requestAnimationFrame(()=>{if(gen===toastGen)el.classList.remove('toast-instant')});toastTimer=setTimeout(()=>{if(gen!==toastGen)return;el.classList.remove('show','has-action');toastClearTimer=setTimeout(()=>{if(gen===toastGen)el.textContent=''},300)},Math.min(8000,Math.max(2200,1800+String(msg).length*35)))}
+function toast(msg,actionLabel,actionFn){const el=$('#toast');if(!el)return;const gen=++toastGen;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.add('toast-instant');el.classList.toggle('has-action',!!(actionLabel&&actionFn));el.innerHTML='';const span=document.createElement('span');span.textContent=msg;el.appendChild(span);if(actionLabel&&actionFn){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=actionLabel;b.onclick=()=>{if(gen!==toastGen)return;hideToast();actionFn()};el.appendChild(b)}el.classList.add('show');requestAnimationFrame(()=>{if(gen===toastGen)el.classList.remove('toast-instant')});toastTimer=setTimeout(()=>{if(gen!==toastGen)return;el.classList.remove('show','has-action');toastClearTimer=setTimeout(()=>{if(gen===toastGen)el.textContent=''},300)},Math.min(8000,Math.max(2200,1800+String(msg).length*35)))}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.toast-action'))return;const el=e.target.closest&&e.target.closest('#toast.show');if(!el)return;const x0=e.clientX;const move=ev=>{if(Math.abs(ev.clientX-x0)>70){hideToast();cleanup()}};const cleanup=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',cleanup)};addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',cleanup,{once:true})});
 function darkConfirm(msg){return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true"><p></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.querySelector('[data-no]').focus()})}
 
@@ -697,10 +697,19 @@ function latestCart(){return [...new Set(arrStore('plato-cart'))].slice(0,CART_M
 function toggleCart(it){
   cart=latestCart(); /* another tab may have changed it since this tab loaded */
   refreshCartSet();
-  if(cartSet.has(it[0])){const before=[...cart];cart=cart.filter(id=>id!==it[0]);toast(t('cartRemoved',{name:it[1]}),t('undo'),()=>{cart=before;saveCart();renderCart();syncCartBtn();syncQuickAdd(it[0])})}
-  else{if(cart.length>=CART_MAX){toast(t('cartFull'));renderCart();syncQuickAdd(it[0]);return}cart.push(it[0]);toast(t('cartAdded',{name:it[1]}))}
-  if(!saveCart())toast(t('saveFailed'));
-  renderCart();syncCartBtn();syncQuickAdd(it[0]);
+  let added;
+  if(cartSet.has(it[0])){cart=cart.filter(id=>id!==it[0]);added=false}
+  else{
+    if(cart.length>=CART_MAX){toast(t('cartFull'));syncQuickAdd(it[0]);return}
+    cart.push(it[0]);added=true;
+  }
+  /* v325 tap path: paint the button and count first, persist next,
+     and never rebuild the closed cart drawer on a catalog tap.
+     No Undo outside the cart drawer (owner): short toast only. */
+  refreshCartSet();syncQuickAdd(it[0]);syncCartBtn();syncCartCount();
+  const saved=saveCart();
+  if(!$('#cartDrawer').hidden||pendingCartImport)renderCart();
+  toast(saved?(it[1]+(added?' \u2713':' \u2715')):t('saveFailed'));
 }
 
 /* Animated WebP: only decode/play near viewport. Offscreen src is dropped
@@ -1359,11 +1368,24 @@ function closeDrawer(){
 function saveCart(){refreshCartSet();return store.set('plato-cart',cart)}
 function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;refreshCartSet();const inC=cartSet.has(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+current[1])}
 function cartItems(){return cart.map(id=>byId.get(id)).filter(Boolean)}
+function syncCartCount(){
+  const cb=$('#cartBtn');if(!cb)return;
+  const n=cart.length,prev=cb.dataset.count;
+  if(+prev===n&&cb.dataset.countLang===lang)return;
+  cb.dataset.count=n;cb.dataset.countLang=lang;
+  cb.classList.toggle('has-items',n>0);
+  cb.setAttribute('aria-label',t('cart')+' ('+fmt(n)+')');
+  const c=$('#cartCount');if(c){c.hidden=n===0;c.textContent=fmt(n)}
+  if(prev!==undefined&&+prev!==n&&!reduceMotion.matches){
+    cb.classList.remove('bump');
+    requestAnimationFrame(()=>{if(+cb.dataset.count===n)cb.classList.add('bump')});
+  }
+}
 function renderCart(){
   refreshCartSet();
   if(byId.size){const pruned=cart.filter(id=>byId.has(id));if(pruned.length!==cart.length){cart=pruned;saveCart()}}
   const items=cartItems();
-  const cb=$('#cartBtn'); if(cb){const prev=cb.dataset.count;cb.dataset.count=items.length;cb.classList.toggle('has-items',items.length>0);cb.setAttribute('aria-label',t('cart')+' ('+fmt(items.length)+')');const c=$('#cartCount');if(c){c.hidden=items.length===0;c.textContent=fmt(items.length)}if(prev!==undefined&&+prev!==items.length&&!reduceMotion.matches){cb.classList.remove('bump');requestAnimationFrame(()=>{if(cb.dataset.count==items.length)cb.classList.add('bump')})}}
+  syncCartCount();
   const list=$('#cartList'); if(!list)return;
   if($('#cartDrawer').hidden&&!pendingCartImport){if(list.childElementCount){unwatchImgs(list);list.innerHTML=''}const ttEl=$('#cartTotals');if(ttEl&&ttEl.innerHTML)ttEl.innerHTML='';return}
   $('#cartEmpty').hidden=items.length>0||!!pendingCartImport;$('#cartList').hidden=!!pendingCartImport;document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0;

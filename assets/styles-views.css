@@ -2415,3 +2415,86 @@ body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-ins
 #toast .toast-action{flex:0 0 auto;max-width:100%}
 #toast .toast-action::after{inset:-7px 0!important}
 @media(prefers-reduced-motion:reduce){#toast{transition:visibility .01s!important}}
+
+/* v325 profile ghost root fix (owner video): the compact toggle
+   faded every tab/tool from opacity 0 over a translucent backdrop
+   blur, so Android kept the old Identity/Undo/Search/New layer
+   painted over Chat Bubble/Badge/Your set while scrolling, and the
+   same stale layer doubled the Your set rows. Mobile profile bar
+   is now one opaque surface in both layouts, no backdrop sampling,
+   no opacity/transform transition on the bar or panels, and JS
+   cancels every bar/panel animation on switch and toggle. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body #view-profile .pb-bar,
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools{
+  background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  opacity:1!important;transition:none!important;animation:none!important}
+ body.pb-compact #view-profile .pb-bar{overflow:hidden!important;isolation:isolate}
+ body #view-profile .pb-bar *,
+ body #view-profile .pb2-panel,
+ body #view-profile .pb2-panel *{
+  transition:none!important;animation:none!important}
+ body #view-profile .pb2-panel:not([hidden]){
+  opacity:1!important;transform:none!important;background:#111114}
+ body #view-profile .pb2-panel[hidden]{display:none!important;visibility:hidden!important}
+ /* Undo/Redo stay in the compact bar as compact icons only, so the
+    tab strip keeps real width and labels never squeeze under them. */
+ body.pb-compact .pb-history-tools{flex:none;display:flex;gap:4px;padding:0}
+ body.pb-compact .pb-history-tools button{
+  width:34px;min-width:34px;height:42px;min-height:42px;padding:0;
+  border-radius:999px;font-size:0;line-height:1;display:grid;place-items:center}
+ body.pb-compact .pb-history-tools #pbUndoPicker::after{content:'\21B6';font-size:17px;line-height:1}
+ body.pb-compact .pb-history-tools #pbRedoPicker::after{content:'\21B7';font-size:17px;line-height:1}
+ body.pb-compact .pb-bar:has(.search-open) .pb-history-tools{display:none!important}
+ body.pb-compact.pb-no-tools .pb-bar .pb2-picker-tools{display:none!important}
+ /* Your set is plain normal flow: no absolute rows, no transforms,
+    no fading copy of Banner/Frame/Chat Bubble/Badge/Total. */
+ #pbSummary{display:grid;gap:0}
+ #pbSummary .pb2-summary-row{
+  position:static!important;transform:none!important;opacity:1!important;
+  min-height:52px;box-sizing:border-box}
+}
+/* v325 quick cart tap: flat button, transform only, no blur, no
+   heavy shadow, no background/color transition on rapid taps. */
+.quick-add{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ box-shadow:none!important;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+ transition:transform .08s ease!important;will-change:auto!important}
+.quick-add:active{transform:scale(.92)!important}
+.quick-add.in-cart{background:#d8c690!important;box-shadow:none!important}
+@media(hover:hover){.quick-add:hover{transform:none!important}}
+/* v325 compact short toast outside the cart drawer. */
+#toast{
+ padding:7px 13px!important;border-radius:999px!important;
+ font-size:12.5px!important;line-height:1.25!important;
+ max-width:min(84vw,340px)!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.32)!important;
+ transition:transform .12s ease,visibility .12s ease!important;
+ will-change:auto!important}
+#toast.has-action{padding:6px 7px 6px 13px!important;border-radius:999px!important}
+[dir="rtl"] #toast.has-action{padding:6px 13px 6px 7px!important}
+/* v325 language pill: same black Liquid Glass as profile controls. */
+html[data-liquid-glass="on"] .topbar #langBtn{
+ background:linear-gradient(135deg,rgba(0,0,0,.30),rgba(0,0,0,.14) 38%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(5,5,8,.62),rgba(5,5,8,.80))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
+ backdrop-filter:blur(24px) saturate(1.5)!important;
+ border:1px solid rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(0,0,0,.30),inset 0 -1px 0 rgba(0,0,0,.40),0 10px 26px rgba(0,0,0,.30)!important;
+ color:#fff!important}
+html[data-liquid-glass="on"] .lang-menu{
+ background:linear-gradient(135deg,rgba(0,0,0,.34),rgba(0,0,0,.16) 42%,rgba(0,0,0,.26)),linear-gradient(180deg,rgba(5,5,8,.78),rgba(5,5,8,.90))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
+ backdrop-filter:blur(24px) saturate(1.5)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(0,0,0,.45)!important}
+@media(prefers-reduced-transparency:reduce){
+ html[data-liquid-glass="on"] .topbar #langBtn,html[data-liquid-glass="on"] .lang-menu{
+  background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] .topbar #langBtn,html[data-saver="on"] .lang-menu{
+ background:rgba(14,15,22,.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

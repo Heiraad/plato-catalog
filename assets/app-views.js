@@ -266,9 +266,25 @@ function renderPbBubble(){
    image alone (natural + 900x100) and CSS scales it, so box resizes
    never needed a rebuild. */
 /* --- slot tabs: one panel at a time, preview stays in view --- */
-let pbTabJustChanged=false;
+let pbTabJustChanged=false,pbTabSwitchAt=0,pbTabSyncGen=0,pbTabRapid=false;
+function cancelPbGhostAnimations(){
+  /* v325: one bar, one panel, no stale compositor layer. Rapid tab
+     taps and compact toggles cancel every bar/panel animation before
+     the new state paints, so an old label can never ride over the new
+     Identity/Undo/Search/New controls or the Your set rows. */
+  clearTimeout(pbAnimTimer);document.body.classList.remove('pb-animating');
+  document.querySelectorAll('.pb-bar,.pb-bar *,.pb2-panel,#pbSummary,#pbSummary *').forEach(el=>{
+    if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel());
+  });
+  const pill=document.querySelector('.pb-pill');
+  if(pill){pill._pbPillAnim=null;pill.style.opacity='1'}
+}
 function setPbTab(tab){
-  if(tab!==pbActiveTab)pbTabJustChanged=true;
+  if(tab===pbActiveTab)return; /* spam on the active tab is a no-op */
+  const now=performance.now();
+  pbTabJustChanged=true;
+  pbTabRapid=now-pbTabSwitchAt<650;
+  pbTabSwitchAt=now;
   pbActiveTab=tab;
   if(PB_SLOTS.some(([k])=>k===tab))pbOpenSlot=tab;
   syncPbTabs();
@@ -279,7 +295,7 @@ function updatePbTabsFade(){
   const remaining=max-Math.abs(nav.scrollLeft);
   nav.classList.toggle('tabs-end',max<=2||remaining<=2);
 }
-function movePbPill(){
+function movePbPill(instant){
   const nav=document.querySelector('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act||!act.offsetWidth)return;
   let pill=nav.querySelector('.pb-pill');
@@ -299,7 +315,7 @@ function movePbPill(){
   pill.style.width=w+'px';pill.style.height=h+'px';
   pill.style.transform=`translate3d(${x}px,${y}px,0)`;
   pill.dataset.x=x;pill.dataset.y=y;pill.dataset.w=w;pill.dataset.h=h;pill.dataset.ready='1';
-  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!Number.isFinite(px))return;
+  if(first||instant||innerWidth<=860||matchMedia('(prefers-reduced-motion: reduce)').matches||!Number.isFinite(px))return;
   const anim=pill.animate([
     {transform:`translate3d(${px}px,${py}px,0) scale(${pw/w},${ph/h})`},
     {transform:`translate3d(${x}px,${y}px,0) scale(1,1)`}
@@ -364,22 +380,16 @@ function updatePbCompact(){
      whole pixels on their own layer, and the tools only fade. Before,
      layout transition + smooth tab scroll + fractional transforms
      stacked and the labels shimmered a fraction of a pixel a frame. */
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const btns=$$('.pb2-tabs button');
-  const pill=document.querySelector('.pb-pill');
-  const before=!reduce; /* fade-in-place only; the old FLIP rect maps were measured and never read */
+  cancelPbGhostAnimations();
   /* v249: anchor on the results grid, not the count line. The count
      hides in compact (it rested half-clipped under the glass bar in
      owner video), so anchoring on it kept that clipped position. */
   const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-results`);
   const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
-  /* v262: clip the FLIP inside the tab strip / capsule while it
-     runs, so travelling Banner/Badge labels can never paint over
-     the search and sort controls beside them. */
-  if(!reduce){document.body.classList.add('pb-animating');
-    clearTimeout(pbAnimTimer);
-    pbAnimTimer=setTimeout(()=>document.body.classList.remove('pb-animating'),420)}
+  /* v325: compact and expanded are the same single bar in two
+     layouts. No pb-animating state, no opacity fade, no travelling
+     labels: the final opaque layout paints in one frame. */
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
     if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))}
   /* Never rest with the first row or the count half under the sticky
@@ -394,32 +404,8 @@ function updatePbCompact(){
       if(ct<tb+10&&ct>tb-70)scrollBy(0,Math.round(ct-(tb+10)))}}
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   if(on)scrollActivePbTab(true);
-  movePbPill();
-  if(before){
-    /* v264 control ghost/double root (owner scroll video, frame
-       proof): FLIP-travelling buttons and labels crossed the tools
-       and each other (Frame label over search, Frame over the gold
-       Banner pill on expand), painting two labels at once. Controls
-       now fade in place at their final layout positions: no travel,
-       no crossing, no double, in either direction. The capsule and
-       anchored scroll still move calmly, so the toggle animates
-       without any label ever overlapping another control. */
-    const opt={duration:300,easing:'cubic-bezier(.25,.1,.25,1)'};
-    for(const el of [...btns,...(pill?[pill]:[])]){
-      el.getAnimations().forEach(a=>a.cancel());
-      el.querySelector?.('.pb-tab-label')?.getAnimations().forEach(a=>a.cancel());
-      el.animate([{opacity:0},{opacity:1}],opt);
-    }
-    const tools=document.querySelector('.pb-bar .pb2-picker-tools')||document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
-    if(tools&&tools.offsetParent!==null){tools.getAnimations().forEach(a=>a.cancel());tools.animate([{opacity:0},{opacity:1}],opt)}
-    /* v263 white-line root (owner video): the capsule border was
-       animated here while a CSS transition animated border, shadow
-       and background on the same surface, and the liquid inset
-       highlight repainted at fractional offsets. One frame the
-       whole capsule outline flashed bright white. The capsule
-       surface now stays constant through the toggle (CSS
-       pb-animating rule); only the controls inside move. */
-  }
+  movePbPill(true);
+  cancelPbGhostAnimations();
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
 /* v288 owner screenshots: v286 kept the preview sticky while the
@@ -691,6 +677,8 @@ addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true})
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)});
 function syncPbTabs(){
+  const syncGen=++pbTabSyncGen;
+  cancelPbGhostAnimations();
   /* v249: swapping picker panels can snap scroll to top in Chrome
      when the outgoing tall panel hides before the incoming one is
      measured. Capture and restore around the swap; the settle
@@ -704,7 +692,7 @@ function syncPbTabs(){
     const panel=document.querySelector(`[data-pb-panel="${b.dataset.pbTab}"]`);
     if(panel){if(!panel.id)panel.id='pb-panel-'+b.dataset.pbTab;b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id)}
   });
-  requestAnimationFrame(()=>{movePbPill();if(pbCompact)scrollActivePbTab()});
+  requestAnimationFrame(()=>{if(syncGen!==pbTabSyncGen)return;movePbPill(pbTabRapid||innerWidth<=860);if(pbCompact)scrollActivePbTab(true)});
   /* v225: outgoing panel is hard-hidden and its animations cancelled
      in the same frame the incoming panel shows. No crossfade layer,
      no semi-transparent copy under the glass tab bar. */
@@ -716,6 +704,7 @@ function syncPbTabs(){
   updatePbTabsFade();
   syncPbBar();
   syncPbPickers();
+  cancelPbGhostAnimations();
   if(pbTabJustChanged){
     pbTabJustChanged=false;
     /* New panel starts below the sticky glass tabs, never underneath
@@ -1778,6 +1767,7 @@ function initUx316(){
 }
 function bind(){initUx316();
   document.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.quick-add'))return; /* v325: cart tap never preloads drawer details */
     const cardEl=e.target.closest('.card[data-id]');const open=e.target.closest('.cart-open');
     const id=cardEl?.dataset.id||open?.closest('.cart-row')?.dataset.id;const it=id&&byId.get(id);
     if(it)ensureDetails(it);
