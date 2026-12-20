@@ -3,6 +3,20 @@
 Notable releases of Plato Catalog. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+## v377 — 2026-12-20
+
+- Profile Builder opens on Identity by default; the currency filter
+  shows its selected All pill correctly on first open.
+- Plato-matched profile proportions: avatar/frame size and overlap,
+  username and chat-bubble position, fixed bubble size, Roboto bubble
+  text, and exact optical centering.
+- Avatar editor with circular crop, drag, zoom percentage, rotate,
+  flip, reset, re-edit, animated-image preservation, and cropped PNG
+  download. Username is capped at 12 characters and Bio at 150.
+- Cart and menu closing animations no longer ghost; quick-add,
+  language, focus-ring, toast, and selected-state polish.
+- 349 Python tests, CI, Deploy Pages, and CodeQL green.
+
 ## v306 — 2026-12-20
 
 - Two external audits verified claim by claim (v292-v304 in between:

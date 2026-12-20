@@ -29,8 +29,10 @@ Built with vanilla JavaScript. No backend or build step required.
   more, with faceted counts and sorting by new, price, or name.
 - **Profile Builder** — Customize your profile with real in-game
   banners, transparent frames, chat bubbles, badges, star skins, and
-  ID colors, with a live set-value total. On mobile the slot tabs and
-  picker tools collapse into one slim glass bar while scrolling.
+  ID colors, with a live set-value total. The avatar editor supports
+  circular crop, drag, zoom, rotate, flip, re-edit, and cropped PNG
+  download. On mobile the slot tabs and picker tools collapse into
+  one slim glass bar while scrolling.
 - **Profile Sharing** — Share your design with a link or export it as a
   PNG image. Autosave and undo are built in.
 - **Collection Planner** — Add items to a cart with separate totals for
