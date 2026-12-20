@@ -1427,6 +1427,7 @@ html{scrollbar-gutter:stable}
 .ev-card.past .ev-rel{color:#c9c9d4}
 .ev-card.past .ev-ico{color:#bcbcc7;background:#1c1c22;border-color:#34343e}
 .pb2-id-section h3{margin:0 0 10px;font-size:14px;font-weight:800;color:#f2f0e6}
+.pb2-id-section h3.pb2-username-label{color:#9a9aa3} /* v353: same muted label colour as Bio */
 .pb2-color-group h4{margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#bcbcc7}
 [dir="rtl"] .pb2-color-group h4{letter-spacing:0;text-transform:none}
 @media(max-width:860px){
