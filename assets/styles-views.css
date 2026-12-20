@@ -2968,3 +2968,8 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 /* v368 bubble balance: balanced line breaks, no legacy two-line
    clamp, no hidden overflow on the text itself. */
 #view-profile .pb2-bubble b{text-wrap:balance;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important}
+
+/* v369 bubble art has no grey plate: the 9-slice art sits directly
+   on the card. Only the no-art default bubble keeps its dark fill. */
+#view-profile .pb2-bubble.has-art{background:transparent!important;background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}
+#view-profile .pb2-bubble.has-art canvas{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}
