@@ -47,7 +47,7 @@ const pbStart={banner:0,frame:0,bubble:0,badge:0}; /* windowed picker DOM, like 
 const PB_DOM_CAP=96;
 const pbLists={};
 let pbOpenSlot='banner';
-let pbActiveTab='banner';
+let pbActiveTab='identity'; /* v376: Profile Builder opens on Identity */
 const pbPools={};
 function pbPool(slot){
   if(!pbPools[slot]){
@@ -1539,7 +1539,7 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069)-Math.round(W*0.01); /* v374: name and bubble up 1cqw toward pfp */
+  let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069)-Math.round(W*0.01)-Math.round(W*0.007); /* v376: name and bubble up another .7cqw toward pfp */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));

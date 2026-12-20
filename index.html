@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=375">
-<link rel="stylesheet" href="assets/styles-views.css?v=375">
+<link rel="stylesheet" href="styles.css?v=376">
+<link rel="stylesheet" href="assets/styles-views.css?v=376">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -125,14 +125,14 @@
 <script>try{var pa=(document.documentElement.dataset.bootView==='profile'&&!/(^|[#?&])share=1(&|$)/.test(location.hash))?JSON.parse(localStorage.getItem('plato-pb-preview-art')||'null'):null;if(pa){var bn=document.getElementById('pbBanner');if(pa.banner&&bn&&/^https:\/\/(profile|game-assets-prod)\.platocdn\.com\//.test(pa.banner)){bn.innerHTML='<img data-boot-art="" alt="" fetchpriority="high">';var bi=bn.firstChild;bi.dataset.bootArt=pa.banner;bi.dataset.orig=pa.banner;var saver=(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-data: reduce)').matches||(pa.bannerAnim&&matchMedia('(prefers-reduced-motion: reduce)').matches);bi.onerror=function(){bi.onerror=null;if(bi.src!==pa.banner)bi.src=pa.banner};bi.src=saver?'https://images.weserv.nl/?url='+encodeURIComponent(pa.banner.replace(/^https:\/\//,''))+'&w=720&we&output=webp&q=80':pa.banner}var nm=document.getElementById('pbName');if(nm&&pa.user){nm.textContent=String(pa.user).slice(0,12);if(pa.color)nm.style.color=pa.color}var st=document.getElementById('pbStars');if(st&&pa.stars!=null)st.dataset.count=String(Math.max(0,Math.min(5,pa.stars|0)));var ba=document.getElementById('pbBadgeArt');if(ba&&pa.badgeOn)ba.classList.add('pb-reserve');var mb=document.getElementById('pbMiniBubble');if(mb&&pa.bubbleOn)mb.classList.add('pb-reserve');var bt=document.getElementById('pbBioText');if(bt&&pa.bio)bt.textContent=String(pa.bio).slice(0,150)}}catch(e){}</script>
         <div class="pb2-editor">
           <div class="pb-bar"><nav class="pb2-tabs" role="tablist" aria-label="Profile builder sections" data-i18n-aria="profileSections">
-            <button type="button" role="tab" data-pb-tab="identity" aria-selected="false"><span class="pb-tab-label" data-i18n="identity">Identity</span></button>
-            <button type="button" role="tab" data-pb-tab="banner" aria-selected="true" class="active"><span class="pb-tab-label" data-i18n="banner">Banner</span></button>
+            <button type="button" role="tab" data-pb-tab="identity" aria-selected="true" class="active"><span class="pb-tab-label" data-i18n="identity">Identity</span></button>
+            <button type="button" role="tab" data-pb-tab="banner" aria-selected="false"><span class="pb-tab-label" data-i18n="banner">Banner</span></button>
             <button type="button" role="tab" data-pb-tab="frame" aria-selected="false"><span class="pb-tab-label" data-i18n="frame">Frame</span></button>
             <button type="button" role="tab" data-pb-tab="bubble" aria-selected="false"><span class="pb-tab-label" data-i18n="chatBubble">Chat Bubble</span></button>
             <button type="button" role="tab" data-pb-tab="badge" aria-selected="false"><span class="pb-tab-label" data-i18n="badge">Badge</span></button>
             <button type="button" role="tab" data-pb-tab="set" aria-selected="false"><span class="pb-tab-label" data-i18n="yourSet">Your set</span></button>
           </nav></div>
-          <section class="pb2-picker pb2-panel" data-pb-panel="identity" hidden>
+          <section class="pb2-picker pb2-panel" data-pb-panel="identity">
             
             <div class="pb2-id-section">
               <h3 class="pb2-username-label" data-i18n="username">Username</h3>
@@ -249,7 +249,7 @@
   </section>
 </div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=375"></script>
-<script defer src="assets/app-views.js?v=375"></script>
+<script defer src="app.js?v=376"></script>
+<script defer src="assets/app-views.js?v=376"></script>
 </body>
 </html>

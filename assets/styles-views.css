@@ -3002,3 +3002,8 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    every v373 bubble-text centring rule stay untouched, so the bubble
    follows by the same 1cqw and its text remains exactly centred. */
 #view-profile .pb2-name-row{margin-top:.31cqw!important}
+
+/* v376 username and bubble a bit higher again: name margin-top
+   .31cqw -> -.39cqw (another .7cqw toward pfp). Bubble follows,
+   v373 bubble-text centring untouched. */
+#view-profile .pb2-name-row{margin-top:-.39cqw!important}

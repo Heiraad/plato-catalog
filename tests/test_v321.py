@@ -10,6 +10,6 @@ class V321(unittest.TestCase):
   self.assertIn('.topbar #langBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding-inline:0!important;background-image:none!important',css)
   self.assertIn("querySelector('.lang-code')",js)
  def test_version(self):
-  self.assertIn('?v=375',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v375'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=376',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v376'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
