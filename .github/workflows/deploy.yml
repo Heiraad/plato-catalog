@@ -34,7 +34,7 @@ jobs:
           match=re.search(r"VERSION='v(\d+)'",sw)
           assert match and versions=={match.group(1)}, (versions, match.group(1) if match else None)
           for name in ('app.js','assets/app-views.js','styles.css','assets/styles-views.css'):
-              assert name in index, name
+              assert f"{name}?v={match.group(1)}" in index, name
           print('version',match.group(1))
           PY
       - name: Python syntax checks
@@ -58,17 +58,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Stage
         run: |
           mkdir -p _site
           cp index.html 404.html app.js styles.css sw.js manifest.webmanifest robots.txt sitemap.xml _site/
           cp -R assets categories data _site/
+          rm -f _site/data/visual.json # build cache, not runtime data
           test -f _site/index.html
           test -f _site/404.html
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
