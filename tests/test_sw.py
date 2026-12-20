@@ -54,7 +54,7 @@ async function bodyIs(res, expected, msg) {
 
 class FakeResponse {
   constructor(body = '', init = {}) {
-    this._body = body == null ? '' : String(body);
+    this._body = body == null ? '' : (typeof Blob!=='undefined'&&body instanceof Blob?'':String(body)); this._blob=(typeof Blob!=='undefined'&&body instanceof Blob)?body:null;
     this.status = init.status !== undefined ? init.status : 200;
     this.ok = this.status >= 200 && this.status < 300;
     this.headers = new Headers(init.headers || {});
@@ -63,13 +63,13 @@ class FakeResponse {
     this.redirected = false;
   }
   clone() {
-    return new FakeResponse(this._body, {
+    return new FakeResponse(this._blob||this._body, {
       status: this.status, type: this.type, url: this.url,
       headers: Object.fromEntries(this.headers.entries()),
     });
   }
-  async text() { return this._body; }
-  async blob() { return { size: this._body.length }; } /* ASCII bodies */
+  async text() { return this._blob?await this._blob.text():this._body; }
+  async blob() { return this._blob||new Blob([this._body]); }
   static error() {
     const r = new FakeResponse('', { status: 0 });
     r.type = 'error'; r.ok = false; return r;
@@ -329,7 +329,7 @@ const offline = () => { throw new Error('offline'); };
     let e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
     await bodyIs(e.response, 'CORS-PNG',
       'CORS request ignores the opaque cache entry and fetches readable pixels');
-    ok(env.stores.get(IMG) && env.stores.get(IMG).get(CDN).type === 'cors',
+    ok(env.stores.get(IMG) && env.stores.get(IMG).get(CDN).headers.get('x-cache-bytes'),
        'CORS image stored in the single runtime cache');
     ok(env.stores.get(IMG).size === 1,
        'legacy opaque entry replaced, not duplicated, by the CORS copy');

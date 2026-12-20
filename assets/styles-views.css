@@ -159,12 +159,9 @@ body{font-synthesis-weight:none}
  #view-profile .pb2-editor .pb2-tabs{background:#0a0a0c;isolation:isolate;box-shadow:0 -20px 0 0 #0a0a0c,0 12px 0 0 #0a0a0c,0 24px 24px #0a0a0c}
 }
 
-/* v167: desktop profile header fully opaque. v166 hid cards behind the
-   sticky tab bar, but the header itself was rgba(10,10,12,.96), so card
-   names/prices still read faintly through it while scrolling the picker. */
-@media(min-width:861px){
- body[data-view="profile"] .topbar{background:#0a0a0c!important}
-}
+/* v306: v167 desktop profile topbar opaque rule removed; owner
+   finalized normal glass top header in every tab (v261), and the
+   opaque override defeated it on desktop profile only. */
 
 /* v172 Gemini video review fixes (each verified in code + headless
    mobile/desktop before changing):
@@ -1801,7 +1798,7 @@ body[data-view] .topbar.header-morph{align-content:start!important}
    the default highlight on tap. Sheet peek root: visibility
    transitioned over .38s on first load, so the closed sheet edge
    showed at the bottom before hiding. */
-button,select,a,input,label{-webkit-tap-highlight-color:transparent}
+button,select,a,input,label,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:860px){
  aside:not(.open){visibility:hidden!important}
  body:not(.data-ready) aside{transition:none!important}
@@ -2187,3 +2184,13 @@ html[data-saver="on"] #pbColorPop #pbColorSearch{
  body.pb-kb-settle #view-profile .pb2-editor button{
   animation:none!important;transition:none!important}
 }
+
+/* v306 specificity: Liquid Glass selectors outranked the
+   view-switching anti-ghost rule for .pb-bar, so backdrop sampling
+   stayed on during tab switches. Same values, winning selector. */
+html[data-liquid-glass] body.view-switching .pb-bar,
+html[data-liquid-glass] body.view-switching #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass] body.view-switching #view-profile .pb2-picker-tools{
+ background:linear-gradient(180deg,rgba(14,15,22,.94),rgba(14,15,22,.97))!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ transition:none!important}

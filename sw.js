@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v304';
+const VERSION='v306';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -59,11 +59,13 @@ function expectedType(u,r){
   if(u.endsWith('.woff2'))return type.includes('font')||type.includes('woff');
   return isImage(r);
 }
-const trimLocks=new Map();
-function trim(cacheName,cap){ /* serialize: concurrent trims double-counted excess */
-  const prev=trimLocks.get(cacheName)||Promise.resolve();
-  const run=prev.then(()=>trimInner(cacheName,cap));
-  trimLocks.set(cacheName,run.catch(()=>{}));
+const trimLocks=new Map(),trimPending=new Set();
+function trim(cacheName,cap){ /* merge concurrent trims: one run + at most one rerun */
+  if(trimLocks.has(cacheName)){trimPending.add(cacheName+'|'+cap);return trimLocks.get(cacheName)}
+  const run=(async()=>{await trimInner(cacheName,cap);
+    while(trimPending.has(cacheName+'|'+cap)){trimPending.delete(cacheName+'|'+cap);await trimInner(cacheName,cap)}})()
+    .catch(()=>{}).finally(()=>trimLocks.delete(cacheName));
+  trimLocks.set(cacheName,run);
   return run;
 }
 async function trimInner(cacheName,cap){
@@ -99,7 +101,7 @@ async function trimInner(cacheName,cap){
         const r=await cache.match(k);
         let len=0;
         if(r){
-          const cl=Number(r.headers.get('content-length'));
+          const cl=Number(r.headers.get('x-cache-bytes')||r.headers.get('content-length'));
           if(Number.isFinite(cl)&&cl>0)len=cl;
           else if(r.type==='opaque')len=250*1024;
           else{try{len=(await r.blob()).size}catch(err){len=250*1024}}
@@ -227,15 +229,15 @@ function offlinePage(){
     '<p>This page has not been saved on this device yet, so it cannot be shown without a connection. '+
     'Pages you have already opened, and the catalog home, still work offline.</p>'+
     '<div class="actions"><a href="'+home+'">Open Plato Catalog</a>'+
-    '<button type="button" onclick="location.reload()">Try again</button></div>'+
+    '<a href="" style="background:transparent;color:#d8c690;border:1px solid #b8a15a">Try again</a></div>'+
     '</main></body></html>';
   return new Response(html,{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 }
 
 async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
   const cache=await caches.open(cacheName);
-  const hit=await cache.match(e.request);
-  if(hit&&hit.type==='cors'&&isImage(hit))return hit; /* opaque/wrong-type entries never replay */
+  const hit=await cache.match(e.request.url,{ignoreVary:true});
+  if(hit&&(hit.type==='cors'||hit.headers.get('x-cache-bytes'))&&isImage(hit))return hit; /* stored copies lose cors type */ /* opaque/wrong-type entries never replay */
   try{
     let r;
     if(corsOnly){
@@ -254,8 +256,15 @@ async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
     }
     const keep=r.ok&&r.type==='cors'&&isImage(r);
     if(keep){
-      const cl=r.clone();
-      e.waitUntil(cache.put(e.request,cl).then(()=>trim(cacheName,cap)).catch(()=>{}));
+      e.waitUntil((async()=>{
+        let len=Number(r.headers.get('content-length'));
+        let body=null;
+        if(!Number.isFinite(len)||len<=0){body=await r.clone().blob();len=body.size}
+        if(len>1536*1024)return; /* one huge banner must not evict hundreds of thumbs */
+        const headers=new Headers(r.headers);headers.set('x-cache-bytes',String(len));
+        const stored=new Response(body||r.clone().body,{status:r.status,statusText:r.statusText,headers});
+        await cache.put(e.request.url,stored);await trim(cacheName,cap);
+      })().catch(()=>{}));
     }
     return r;
   }catch(err){
@@ -289,7 +298,13 @@ async function navigation(e,url){
         if(finalPath!==url.pathname&&!(home&&isHomePath(finalPath)))return;
       }catch(err){return}
     }
-    await cache.put(home?'index.html':key,r.clone()).catch(()=>{});
+    if(home){ /* cross-version guard: an old worker must not store a
+       newer shell (its ?v= assets are not in this cache) over its own */
+      try{const text=await r.clone().text();
+        const m=text.match(/app\.js\?v=(\d+)/);
+        if(m&&m[1]!==VERSION.slice(1))return;}catch(err){return}
+    }
+    await cache.put(home?'index.html':key,r.clone()).then(()=>trim(C,140)).catch(()=>{});
   };
 
   if(shell){
@@ -325,10 +340,11 @@ async function data(e){
      only rewritten when validators/length actually changed. */
   const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{
     if(r.ok&&isJson(r)){
-      const changed=!hit||r.headers.get('etag')!==hit.headers.get('etag')
+      const hasVal=r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length');
+      const changed=!hit||!hasVal||r.headers.get('etag')!==hit.headers.get('etag')
         ||r.headers.get('last-modified')!==hit.headers.get('last-modified')
         ||r.headers.get('content-length')!==hit.headers.get('content-length');
-      if(changed)await cache.put(key.href,r.clone()).catch(()=>{});
+      if(changed)await cache.put(key.href,r.clone()).then(()=>trim(C,140)).catch(()=>{});
     }
     return r;
   });
@@ -358,7 +374,7 @@ self.addEventListener('fetch',e=>{
       if(e.request.credentials==='include')return;
       e.respondWith(runtimeCacheFirst(e,IMG_CACHE,IMG_CAP,true));return;
     }
-    if(isCdnImg&&(e.request.mode==='no-cors'||e.request.mode==='navigate')){
+    if(isCdnImg&&e.request.mode==='no-cors'){
       e.respondWith(runtimeCacheFirst(e,IMG_CACHE,IMG_CAP));return;
     }
     return; /* everything else cross-origin: plain browser handling */

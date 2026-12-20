@@ -2,7 +2,6 @@
 """v293: ASTRA audit fixes (string flags, retry visibility, sort
 reverse, currency scroll, saver+reduce animation, Escape layers,
 shared profile refresh, avatar CSP migration, light animations)."""
-import copy
 import os
 import sys
 import unittest

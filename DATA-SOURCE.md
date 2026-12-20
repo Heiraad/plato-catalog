@@ -59,7 +59,7 @@ depending on Platopedia?
 8. `python3 build_seo.py` regenerates the 33 category pages under
    `categories/` and `sitemap.xml` from `data/items.json`. Category
    (and catalog card) thumbnails use the weserv resize proxy
-   (`images.weserv.nl`, WebP, never upscaled, animated frames kept)
+   (`images.weserv.nl`, WebP, never upscaled, static first frame in src, animated frames only via data-anim when motion/data allow)
    with the original `profile.platocdn.com` URL in `data-orig` as
    fallback; the catalog data itself stores only Plato CDN URIs.
 
@@ -87,7 +87,7 @@ animated).
 
 ## Health and alerting (`data/health.json`)
 
-Each pipeline section (catalog/events/build/seo) records status,
+Each pipeline section (catalog/events/build/seo/profile) records status,
 timestamps, counts, and fingerprints in the committed
 `data/health.json`. `python3 update_catalog.py --check-stale` exits
 nonzero when the catalog or events fetch is older than 8 days

@@ -3,6 +3,16 @@
 Notable releases of Plato Catalog. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+## v306 — 2026-12-20
+
+- Two external audits verified claim by claim (v292-v304 in between:
+  keyboard ghost/autofill fixes, Liquid Glass filter sheet, pinch
+  zoom; v305 was reverted at owner order and is not included).
+- Verified fixes: animation detached cleanup, weserv timed breaker,
+  drawer freeze, shared-profile boot leak, CSP inline hashes,
+  category animation cap, badge hue, service-worker trim/cache
+  guards, pipeline parallelism and atomic writes.
+
 ## v291 — 2026-12-20
 
 - External audit verified claim by claim; verified bugs fixed at root:

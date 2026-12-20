@@ -68,12 +68,13 @@ import re
 import shutil
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_common import (HEALTH_PATH, TEHRAN, atomic_write_many,
+from catalog_common import (HEALTH_PATH, TEHRAN, atomic_write_many, merged_health,
                             fingerprint_of, image_fingerprint, iso_now,
                             read_json, safe_uri, sha256_hex, update_health)
 
@@ -675,7 +676,7 @@ def parse_events_page(page):
 
 def fetch_events():
     """Parse the official Plato calendar page (SSR HTML, date + title rows)."""
-    return parse_events_page(fetch(EVENTS_URL).decode("utf-8", "ignore"))
+    return parse_events_page(fetch(EVENTS_URL).decode("utf-8", "replace"))
 
 
 def event_datetime(event):
@@ -817,11 +818,9 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
                 "payload": payload,
                 "error": None if nxt else "no future event"}
     text = json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
-    atomic_write_many([(events_out, text, lambda t: json.loads(t))])
-    print(f"wrote {events_out} ({len(events)} events, "
-          f"fingerprint={payload['fingerprint']})")
+    writes = [(events_out, text, lambda t: json.loads(t))]
     if health_path:
-        update_health("events", {
+        health = merged_health("events", {
             "status": "ok" if nxt else "stale",
             "source": EVENTS_URL,
             "fetched_at": payload["fetched_at"],
@@ -830,6 +829,12 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
             "next_event": nxt,
             **({} if nxt else {"error": "no future event"}),
         }, path=health_path)
+        writes.append((health_path,
+                       json.dumps(health, indent=1, ensure_ascii=False) + "\n",
+                       lambda t: json.loads(t)))
+    atomic_write_many(writes)  # events + health land together or not at all
+    print(f"wrote {events_out} ({len(events)} events, "
+          f"fingerprint={payload['fingerprint']})")
     return {"ok": nxt is not None, "events": events, "next": nxt,
             "payload": payload,
             "error": None if nxt else "no future event"}
@@ -841,7 +846,7 @@ def _head_ok(uri):
         req = urllib.request.Request(IMAGE_BASE + uri, headers=UA,
                                      method="HEAD")
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status == 200
+            return resp.status == 200 and resp.geturl().startswith("https://")
     except Exception:  # noqa: BLE001 - any failure is a CDN miss
         return False
 
@@ -856,15 +861,18 @@ def check_cdn(new_rows, limit=DEFAULT_CDN_LIMIT, head=None):
     head = head or _head_ok
     if limit is None or limit < 0:
         raise ValueError(f"cdn limit must be >= 0, got {limit!r}")
-    checked = failed = 0
-    misses = []
     with_image = [r for r in new_rows if (r.get("images") or [""])[0]]
-    for row in with_image[:limit]:
-        uri = (row.get("images") or [""])[0]
-        checked += 1
-        if not head(uri):
-            failed += 1
-            misses.append({"id": row["id"], "uri": uri})
+    rows = with_image[:limit]
+    uris = [(r.get("images") or [""])[0] for r in rows]
+    if uris:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(head, uris))
+    else:
+        results = []
+    checked = len(rows)
+    misses = [{"id": row["id"], "uri": uri}
+              for row, uri, ok in zip(rows, uris, results) if not ok]
+    failed = len(misses)
     return {"total_new": len(new_rows), "limit": limit, "checked": checked,
             "skipped": len(new_rows) - checked, "failed": failed,
             "misses": misses}
@@ -887,8 +895,8 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
     # empty/malformed list must never become the expectation.
     events_fp = fingerprint_of(event_rows) \
         if _valid_events(event_rows) and event_rows else None
-    profile = read_json(os.path.join(HERE, "data", "profile-assets.json"),
-                        default=None)
+    profile = read_json(os.path.join(os.path.dirname(
+        os.path.abspath(items_path)), "profile-assets.json"), default=None)
     profile_fp = fingerprint_of(profile) \
         if isinstance(profile, dict) and profile else None
 
@@ -969,18 +977,24 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
         mismatches = []
         bust = f"?verify={attempt}-{int(time.time())}"
         live = {}
-        for name in ("data/items.json", "data/details.json",
-                     "data/health.json", "data/events.json",
-                     "app.js", "styles.css", "index.html",
-                     "assets/app-views.js", "assets/styles-views.css",
-                     "sw.js"):
-            try:
-                raw = fetcher(base + name + bust)
-                live[name] = raw if name.endswith((".js", ".css", ".html")) \
-                    else json.loads(raw)
-            except Exception as e:  # noqa: BLE001 - mismatch, keep polling
-                mismatches.append(
-                    f"{name}: fetch failed ({type(e).__name__}: {e})")
+        names = ("data/items.json", "data/details.json",
+                 "data/health.json", "data/events.json",
+                 "app.js", "styles.css", "index.html",
+                 "assets/app-views.js", "assets/styles-views.css",
+                 "sw.js")
+        def _fetch_one(name):
+            raw = fetcher(base + name + bust)
+            return name, raw if name.endswith((".js", ".css", ".html")) \
+                else json.loads(raw)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = {pool.submit(_fetch_one, n): n for n in names}
+            for fut, name in futures.items():
+                try:
+                    _n, value = fut.result()
+                    live[name] = value
+                except Exception as e:  # noqa: BLE001 - mismatch, keep polling
+                    mismatches.append(
+                        f"{name}: fetch failed ({type(e).__name__}: {e})")
         if not mismatches and not all(
                 isinstance(live[name], dict) for name in
                 ("data/items.json", "data/details.json",
@@ -1112,17 +1126,20 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 else:
                     for item_id, entry in details.items():
                         shards[int(item_id) % DETAIL_SHARDS][item_id] = entry
-                    for idx, want_shard in enumerate(shards):
+                    def _fetch_shard(idx):
                         name = f"data/details/{idx:02d}.json"
-                        try:
-                            got_shard = json.loads(
-                                fetcher(base + name + bust))
-                        except Exception as e:  # noqa: BLE001
-                            mismatches.append(
-                                f"{name}: fetch failed "
-                                f"({type(e).__name__}: {e})")
-                            break
-                        if got_shard != want_shard:
+                        return name, json.loads(fetcher(base + name + bust))
+                    try:
+                        with ThreadPoolExecutor(max_workers=8) as pool:
+                            shard_results = list(pool.map(
+                                lambda i: _fetch_shard(i), range(len(shards))))
+                    except Exception as e:  # noqa: BLE001
+                        mismatches.append(
+                            f"data/details shard: fetch failed "
+                            f"({type(e).__name__}: {e})")
+                        shard_results = []
+                    for idx, (name, got_shard) in enumerate(shard_results):
+                        if got_shard != shards[idx]:
                             mismatches.append(
                                 f"{name}: does not match live "
                                 "data/details.json partition")
@@ -1266,7 +1283,7 @@ def _fail_health(args, error):
         try:
             update_health("catalog", {"status": "error", "error": str(error)},
                           path=args.health)
-        except OSError:
+        except (OSError, ValueError):
             pass
 
 

@@ -936,13 +936,15 @@ class RepoDataTests(unittest.TestCase):
             idx = f.read()
         with open(os.path.join(ROOT, "app.js"), encoding="utf-8") as f:
             app = f.read()
+        with open(os.path.join(ROOT, "assets/app-views.js"), encoding="utf-8") as f:
+            app += f.read()
         with open(os.path.join(ROOT, "styles.css"), encoding="utf-8") as f:
             css = f.read()
         self.assertNotIn("adaptive-toggle", idx + app + css)
         self.assertNotIn("data-adaptive", idx + app + css)
         self.assertNotIn("adaptiveExp", app)
         self.assertIn("localStorage.removeItem('plato-adaptive-exp')", idx)
-        self.assertIn("localStorage.removeItem('plato-adaptive-exp')", app)
+        self.assertIn("'plato-adaptive-exp'", app)  # one-time migration list
 
     def test_smart_filter_sheet_is_permanent(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:

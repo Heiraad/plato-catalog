@@ -146,6 +146,11 @@ def atomic_write_many(writes):
             except OSError:
                 pass
     except BaseException as exc:
+        # Free staged-but-unreplaced temp files first: on ENOSPC the
+        # rollback staging below needs that space to succeed at all.
+        for tmp, path in staged:
+            if path not in replaced:
+                _unlink(tmp)
         rollback_errors = []
         for path in replaced:  # roll back to previous bytes
             old = backups.get(path)

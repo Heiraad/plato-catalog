@@ -2,7 +2,7 @@
 """v292: detail fallback race, heap retention, events verify gate."""
 import json
 import os
-import subprocess
+import shutil,subprocess
 import sys
 import unittest
 
@@ -59,6 +59,7 @@ global.fetch=async url=>{
   console.log('detail-ok');
 })().catch(e=>{console.error(e.message);process.exit(1)});
 """
+        if not shutil.which("node"): self.skipTest("node unavailable")
         r = subprocess.run(["node", "-e", harness], capture_output=True,
                            text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)

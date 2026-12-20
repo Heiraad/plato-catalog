@@ -68,7 +68,7 @@ const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
 let pbAvatar=store.get('plato-pb-avatar',''); if(typeof pbAvatar!=='string'||(pbAvatar&&pbAvatar!==PB_AVATAR_IDB&&!/^data:image\//.test(pbAvatar)))pbAvatar='';
 const pbAvatarInIdb=pbAvatar===PB_AVATAR_IDB; if(pbAvatarInIdb)pbAvatar='';
 let pbAvatarVer=0, pbAvatarReq=0, pbAvatarBlob=null; /* async avatar race guard; big animated avatar is a Blob + object URL, never a multi-MB base64 string in heap/IDB */
-function setPbAvatar(v,blob){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
+function setPbAvatar(v,blob){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';if(pbAvatar&&pbAvatar.startsWith('blob:')&&pbAvatar!==v)URL.revokeObjectURL(pbAvatar);pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
 function setPbAvatarBlob(blob){setPbAvatar(URL.createObjectURL(blob),blob)} /* version, not the huge string, goes in render signatures */
 function idbKv(mode,fn){return new Promise((res,rej)=>{try{
   const rq=indexedDB.open('plato-catalog',1);
@@ -117,15 +117,18 @@ const imgUrl=it=>DATA.meta.image_base+it[6];
    Animated art, drawer and profile preview keep the original CDN
    file; any proxy failure falls back to the original (error
    handler below), so a dead proxy can never blank a card. */
-let weservFails=0,weservDown=false; /* circuit breaker: 3 proxy failures -> originals only, no per-card double request */
-const weserv=(url,w,q=80)=>weservDown?url:'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https:\/\//,''))+'&w='+w+'&we&output=webp&q='+q; /* &we: never upscale a small preview into a heavier file */
+let weservFails=0,weservDownUntil=0; /* timed circuit breaker: 3 proxy failures -> originals for 60s, then retry; online resets */
+const weservDown=()=>Date.now()<weservDownUntil;
+function weservFail(){if(!navigator.onLine)return;if(++weservFails>=3){weservDownUntil=Date.now()+60000;weservFails=0}}
+addEventListener('online',()=>{weservFails=0;weservDownUntil=0});
+const weserv=(url,w,q=80)=>weservDown()?url:'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https:\/\//,''))+'&w='+w+'&we&output=webp&q='+q; /* &we: never upscale a small preview into a heavier file */
 /* v250 animated thumbs: weserv &n=-1 keeps every frame while resizing
    (verified: 750px 1.99MB 151 frames -> 360px 0.93MB 151 frames).
    Without n=-1 it flattened to one frame, which is why animated art
    used to ship the full original. Preview/drawer keep the original;
    any proxy failure falls back to it via data-orig. */
-const weservAnim=(url,w=360)=>weservDown?url:weserv(url,w,75)+'&n=-1';
-const weservStatic=url=>url.includes('images.weserv.nl')?url.replace(/&n=-1$/,''):(weservDown?null:weserv(url,720,75)); /* null: proxy down + saver = placeholder, not the full animation */ /* saver: one frame, never the full animation */
+const weservAnim=(url,w=360)=>weservDown()?url:weserv(url,w,75)+'&n=-1';
+const weservStatic=url=>weservDown()?null:(url.includes('images.weserv.nl')?url.replace(/&n=-1$/,''):weserv(url,720,75)); /* null: proxy down + saver = placeholder, not the full animation */ /* saver: one frame, never the full animation */
 const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w);
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ‌پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره دوز چهارتایی','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی‌بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم دوز چهارتایی','Game - Skeeball (Theme)':'تم اسکی‌بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'ورولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی‌بال','4 in a Row':'دوز چهارتایی','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
@@ -707,7 +710,7 @@ function freezeAnim(img){
     const scale=Math.min(1,480/img.naturalWidth),cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    img.src=cv.toDataURL('image/png');img.dataset.frozen='1';animNear.delete(img);animGranted.delete(img);if(animIO)animIO.unobserve(img);
+    img.src=cv.toDataURL('image/png');img.dataset.frozen='1';animNear.delete(img);animGranted.delete(img);if(animIO)animIO.unobserve(img);cv.width=0;cv.height=0;
   }catch{/* tainted/failed: leave animated */}
 }
 /* v293 light animations (experimental, owner revert toggle in
@@ -722,7 +725,7 @@ function freezeAnim(img){
    (both together used to fall through to the animated download). */
 let lightAnim=true; try{lightAnim=localStorage.getItem('plato-light-anim')!=='off'}catch(e){}
 const animNear=new Set(), animGranted=new Set();
-let animSchedTick=false;
+let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
   const st=weservStatic(img.dataset.animSrc);
   img.dataset.poster='1';
@@ -737,7 +740,7 @@ function applyAnimState(img){
     if(st){img.dataset.frozen=saveData()?'saver':'reduce';img.dataset.saverStatic='1';delete img.dataset.poster;
       if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused');return}
     if(reduceMotion.matches&&!saveData()){ /* proxy down: freeze first frame via canvas */
-      if(!img.getAttribute('src')){img.crossOrigin='anonymous';img.addEventListener('load',()=>freezeAnim(img),{once:true});img.src=img.dataset.animSrc}
+      if(!img.getAttribute('src')){img.crossOrigin='anonymous';img.onload=()=>{img.onload=null;if(img.isConnected)freezeAnim(img)};img.src=img.dataset.animSrc}
       return;
     }
     animPoster(img);return; /* saver + proxy down: placeholder, not full animation */
@@ -753,7 +756,7 @@ function applyAnimState(img){
 function scheduleAnim(){
   if(animSchedTick)return; animSchedTick=true;
   const run=()=>{
-    if(!animSchedTick)return; animSchedTick=false;
+    if(!animSchedTick)return; animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;
     const cap=lightAnim?(innerWidth<=700?6:12):Infinity;
     const vh=innerHeight, scored=[];
     /* IO can miss the first delivery for cards observed while
@@ -768,7 +771,8 @@ function scheduleAnim(){
       }
     }
     for(const img of animNear){
-      if(!img.isConnected){animGranted.delete(img);continue} /* keep near: cards are briefly detached while the grid rebuilds/reuses them, and IO does not re-fire on reinsert */
+      if(!img.isConnected){animGranted.delete(img);const t0=animDetachedAt.get(img)||Date.now();animDetachedAt.set(img,t0);if(Date.now()-t0>1000){animNear.delete(img);animDetachedAt.delete(img);if(animIO)animIO.unobserve(img)}continue} /* brief detach during rebuild is kept, permanent detach is freed */
+      animDetachedAt.delete(img);
       const r=img.getBoundingClientRect();
       const visH=Math.min(r.bottom,vh)-Math.max(r.top,0);
       if(r.height>0&&visH>=Math.min(r.height*0.4,r.height))scored.push([img,Math.abs((r.top+r.bottom)/2-vh/2)]);
@@ -779,7 +783,7 @@ function scheduleAnim(){
     for(const img of next)if(!animGranted.has(img)){animGranted.add(img);applyAnimState(img)}
     for(const img of animNear)if(!animGranted.has(img))applyAnimState(img);
   };
-  requestAnimationFrame(run); setTimeout(run,60); /* rAF can stall on an idle/background page; cap must still apply */
+  requestAnimationFrame(run); animSchedTimer=setTimeout(run,60); /* rAF can stall on an idle/background page; cap must still apply, run clears the timer */
 }
 const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
   for(const e of es){
@@ -819,7 +823,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 reduceMotion.addEventListener?.('change',()=>{
   $$('img[data-anim-src]').forEach(i=>{
-    if(i.dataset.frozen==='1')return; /* canvas-frozen stays frozen */
+    if(i.dataset.frozen==='1'&&reduceMotion.matches)return; /* canvas-frozen only while reduced motion stays on */
     delete i.dataset.frozen;delete i.dataset.saverStatic;delete i.dataset.poster;
     if(i.getAttribute('src'))i.removeAttribute('src');
     animGranted.delete(i);
@@ -853,13 +857,18 @@ function titleTier(name){
   titleTierCache.set(name,tier);
   return tier;
 }
+const titleWordCache=new Map();
 function titleLines(text,size,width){
   const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
-  titleMeasure.font=`700 ${size}px ${fam},system-ui,sans-serif`;
-  const space=titleMeasure.measureText(' ').width*.92;
+  titleMeasure.font=`700 100px ${fam},system-ui,sans-serif`;
+  const measure=w=>{const k=lang+'|'+w;let v=titleWordCache.get(k);
+    if(v===undefined){v=titleMeasure.measureText(w).width;
+      if(titleWordCache.size>6000)titleWordCache.clear();titleWordCache.set(k,v)}
+    return v*size/100};
+  const space=measure(' ')*.92;
   let lines=1,line=0;
   for(const word of text.split(/\s+/).filter(Boolean)){
-    let ww=titleMeasure.measureText(word).width*.99; /* letter-spacing -.01em */
+    let ww=measure(word)*.99; /* letter-spacing -.01em */
     if(ww>width){ /* one very long word: break it across lines */
       if(line>0){lines++;line=0}
       const per=Math.max(1,Math.floor(word.length*width/ww));
@@ -902,10 +911,10 @@ function fitTitle(el){
   /* Self-correct against real layout once per key (font metrics
      differ per language). */
   const correct=()=>{
-    let size=hit.size;
-    while(size>min&&el.scrollHeight>boxH+1){size-=.5;
-      el.style.setProperty('--fit',size+'px')}
-    titleFitCache.set(key,{...hit,size,corrected:true});
+    /* read phase first for every job, then writes: queueFitTitles
+       calls correctRead for all, then correctWrite for all */
+    let size=hit.size;const over=el.scrollHeight>boxH+1;
+    return{over,apply(){if(over){while(size>min&&el.scrollHeight>boxH+1){size-=.5;el.style.setProperty('--fit',size+'px')}}titleFitCache.set(key,{...hit,size,corrected:true})}};
   };
   return{write,correct};
 }
@@ -928,7 +937,8 @@ function queueFitTitles(root){
       if(job)jobs.push(job);
     }
     for(const j of jobs)j.write();
-    for(const j of jobs)if(j.correct)j.correct();
+    const fixes=jobs.filter(j=>j.correct).map(j=>j.correct());
+    for(const f of fixes)if(f&&f.apply)f.apply();
   });
 }
 /* Fit targets are only ever created inside a card-wrap (catalog,
@@ -958,10 +968,10 @@ if(document.fonts&&document.fonts.ready)
    card layout stay as they were. Header language untouched (v192
    balance is owner-approved). The old experiment choice is removed
    during migration so a stored off state cannot disable this. */
-try{localStorage.removeItem('plato-adaptive-exp')}catch{}
+
 /* Set value glass finalized (owner v237): no experiment toggle,
    and a stored off choice from the experiment cannot disable it. */
-try{localStorage.removeItem('plato-setglass-exp')}catch{}
+
 /* v264 Liquid black profile glass finalized by owner: no experiment
    toggle, stored experiment choice removed at boot. */
 function syncAdaptiveLayout(){queueFitTitles(document.body);syncSortWidths()}
@@ -1055,7 +1065,7 @@ function card(it,prio){
   const im=b.querySelector('.thumb img');
   if(im&&im.complete&&im.naturalWidth)im.classList.add('img-loaded'); /* v272 cache hit: no blank fade */
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
-  wrap.appendChild(b); wrap.appendChild(q); if(it[8])watchAnim(wrap);
+  wrap.appendChild(b); wrap.appendChild(q);
   const inC=cartSet.has(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
   q.setAttribute('aria-pressed',String(inC)); q.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+it[1]);
   return wrap;
@@ -1125,7 +1135,7 @@ function prependGrid(batches=1){
   const anchor=grid.children[0], before=anchor?anchor.offsetTop:0;
   const frag=document.createDocumentFragment();
   for(let i=gridStart-batch;i<gridStart;i++)frag.appendChild(card(filtered[i]));
-  grid.insertBefore(frag,grid.children[0]||null);
+  const fresh=[...frag.children];grid.insertBefore(frag,grid.children[0]||null);watchAnim(fresh);scheduleAnim();
   gridStart-=batch;
   if(anchor)grid.style.paddingTop=Math.max(0,parseFloat(grid.style.paddingTop||0)-(anchor.offsetTop-before))+'px';
   if(gridStart===0)grid.style.paddingTop='0px';
@@ -1137,7 +1147,7 @@ function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
   const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],shown===0&&i<prioN))} /* first viewport: LCP priority */
-  grid.appendChild(frag); shown=end; watchAnim(grid); scheduleAnim();
+  const fresh=[...frag.children];grid.appendChild(frag); shown=end; watchAnim(fresh); scheduleAnim();
   capGrid();
   syncLoadMore();
   /* Tall viewport / no scroll yet: keep filling until past the fold.
@@ -1263,21 +1273,26 @@ function renderDrawerAudio(it){
    rel=noopener. Other tags/URLs stay visible escaped text; a '<3'
    heart is just text and survives untouched. */
 function renderInfoHtml(raw){
-  return esc(raw||'')
-    .replace(/&lt;a\s+href=(?:&quot;|&#39;)(https:\/\/(?:www\.)?platoapp\.com(?:\/[A-Za-z0-9\-._~!$&()*+,;=:@%#?/]*)?)(?:&quot;|&#39;)(?:\s+target=(?:&quot;|&#39;)_blank(?:&quot;|&#39;))?\s*&gt;([\s\S]*?)&lt;\/a&gt;/g,
-      (m,url,text)=>'<a href="'+url.replace(/&amp;/g,'&amp;')+'" target="_blank" rel="noopener noreferrer">'+text.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</a>')
-    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');
+  const line=s=>esc(s)
+    .replace(/&lt;a\s+href=(?:&quot;|&#39;)(https:\/\/(?:www\.)?platoapp\.com(?:\/[A-Za-z0-9\-._~!$&()+,;=:@%#?/]*)?)(?:&quot;|&#39;)(?:\s+target=(?:&quot;|&#39;)_blank(?:&quot;|&#39;))?\s*&gt;([\s\S]*?)&lt;\/a&gt;/g,
+      (m,url,text)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+'</a>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  return String(raw||'').split(/\s*\|\s*/).map(s=>'<span class="d-info-line" dir="auto">'+line(s)+'</span>').join('');
 }
 function openDrawer(it,keepFocus,fromHistory){
   const changed=!current||current[0]!==it[0];
   if(changed)stopDrawerAudio();
   current=it;
   ensureDetails(it); /* load only this item's detail shard */
-  const dImg=$('#dImg'); delete dImg.dataset.frozen;
+  const dImg=$('#dImg'); delete dImg.dataset.frozen; dImg.onload=null;
   const saverStatic=it[8]&&(saveData()||reduceMotion.matches);
-  if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
-  dImg.fetchPriority='high'; const dSrc=saverStatic?weservStatic(imgUrl(it)):imgUrl(it); if(dSrc)dImg.src=dSrc;else dImg.removeAttribute('src'); dImg.alt=it[1];
-  if(dImg.complete&&dImg.naturalWidth)dImg.classList.add('img-loaded');
+  dImg.dataset.orig=imgUrl(it);
+  dImg.fetchPriority='high'; const dSrc=saverStatic?weservStatic(imgUrl(it)):imgUrl(it);
+  const needFreeze=it[8]&&reduceMotion.matches&&!saveData()&&dSrc===imgUrl(it); /* static weserv frame needs no canvas freeze */
+  if(needFreeze){dImg.crossOrigin='anonymous';const myId=it[0];dImg.onload=()=>{dImg.onload=null;if(current&&current[0]===myId)freezeAnim(dImg)}}else dImg.removeAttribute('crossorigin');
+  if(dSrc&&dImg.getAttribute('src')!==dSrc)dImg.classList.remove('img-loaded');
+  if(dSrc)dImg.src=dSrc;else{dImg.removeAttribute('src');dImg.classList.remove('img-loaded')} dImg.alt=it[1];
+  if(dImg.complete&&dImg.naturalWidth&&dImg.getAttribute('src')===dSrc)dImg.classList.add('img-loaded');
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
@@ -1288,7 +1303,7 @@ function openDrawer(it,keepFocus,fromHistory){
   syncCartBtn();
   const sim=$('#dSimilar'); unwatchImgs(sim); sim.innerHTML='';
   const simItems=similar(it);
-  simItems.forEach(x=>sim.appendChild(card(x)));
+  simItems.forEach(x=>sim.appendChild(card(x)));watchAnim(sim);scheduleAnim();
   const simHead=sim.previousElementSibling; if(simHead)simHead.hidden=!simItems.length;
   const wasHidden=$('#drawer').hidden||$('#drawer').classList.contains('closing');
   showDrawer($('#drawer')); document.body.style.overflow='hidden';

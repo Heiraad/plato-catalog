@@ -14,7 +14,7 @@ class Viewport(unittest.TestCase):
         # dm-touch sheet height comes from visualViewport.height,
         # independent of the interactive-widget mode
         self.assertIn("style.setProperty('--dm-vvh',(vv?vv.height:innerHeight)+'px')", INDEX)
-        self.assertIn("visualViewport.addEventListener('resize',dmQueue)", INDEX)
+        self.assertIn("visualViewport.addEventListener('resize',dmQueue,{passive:true})", INDEX)
         self.assertIn("html.dm-touch aside{max-height:calc(var(--dm-vvh,100dvh) - 99px)}", CSS)
         self.assertIn("html.dm-touch .topbar #search", CSS)
 

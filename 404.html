@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-jFx/NDrfj2ADvKQAhc2J62XOSONSJYhjaTYH3OmqU20='; script-src 'sha256-am1DVw2hJRkOiMc8/qHslQIIV2oHO7DdQtZOs08Nt5o='; base-uri 'none'; form-action 'none'">
 <title>Page not found | Plato Catalog</title>
 <link rel="icon" href="/plato-catalog/assets/logo.jpg" type="image/jpeg" sizes="512x512">
 <meta name="theme-color" content="#0a0a0c">
@@ -17,6 +19,9 @@
   // a valid #item=/#type= deep link still lands on that item.
   var home = location.pathname.indexOf('/plato-catalog/') === 0
     ? '/plato-catalog/' : '/';
+  var icon=document.querySelector('link[rel="icon"]');
+  if(icon)icon.href=home+'assets/logo.jpg';
+  var a=document.querySelector('a'); if(a)a.href=home;
   location.replace(home + location.hash);
 })();
 </script>

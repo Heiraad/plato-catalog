@@ -9,7 +9,7 @@
 :root{--bg:#070a14;--bg2:#0d1222;--card:#121830;--card2:#171f3d;--line:#26305a;--text:#f2f0e6;--muted:#9aa3c0;--gold:#c9a227;--gold2:#eed688;--accent:#7c5cff;--red:#c8102e;--radius:16px}
 *{box-sizing:border-box}html{scroll-behavior:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c2450 0,transparent 60%),radial-gradient(800px 400px at 0 0,#2a1230 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 Inter,Vazirmatn,system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 .topbar{position:sticky;top:0;z-index:30;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:rgba(7,10,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;gap:10px;align-items:center}
 .brand h1{margin:0;font:900 19px/1.1 Inter,Vazirmatn,sans-serif;letter-spacing:.14em;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -183,7 +183,7 @@ aside{padding:var(--s4)}
 .card .body{padding:var(--s3)}
 .resultbar{margin:0 0 var(--s3)}
 /* touch targets: WCAG 2.5.8 / Apple HIG 44px */
-button,input,select,.tab,.check{min-height:44px}
+button,input,select,textarea,.tab,.check{min-height:44px}
 .seg button{min-height:44px}
 .check{padding:8px}
 .check input{width:21px;height:21px;flex:none}
@@ -959,7 +959,7 @@ aside,#toast{background:#101014!important}
 
 /* v131 video bugs + perf */
 *{-webkit-tap-highlight-color:transparent}
-button,label,a,select,input{-webkit-tap-highlight-color:transparent}
+button,label,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 /* cart head row + destructive clear */
 .cart-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .cart-head h2{flex:1;margin:0!important}
@@ -1458,3 +1458,5 @@ html{scrollbar-gutter:stable}
 #downloadProfile[aria-busy="true"]{opacity:.65;pointer-events:none}
 #downloadProfile[aria-busy="true"]::after{content:"";width:15px;height:15px;margin-inline-start:9px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:busySpin .8s linear infinite;flex:none}
 @keyframes busySpin{to{transform:rotate(360deg)}}
+
+.d-info-line{display:block}

@@ -40,6 +40,13 @@
    "type": "image/png",
    "form_factor": "wide",
    "label": "Plato Catalog"
+  },
+  {
+   "src": "assets/screenshot-mobile.png",
+   "sizes": "390x844",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Plato Catalog on mobile"
   }
  ]
 }

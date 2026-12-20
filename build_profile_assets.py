@@ -86,7 +86,7 @@ def build(po, data):
     collisions=[k for k,v in by_name.items() if v is None]
     if collisions:
         print(f"warning: {len(collisions)} ambiguous profile name(s) "
-              f"skipped: {collisions[:5]}")
+              f"skipped: {collisions[:5]}", file=sys.stderr)
     out = {}
     for slot, src_key, type_name in SLOTS:
         rows = po.get(src_key)
@@ -218,6 +218,7 @@ def main(argv=None):
     health_path = None if args.no_health else (args.health or HEALTH_PATH)
 
     def fail(message):
+        message = str(message).replace(os.path.expanduser("~"), "~")
         # Mark health so --check-stale alerts, keeping the old
         # profile-assets.json untouched (same contract as events).
         if health_path:
@@ -263,7 +264,7 @@ def main(argv=None):
         write_output(out, source, health_path=health_path)
     except (OSError, ValueError) as e:
         fail(str(e))
-    print(f"wrote {OUT} size={os.path.getsize(OUT)} bytes")
+    print(f"wrote data/profile-assets.json size={os.path.getsize(OUT)} bytes")
 
 
 if __name__ == "__main__":

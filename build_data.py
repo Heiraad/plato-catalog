@@ -109,7 +109,7 @@ def visual_entry_from_row(row):
             dominant, hi[hue_family]]
 
 
-def hue_from_entry(entry):
+def hue_from_entry(entry, type_name=None):
     """Derive the display hue from a sidecar entry.
 
     White is the static-preview background, so it is skipped unless it
@@ -134,6 +134,23 @@ def hue_from_entry(entry):
         totals[family] = totals.get(family, 0) + pct_tenths
         first_seen.setdefault(family, pos)
     if totals.get("white", 0) >= 850:
+        # A coloured badge on a white preview background is that
+        # colour, not white: Gold Star is 85.8% white + 8% yellow,
+        # Female Badge 85.1% white + 8.8% red. Chromatic families
+        # at >=5% win; black/grey outlines need >=10% so a thin
+        # outline never flips mostly-white art.
+        chrom = [(total, -first_seen[family], family)
+                 for family, total in totals.items()
+                 if type_name == "Badge"
+                 and family not in ("white", "black", "grey", "unknown")
+                 and total >= 50]
+        if chrom:
+            return max(chrom)[2]
+        neutral = [(total, -first_seen[family], family)
+                   for family, total in totals.items()
+                   if family in ("black", "grey") and total >= 100]
+        if neutral:
+            return max(neutral)[2]
         return "white"
     candidates = [(total, -first_seen[family], family)
                   for family, total in totals.items()
@@ -264,11 +281,11 @@ def resolve_visual(row, sidecar):
     entry = (sidecar or {}).get("items", {}).get(row["id"])
     if entry is not None:
         if entry[0] == image_fingerprint(uri):
-            return hue_from_entry(entry), entry[1], "sidecar"
+            return hue_from_entry(entry, row.get("type")), entry[1], "sidecar"
         return UNKNOWN_HUE, 0, "stale"
     entry = visual_entry_from_row(row)
     if entry is not None:
-        return hue_from_entry(entry), entry[1], "source"
+        return hue_from_entry(entry, row.get("type")), entry[1], "source"
     return UNKNOWN_HUE, 0, "missing"
 
 

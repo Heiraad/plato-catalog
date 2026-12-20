@@ -95,6 +95,9 @@ def main():
         (f"#type={type_slug}",
          [html.escape(type_name.replace("Game - ", ""), quote=False)], []),
         ("#assistant", ["PLATO CATALOG"], ["assistantBtn", "pbAssistantBtn", "Smart Set Assistant"]),
+        (f"#cart={item[0]}", ["PLATO CATALOG"], []),
+        ("#profile?share=1&user=Test", ["Username"], []),
+        ("categories/banner.html", ["Plato Banner items"], []),
     ]
     failures = []
     try:
@@ -135,7 +138,7 @@ def main():
                     failures.append("type filter: fewer than 10 cards")
             print(f"E2E {route or '/'}: {len(dom)}B DOM")
     finally:
-        srv.shutdown()
+        srv.shutdown(); srv.server_close()
 
     if failures:
         print("E2E smoke FAILED:")
