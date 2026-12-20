@@ -40,7 +40,7 @@ class IdentityPops(unittest.TestCase):
     def test_toggle_closes_other_first_resets_scroll(self):
         fn = JS[JS.index("function pbToggleIdentityPop"):]
         fn = fn[:fn.index("$('#pbStarSkinToggle')")]
-        self.assertLess(fn.index("otherPop.hidden=true"), fn.index("pop.hidden=!opening"))
+        self.assertLess(fn.index("pbCloseIdentityPop(otherPopId,otherToggleId)"), fn.index("pop.hidden=false"))  # v332 animated close, other first
         self.assertIn("pop.scrollTop=0", fn)
         self.assertIn("aria-expanded", fn)
         self.assertIn("--pb-pop-max", fn)

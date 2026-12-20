@@ -2573,3 +2573,20 @@ html[data-liquid-glass="on"] .topbar #langBtn{
  .pb2-actions button{height:44px!important;min-height:44px!important;padding-block:0!important}
  #shareProfile{height:46px!important;min-height:46px!important}
 }
+
+/* v332 chevron rotate + color selection transition. These win over
+   the v325 panel transition kill for these two controls only. */
+#pbColorToggle .chev,#pbStarSkinToggle .chev{
+ transition:transform .22s cubic-bezier(.22,1,.36,1)!important}
+#pbColorToggle[aria-expanded="true"] .chev,
+#pbStarSkinToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#pbColorPop .pb2-color{
+ transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop .pb2-color-dot{transition:transform .18s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop .pb2-color.active .pb2-color-dot{transform:scale(1.14)}
+#pbColorPop .pb2-color:active{transform:scale(.96)}
+.pb2-starskin-btn{transition:border-color .18s ease,background-color .18s ease,transform .18s cubic-bezier(.22,1,.36,1)!important}
+.pb2-starskin-btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){
+ #pbColorToggle .chev,#pbStarSkinToggle .chev,#pbColorPop .pb2-color,
+ #pbColorPop .pb2-color-dot,.pb2-starskin-btn{transition:none!important}}
