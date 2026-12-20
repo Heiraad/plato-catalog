@@ -3012,3 +3012,12 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    measured (filter sheet hidden at boot, width 0), the active button
    paints its own light pill so dark active text never sits on dark. */
 #currencySeg:not(.seg-ready) button.active{background:#f3f5f9!important}
+
+/* v380 compact search revert: opening search returns to the previous
+   bar, no extra magnifier circle beside the field and the close
+   button is the old rounded square, not a circle. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-toggle{display:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important;border-radius:10px!important;aspect-ratio:auto!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important;border-radius:10px!important}
+}
