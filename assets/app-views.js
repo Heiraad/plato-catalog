@@ -342,7 +342,7 @@ function avatarEditorPaint(){
   avatarEditorClamp();
   img.style.width=(e.img.naturalWidth*e.scale)+'px';img.style.height=(e.img.naturalHeight*e.scale)+'px';
   img.style.transform=`translate(-50%,-50%) translate(${e.x}px,${e.y}px) rotate(${e.rot}deg) scale(${e.flipX},${e.flipY})`;
-  const z=$('#avatarZoom');if(z)z.value=String(e.zoom);
+  const z=$('#avatarZoom');if(z)z.value=String(e.zoom);const zv=$('#avatarZoomValue');if(zv)zv.textContent=fmt(Math.round(e.zoom*100))+'%';
 }
 function avatarEditorReset(){
   const e=avatarEditorState;if(!e||!e.img)return;

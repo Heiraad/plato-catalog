@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=354">
-<link rel="stylesheet" href="assets/styles-views.css?v=354">
+<link rel="stylesheet" href="styles.css?v=355">
+<link rel="stylesheet" href="assets/styles-views.css?v=355">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -235,20 +235,20 @@
     <div class="avatar-editor-head"><h2 id="avatarEditorTitle" data-i18n="avatarEditor">Edit avatar</h2><button type="button" class="ghost close" data-avatar-close aria-label="Close" data-i18n-aria="close">✕</button></div>
     <div id="avatarStage" class="avatar-stage" tabindex="0" aria-label="Edit avatar" data-i18n-aria="avatarEditor"><img id="avatarEditorImg" alt="" draggable="false"><div class="avatar-crop-ring" aria-hidden="true"></div></div>
     <p class="avatar-editor-hint" data-i18n="avatarDragHint">Drag to move · pinch or scroll to zoom</p>
-    <label class="avatar-zoom"><span data-i18n="zoom">Zoom</span><input id="avatarZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom" data-i18n-aria="zoom"></label>
+    <label class="avatar-zoom"><span data-i18n="zoom">Zoom</span><input id="avatarZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom" data-i18n-aria="zoom"><output id="avatarZoomValue" class="avatar-zoom-value" for="avatarZoom" aria-live="polite">100%</output></label>
     <div class="avatar-editor-tools">
-      <button type="button" id="avatarRotateLeft" class="ghost small" data-i18n="rotateLeft">Rotate left</button>
-      <button type="button" id="avatarRotateRight" class="ghost small" data-i18n="rotateRight">Rotate right</button>
-      <button type="button" id="avatarFlipH" class="ghost small" data-i18n="flipHorizontal">Flip horizontal</button>
-      <button type="button" id="avatarFlipV" class="ghost small" data-i18n="flipVertical">Flip vertical</button>
-      <button type="button" id="avatarReset" class="ghost small" data-i18n="reset">Reset</button>
+      <button type="button" id="avatarRotateLeft" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-i18n="rotateLeft">Rotate left</span></button>
+      <button type="button" id="avatarRotateRight" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span data-i18n="rotateRight">Rotate right</span></button>
+      <button type="button" id="avatarFlipH" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="m8 7-4 5 4 5"/><path d="m16 7 4 5-4 5"/></svg><span data-i18n="flipHorizontal">Flip horizontal</span></button>
+      <button type="button" id="avatarFlipV" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="m7 8 5-4 5 4"/><path d="m7 16 5 4 5-4"/></svg><span data-i18n="flipVertical">Flip vertical</span></button>
+      <button type="button" id="avatarReset" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><circle cx="12" cy="12" r="1"/></svg><span data-i18n="reset">Reset</span></button>
     </div>
     <label id="avatarKeepGifRow" class="avatar-keep-gif" hidden><input id="avatarKeepGif" type="checkbox" checked><span><strong data-i18n="keepGif">Keep GIF animation</strong><small data-i18n="keepGifHint">On: original animation is kept. Off: cropped still image is used.</small></span></label>
-    <div class="avatar-editor-actions"><button type="button" id="avatarCancel" class="ghost" data-i18n="cancel">Cancel</button><button type="button" id="avatarApply" class="primary" data-i18n="apply">Apply</button></div>
+    <div class="avatar-editor-actions"><button type="button" id="avatarCancel" class="ghost avatar-action-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span data-i18n="cancel">Cancel</span></button><button type="button" id="avatarApply" class="primary avatar-action-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-i18n="apply">Apply</span></button></div>
   </section>
 </div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=354"></script>
-<script defer src="assets/app-views.js?v=354"></script>
+<script defer src="app.js?v=355"></script>
+<script defer src="assets/app-views.js?v=355"></script>
 </body>
 </html>
