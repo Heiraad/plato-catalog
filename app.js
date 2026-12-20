@@ -1437,7 +1437,7 @@ function openCart(fromHistory){
   if(wasHidden)$('#cartDrawer .close')?.focus();
   if(!fromHistory&&!(history.state&&history.state.cart))history.pushState({cart:1},'','#cart');
 }
-function closeCartUI(){hideToast();hideDrawer($('#cartDrawer') /* v329: leaving the cart clears the Undo toast and its timer */,()=>{const list=$('#cartList');if(list){unwatchImgs(list);list.innerHTML=''}const tt=$('#cartTotals');if(tt)tt.innerHTML='';const il=$('#cartImportList');if(il){unwatchImgs(il);il.innerHTML=''};if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})} /* closed cart frees its DOM/bitmaps; reopen rebuilds via renderCart */
+function closeCartUI(){hideToast();const top=$('.topbar');if(top){top.classList.add('topbar-moving');setTimeout(()=>top.classList.remove('topbar-moving'),380)}hideDrawer($('#cartDrawer') /* v329: leaving the cart clears the Undo toast and its timer */,()=>{const list=$('#cartList');if(list){unwatchImgs(list);list.innerHTML=''}const tt=$('#cartTotals');if(tt)tt.innerHTML='';const il=$('#cartImportList');if(il){unwatchImgs(il);il.innerHTML=''};if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})} /* closed cart frees its DOM/bitmaps; reopen rebuilds via renderCart */
 let cartDeep=false;
 function closeCart(){
   hideToast();

@@ -13,6 +13,6 @@ class V354(unittest.TestCase):
   self.assertAlmostEqual((38.5-15.66+37.33/2)+13.00,54.50,places=2)
   self.assertIn('W*0.3733',js);self.assertIn('W*0.2600',js);self.assertIn('W*0.0523',js)
  def test_version(self):
-  self.assertIn('?v=355',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v355'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=356',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v356'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
