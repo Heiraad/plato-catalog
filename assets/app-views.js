@@ -856,7 +856,7 @@ const pbFocusOut=e=>{
   if(e.relatedTarget&&e.relatedTarget!==e.target&&pbTextField(e.relatedTarget))return; /* v383: self relatedTarget is still a blur */
   clearTimeout(pbKeyboardTimer);cancelPbAlign();
   if(e.relatedTarget){setPbKeyboard(false);return}
-  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},50);
+  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement)||document.activeElement!==pbLastField)setPbKeyboard(false)},50); /* v383: stale hidden field focus cannot hold keyboard state */
 };
 document.addEventListener('focusout',pbFocusOut);
 document.addEventListener('blur',pbFocusOut,true); /* v383: some Android/headless blurs skip focusout */
