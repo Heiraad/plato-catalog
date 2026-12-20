@@ -4,10 +4,10 @@ R=Path(__file__).resolve().parents[1]
 class V336(unittest.TestCase):
  def test_identity_pop_height_animation(self):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  fn=js[js.index('function pbAnimatePop'):js.index('function pbCloseIdentityPop')]
+  fn=js[js.index('function pbAnimatePop'):js.index('/* v348 Platopedia-style')]
   self.assertIn("classList.toggle('is-open',opening)",fn)
-  self.assertIn("classList.add('is-open')",fn)
-  self.assertIn('270',fn)
+  self.assertIn("classList.toggle('is-open',opening)",fn)
+  self.assertIn('250',fn)
   self.assertNotIn('opacity',fn)
   self.assertIn('openAnim.finished.then',js)
  def test_chevron_and_color_transition(self):

@@ -4,7 +4,7 @@ R=Path(__file__).resolve().parents[1]
 class V349(unittest.TestCase):
  def test_grid_rows_waapi_opaque(self):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  seg=js[js.index('function pbAnimatePop'):js.index('function pbCloseIdentityPop')]
+  seg=js[js.index('function pbAnimatePop'):js.index('/* v348 Platopedia-style')]
   self.assertIn("gridTemplateRows:opening?'0fr':'1fr'",seg)
   self.assertIn("gridTemplateRows:opening?'1fr':'0fr'",seg)
   self.assertIn('duration:250',seg)
