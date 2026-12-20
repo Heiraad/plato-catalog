@@ -2604,3 +2604,41 @@ html[data-liquid-glass="on"] .topbar #langBtn{
 @media(prefers-reduced-motion:reduce){
  .cart-row-restoring{animation:none!important}
  #toast{transition:opacity .01s ease,visibility .01s!important;transform:translate(-50%,0)!important}}
+
+/* v334 EN pill true black Liquid Glass. The old .62-.80 black
+   gradient sat on the already-dark topbar, so it read matte black.
+   Now it uses the Profile recipe at pill scale: translucent dark
+   base, a white refraction sweep, bright top/left inset edge and a
+   dark lower edge. Cart and Filters share the exact same family;
+   search keeps its icon layer and matches by tint and rim. */
+html[data-liquid-glass="on"] .topbar #langBtn,
+html[data-liquid-glass="on"] .topbar .topbar-cart,
+html[data-liquid-glass="on"] .topbar #filterBtn{
+ background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06) 34%,rgba(255,255,255,.015) 58%,rgba(255,255,255,.09) 100%),linear-gradient(180deg,rgba(24,26,36,.34),rgba(5,5,8,.54))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.6)!important;
+ backdrop-filter:blur(24px) saturate(1.6)!important;
+ border:1px solid rgba(255,255,255,.22)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.26),inset 0 -1px 0 rgba(0,0,0,.42),0 10px 26px rgba(0,0,0,.28)!important;
+ color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+html[data-liquid-glass="on"] .topbar #search{
+ background-color:rgba(255,255,255,.075)!important;
+ border-color:rgba(255,255,255,.20)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.38),0 10px 26px rgba(0,0,0,.24)!important}
+html[data-liquid-glass="on"] .topbar .tabs{
+ background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 42%,rgba(255,255,255,.07)),linear-gradient(180deg,rgba(24,26,36,.30),rgba(5,5,8,.50))!important;
+ border-color:rgba(255,255,255,.20)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 1px 0 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.40),0 10px 26px rgba(0,0,0,.26)!important}
+@media(prefers-reduced-transparency:reduce){
+ html[data-liquid-glass="on"] .topbar #langBtn,
+ html[data-liquid-glass="on"] .topbar .topbar-cart,
+ html[data-liquid-glass="on"] .topbar #filterBtn,
+ html[data-liquid-glass="on"] .topbar .tabs{background:#16161c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] .topbar #langBtn,
+html[data-saver="on"] .topbar .topbar-cart,
+html[data-saver="on"] .topbar #filterBtn,
+html[data-saver="on"] .topbar .tabs{background:rgba(18,18,24,.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(forced-colors:active){
+ html[data-liquid-glass="on"] .topbar #langBtn,
+ html[data-liquid-glass="on"] .topbar .topbar-cart,
+ html[data-liquid-glass="on"] .topbar #filterBtn,
+ html[data-liquid-glass="on"] .topbar .tabs{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
