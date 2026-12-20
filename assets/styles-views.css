@@ -2231,3 +2231,29 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
  background:linear-gradient(180deg,rgba(10,10,14,.94),rgba(10,10,14,.96))!important}
 #metaLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1100px){#metaLine{font-size:11px}}
+
+/* v311 owner experiment, live card while typing. Previous is
+   default v310. A: small sticky card. B: larger sticky card.
+   The opaque full-width wrap masks editor content scrolling
+   behind it, so no ghost strip can read around the card. */
+.pb-live-exp{display:none}
+@media(max-width:860px){
+ .pb-live-exp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px;color:#c9c9d2;font-size:13px;font-weight:700}
+ .pb-live-seg{display:flex;flex:none;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#101016}
+ .pb-live-seg button{min-height:38px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:#c9c9d2;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+ .pb-live-seg button.active{background:#f2f0e6;color:#111116}
+ body.pb-keyboard.pb-live-a:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-live-b:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-preview-wrap{
+  position:sticky!important;top:0!important;z-index:70!important;
+  width:100%!important;max-width:100%!important;margin-inline:0!important;
+  display:grid!important;place-items:center!important;
+  padding:6px 0 8px!important;background:var(--bg,#0a0a0c)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  animation:none!important;transition:none!important}
+ body.pb-keyboard.pb-live-a:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-card{
+  width:min(176px,calc(var(--pb-kb-vh,100svh)*.42))!important;max-width:176px!important}
+ body.pb-keyboard.pb-live-b:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-card{
+  width:min(248px,calc(var(--pb-kb-vh,100svh)*.58))!important;max-width:248px!important}
+ body.pb-keyboard.pb-live-a:has(#pbUsername:focus,#pbBio:focus) .pb2-setvalue-pill{font-size:10px;padding:4px 7px;top:6px;inset-inline-end:6px}
+ body.pb-keyboard.pb-live-b:has(#pbUsername:focus,#pbBio:focus) .pb2-setvalue-pill{font-size:11px;padding:5px 9px;top:8px;inset-inline-end:8px}
+}
