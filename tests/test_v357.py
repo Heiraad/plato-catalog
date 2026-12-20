@@ -6,7 +6,7 @@ class V357(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn('margin-bottom:-2.07cqw!important',css)
-  self.assertIn('height:15.61cqw!important;min-height:15.61cqw!important;max-height:15.61cqw!important;margin-top:3.72cqw!important',css)
+  self.assertIn('height:15.61cqw!important;min-height:15.61cqw!important;max-height:15.61cqw!important;margin-top:3.50cqw!important',css)
   self.assertIn('W*0.2600',js);self.assertIn('W*0.0483',js);self.assertIn('W*0.0512',js);self.assertIn('W*0.1561',js)
  def test_version(self):
   self.assertIn('?v=360',(R/'index.html').read_text(encoding='utf-8'))
