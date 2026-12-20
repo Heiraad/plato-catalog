@@ -2782,3 +2782,17 @@ html body #sort:focus{
 #downloadProfile:active{transform:scale(.985)}
 @media(prefers-reduced-transparency:reduce){#downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* v345 frame scale matches Platopedia reference: frame art is
+   28.7% of card width (112/390), centred on the same avatar axis,
+   fully contained inside the card. Decorations such as the Feesh
+   frame no longer protrude past the avatar/card bounds. */
+#view-profile .pb2-card{overflow:hidden}
+#view-profile .pb2-frame{
+ width:28.7cqw!important;height:28.7cqw!important;
+ margin-top:-11.35cqw!important;margin-bottom:2.15cqw!important;
+ max-width:100%;filter:none!important}
+#view-profile .pb2-frameImg{
+ inset:0!important;width:100%!important;height:100%!important;
+ max-width:100%;max-height:100%;object-fit:contain!important;
+ object-position:center!important;transform:none!important}
