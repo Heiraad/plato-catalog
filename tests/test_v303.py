@@ -10,7 +10,7 @@ class Align(unittest.TestCase):
         self.assertIn("const padBot=22,padTop=12;", JS)
         self.assertIn("const visTop=r.top-vOff,visBot=r.bottom-vOff;", JS)
         self.assertIn("const targetY=Math.max(0,Math.round(scrollY+delta));", JS)
-        self.assertIn("scrollTo({top:targetY,behavior:reduceMotion.matches?'auto':'smooth'});", JS)
+        self.assertIn("scrollTo({top:targetY,behavior:'auto'});", JS)  # v304 instant, anti-ghost
         self.assertNotIn("framePbField", JS)
 
     def test_input_only_when_clipped(self):

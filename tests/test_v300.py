@@ -31,7 +31,7 @@ class KeyboardPad(unittest.TestCase):
 class SmoothGlide(unittest.TestCase):
     def test_frame_smooth_visual_coords(self):
         self.assertIn("const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;", JS)
-        self.assertIn("behavior:reduceMotion.matches?'auto':'smooth'", JS)
+        self.assertIn("scrollTo({top:targetY,behavior:'auto'});", JS)  # v304 anti-ghost
 
     def test_first_tap_defers_to_resize(self):
         self.assertIn("const alreadyOpen=pbKeyboard&&pbKbSeenOpen;", JS)
@@ -43,12 +43,12 @@ class SmoothGlide(unittest.TestCase):
         self.assertNotIn("scrollTo", on_block)
 
     def test_close_glide_then_settle(self):
-        self.assertIn("scrollTo({top:restoreY,behavior:'smooth'});", JS)
-        self.assertIn("pbKbClosing=true;", JS)
-        self.assertIn("if(pbKeyboard||pbKbClosing)return;", JS)
+        # v304: instant restore + settle class, no smooth glide
+        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false);", JS)
+        self.assertIn("classList.add('pb-kb-settle')", JS)
 
     def test_reduced_motion_instant(self):
-        self.assertIn("if(reduceMotion.matches){scrollTo(0,restoreY);finishPbKeyboardClose(false)}", JS)
+        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false);", JS)
 
     def test_back_close_guard_250ms(self):
         self.assertIn("performance.now()-pbFocusAt>250", JS)

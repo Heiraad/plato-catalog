@@ -439,7 +439,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null;
-let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0;
+let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0;
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
 /* v303 debounced absolute align. Relative scrollBy on every
    visualViewport resize frame doubled Chrome native focus scroll
@@ -463,7 +463,9 @@ function alignPbField(el,pinBottom){
   if(Math.abs(delta)<3)return;
   const targetY=Math.max(0,Math.round(scrollY+delta));
   if(Math.abs(targetY-scrollY)<2)return;
-  scrollTo({top:targetY,behavior:reduceMotion.matches?'auto':'smooth'});
+  /* v304 instant: smooth scroll during keyboard slide ghosted
+     preview/tabs/fields on Android Chrome compositing. */
+  scrollTo({top:targetY,behavior:'auto'});
 }
 function schedulePbAlign(el,pinBottom,delay){
   clearTimeout(pbAlignTimer);
@@ -487,13 +489,17 @@ function revealFieldAfterKeyboard(){
   const anchor=target.closest('.pb2-label')||target;
   const top=anchor.getBoundingClientRect().top;
   if(stickyBottom>0&&top<stickyBottom+12)
-    scrollBy({top:Math.round(top-(stickyBottom+12)),
-      behavior:reduceMotion.matches?'auto':'smooth'});
+    scrollBy({top:Math.round(top-(stickyBottom+12)),behavior:'auto'});
 }
 function finishPbKeyboardClose(reveal){
   clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
   if(pbKeyboard)return;
   document.body.classList.remove('pb-keyboard');
+  /* v304: keep transitions/backdrop off briefly while sticky
+     returns, so Android Chrome does not paint doubled layers. */
+  document.body.classList.add('pb-kb-settle');
+  clearTimeout(pbKbSettleClassTimer);
+  pbKbSettleClassTimer=setTimeout(()=>document.body.classList.remove('pb-kb-settle'),450);
   document.documentElement.style.removeProperty('--pb-kb-pad');
   pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
   updatePbCompact();
@@ -510,6 +516,7 @@ function setPbKeyboard(on){
     pbBaseVH=pbFullVH();
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
     pbUserScrolledInKb=false;pbKbSeenOpen=false;pbKeyboard=true;
+    clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
     document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill')
@@ -524,10 +531,8 @@ function setPbKeyboard(on){
   const reveal=pbUserScrolledInKb;
   pbPreKbScrollY=null;pbUserScrolledInKb=false;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
-    if(reduceMotion.matches){scrollTo(0,restoreY);finishPbKeyboardClose(false)}
-    else{pbKbClosing=true;
-      scrollTo({top:restoreY,behavior:'smooth'});
-      pbKbSettleTimer=setTimeout(()=>finishPbKeyboardClose(false),300)}
+    /* v304 instant restore: smooth glide ghosted doubled text. */
+    scrollTo(0,restoreY);finishPbKeyboardClose(false);
   }else finishPbKeyboardClose(reveal);
 }
 /* User scroll during keyboard cancels exact restore. 24px
