@@ -2307,3 +2307,9 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
  #pbInlineText::-webkit-scrollbar{display:none}
  .pb-inline-done{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:#f2f0e6;color:#111116;font-size:20px;font-weight:900;cursor:pointer}
 }
+
+/* v313 shared cart rows carry the item thumbnail, same surface
+   and fallback as cart rows, sized to the import row height. */
+.cart-import-row .cart-import-thumb{width:52px;height:42px;flex:none;border-radius:9px}
+.cart-import-row strong{flex:1 1 auto;text-align:start}
+.cart-import-row .price{flex:none;white-space:nowrap}
