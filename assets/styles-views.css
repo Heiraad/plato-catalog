@@ -2944,3 +2944,9 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 #view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important}
 #view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important}
 #view-profile .pb2-bubble b{font-family:Roboto,"Roboto Light",Arial,sans-serif!important;font-weight:400!important}
+
+/* v365 Plato bubble text: Roboto 400, 18px on 392px card
+   (4.59cqw), 24px line (1.333), optical offset right 1.5px
+   and down 3.25px at 392px (0.38cqw / 0.83cqw). */
+#view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;transform:translate(.38cqw,.83cqw)}
+html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:translate(.38cqw,.83cqw)}

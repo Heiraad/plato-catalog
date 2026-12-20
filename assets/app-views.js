@@ -1562,7 +1562,7 @@ async function downloadProfilePng(){
      word wider than the bubble falls back to grapheme splitting. */
   const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
   const graphemesOf=w=>seg?[...seg.segment(w)].map(z=>z.segment):[...w];
-  let bioPx=45,lines=[]; /* v363: 5.00cqw at W=900 */
+  let bioPx=41,lines=[]; /* v363: 5.00cqw at W=900 */
   for(;bioPx>=22;bioPx-=2){
     x.font=`600 ${bioPx}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
     lines=[];let line='';
@@ -1579,8 +1579,8 @@ async function downloadProfilePng(){
     if(lines.length<=3)break;
   }
   if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].replace(/\s*$/,'')+'…'}
-  const lineH=Math.round(bioPx*1.22);
-  lines.forEach((l,i)=>x.fillText(l,W/2,y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.35));
+  const lineH=Math.round(bioPx*1.333);
+  lines.forEach((l,i)=>x.fillText(l,W/2+W*0.0038,y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.35+W*0.0083));
   x.direction='ltr';x.fillStyle='#9a9aa3';x.font='24px Inter,Vazirmatn,sans-serif';
   x.fillText('Plato Catalog by Heiraad',W/2,Math.min(H-28,y+bh2+52));
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
