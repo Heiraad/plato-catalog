@@ -655,14 +655,16 @@ function updatePbCompact(){
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
-/* v393: compact toolbar only hides on a deliberate scroll down
-   and returns on scroll up. Search, keyboard, focus, menus and
-   modals hold it visible; transform/opacity keep it smooth. */
+/* v393/v396: compact toolbar only hides on a deliberate scroll
+   down in the item picker tabs (Banner, Frame, Bubble, Badge)
+   and returns on scroll up. Identity and Your set never hide it.
+   Search, keyboard, focus, menus and modals hold it visible;
+   transform/opacity keep it smooth. */
 let pbBarLastY=Math.max(0,scrollY),pbBarAcc=0,pbBarTick=false;
 addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimationFrame(()=>{pbBarTick=false;
   const y=Math.max(0,scrollY),dy=y-pbBarLastY;pbBarLastY=y;
   const ae=document.activeElement;
-  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||y<=300||pbKeyboard||pbKbClosing||
+  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||!['banner','frame','bubble','badge'].includes(pbActiveTab)||y<=300||pbKeyboard||pbKbClosing||
     performance.now()<pbCompactLockUntil||document.querySelector('.pb-bar .search-open,.sort-menu')||
     (ae&&ae.closest&&ae.closest('.pb-bar'))||
     !$('#drawer').hidden||!$('#cartDrawer').hidden||document.querySelector('#sidebar')?.classList.contains('open');
@@ -974,6 +976,7 @@ function syncPbTabs(){
      below then makes the only intentional scroll change. */
   const tabScrollY=pbTabJustChanged?scrollY:null;
   document.body.classList.toggle('pb-no-tools',!['banner','frame','bubble','badge'].includes(pbActiveTab));
+  if(!['banner','frame','bubble','badge'].includes(pbActiveTab))document.body.classList.remove('pb-bar-hide'); /* v396: Identity/Your set bar always visible */
   $$('[data-pb-tab]').forEach(b=>{
     const on=b.dataset.pbTab===pbActiveTab;
     b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; b.classList.toggle('has-slot',!!profile[b.dataset.pbTab]||(b.dataset.pbTab==='set'&&PB_SLOTS.some(([k])=>profile[k])));

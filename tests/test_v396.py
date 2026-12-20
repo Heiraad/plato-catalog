@@ -1,0 +1,19 @@
+import unittest
+from pathlib import Path
+R=Path(__file__).resolve().parents[1]
+class V396(unittest.TestCase):
+ def test_audio_previous_removed(self):
+  app=(R/'app.js').read_text(encoding='utf-8')
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  self.assertIn("localStorage.removeItem('plato-audio-exp')",app)
+  self.assertNotIn('audioExp',app)
+  self.assertNotIn('audio-exp-',app+css)
+  self.assertNotIn('audio-prev-head',app+css)
+ def test_bar_hide_picker_tabs_only(self):
+  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  self.assertIn("!['banner','frame','bubble','badge'].includes(pbActiveTab)||y<=300",views)
+  self.assertIn('Identity/Your set bar always visible',views)
+ def test_version(self):
+  self.assertIn('?v=396',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v396'",(R/'sw.js').read_text(encoding='utf-8'))
+if __name__=='__main__':unittest.main()

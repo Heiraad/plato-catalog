@@ -5,7 +5,7 @@ class V393(unittest.TestCase):
  def test_compact_bar_scroll_direction(self):
   views=(R/'assets/app-views.js').read_text(encoding='utf-8')
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
-  self.assertIn('v393: compact toolbar only hides',views)
+  self.assertIn('v393/v396: compact toolbar only hides',views)
   self.assertIn('pbBarAcc>28',views);self.assertIn('pbBarAcc<-12',views)
   self.assertIn("document.querySelector('.pb-bar .search-open,.sort-menu')",views)
   self.assertIn('body.pb-compact.pb-bar-hide #view-profile .pb-bar',css)
@@ -15,6 +15,6 @@ class V393(unittest.TestCase):
   self.assertIn('background-position:right 15px center!important',css)
   self.assertIn('width:88px!important',css)
  def test_version(self):
-  self.assertIn('?v=395',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v395'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=396',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v396'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
