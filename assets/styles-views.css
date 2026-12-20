@@ -2642,3 +2642,18 @@ html[data-saver="on"] .topbar .tabs{background:rgba(18,18,24,.96)!important;-web
  html[data-liquid-glass="on"] .topbar .topbar-cart,
  html[data-liquid-glass="on"] .topbar #filterBtn,
  html[data-liquid-glass="on"] .topbar .tabs{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v335 Set value pill never clips (owner screenshot): the old 58%
+   cap cut "0 Pips" at the pill edge. The pill may use the full
+   card width minus its 10px inset on both sides, and the type
+   scales down on narrow phones so long labels (es/fr) and large
+   totals stay whole in every language. */
+.pb2-setvalue-pill{max-width:calc(100% - 20px);overflow:visible;text-overflow:clip;gap:4px;padding:6px 10px;font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em}
+.pb2-setvalue-pill .curIcon{width:14px!important;height:14px!important;max-width:14px!important;flex:none}
+
+/* v335 selected picker card: thin elegant gold ring (owner: the
+   old 1px border + 2px hard shadow read as a thick ugly frame).
+   1px border + 0.5px hairline = 1.5px total, soft glow only,
+   no layout shift. Colour cards get the same treatment. */
+.pb2-item.selected{border-color:rgba(238,214,136,.85);box-shadow:0 0 0 .5px rgba(238,214,136,.85),0 0 14px rgba(201,162,39,.18)}
+#pbColorPop .pb2-color.active,.pb2-color.active{border-color:rgba(238,214,136,.85)!important;box-shadow:0 0 0 .5px rgba(238,214,136,.85),0 0 12px rgba(201,162,39,.16)}
