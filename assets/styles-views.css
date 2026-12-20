@@ -2895,3 +2895,8 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    of the bubble gap, hence margin-top 3.50cqw. */
 #view-profile .pb2-bubble{height:15.61cqw!important;min-height:15.61cqw!important;max-height:15.61cqw!important;margin-top:3.50cqw!important}
 #view-profile .pb2-bubble canvas{height:15.61cqw!important}
+
+/* v359 Undo/Redo state clarity: enabled is bright white with a
+   gold accent border; disabled stays clearly muted. */
+#pbUndo:not(:disabled),#pbRedo:not(:disabled){color:#fff!important;border-color:rgba(216,198,144,.72)!important;background:rgba(216,198,144,.10)!important;opacity:1!important}
+#pbUndo:disabled,#pbRedo:disabled{color:#777984!important;border-color:rgba(255,255,255,.08)!important;background:transparent!important;opacity:.58!important}
