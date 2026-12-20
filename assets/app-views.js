@@ -830,7 +830,7 @@ addEventListener('wheel',e=>{
   }
 },{passive:true});
 document.addEventListener('focusin',e=>{
-  if(!pbTextField(e.target))return;
+  if(!pbTextField(e.target)||document.activeElement!==e.target)return; /* v383: stale focusin after Back cannot reopen keyboard state */
   pbKbManualField=null;
   pbLastField=e.target;pbFocusAt=performance.now();
   const alreadyOpen=pbKeyboard&&pbKbSeenOpen;
