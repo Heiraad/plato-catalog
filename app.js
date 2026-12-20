@@ -276,9 +276,13 @@ function applyLang(saveChoice){
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
-let toastTimer=0,toastClearTimer=0,toastGen=0;
-function hideToast(){const el=$('#toast');toastGen++;if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.remove('show','has-action');el.textContent=''}
-function toast(msg,actionLabel,actionFn){const el=$('#toast');if(!el)return;const gen=++toastGen;clearTimeout(toastTimer);clearTimeout(toastClearTimer);el.classList.add('toast-instant');el.classList.toggle('has-action',!!(actionLabel&&actionFn));el.innerHTML='';const span=document.createElement('span');span.textContent=msg;el.appendChild(span);if(actionLabel&&actionFn){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=actionLabel;b.onclick=()=>{if(gen!==toastGen)return;hideToast();actionFn()};el.appendChild(b)}el.classList.add('show');requestAnimationFrame(()=>{if(gen===toastGen)el.classList.remove('toast-instant')});toastTimer=setTimeout(()=>{if(gen!==toastGen)return;el.classList.remove('show','has-action');toastClearTimer=setTimeout(()=>{if(gen===toastGen)el.textContent=''},300)},Math.min(8000,Math.max(2200,1800+String(msg).length*35)))}
+let toastTimer=0,toastClearTimer=0,toastGen=0,toastAnim=null;
+/* v333 toast motion: one single element always. Enter/exit animate
+   transform+opacity only; a replacement swaps content in that same
+   box and restarts a short settle, so two messages can never paint
+   over each other. */
+function hideToast(){const el=$('#toast');const gen=++toastGen;if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);if(toastAnim){toastAnim.cancel();toastAnim=null}if(!el.classList.contains('show')||reduceMotion.matches){el.classList.remove('show','has-action','toast-leaving');el.textContent='';return}el.classList.add('toast-leaving');el.classList.remove('show');toastClearTimer=setTimeout(()=>{if(gen===toastGen){el.classList.remove('has-action','toast-leaving');el.textContent=''}},240)}
+function toast(msg,actionLabel,actionFn){const el=$('#toast');if(!el)return;const gen=++toastGen;clearTimeout(toastTimer);clearTimeout(toastClearTimer);if(toastAnim){toastAnim.cancel();toastAnim=null}const wasShown=el.classList.contains('show');el.classList.remove('toast-leaving','toast-instant');el.classList.toggle('has-action',!!(actionLabel&&actionFn));el.innerHTML='';const span=document.createElement('span');span.textContent=msg;el.appendChild(span);if(actionLabel&&actionFn){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=actionLabel;b.onclick=()=>{if(gen!==toastGen)return;hideToast();actionFn()};el.appendChild(b)}el.classList.add('show');if(!reduceMotion.matches&&el.animate){toastAnim=el.animate(wasShown?[{transform:'translate(-50%,7px) scale(.985)',opacity:.35},{transform:'translate(-50%,0) scale(1)',opacity:1}]:[{transform:'translate(-50%,18px) scale(.97)',opacity:0},{transform:'translate(-50%,0) scale(1)',opacity:1}],{duration:wasShown?220:280,easing:'cubic-bezier(.22,1,.36,1)'});toastAnim.onfinish=()=>{if(gen===toastGen)toastAnim=null}}toastTimer=setTimeout(()=>{if(gen===toastGen)hideToast()},Math.min(8000,Math.max(2200,1800+String(msg).length*35)))}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.toast-action'))return;const el=e.target.closest&&e.target.closest('#toast.show');if(!el)return;const x0=e.clientX;const move=ev=>{if(Math.abs(ev.clientX-x0)>70){hideToast();cleanup()}};const cleanup=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',cleanup)};addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',cleanup,{once:true})});
 function darkConfirm(msg){return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true"><p></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.querySelector('[data-no]').focus()})}
 
@@ -1383,7 +1387,9 @@ function syncCartCount(){
     requestAnimationFrame(()=>{if(+cb.dataset.count===n)cb.classList.add('bump')});
   }
 }
-function renderCart(){
+let cartTotalsAnim=0;
+function animateCartTotals(from,to,fromCount,toCount){const token=++cartTotalsAnim;if(reduceMotion.matches||!from)return;const els=[...document.querySelectorAll('#cartTotals [data-count-kind]')];if(!els.length)return;const start=performance.now(),dur=380;const step=now=>{if(token!==cartTotalsAnim)return;const k=Math.min(1,(now-start)/dur),e=1-Math.pow(1-k,3);for(const el of els){const kind=el.dataset.countKind;const a=kind==='n'?fromCount:from[kind],b=kind==='n'?toCount:to[kind];if(a==null||b==null||!el.isConnected)continue;el.textContent=fmt(Math.round(a+(b-a)*e))}if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function renderCart(restore){
   refreshCartSet();
   if(byId.size){const pruned=cart.filter(id=>byId.has(id));if(pruned.length!==cart.length){cart=pruned;saveCart()}}
   const items=cartItems();
@@ -1392,8 +1398,9 @@ function renderCart(){
   if($('#cartDrawer').hidden&&!pendingCartImport){if(list.childElementCount){unwatchImgs(list);list.innerHTML=''}const ttEl=$('#cartTotals');if(ttEl&&ttEl.innerHTML)ttEl.innerHTML='';return}
   $('#cartEmpty').hidden=items.length>0||!!pendingCartImport;$('#cartList').hidden=!!pendingCartImport;document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0;
   unwatchImgs(list); list.innerHTML='';
+  const restoreIds=restore&&restore.ids?new Set(restore.ids):null;let restoreIndex=0;
   for(const it of items){
-    const row=document.createElement('div');row.className='cart-row';
+    const row=document.createElement('div');row.className='cart-row'+(restoreIds&&restoreIds.has(it[0])&&!reduceMotion.matches?' cart-row-restoring':'');if(row.classList.contains('cart-row-restoring'))row.style.animationDelay=Math.min(restoreIndex++*45,180)+'ms';
     row.dataset.id=it[0];
     row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb type-${esc(TYPE_SLUG[it[2]]||'')}"><img crossorigin="anonymous" loading="eager" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     list.appendChild(row); if(it[8])watchAnim(row);
@@ -1410,9 +1417,10 @@ function renderCart(){
   const tt=totals(new Set(cart));
   $('#cartTotals').hidden=items.length===0||!!pendingCartImport;
   $('#cartTotals').innerHTML=items.length?`
-    ${tt.c>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/coin.png" alt=""> ${t('total')} ${t('coins')}</span><strong>${fmt(tt.c)}</strong></div>`:''}
-    ${tt.p>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/pip.png" alt=""> ${t('total')} ${t('pips')}</span><strong>${fmt(tt.p)}</strong></div>`:''}
-    <p class="cart-note">${fmt(items.length)} ${itemWord(items.length)}</p>`:'';
+    ${tt.c>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/coin.png" alt=""> ${t('total')} ${t('coins')}</span><strong data-count-kind="c">${fmt(tt.c)}</strong></div>`:''}
+    ${tt.p>0?`<div class="cart-total-row"><span><img class="curIcon" src="assets/pip.png" alt=""> ${t('total')} ${t('pips')}</span><strong data-count-kind="p">${fmt(tt.p)}</strong></div>`:''}
+    <p class="cart-note"><span data-count-kind="n">${fmt(items.length)}</span> ${itemWord(items.length)}</p>`:'';
+  if(restore)animateCartTotals(restore.from,tt,restore.fromCount,items.length);
   renderCartImport();
   $('#cartShare').disabled=items.length===0;
   $('#cartClear').disabled=items.length===0;

@@ -24,10 +24,10 @@ class V327(unittest.TestCase):
   self.assertIn('syncQuickAdd(it[0])',toggle)
   self.assertIn("if(!$('#drawer').hidden)syncCartBtn()",toggle)
   self.assertNotIn('offsetWidth',toggle)
-  count=js[js.index('function syncCartCount()'):js.index('function renderCart()')]
+  count=js[js.index('function syncCartCount()'):js.index('function renderCart(')]
   self.assertNotIn('offsetWidth',count)
   self.assertIn("classList.add('bump')",count)
  def test_version(self):
-  self.assertIn('?v=332',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v332'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=333',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v333'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

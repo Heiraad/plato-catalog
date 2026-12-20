@@ -2590,3 +2590,17 @@ html[data-liquid-glass="on"] .topbar #langBtn{
 @media(prefers-reduced-motion:reduce){
  #pbColorToggle .chev,#pbStarSkinToggle .chev,#pbColorPop .pb2-color,
  #pbColorPop .pb2-color-dot,.pb2-starskin-btn{transition:none!important}}
+
+/* v333 cart Undo restore + toast enter/exit. Restored rows already
+   occupy their final layout slot, so transform/opacity motion never
+   pushes totals or buttons. Toast is one element, no crossfade copy. */
+@keyframes cartRowRestore{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.cart-row-restoring{animation:cartRowRestore .38s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+.cart-total-row strong,.cart-note [data-count-kind]{font-variant-numeric:tabular-nums}
+.cart-total-row strong{display:inline-block;min-width:2ch}
+#toast{opacity:0;transform:translate(-50%,18px) scale(.97);transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility .24s!important;will-change:transform,opacity}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#toast.toast-leaving{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){
+ .cart-row-restoring{animation:none!important}
+ #toast{transition:opacity .01s ease,visibility .01s!important;transform:translate(-50%,0)!important}}
