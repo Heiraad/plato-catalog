@@ -2817,3 +2817,10 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 @media(prefers-reduced-motion:reduce){
  #pbColorPop.pb-pop-grid,#pbStarSkinPop.pb-pop-grid{transition:none!important}}
 #pbStarSkinPop.pb-pop-grid.is-open{overflow-y:auto!important;overflow-x:hidden!important}
+
+/* v347 owner revert: profile frame returns to its previous
+   33cqw size and position. Frame protrusion is intentional. */
+#view-profile .pb2-frame{
+ width:33cqw!important;height:33cqw!important;
+ margin-top:-13.5cqw!important;margin-bottom:0!important;
+ max-width:none;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
