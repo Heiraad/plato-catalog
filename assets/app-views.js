@@ -426,17 +426,34 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
    the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
 let pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
-let pbKbSeenOpen=false;
+let pbKbSeenOpen=false,pbLastField=null;
 function framePbField(el){
   if(!el||!el.isConnected)return;
   const vh=window.visualViewport?visualViewport.height:innerHeight;
   const r=el.getBoundingClientRect();
-  /* v296: nothing sticks while the keyboard is open (CSS below), so
-     plain viewport framing is exact: field fully above the keyboard,
-     lower preview with live name/bio still in view above it. Never
-     push the field top above 16px to satisfy the bottom. */
-  if(r.bottom>vh-20)scrollBy(0,Math.round(Math.min(r.bottom-(vh-20),Math.max(0,r.top-16))));
+  /* v297: 44px clearance above the keyboard. Never push the field
+     top above 16px to satisfy the bottom. */
+  if(r.bottom>vh-44)scrollBy(0,Math.round(Math.min(r.bottom-(vh-44),Math.max(0,r.top-16))));
   else if(r.top<16)scrollBy(0,Math.round(r.top-16));
+}
+/* v297: keyboard close restores the sticky preview/bar stack
+   (~400px) at the keyboard-era scrollY, burying Username/Bio and
+   dumping the user at Stars. Reveal the edited field just below
+   the sticky stack synchronously, before paint. */
+function revealFieldAfterKeyboard(){
+  const target=pbLastField;
+  if(!target||!target.isConnected||innerWidth>1100)return;
+  if(!target.matches('#pbUsername,#pbBio'))return;
+  const bar=document.querySelector(pbCompact?'#view-profile .pb-bar':'#view-profile .pb2-tabs');
+  let stickyBottom=0;
+  for(const el of [document.querySelector('#view-profile .pb2-preview-wrap'),bar]){
+    if(!el||el.offsetParent===null)continue;
+    const pos=getComputedStyle(el).position;
+    if(pos==='sticky'||pos==='fixed')stickyBottom=Math.max(stickyBottom,Math.ceil(el.getBoundingClientRect().bottom));
+  }
+  const anchor=target.closest('.pb2-label')||target;
+  const top=anchor.getBoundingClientRect().top;
+  if(stickyBottom>0&&top<stickyBottom+12)scrollBy(0,Math.round(top-(stickyBottom+12)));
 }
 function setPbKeyboard(on){
   clearTimeout(pbKeyboardTimer);
@@ -447,18 +464,25 @@ function setPbKeyboard(on){
   if(on){document.body.classList.remove('pb-animating');
     document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
     requestAnimationFrame(()=>{if(pbTextField(document.activeElement))framePbField(document.activeElement)})}
-  else requestAnimationFrame(()=>{pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;updatePbCompact()});
+  else{/* same frame, before paint: no unsticky flash, no burial */
+    pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
+    updatePbCompact();revealFieldAfterKeyboard()}
 }
 document.addEventListener('focusin',e=>{
   if(!pbTextField(e.target))return;
+  pbLastField=e.target;
   setPbKeyboard(true);
   /* Direct Username to Bio switch: keyboard stays, frame new field. */
   requestAnimationFrame(()=>framePbField(e.target));
 });
 document.addEventListener('focusout',e=>{
   if(!pbTextField(e.target))return;
+  if(pbTextField(e.relatedTarget))return;
   clearTimeout(pbKeyboardTimer);
-  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},180);
+  /* v297: 180ms pause read as a freeze then jump. A known next
+     focus closes now; unknown (Done/Back) gets 40ms grace. */
+  if(e.relatedTarget){setPbKeyboard(false);return}
+  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},40);
 });
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   const vh=visualViewport.height;
@@ -469,9 +493,10 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      shrink marks keyboard seen open; grow back to base means Back
      closed it, so blur now and the native caret handle (painted
      above every z-index) disappears instead of floating over the
-     preview/tabs while scrolling. */
+     preview/tabs while scrolling. v297: also leave keyboard state
+     in the same frame instead of waiting out the focusout timer. */
   if(vh<pbBaseVH-120){pbKbSeenOpen=true;requestAnimationFrame(()=>framePbField(ae))}
-  else if(pbKbSeenOpen&&vh>=pbBaseVH-60){pbKbSeenOpen=false;ae.blur()}
+  else if(pbKbSeenOpen&&vh>=pbBaseVH-60){pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
 addEventListener('orientationchange',()=>{
   pbKbSeenOpen=false;
@@ -2011,6 +2036,7 @@ function bind(){
     toggle.setAttribute('aria-expanded',String(opening));
     if(!opening){pop.style.removeProperty('--pb-pop-max');return}
     pop.scrollTop=0;
+    const innerColors=pop.querySelector('#pbColors');if(innerColors)innerColors.scrollTop=0;
     requestAnimationFrame(()=>{
       if(pop.hidden)return;
       const vh=window.visualViewport?visualViewport.height:innerHeight;
@@ -2041,7 +2067,7 @@ function bind(){
   $('#pbColorToggle')?.addEventListener('click',e=>{e.stopPropagation();
     pbToggleIdentityPop('pbColorPop','pbColorToggle','pbStarSkinPop','pbStarSkinToggle',loadPbColors);
   });
-  $('#pbColorSearch')?.addEventListener('input',e=>{pbColorQuery=e.target.value.trim().toLowerCase();renderPbIdentity()});
+  $('#pbColorSearch')?.addEventListener('input',e=>{pbColorQuery=e.target.value.trim().toLowerCase();renderPbIdentity();const innerColors=$('#pbColors');if(innerColors)innerColors.scrollTop=0});
   document.addEventListener('click',e=>{
     const path=e.composedPath?e.composedPath():[e.target];
     for(const [popId,toggleId] of [['pbColorPop','pbColorToggle'],['pbStarSkinPop','pbStarSkinToggle']]){

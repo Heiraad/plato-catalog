@@ -2054,3 +2054,26 @@ html[data-boot-view="profile"],body[data-view="profile"],body[data-view="profile
 @media(max-width:1100px){
  body.pb-keyboard #pbColorPop{max-height:min(44svh,280px)!important}
 }
+
+/* v297: ID color pop is a flex column, search is a fixed header
+   and only #pbColors scrolls below the divider. The old sticky
+   pill search with capsule box-shadow let color cards bleed
+   around its rounded corners and cut the first row. */
+#pbColorPop:not([hidden]){
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ padding:0!important;overflow:hidden!important;
+ max-height:var(--pb-pop-max,min(50svh,420px))!important}
+#pbColorPop #pbColorSearch{
+ position:static!important;top:auto!important;z-index:auto!important;
+ flex:0 0 auto!important;width:calc(100% - 24px)!important;
+ margin:12px 12px 10px!important;box-shadow:none!important}
+#pbColorPop #pbColorSearch:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a22733!important}
+#pbColorPop #pbColors{
+ flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ padding:10px 12px 12px!important;
+ border-top:1px solid rgba(255,255,255,.08);
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+#pbColorPop #pbColors::-webkit-scrollbar{width:6px}
+#pbColorPop #pbColors::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:999px}
