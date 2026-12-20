@@ -461,7 +461,7 @@ function updatePbCompact(){
      on transform only after. The 360ms lock above means the
      animation scroll can never retrigger the toggle (no loop),
      and opacity stays 1 on an opaque bar (no ghost). */
-  const barEl=document.querySelector('.pb-bar');
+  const barEl=document.querySelector('.pb2-tabs');
   const barOldH=barEl?barEl.getBoundingClientRect().height:0;
   const flipEls=[document.querySelector('.pb2-tabs'),
     document.querySelector(`.pb2-picker-tools [data-slot="${pbActiveTab}"]`)?.closest('.pb2-picker-tools')]
@@ -488,7 +488,7 @@ function updatePbCompact(){
   if(on)scrollActivePbTab(false);
   movePbPill(true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    /* v338 visible compact morph: the bar itself expands/collapses
+    /* v338 visible compact morph: the tab controller expands/collapses
        by height (expanded 3x2 tab grid <-> compact strip), so the
        content below glides instead of snapping. Tabs/tools FLIP on
        transform in the same 340ms. Opaque throughout, no ghost. */

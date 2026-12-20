@@ -227,7 +227,7 @@ def animation_checks(chrome, base):
   rowCentre:Math.round(tr.height/2*10)/10};
  document.querySelector('[data-pb-tab="banner"]').click(); await sleep(600);
  scrollTo(0,0); await sleep(700);
- const bar=document.querySelector('.pb-bar');
+ const bar=document.querySelector('.pb2-tabs');
  const barSample=()=>({h:Math.round(bar.getBoundingClientRect().height),
   compact:document.body.classList.contains('pb-compact'),
   anims:bar.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
