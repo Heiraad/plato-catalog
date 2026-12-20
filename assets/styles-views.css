@@ -3056,3 +3056,31 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important}
 }
+
+/* v393: compact toolbar hide/show on scroll direction. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility 0s linear 0s!important}
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar{transform:translate3d(0,calc(-100% - 16px),0);opacity:0;visibility:hidden;pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility 0s linear .3s!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.pb-compact #view-profile .pb-bar{transition:none!important}
+}
+
+/* v393 New/sort pill optical balance: text + 7px gap + chevron
+   form one centred group with equal 15px outer padding. Width
+   grows 8px to fund the padding, so no label is clipped. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort{
+  width:calc(var(--sort-w,88px) + 8px)!important;
+  padding-inline:15px 34px!important;
+  background-position:right 15px center!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 15px center!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:88px!important}
+ html[lang="fa"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:102px!important}
+ html[lang="es"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:102px!important}
+ html[lang="fr"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:134px!important}
+ html[lang="ar"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:98px!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  flex:0 0 min(calc(var(--sort-w,88px) + 8px),42vw)!important;
+  width:min(calc(var(--sort-w,88px) + 8px),42vw)!important}
+}

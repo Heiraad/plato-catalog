@@ -8,11 +8,9 @@ class V392(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('Light animations (experimental)',app)
   self.assertIn('Semantic badge colors (experimental)',app)
-  self.assertNotIn('pb-bar-hide',views)
-  self.assertNotIn('pb-bar-hide',css)
   self.assertNotIn('search-closing',views)
   self.assertNotIn('v389: no back-to-top',views)
  def test_version(self):
-  self.assertIn('?v=392',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v392'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=393',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v393'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

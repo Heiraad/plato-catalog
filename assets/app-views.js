@@ -601,7 +601,7 @@ function updatePbCompact(){
     .filter(el=>el&&el.offsetParent!==null)
     .map((el,i)=>({el,r:el.getBoundingClientRect(),tools:i===1}));
   pbCompactLockUntil=performance.now()+360;
-  pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
+  pbCompact=on;document.body.classList.toggle('pb-compact',on);document.body.classList.remove('pb-bar-hide');syncPbBar();
   /* v325: compact and expanded are the same single bar in two
      layouts. No pb-animating state, no opacity fade, no travelling
      labels: the final opaque layout paints in one frame. */
@@ -655,6 +655,23 @@ function updatePbCompact(){
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
+/* v393: compact toolbar only hides on a deliberate scroll down
+   and returns on scroll up. Search, keyboard, focus, menus and
+   modals hold it visible; transform/opacity keep it smooth. */
+let pbBarLastY=Math.max(0,scrollY),pbBarAcc=0,pbBarTick=false;
+addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimationFrame(()=>{pbBarTick=false;
+  const y=Math.max(0,scrollY),dy=y-pbBarLastY;pbBarLastY=y;
+  const ae=document.activeElement;
+  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||y<=300||pbKeyboard||pbKbClosing||
+    performance.now()<pbCompactLockUntil||document.querySelector('.pb-bar .search-open,.sort-menu')||
+    (ae&&ae.closest&&ae.closest('.pb-bar'))||
+    !$('#drawer').hidden||!$('#cartDrawer').hidden||document.querySelector('#sidebar')?.classList.contains('open');
+  if(hold){pbBarAcc=0;document.body.classList.remove('pb-bar-hide');return}
+  if(!dy)return;
+  pbBarAcc=(pbBarAcc*dy<0)?dy:Math.max(-120,Math.min(120,pbBarAcc+dy));
+  if(pbBarAcc>28){pbBarAcc=0;document.body.classList.add('pb-bar-hide')}
+  else if(pbBarAcc<-12){pbBarAcc=0;document.body.classList.remove('pb-bar-hide')}
+})},{passive:true});
 /* v288 owner screenshots: v286 kept the preview sticky while the
    tabs unstuck, so the keyboard scroll painted the Identity bar
    across the avatar. While a profile text field is focused,
@@ -1051,7 +1068,7 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
+    document.body.classList.remove('pb-bar-hide');tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
