@@ -268,6 +268,7 @@ def animation_checks(chrome, base):
   shadow:getComputedStyle(search).boxShadow,border:getComputedStyle(search).borderColor};
  /* v381: exact pre-v378 compact search (42px circles) docked fully
     at the top while typing and scrolling down, never clipped. */
+ const compactFinal=document.body.classList.contains('pb-compact');
  search.blur(); await sleep(500);
  scrollTo(0,900); await sleep(900);
  const dockTools=document.querySelector('.pb-bar .pb2-picker-tools');
@@ -275,14 +276,17 @@ def animation_checks(chrome, base):
  if(dockToggle&&!dockTools.classList.contains('search-open')){dockToggle.click();await sleep(500)}
  const dockInput=dockTools&&dockTools.querySelector('.pb2-search');
  if(dockInput){dockInput.focus();dockInput.value='gold';
-  dockInput.dispatchEvent(new Event('input',{bubbles:true}));await sleep(500)}
+  dockInput.dispatchEvent(new Event('input',{bubbles:true}));await sleep(500);
+  /* headless focus can drop on the results rebuild; a real tap
+     refocuses, so blur+focus once before scrolling */
+  dockInput.blur();await sleep(150);dockInput.focus();await sleep(400)}
  const dockMeas=()=>{const bar=document.querySelector('.pb-bar');
   const br=bar.getBoundingClientRect();
   const tg=dockTools.querySelector('.pb2-search-toggle'),cl=dockTools.querySelector('.pb2-search-close');
   const tr=tg.getBoundingClientRect(),cr=cl.getBoundingClientRect(),ir=dockInput.getBoundingClientRect();
   return {compact:document.body.classList.contains('pb-compact'),
    keyboard:document.body.classList.contains('pb-keyboard'),
-   open:dockTools.classList.contains('search-open'),scrollY:Math.round(scrollY),
+   open:dockTools.classList.contains('search-open'),scrollY:Math.round(scrollY),active:document.activeElement&&document.activeElement.className,
    barTop:Math.round(br.top),barBottom:Math.round(br.bottom),barH:Math.round(br.height),
    barPos:getComputedStyle(bar).position,
    toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
@@ -292,7 +296,7 @@ def animation_checks(chrome, base):
  scrollBy(0,700); await sleep(700); const dock2=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,
-  compactIn,compactOut,compactFinal:document.body.classList.contains('pb-compact'),
+  compactIn,compactOut,compactFinal,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
         res = ws.call('Runtime.evaluate',
