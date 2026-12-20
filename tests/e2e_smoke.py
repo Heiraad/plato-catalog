@@ -307,7 +307,8 @@ def animation_checks(chrome, base):
  scrollBy(0,700); await sleep(700); await dockRefocus(); const dock1=dockMeas();
  scrollBy(0,700); await sleep(700); await dockRefocus(); const dock2=dockMeas();
  /* v383 Android Back model: blur/keyboard-down keeps scroll and dock. */
- dockInput.blur(); await sleep(700); const dockBack=dockMeas();
+ window.__dockEvents=[];['focusin','focusout','blur','focus'].forEach(t=>document.addEventListener(t,e=>window.__dockEvents.push({t,target:e.target&&e.target.className,related:e.relatedTarget&&e.relatedTarget.className,active:document.activeElement&&document.activeElement.className,kb:document.body.classList.contains('pb-keyboard')}),true));
+ dockInput.blur(); await sleep(700); const dockBack={...dockMeas(),events:window.__dockEvents};
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
