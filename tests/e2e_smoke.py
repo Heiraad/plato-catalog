@@ -307,8 +307,10 @@ def animation_checks(chrome, base):
  scrollBy(0,700); await sleep(700); await dockRefocus(); const dock1=dockMeas();
  scrollBy(0,700); await sleep(700); await dockRefocus(); const dock2=dockMeas();
  /* v383 Android Back model: blur/keyboard-down keeps scroll and dock. */
- window.__dockEvents=[];['focusin','focusout','blur','focus'].forEach(t=>document.addEventListener(t,e=>window.__dockEvents.push({t,target:e.target&&e.target.className,related:e.relatedTarget&&e.relatedTarget.className,active:document.activeElement&&document.activeElement.className,kb:document.body.classList.contains('pb-keyboard')}),true));
- if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); dockInput.blur(); await sleep(700); const dockBack={...dockMeas(),events:window.__dockEvents};
+ const backField=document.activeElement&&document.activeElement.classList.contains('pb2-search')?document.activeElement:dockInput;
+ backField.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));
+ backField.dispatchEvent(new FocusEvent('blur',{bubbles:true}));
+ if(backField.blur)backField.blur(); await sleep(700); const dockBack=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
