@@ -83,6 +83,10 @@ def build(po, data):
         else:
             by_name.setdefault(key, it)
 
+    collisions=[k for k,v in by_name.items() if v is None]
+    if collisions:
+        print(f"warning: {len(collisions)} ambiguous profile name(s) "
+              f"skipped: {collisions[:5]}")
     out = {}
     for slot, src_key, type_name in SLOTS:
         rows = po.get(src_key)

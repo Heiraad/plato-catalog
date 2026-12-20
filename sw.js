@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v289';
+const VERSION='v290';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -59,7 +59,14 @@ function expectedType(u,r){
   if(u.endsWith('.woff2'))return type.includes('font')||type.includes('woff');
   return isImage(r);
 }
-async function trim(cacheName,cap){
+const trimLocks=new Map();
+function trim(cacheName,cap){ /* serialize: concurrent trims double-counted excess */
+  const prev=trimLocks.get(cacheName)||Promise.resolve();
+  const run=prev.then(()=>trimInner(cacheName,cap));
+  trimLocks.set(cacheName,run.catch(()=>{}));
+  return run;
+}
+async function trimInner(cacheName,cap){
   /* Start one put short of a byte-cap scan, so the first image put
      after each worker start enforces the cap even if this worker
      never sees 25 puts; steady state then scans every 25. */

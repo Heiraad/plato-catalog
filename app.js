@@ -73,10 +73,10 @@ function setPbAvatarBlob(blob){setPbAvatar(URL.createObjectURL(blob),blob)} /* v
 function idbKv(mode,fn){return new Promise((res,rej)=>{try{
   const rq=indexedDB.open('plato-catalog',1);
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
-  rq.onerror=()=>rej(rq.error);
+  rq.onerror=()=>rej(rq.error); rq.onblocked=()=>rej(new Error('idb blocked'));
   rq.onsuccess=()=>{const db=rq.result,tx=db.transaction('kv',mode),st=tx.objectStore('kv');
     const r=fn(st); tx.oncomplete=()=>{db.close();res(r&&r.result)};
-    tx.onerror=()=>{db.close();rej(tx.error)}};
+    tx.onerror=()=>{db.close();rej(tx.error)}; tx.onabort=()=>{db.close();rej(tx.error||new Error('idb abort'))}};
 }catch(e){rej(e)}})}
 const idbSet=(k,v)=>idbKv('readwrite',st=>st.put(v,k));
 const idbGet=k=>idbKv('readonly',st=>st.get(k));
@@ -186,7 +186,7 @@ Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
-Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت {tz} نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار ({time} به وقت {tz}) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
+Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
 Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Toutes les heures sont affichées à l’heure de {tz}. Plato n’annonce que la date de sortie. Le compte à rebours est une estimation basée sur l’heure de sortie habituelle, {time}.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تُعرض جميع الأوقات بتوقيت {tz}. تعلن Plato تاريخ الإصدار فقط. العد التنازلي تقديري ويعتمد على وقت الإصدار المعتاد {time}.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
@@ -372,24 +372,27 @@ const ALIAS_ENTRIES=[...aliasEntries(TYPE_FA),...aliasEntries(HUE_FA),...aliasEn
   .filter((()=>{const seen=new Set();return ([a,en])=>{if(!a||aliasNorm(en)===a||seen.has(a))return false;seen.add(a);return true}})()) /* first wins, Set not O(n^2) findIndex */
   .sort((x,y)=>y[0].length-x[0].length); /* longest first: سبز زرد / burbuja de chat win over their parts */
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+for(const e of ALIAS_ENTRIES)e[2]=/^[a-z0-9 ]+$/.test(e[0])
+  ?new RegExp('(^|[^a-z0-9|])'+escRe(e[0])+'(?=$|[^a-z0-9|])','g')
+  :new RegExp('(^|\\s)'+escRe(e[0])+'(?:ها|های|هایی)?(?=\\s|$)','g'); /* precompiled once, not per search */
 /* Translate a query in any of the 5 languages to canonical English
    type/hue words (إطار / cadre / marco / قاب / frames -> Frame).
    Latin aliases match on word boundaries only, so 'marcos' the plural
    category translates but a name merely containing an alias does not. */
 function faQueryToEn(raw){
   let q=' '+aliasNorm(raw)+' ';
-  for(const [alias,en] of ALIAS_ENTRIES){
+  for(const [alias,en,re] of ALIAS_ENTRIES){
     if(!q.includes(alias))continue;
     if(/^[a-z0-9 ]+$/.test(alias)){
       /* Ambiguous word (rose/dice/bubble/cards/marco): keep the typed word
          as an OR alternative (rose|pink) so name hits never vanish.
          Stopwords (en='') and multi-word targets replace outright. */
       const rep=!en?' ':(!en.includes(' ')?alias+'|'+en.replace(/-/g,''):en);
-      q=q.replace(new RegExp('(^|[^a-z0-9|])'+escRe(alias)+'(?=$|[^a-z0-9|])','g'),'$1 '+rep+' ');
+      re.lastIndex=0;q=q.replace(re,'$1 '+rep+' ');
     }else{
       /* Non-Latin aliases match whole words only (+ Persian plural suffix):
          تم inside سیستم/خاتم and آبی inside گلابی must not translate. */
-      q=q.replace(new RegExp('(^|\\s)'+escRe(alias)+'(?:ها|های|هایی)?(?=\\s|$)','g'),'$1 '+en+' ');
+      re.lastIndex=0;q=q.replace(re,'$1 '+en+' ');
     }
   }
   q=q.replace(/(^|\s)(ها|های|هایی|ال)(?=\s|$)/g,' '); /* قاب‌ها / ال قاب: plural + article leftovers */
@@ -553,29 +556,25 @@ function applyFilters(keepScroll){
   if(state.sortRev)out.reverse();
   filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
   $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`; updateFacetCounts();
-  const bits=[];
-  if(state.q)bits.push(`“${state.q}”`);
-  if(state.currency!=='')bits.push(state.currency==='1'?t('pips'):t('coins'));
-  if(state.types.size)bits.push([...state.types].map(i=>typeLabel(DATA.types[i])).join(', '));
-  if(min!==null||max!==null)bits.push(`${min!==null?fmt(min):''}–${max!==null?fmt(max):''}`);
-  if(state.flags.size)bits.push([...state.flags].map(f=>t('flag'+FLAG_DEFS.find(d=>d[0]===f)[1])).join(', '));
-  if(state.hues.size)bits.push([...state.hues].map(i=>hueLabel(DATA.hues[i])).join(', '));
-  if(state.animated)bits.push(t('animated'));
+  const bits=[]; /* [kind,label]: removal by kind, never label matching */
+  if(state.q)bits.push(['q',`“${state.q}”`]);
+  if(state.currency!=='')bits.push(['currency',state.currency==='1'?t('pips'):t('coins')]);
+  if(state.types.size)bits.push(['types',[...state.types].map(i=>typeLabel(DATA.types[i])).join(', ')]);
+  if(min!==null||max!==null)bits.push(['price',`${min!==null?fmt(min):''}–${max!==null?fmt(max):''}`]);
+  if(state.flags.size)bits.push(['flags',[...state.flags].map(f=>t('flag'+FLAG_DEFS.find(d=>d[0]===f)[1])).join(', ')]);
+  if(state.hues.size)bits.push(['hues',[...state.hues].map(i=>hueLabel(DATA.hues[i])).join(', ')]);
+  if(state.animated)bits.push(['animated',t('animated')]);
   const af=$('#activeFilters');
-  af.innerHTML=bits.map((b,i)=>`<button type="button" class="filter-chip" data-chip="${i}" aria-label="${esc(t('remove'))}: ${esc(b)}"><span class="filter-chip-label">${esc(b)}</span> <span aria-hidden="true">✕</span></button>`).join('');
+  af.innerHTML=bits.map(([kind,b],i)=>`<button type="button" class="filter-chip" data-chip="${i}" data-kind="${kind}" aria-label="${esc(t('remove'))}: ${esc(b)}"><span class="filter-chip-label">${esc(b)}</span> <span aria-hidden="true">✕</span></button>`).join('');
   af.querySelectorAll('.filter-chip').forEach(ch=>ch.onclick=()=>{
-    const label=bits[+ch.dataset.chip];
-    if(state.q&&label==='“'+state.q+'”'){state.q='';$('#search').value=''}
-    else if(state.currency!==''&&label===(state.currency==='1'?t('pips'):t('coins'))){state.currency='';$$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote()}
-    else if(state.animated&&label===t('animated')){state.animated=false;$('#animatedOnly').checked=false}
-    else if((min!==null||max!==null)&&label===(min!==null?fmt(min):'')+'–'+(max!==null?fmt(max):'')){state.min='';state.max='';$('#priceMin').value='';$('#priceMax').value=''}
-    else{ /* type / flag / hue group chip: clear that group */
-      const typeLbl=[...state.types].map(i=>typeLabel(DATA.types[i])).join(', ');
-      const flagLbl=[...state.flags].map(f=>t('flag'+FLAG_DEFS.find(d=>d[0]===f)[1])).join(', ');
-      if(label===typeLbl){state.types.clear();$$('#typeList input').forEach(el=>el.checked=false)}
-      else if(label===flagLbl){state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false)}
-      else{state.hues.clear();$$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')})}
-    }
+    const kind=ch.dataset.kind;
+    if(kind==='q'){state.q='';$('#search').value=''}
+    else if(kind==='currency'){state.currency='';$$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote()}
+    else if(kind==='animated'){state.animated=false;$('#animatedOnly').checked=false}
+    else if(kind==='price'){state.min='';state.max='';$('#priceMin').value='';$('#priceMax').value=''}
+    else if(kind==='types'){state.types.clear();$$('#typeList input').forEach(el=>el.checked=false)}
+    else if(kind==='flags'){state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false)}
+    else if(kind==='hues'){state.hues.clear();$$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')})}
     const chipIndex=+ch.dataset.chip;applyFilters();
     const chips=$$('#activeFilters .filter-chip');const next=chips[Math.min(chipIndex,chips.length-1)];
     if(next)next.focus({preventScroll:true});else $('#resultCount')?.focus({preventScroll:true});
