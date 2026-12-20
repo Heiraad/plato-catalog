@@ -694,6 +694,11 @@ function alignPbField(el,pinBottom){
   const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;
   const r=el.getBoundingClientRect();
   const visTop=r.top-vOff,visBot=r.bottom-vOff;
+  /* v381: compact search docks fully at the top (CSS sticky), so a
+     fully visible field is never pinBottom-scrolled back down to
+     the keyboard; that scroll undocked and clipped the bar. Only
+     a genuinely clipped field is aligned. */
+  if(el.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&el.closest('.pb-bar .pb2-picker-tools.search-open')&&visTop>=8&&visBot<=vh-12)return;
   const padBot=22,padTop=12;
   const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
   if(!needFix)return;

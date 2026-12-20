@@ -266,8 +266,32 @@ def animation_checks(chrome, base):
  const searchFocus={focused:document.activeElement===search,
   outlineW:getComputedStyle(search).outlineWidth,outlineStyle:getComputedStyle(search).outlineStyle,
   shadow:getComputedStyle(search).boxShadow,border:getComputedStyle(search).borderColor};
+ /* v381: exact pre-v378 compact search (42px circles) docked fully
+    at the top while typing and scrolling down, never clipped. */
+ search.blur(); await sleep(500);
+ scrollTo(0,900); await sleep(900);
+ const dockTools=document.querySelector('.pb-bar .pb2-picker-tools');
+ const dockToggle=dockTools&&dockTools.querySelector('.pb2-search-toggle');
+ if(dockToggle&&!dockTools.classList.contains('search-open')){dockToggle.click();await sleep(500)}
+ const dockInput=dockTools&&dockTools.querySelector('.pb2-search');
+ if(dockInput){dockInput.focus();dockInput.value='gold';
+  dockInput.dispatchEvent(new Event('input',{bubbles:true}));await sleep(500)}
+ const dockMeas=()=>{const bar=document.querySelector('.pb-bar');
+  const br=bar.getBoundingClientRect();
+  const tg=dockTools.querySelector('.pb2-search-toggle'),cl=dockTools.querySelector('.pb2-search-close');
+  const tr=tg.getBoundingClientRect(),cr=cl.getBoundingClientRect(),ir=dockInput.getBoundingClientRect();
+  return {compact:document.body.classList.contains('pb-compact'),
+   keyboard:document.body.classList.contains('pb-keyboard'),
+   open:dockTools.classList.contains('search-open'),scrollY:Math.round(scrollY),
+   barTop:Math.round(br.top),barBottom:Math.round(br.bottom),barH:Math.round(br.height),
+   barPos:getComputedStyle(bar).position,
+   toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
+   close:{w:Math.round(cr.width),h:Math.round(cr.height),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
+   input:{top:Math.round(ir.top),bottom:Math.round(ir.bottom),h:Math.round(ir.height)}}};
+ scrollBy(0,700); await sleep(700); const dock1=dockMeas();
+ scrollBy(0,700); await sleep(700); const dock2=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
-  sortAfter,sortFocus,searchFocus,
+  sortAfter,sortFocus,searchFocus,dock1,dock2,
   compactIn,compactOut,compactFinal:document.body.classList.contains('pb-compact'),
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
@@ -334,6 +358,19 @@ def animation_checks(chrome, base):
                 out['searchFocus']['outlineStyle'] != 'none' or \
                 'inset' not in out['searchFocus']['shadow']:
             failures.append(f"search focus ring not single inner: {out['searchFocus']}")
+        for dock in (out['dock1'], out['dock2']):
+            if not dock['compact'] or not dock['keyboard'] or not dock['open'] \
+                    or dock['barPos'] != 'sticky' \
+                    or not 0 <= dock['barTop'] <= 16 \
+                    or dock['barBottom'] > 80 \
+                    or dock['toggle']['w'] != 42 or dock['toggle']['h'] != 42 \
+                    or dock['toggle']['display'] == 'none' \
+                    or dock['close']['w'] != 42 or dock['close']['h'] != 42 \
+                    or dock['input']['h'] != 42 \
+                    or dock['input']['top'] < 0:
+                failures.append(f"compact search not docked/pre-v378: {dock}")
+        if out['dock1']['barTop'] != out['dock2']['barTop']:
+            failures.append(f"compact search dock moved: {out['dock1']} {out['dock2']}")
         tot = out['total']
         if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")

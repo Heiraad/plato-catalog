@@ -3013,11 +3013,15 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    paints its own light pill so dark active text never sits on dark. */
 #currencySeg:not(.seg-ready) button.active{background:#f3f5f9!important}
 
-/* v380 compact search revert: opening search returns to the previous
-   bar, no extra magnifier circle beside the field and the close
-   button is the old rounded square, not a circle. */
+/* v381 exact pre-v378 compact search design restored (the v380
+   square-close/no-toggle override is gone; the 42px magnifier and
+   close circles and field geometry are the untouched v193/v377
+   rules). Dock fix only: v296 unstuck the whole stack while the
+   keyboard is open, so scrolling down with compact search expanded
+   carried the bar off the top of the viewport and clipped it.
+   While that search is focused the preview stays static and the
+   bar alone docks fully visible at the top; design unchanged. */
 @media(max-width:860px){
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-toggle{display:none!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important;border-radius:10px!important;aspect-ratio:auto!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important;border-radius:10px!important}
+ body.pb-compact.pb-keyboard:has(#view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search:focus) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+ body.pb-compact.pb-keyboard:has(#view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search:focus) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
 }
