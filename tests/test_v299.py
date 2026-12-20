@@ -17,7 +17,7 @@ class ScrollRestore(unittest.TestCase):
             "const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null",
             JS)
         # v304: instant restore, smooth glide ghosted doubled text
-        self.assertIn("pbKbRestoring=true;pbPendingRestoreY=restoreY;", JS)
+        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false);", JS)
 
     def test_user_scrolled_keeps_v297_reveal(self):
         self.assertIn("if(reveal)revealFieldAfterKeyboard();", JS)
