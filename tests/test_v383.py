@@ -12,6 +12,7 @@ class V383(unittest.TestCase):
   self.assertIn('const compactSearch=',js)
   self.assertIn('const restoreY=(!compactSearch&&',js)
   self.assertIn('const keepScroll=compactSearch||pbUserScrolledInKb',js)
+  self.assertIn("inp.focus({preventScroll:true})",js)
   self.assertIn('body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important',css)
  def test_version(self):
   self.assertIn('?v=383',(R/'index.html').read_text(encoding='utf-8'))

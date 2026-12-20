@@ -1049,13 +1049,13 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus();
+    tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
     if(inp.value){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))}
     tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
-    tools.querySelector('.pb2-search-toggle').focus();
+    tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
   }));
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&inp.closest('.pb2-picker-tools').classList.contains('search-open'))
