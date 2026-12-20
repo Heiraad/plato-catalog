@@ -722,6 +722,7 @@ class VerifyLiveTests(unittest.TestCase):
     DETAILS = {"0": "info"}
     TYPES = ["Frame"]
     HUES = ["black"]
+    EVENTS = [{"date": "2027-01-06", "title": "Brawlbot"}]
 
     @property
     def EXPECTED(self):
@@ -729,7 +730,7 @@ class VerifyLiveTests(unittest.TestCase):
                     "items": self.ROWS, "details": self.DETAILS,
                     "types": self.TYPES, "hues": self.HUES}),
                 "source_fingerprint": "srcfp", "count": len(self.ROWS),
-                "events_fingerprint": "evfp",
+                "events_fingerprint": catalog_common.fingerprint_of(self.EVENTS),
                 "app_js_sha256": catalog_common.sha256_hex(b"app"),
                 "styles_css_sha256": catalog_common.sha256_hex(b"css")}
 
@@ -758,9 +759,13 @@ class VerifyLiveTests(unittest.TestCase):
                 payload = {"build": {"catalog_fingerprint":
                            self.EXPECTED["catalog_fingerprint"]},
                            "catalog": {"source_fingerprint": "srcfp"},
-                           "events": {"fingerprint": "evfp"}}
+                           "events": {"fingerprint":
+                           catalog_common.fingerprint_of(self.EVENTS),
+                           "count": len(self.EVENTS)}}
             else:
-                payload = {"fingerprint": "evfp"}
+                payload = {"fingerprint":
+                           catalog_common.fingerprint_of(self.EVENTS),
+                           "events": self.EVENTS}
             return json.dumps(payload).encode()
         return fetch
 

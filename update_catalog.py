@@ -872,6 +872,15 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
     events = read_json(events_path, default={})
     if not isinstance(events, dict):
         events = {}
+    event_rows = events.get("events")
+    # Recompute from the actual rows: a declared fingerprint over an
+    # empty/malformed list must never become the expectation.
+    events_fp = fingerprint_of(event_rows) \
+        if _valid_events(event_rows) and event_rows else None
+    profile = read_json(os.path.join(HERE, "data", "profile-assets.json"),
+                        default=None)
+    profile_fp = fingerprint_of(profile) \
+        if isinstance(profile, dict) and profile else None
 
     def file_sha(name):
         path = os.path.join(HERE, name)
@@ -884,7 +893,8 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
         "catalog_fingerprint": meta.get("catalog_fingerprint"),
         "source_fingerprint": meta.get("source_fingerprint"),
         "count": meta.get("count"),
-        "events_fingerprint": events.get("fingerprint"),
+        "events_fingerprint": events_fp,
+        "profile_fingerprint": profile_fp,
         "app_js_sha256": file_sha("app.js"),
         "styles_css_sha256": file_sha("styles.css"),
         "index_html_sha256": file_sha("index.html"),
@@ -935,12 +945,14 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 "mismatches": ["live base URL must be https "
                                "(http only on loopback), without "
                                "credentials/query/fragment"]}
-    if not expected.get("catalog_fingerprint") or not expected.get("count"):
+    if not expected.get("catalog_fingerprint") or not expected.get("count") \
+            or not expected.get("events_fingerprint"):
         # Never pass vacuously: without a concrete expectation there is
         # nothing to verify against.
         return {"ok": False, "attempts": 0,
-                "mismatches": ["expected catalog_fingerprint/count missing; "
-                               "refusing to verify against nothing"]}
+                "mismatches": ["expected catalog/events fingerprint or "
+                               "count missing; refusing to verify "
+                               "against nothing"]}
     base = base_url.rstrip("/") + "/"
     mismatches = []
     for attempt in range(1, attempts + 1):
@@ -1030,6 +1042,36 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                     mismatches.append(
                         f"recomputed catalog_fingerprint: live={recomputed} "
                         f"expected={expected.get('catalog_fingerprint')!r}")
+            # Events: declared fingerprints alone can lie (an empty
+            # list with a matching declared fingerprint passed
+            # before). Validate the actual rows and recompute.
+            events_payload = live["data/events.json"]
+            event_rows = events_payload.get("events")
+            if not _valid_events(event_rows) or not event_rows:
+                mismatches.append(
+                    "events.events: empty or malformed event list")
+            else:
+                recomputed_ev = fingerprint_of(event_rows)
+                for label, got in (
+                        ("events.fingerprint (recomputed)",
+                         events_payload.get("fingerprint")),
+                        ("health.events.fingerprint (recomputed)",
+                         (health.get("events") or {}).get("fingerprint"))):
+                    if got != recomputed_ev:
+                        mismatches.append(
+                            f"{label}: declared={got!r} "
+                            f"recomputed={recomputed_ev}")
+                if recomputed_ev != expected.get("events_fingerprint"):
+                    mismatches.append(
+                        f"recomputed events_fingerprint: "
+                        f"live={recomputed_ev} "
+                        f"expected={expected.get('events_fingerprint')!r}")
+                health_count = (health.get("events") or {}).get("count")
+                if health_count is not None \
+                        and health_count != len(event_rows):
+                    mismatches.append(
+                        f"health.events.count: live={health_count!r} "
+                        f"rows={len(event_rows)}")
             for name, key in (("app.js", "app_js_sha256"),
                               ("styles.css", "styles_css_sha256"),
                               ("index.html", "index_html_sha256"),
@@ -1258,6 +1300,7 @@ def main(argv=None):
     ap.add_argument("--expect-source-fingerprint", default=None)
     ap.add_argument("--expect-count", type=int, default=None)
     ap.add_argument("--expect-events-fingerprint", default=None)
+    ap.add_argument("--expect-profile-fingerprint", default=None)
     ap.add_argument("--expect-app-js-sha256", default=None)
     ap.add_argument("--expect-styles-css-sha256", default=None)
     ap.add_argument("--expect-index-html-sha256", default=None)
@@ -1284,6 +1327,7 @@ def main(argv=None):
                 ("source_fingerprint", args.expect_source_fingerprint),
                 ("count", args.expect_count),
                 ("events_fingerprint", args.expect_events_fingerprint),
+                ("profile_fingerprint", args.expect_profile_fingerprint),
                 ("app_js_sha256", args.expect_app_js_sha256),
                 ("styles_css_sha256", args.expect_styles_css_sha256),
                 ("index_html_sha256", args.expect_index_html_sha256),

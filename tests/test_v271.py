@@ -100,7 +100,8 @@ class PipelineGuardTests(unittest.TestCase):
 
         result = update_catalog.verify_live(
             "https://example.test/",
-            expected={"catalog_fingerprint": "x", "count": 1},
+            expected={"catalog_fingerprint": "x", "count": 1,
+                      "events_fingerprint": "ev"},
             attempts=1, delay=0, fetcher=fetch, sleeper=lambda _s: None)
         self.assertFalse(result["ok"])
         self.assertTrue(any("health.build" in m

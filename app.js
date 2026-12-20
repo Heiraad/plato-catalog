@@ -408,6 +408,11 @@ let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[]
    one drawer fetches ~28KB, not all 12k details (~888KB). Bounded LRU:
    at most 4 parsed shards stay in memory. */
 const detailShardCache=new Map(), detailShardPromises=new Map();
+/* Loaded detail text/audio lives ONLY here (bounded LRU, 24 items),
+   never copied onto the permanent item record: shard-cache eviction
+   used to leave every opened item's detail pinned for the session. */
+const detailCache=new Map();
+function detailFor(it){const d=detailCache.get(it[0]);if(d){detailCache.delete(it[0]);detailCache.set(it[0],d)}return d||null}
 const COLLATOR=new Intl.Collator('en',{sensitivity:'base'});
 const nameCmp=(a,b)=>nameRankReady?NAME_RANK[a._i]-NAME_RANK[b._i]:a._i-b._i;
 function ensureNameRank(){
@@ -425,7 +430,7 @@ function buildNormCache(){
   HUE_PARTS=(DATA.hues||[]).map(h=>h.includes('-')?h.split('-'):null);
   const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
   NAME_RANK=new Int32Array(n); nameRankReady=false; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
-  BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); NORM_TOKS=null;
+  BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); detailCache.clear(); detailShardCache.clear();
   ITEM_RANK=new Uint8Array(n);
   const PT=new Set(['Banner','Frame','Chat','Badge']);
   for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3}
@@ -1097,24 +1102,32 @@ addEventListener('scroll',()=>{
 },{passive:true});
 
 /* ---------- drawer ---------- */
-const similarCache=new Map(); let NORM_TOKS=null;
+const similarCache=new Map();
 function similar(it){
   const hit=similarCache.get(it[0]);
   if(hit){similarCache.delete(it[0]);similarCache.set(it[0],hit);return hit}
-  if(!NORM_TOKS)NORM_TOKS=NORM_NAME.map(n=>n.split(' ').filter(Boolean)); /* lazy: boot RAM untouched until first drawer */
-  const toks=new Set((NORM_TOKS[it._i]||[]).filter(t=>t.length>2));
-  const itNfs=isNotForSale(it), itLog=Math.log10(it[3]+1), scored=[];
+  /* Tokenize only this item's category, transiently: the old code
+     split all 12,320 names on first drawer and retained the token
+     arrays for the session. Top-12 kept by insertion, no full sort
+     of every scored candidate. Scoring identical to before. */
+  const toks=new Set((NORM_NAME[it._i]||'').split(' ').filter(t=>t.length>2));
+  const itNfs=isNotForSale(it), itLog=Math.log10(it[3]+1), top=[];
+  const better=(s,x,o)=>s>o[0]||(s===o[0]&&nameCmp(x,o[1])<0);
   for(const x of BY_TYPE[it[2]]||[]){
     if(x[0]===it[0])continue;
     let s=3,nameHit=false; /* same type by construction (BY_TYPE) */
-    for(const t of NORM_TOKS[x._i]||[]) if(toks.has(t)){s+=4;nameHit=true}
+    for(const t of (NORM_NAME[x._i]||'').split(' ')) if(toks.has(t)){s+=4;nameHit=true}
     const hueHit=x[7]===it[7];
     if(hueHit)s+=2; if(x[4]===it[4])s+=1;
     if(x[8]&&it[8])s+=1;
     if(!itNfs&&!isNotForSale(x)&&Math.abs(Math.log10(x[3]+1)-itLog)<0.4)s+=1;
-    if((nameHit||hueHit)&&s>=5)scored.push([s,x]);
+    if(!(nameHit||hueHit)||s<5)continue;
+    if(top.length===12&&!better(s,x,top[11]))continue;
+    let i=top.length; top.push([s,x]);
+    while(i>0&&better(s,x,top[i-1])){top[i]=top[i-1];i--}
+    top[i]=[s,x]; if(top.length>12)top.pop();
   }
-  const out=scored.sort((a,b)=>b[0]-a[0]||nameCmp(a[1],b[1])).slice(0,12).map(x=>x[1]);
+  const out=top.map(x=>x[1]);
   similarCache.set(it[0],out);
   while(similarCache.size>24)similarCache.delete(similarCache.keys().next().value);
   return out;
@@ -1159,7 +1172,7 @@ function restoreLastFocus(fallbackSel){
 function stopDrawerAudio(){$$('#dAudio audio').forEach(a=>{try{a.pause();a.currentTime=0}catch{}})}
 function renderDrawerAudio(it){
   const box=$('#dAudio'); if(!box)return;
-  let list=it[11]||[];
+  let list=(detailFor(it)||{}).audio||[];
   if(typeof list==='string')list=list?[[t('audioSample'),list]]:[];
   if(Array.isArray(list)&&list.length&&typeof list[0]==='string')list=[list];
   list=(Array.isArray(list)?list:[]).filter(x=>Array.isArray(x)&&x[1]);
@@ -1192,7 +1205,7 @@ function openDrawer(it,keepFocus,fromHistory){
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
-  $('#dInfo').innerHTML=renderInfoHtml(it[10]);
+  $('#dInfo').innerHTML=renderInfoHtml((detailFor(it)||{}).info);
   renderDrawerAudio(it);
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;

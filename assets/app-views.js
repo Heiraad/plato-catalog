@@ -1967,39 +1967,54 @@ async function copy(text){
   catch{try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch{return false}}
 }
 function applyDetail(it,d){
-  it[10]=Array.isArray(d)?(d[0]||''):d||'';
-  it[11]=Array.isArray(d)?(d[1]||''):'';it._detailLoaded=true;
+  /* Store outside the permanent item record (bounded LRU in app.js).
+     d===undefined means the shard loaded fine but this id has no
+     detail entry: that is real no-data, cached as empty. A failed
+     download never reaches here, so reopening retries it. */
+  detailCache.delete(it[0]);
+  detailCache.set(it[0],{info:Array.isArray(d)?(d[0]||''):d||'',
+    audio:Array.isArray(d)?(d[1]||''):''});
+  while(detailCache.size>24)detailCache.delete(detailCache.keys().next().value);
+}
+function paintDetail(it){
+  if(current&&current[0]===it[0]&&!$('#drawer').hidden){
+    $('#dInfo').innerHTML=renderInfoHtml((detailFor(it)||{}).info);
+    renderDrawerAudio(it);
+  }
 }
 function ensureDetails(it){
-  if(!it||it._detailLoaded)return Promise.resolve();
-  const shard=String(((parseInt(it[0],10)%32)+32)%32).padStart(2,'0');
+  if(!it||detailCache.has(it[0]))return Promise.resolve();
+  const numId=parseInt(it[0],10);
+  if(!Number.isFinite(numId)){applyDetail(it,undefined);return Promise.resolve()}
+  const shard=String(((numId%32)+32)%32).padStart(2,'0');
   const cachedShard=detailShardCache.get(shard);
-  if(cachedShard){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);return Promise.resolve().then(()=>{applyDetail(it,cachedShard[it[0]]||'');if(current&&current[0]===it[0]&&!$('#drawer').hidden){$('#dInfo').innerHTML=renderInfoHtml(it[10]);renderDrawerAudio(it)}})}
+  if(cachedShard){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);
+    return Promise.resolve().then(()=>{applyDetail(it,cachedShard[it[0]]);paintDetail(it)})}
   let promise=detailShardPromises.get(shard);
   if(!promise){
     promise=(async()=>{
-      let det=null;
+      let det=null,fromShard=false;
       try{const r=await fetch('data/details/'+shard+'.json');
-        if(r.ok)det=await r.json()}catch(e){}
-      if(!det){ /* deploy-transition fallback: extract one, retain none */
+        if(r.ok){const j=await r.json();
+          if(j&&typeof j==='object'&&!Array.isArray(j)){det=j;fromShard=true}}}catch(e){}
+      if(!det){ /* deploy-transition fallback: whole file, but every
+                   waiting item extracts its own id below and nothing
+                   of the monolith is retained after they settle */
         try{const r=await fetch('data/details.json');
-          if(r.ok){const all=await r.json();det={[it[0]]:all[it[0]]}}}catch(e){}
+          if(r.ok){const j=await r.json();
+            if(j&&typeof j==='object'&&!Array.isArray(j))det=j}}catch(e){}
       }
-      if(det&&Object.keys(det).length>1){detailShardCache.delete(shard);detailShardCache.set(shard,det);
+      if(det&&fromShard){detailShardCache.delete(shard);detailShardCache.set(shard,det);
         while(detailShardCache.size>4)
           detailShardCache.delete(detailShardCache.keys().next().value)}
       detailShardPromises.delete(shard);
-      return det;
+      return det; /* null = download failed: not loaded, retry on reopen */
     })();
     detailShardPromises.set(shard,promise);
   }
   return promise.then(det=>{
-    if(det&&it[0] in det)applyDetail(it,det[it[0]]);
-    else if(det)applyDetail(it,'');
-    if(current&&current[0]===it[0]&&!$('#drawer').hidden){
-      $('#dInfo').innerHTML=renderInfoHtml(it[10]);
-      renderDrawerAudio(it);
-    }
+    if(det)applyDetail(it,det[it[0]]);
+    paintDetail(it);
   }).catch(()=>{});
 }
 function applyHash(){

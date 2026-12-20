@@ -10,6 +10,6 @@ class V289(unittest.TestCase):
   self.assertNotIn('data-type="0"',read('assets/styles-views.css'))
   self.assertNotIn('toDataURL',seo)
   self.assertIn('preserve',sw)
-  cats=list((R/'categories').glob('*.html')); self.assertEqual(len(cats),33)
+  cats=list((R/'categories').glob('*.html')); import json as _j; self.assertEqual(len(cats),len(_j.loads(read('data/items.json'))['types']))
   for c in cats: t=c.read_text(encoding='utf-8');self.assertNotIn('canvas',t);self.assertNotIn('im.onload=()=>',t)
 if __name__=='__main__': unittest.main()
