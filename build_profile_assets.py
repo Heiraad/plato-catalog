@@ -225,8 +225,12 @@ def main(argv=None):
         if health_path:
             try:
                 old = read_json(health_path, default={})
-                old_fp = (old.get("profile") or {}).get("fingerprint") \
-                    if isinstance(old, dict) else None
+                prof = old.get("profile") if isinstance(old, dict) else None
+                old_fp = prof.get("fingerprint") \
+                    if isinstance(prof, dict) else None
+                if not (isinstance(old_fp, str)
+                        and re.fullmatch(r"[0-9a-f]{16}", old_fp)):
+                    old_fp = None
                 entry = {"status": "error", "error": message}
                 if old_fp:
                     entry["fingerprint"] = old_fp

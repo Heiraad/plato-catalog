@@ -207,6 +207,7 @@ def validate(live, min_rows=10000, parsed_out=None):
     ids = [r[0] for r in rows if isinstance(r, list) and r]
     check(len(ids) == len(rows) and len(set(ids)) == len(ids),
           "duplicate/malformed item ids")
+    parsed_local = []
     for r in rows:
         check(isinstance(r, list) and len(r) >= 11, f"short row: {r!r}")
         check(isinstance(r[0], str) and r[0].isdigit() and len(r[0]) <= 12, f"bad id: {r[0]!r}")
@@ -218,8 +219,7 @@ def validate(live, min_rows=10000, parsed_out=None):
         check(r[4] is None or (isinstance(r[4], str) and len(r[4]) <= 4000),
               f"bad info: {r[0]}")
         parsed = parse_row(r)
-        if parsed_out is not None:
-            parsed_out.append(parsed)
+        parsed_local.append(parsed)
         check(isinstance(parsed["price"], int) and 0 <= parsed["price"] <= 100_000_000, \
             f"bad price: {r[0]}")
         check(parsed["currency"] in ("Coins", "Pips"), f"bad currency: {r[0]}")
@@ -231,6 +231,8 @@ def validate(live, min_rows=10000, parsed_out=None):
             f"ambiguous dual price (primary {parsed['currency']}): {r[0]}")
         check(all(v in (0, 1) for v in parsed["flags"].values()), \
             f"bad flags: {r[0]}")
+    if parsed_out is not None:
+        parsed_out[:] = parsed_local
     return rows
 
 
@@ -844,11 +846,15 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
 
 # -------------------------------------------------------------------- cdn
 def _head_ok(uri):
+    if not safe_uri(uri):
+        return False
     try:
         req = urllib.request.Request(IMAGE_BASE + uri, headers=UA,
                                      method="HEAD")
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status == 200 and resp.geturl().startswith("https://")
+            final = urllib.parse.urlsplit(resp.geturl())
+            return (resp.status == 200 and final.scheme == "https"
+                    and final.hostname == "profile.platocdn.com")
     except Exception:  # noqa: BLE001 - any failure is a CDN miss
         return False
 

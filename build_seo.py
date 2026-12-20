@@ -203,7 +203,7 @@ ANIM_SCRIPT = (
       "let vis=!document.hidden;"
       "const cap=innerWidth<=700?4:8;"
       "const apply=()=>{let used=0;for(const im of imgs){"
-      "if(im.dataset.fb)continue;"
+      "if(im.dataset.fb){if(vis&&im.dataset.in&&!rm.matches&&!rd.matches&&!sd)used++;continue}"
       "const want=vis&&im.dataset.in&&!rm.matches&&!rd.matches&&!sd&&used<cap;"
       "if(want)used++;"
       "const src=want?im.dataset.anim:im.dataset.anim.replace(/&n=-1$/,'');"
