@@ -1504,11 +1504,11 @@ async function downloadProfilePng(){
   };
   const bannerIm=await need('banner',snapProfile.banner);
   if(bannerIm){
-    const bh=Math.round(W*0.311); /* Plato banner height 31.10% card width */
+    const bh=Math.round(W*0.36); /* v372: taller Plato banner space, 36% card width */
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
     drawCover(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.311-W*0.1876+W*0.0512); /* v366: 30.4% pfp on banner, 69.6% below */
+  const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.36-W*0.1876+W*0.0512); /* v366: 30.4% pfp on banner, 69.6% below */
   const avatarSize=Math.round(W*0.2613),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await need('frame',snapProfile.frame);
   const frameAsset=pbAsset('frame',snapProfile.frame);
@@ -1551,10 +1551,10 @@ async function downloadProfilePng(){
   if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
-  y+=Math.round(W*0.0402)+Math.round(W*0.0069); /* v371: bubble gap 25% smaller, matches CSS margin 3.32cqw */
+  y+=Math.round(W*0.0319)+Math.round(W*0.0069); /* v372: bubble closer, matches CSS margin 2.49cqw */
   const bubbleIm=await need('bubble',snapProfile.bubble);
   const bioText=snapProfile.bio||sampleBio();
-  const bw=Math.round(W*0.7853),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v370 fixed Plato 78.53% x 18.52% */
+  const bw=Math.round(W*0.88),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v372 fixed wider Plato bubble 88% x 18.52% */
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);

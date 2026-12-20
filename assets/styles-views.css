@@ -2980,3 +2980,10 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 /* v371 bubble text true optical centre: the old right/down
    offset is removed in every language. */
 #view-profile .pb2-bubble b,html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:none!important}
+
+/* v372 Plato profile proportions: wider fixed bubble (88% of card),
+   taller banner space behind the pfp (36cqw), and bubble closer to
+   the username (margin-top 3.32cqw -> 2.49cqw). PFP size, frame
+   ratio and the 30.4/69.6 banner overlap stay unchanged. */
+#view-profile .pb2-banner{height:36cqw!important}
+#view-profile .pb2-bubble{width:88%!important;margin-top:2.49cqw!important}
