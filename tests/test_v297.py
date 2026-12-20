@@ -37,7 +37,7 @@ class KeyboardClose(unittest.TestCase):
         self.assertIn("function revealFieldAfterKeyboard", JS)
         self.assertIn("pbLastField=e.target", JS)
         # v300: reveal runs in finishPbKeyboardClose after class removal
-        self.assertIn("if(reveal)revealFieldAfterKeyboard();", JS)
+        self.assertIn("if(reveal&&!keepScroll)revealFieldAfterKeyboard();", JS)  # v331 manual scroll stays
         self.assertIn("stickyBottom+12", JS)
 
     def test_frame_margin(self):

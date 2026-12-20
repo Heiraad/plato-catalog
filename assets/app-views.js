@@ -450,7 +450,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null;
-let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0;
+let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0;
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
 /* v303 debounced absolute align. Relative scrollBy on every
    visualViewport resize frame doubled Chrome native focus scroll
@@ -477,6 +477,7 @@ function alignPbField(el,pinBottom){
   if(Math.abs(targetY-scrollY)<2)return;
   /* v304 instant: smooth scroll during keyboard slide ghosted
      preview/tabs/fields on Android Chrome compositing. */
+  pbAligningUntil=performance.now()+160;
   scrollTo({top:targetY,behavior:'auto'});
 }
 function schedulePbAlign(el,pinBottom,delay){
@@ -504,7 +505,7 @@ function revealFieldAfterKeyboard(){
   if(stickyBottom>0&&top<stickyBottom+12)
     scrollBy({top:Math.round(top-(stickyBottom+12)),behavior:'auto'});
 }
-function finishPbKeyboardClose(reveal){
+function finishPbKeyboardClose(reveal,keepScroll){
   clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
   if(pbKeyboard)return;
   document.body.classList.remove('pb-keyboard');
@@ -515,8 +516,12 @@ function finishPbKeyboardClose(reveal){
   pbKbSettleClassTimer=setTimeout(()=>document.body.classList.remove('pb-kb-settle'),450);
   document.documentElement.style.removeProperty('--pb-kb-pad');
   pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
-  updatePbCompact();
-  if(reveal)revealFieldAfterKeyboard();
+  /* v331: a manual scroll up while typing is final. Closing the
+     keyboard must not toggle compact (its anchor scrollBy pulled
+     the page back down) and must not reveal-scroll either. The
+     next real user scroll re-evaluates compact under the lock. */
+  if(!keepScroll)updatePbCompact();
+  if(reveal&&!keepScroll)revealFieldAfterKeyboard();
 }
 function setPbKeyboard(on){
   if(on&&innerWidth>1100)return; /* desktop: no keyboard layout logic */
@@ -542,12 +547,12 @@ function setPbKeyboard(on){
   }
   pbKeyboard=false;pbKbSeenOpen=false;
   const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
-  const reveal=pbUserScrolledInKb;
+  const reveal=false;const keepScroll=pbUserScrolledInKb;
   pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
     /* v304 instant restore: smooth glide ghosted doubled text. */
-    scrollTo(0,restoreY);finishPbKeyboardClose(false);
-  }else finishPbKeyboardClose(reveal);
+    scrollTo(0,restoreY);finishPbKeyboardClose(false,false);
+  }else finishPbKeyboardClose(reveal,keepScroll);
 }
 /* User scroll during keyboard cancels exact restore. 24px
    threshold ignores touch jitter; scrolling inside the
@@ -571,6 +576,15 @@ addEventListener('touchmove',e=>{
   }
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
+/* v331: momentum scroll after the finger lifts counts too. Any
+   page scroll while the keyboard is open that our own align did
+   not cause (160ms guard) locks manual mode for the session. */
+addEventListener('scroll',()=>{
+  if(!pbKeyboard||!pbKbSeenOpen||performance.now()<pbAligningUntil||performance.now()-pbFocusAt<700)return; /* native focus scroll is not manual */
+  if(pbTextField(document.activeElement)){
+    pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
+  }
+},{passive:true});
 addEventListener('wheel',e=>{
   cancelPbAlign();
   if(pbKbClosing)finishPbKeyboardClose(false);
@@ -590,17 +604,15 @@ document.addEventListener('focusin',e=>{
   if(alreadyOpen)schedulePbAlign(e.target,true,70);
 });
 document.addEventListener('input',e=>{
-  /* v318: typing never re-aligns. The one align belongs to the
-     focus tap / keyboard opening, so scrolling up to read the
-     card while typing cannot be fought by the next keystroke. */
-  if(pbKbManualField===e.target)cancelPbAlign();
+  /* v331: typing never re-aligns and cancels any pending align,
+     so a resize timer queued before the keystroke cannot pull
+     the page down after a manual scroll up. */
+  if(pbTextField(e.target))cancelPbAlign();
 });
 document.addEventListener('click',e=>{
-  if(!pbKeyboard||!pbKbSeenOpen||!pbTextField(e.target))return;
-  if(document.activeElement!==e.target)return;
-  /* A deliberate new tap on the already focused field is the
-     only way back to one align after manual scrolling. */
-  pbKbManualField=null;pbLastField=e.target;schedulePbAlign(e.target,true,70);
+  /* v331: tapping the already focused field to place the cursor
+     never re-aligns. Manual scroll position stays put. */
+  if(pbTextField(e.target))pbLastField=e.target;
 });
 document.addEventListener('focusout',e=>{
   if(!pbTextField(e.target))return;
@@ -620,6 +632,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      glide back to the pre-keyboard pixel. The 250ms guard
      ignores the resize burst right after first focus. */
   if(vh<fullH-120){pbKbSeenOpen=true;
+    if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
     document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
     schedulePbAlign(ae,true,90)}
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){

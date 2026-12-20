@@ -44,11 +44,11 @@ class SmoothGlide(unittest.TestCase):
 
     def test_close_glide_then_settle(self):
         # v304: instant restore + settle class, no smooth glide
-        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false);", JS)
+        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false,false);", JS)
         self.assertIn("classList.add('pb-kb-settle')", JS)
 
     def test_reduced_motion_instant(self):
-        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false);", JS)
+        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false,false);", JS)
 
     def test_back_close_guard_250ms(self):
         self.assertIn("performance.now()-pbFocusAt>250", JS)

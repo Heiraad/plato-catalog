@@ -17,10 +17,10 @@ class ScrollRestore(unittest.TestCase):
             "const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null",
             JS)
         # v304: instant restore, smooth glide ghosted doubled text
-        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false);", JS)
+        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false,false);", JS)
 
     def test_user_scrolled_keeps_v297_reveal(self):
-        self.assertIn("if(reveal)revealFieldAfterKeyboard();", JS)
+        self.assertIn("if(reveal&&!keepScroll)revealFieldAfterKeyboard();", JS)  # v331 manual scroll stays
 
     def test_touch_threshold_and_list_exclusion(self):
         self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>12", JS)
