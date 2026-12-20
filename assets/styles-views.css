@@ -3215,3 +3215,8 @@ body.pb-compact #view-profile .pb-bar .pb2-picker-tools:not(.search-open) .pb2-s
 }
 
 .avatar-stage img{will-change:auto!important}
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;border-radius:12px!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{height:44px!important;min-height:44px!important;border-radius:12px!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{height:44px!important;min-height:44px!important;border-radius:12px!important}
+}
