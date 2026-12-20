@@ -14,6 +14,6 @@ class V388(unittest.TestCase):
   self.assertIn('id="semanticBadges" checked',html)
   self.assertIn('id="lightAnim" checked',html)
  def test_version(self):
-  self.assertIn('?v=388',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v388'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=389',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v389'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
