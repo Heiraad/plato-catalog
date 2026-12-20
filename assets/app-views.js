@@ -425,23 +425,82 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
    unsticks preview, tabs and tools together in expanded state so
    the page scrolls in flow with no layer over another, and keeps
    the compact sticky stack in place, solid with no blur. */
-const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
+const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbInlineText,#pbColorSearch,.pb2-search');
 /* v311 owner experiment: live card while typing Username/Bio.
    Previous is the exact v310 behaviour and the default. A is a
    small sticky card, B is a larger sticky card. Choice is saved;
    neither is final until the owner says so. */
-let pbLiveMode='prev';try{const v=localStorage.getItem('plato-pb-live-exp');if(v==='a'||v==='b')pbLiveMode=v}catch(e){}
+let pbLiveMode='prev';try{const v=localStorage.getItem('plato-pb-live-exp');if(['a','b','c','d'].includes(v))pbLiveMode=v}catch(e){}
 function syncPbLiveExp(){
   document.body.classList.toggle('pb-live-a',pbLiveMode==='a');
   document.body.classList.toggle('pb-live-b',pbLiveMode==='b');
+  document.body.classList.toggle('pb-live-c',pbLiveMode==='c');
+  document.body.classList.toggle('pb-live-d',pbLiveMode==='d');
+  if(pbLiveMode!=='d')closePbInline(false);
   document.querySelectorAll('[data-pb-live]').forEach(b=>{
     const on=b.dataset.pbLive===pbLiveMode;
     b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
   });
 }
 function pbLiveIdentity(el){
-  return (pbLiveMode==='a'||pbLiveMode==='b')&&innerWidth<=860&&el&&el.matches&&el.matches('#pbUsername,#pbBio');
+  if(innerWidth>860||!el||!el.matches)return false;
+  if((pbLiveMode==='a'||pbLiveMode==='b')&&el.matches('#pbUsername,#pbBio'))return true;
+  if(pbLiveMode==='c'&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search'))return true;
+  if(pbLiveMode==='d'&&el.matches('#pbUsername,#pbBio,#pbInlineText'))return true;
+  return false;
 }
+let pbInlineTarget='name',pbInlineSnap=null;
+function syncPbInline(){
+  const ed=document.querySelector('#pbInlineEditor'),tx=document.querySelector('#pbInlineText');
+  if(!ed||!tx)return;
+  ed.querySelectorAll('[data-pb-inline]').forEach(b=>{
+    const on=b.dataset.pbInline===pbInlineTarget;
+    b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+  });
+  tx.maxLength=pbInlineTarget==='name'?24:80;
+  tx.value=pbInlineTarget==='name'?(document.querySelector('#pbUsername')?.value||''):(document.querySelector('#pbBio')?.value||'');
+}
+function openPbInline(target){
+  if(pbLiveMode!=='d'||innerWidth>860||state.view!=='profile')return;
+  if(pbGuardShared())return;
+  pbInlineTarget=target;pbInlineSnap=pbSnapshot();
+  const ed=document.querySelector('#pbInlineEditor');if(!ed)return;
+  ed.hidden=false;document.body.classList.add('pb-inline-open');syncPbInline();
+  document.querySelector('#pbInlineText')?.focus({preventScroll:true});
+}
+function closePbInline(blur=true){
+  const ed=document.querySelector('#pbInlineEditor');
+  if(ed)ed.hidden=true;
+  document.body.classList.remove('pb-inline-open');pbInlineSnap=null;
+  if(blur&&document.activeElement?.id==='pbInlineText')document.activeElement.blur();
+}
+document.querySelectorAll('[data-pb-inline]').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{if(pbKeyboard)e.preventDefault()});
+  b.addEventListener('click',()=>{pbInlineTarget=b.dataset.pbInline;syncPbInline();
+    const tx=document.querySelector('#pbInlineText');if(tx&&document.activeElement!==tx)tx.focus({preventScroll:true});
+    if(tx)schedulePbAlign(tx,true,40)});
+});
+document.querySelector('#pbInlineDone')?.addEventListener('click',()=>closePbInline(true));
+document.querySelector('#pbInlineText')?.addEventListener('input',e=>{
+  const real=document.querySelector(pbInlineTarget==='name'?'#pbUsername':'#pbBio');
+  if(!real)return;
+  if(pbInlineSnap){pbPushHistory(pbInlineSnap);pbInlineSnap=null}
+  real.value=e.target.value;
+  real.dispatchEvent(new Event('input',{bubbles:true}));
+  if(real.value!==e.target.value)e.target.value=real.value;
+});
+document.querySelector('#pbInlineText')?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();closePbInline(true)}
+});
+for(const [sel,target] of [['#pbName','name'],['#pbBubble','bio']]){
+  const el=document.querySelector(sel);
+  if(el){el.addEventListener('click',()=>openPbInline(target))}
+}
+document.addEventListener('pointerdown',e=>{
+  /* C search: tapping a result closes keyboard and restores the
+     exact pre-search scroll, even after manual scroll in search. */
+  if(pbLiveMode==='c'&&pbKeyboard&&e.target.closest&&e.target.closest('.pb2-item'))pbUserScrolledInKb=false;
+},{passive:true});
 document.querySelectorAll('[data-pb-live]').forEach(b=>{
   /* Keep the keyboard and caret while comparing A/B/Previous. */
   b.addEventListener('pointerdown',e=>{if(pbKeyboard)e.preventDefault()});
@@ -489,7 +548,7 @@ function alignPbField(el,pinBottom){
     document.documentElement.style.setProperty('--pb-kb-vh',Math.round(vh)+'px');
     const preview=document.querySelector('#view-profile .pb2-preview-wrap');
     if(preview){
-      const exp=el.id==='pbUsername'?document.querySelector('.pb-live-exp'):null;
+      const exp=(el.id==='pbUsername'&&pbLiveMode!=='d')?document.querySelector('.pb-live-exp'):null;
       const desiredTop=(preview.getBoundingClientRect().bottom-vOff)+12+(exp?exp.offsetHeight+14:0);
       if(!pinBottom&&visTop>=desiredTop-2&&visBot<=vh-padBot+4)return;
       let liveDelta=visTop-desiredTop;
@@ -615,6 +674,7 @@ document.addEventListener('input',e=>{
   schedulePbAlign(e.target,false,50);
 });
 document.addEventListener('focusout',e=>{
+  if(e.target&&e.target.id==='pbInlineText'&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#pbInlineEditor')))setTimeout(()=>{if(document.activeElement?.id!=='pbInlineText')closePbInline(false)},80);
   if(!pbTextField(e.target))return;
   if(pbTextField(e.relatedTarget))return;
   clearTimeout(pbKeyboardTimer);cancelPbAlign();

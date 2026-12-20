@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=311">
-<link rel="stylesheet" href="assets/styles-views.css?v=311">
+<link rel="stylesheet" href="styles.css?v=312">
+<link rel="stylesheet" href="assets/styles-views.css?v=312">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -123,6 +123,11 @@
           </div>
         </div>
 <script>try{var pa=(document.documentElement.dataset.bootView==='profile'&&!/(^|[#?&])share=1(&|$)/.test(location.hash))?JSON.parse(localStorage.getItem('plato-pb-preview-art')||'null'):null;if(pa){var bn=document.getElementById('pbBanner');if(pa.banner&&bn&&/^https:\/\/(profile|game-assets-prod)\.platocdn\.com\//.test(pa.banner)){bn.innerHTML='<img data-boot-art="" alt="" fetchpriority="high">';var bi=bn.firstChild;bi.dataset.bootArt=pa.banner;bi.dataset.orig=pa.banner;var saver=(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-data: reduce)').matches||(pa.bannerAnim&&matchMedia('(prefers-reduced-motion: reduce)').matches);bi.onerror=function(){bi.onerror=null;if(bi.src!==pa.banner)bi.src=pa.banner};bi.src=saver?'https://images.weserv.nl/?url='+encodeURIComponent(pa.banner.replace(/^https:\/\//,''))+'&w=720&we&output=webp&q=80':pa.banner}var nm=document.getElementById('pbName');if(nm&&pa.user){nm.textContent=String(pa.user).slice(0,24);if(pa.color)nm.style.color=pa.color}var st=document.getElementById('pbStars');if(st&&pa.stars!=null)st.dataset.count=String(Math.max(0,Math.min(5,pa.stars|0)));var ba=document.getElementById('pbBadgeArt');if(ba&&pa.badgeOn)ba.classList.add('pb-reserve');var mb=document.getElementById('pbMiniBubble');if(mb&&pa.bubbleOn)mb.classList.add('pb-reserve');var bt=document.getElementById('pbBioText');if(bt&&pa.bio)bt.textContent=pa.bio}}catch(e){}</script>
+        <div id="pbInlineEditor" class="pb-inline-editor" hidden>
+          <div class="pb-inline-seg" role="group" aria-label="Name or Bio"><button type="button" data-pb-inline="name" data-i18n="inlineName">Name</button><button type="button" data-pb-inline="bio" data-i18n="inlineBio">Bio</button></div>
+          <textarea rows="1" enterkeyhint="done" id="pbInlineText" maxlength="80" autocomplete="plato-inline-text" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" aria-label="Edit profile text"></textarea>
+          <button type="button" id="pbInlineDone" class="pb-inline-done" aria-label="Done" data-i18n-aria="done">✓</button>
+        </div>
         <div class="pb2-editor">
           <div class="pb-bar"><nav class="pb2-tabs" role="tablist" aria-label="Profile builder sections" data-i18n-aria="profileSections">
             <button type="button" role="tab" data-pb-tab="identity" aria-selected="false"><span class="pb-tab-label" data-i18n="identity">Identity</span></button>
@@ -136,7 +141,7 @@
             
             <div class="pb2-id-section">
               <h3 data-i18n="username">Username</h3>
-              <div class="pb-live-exp" role="group" aria-label="Live card experiment"><span data-i18n="liveCardExp">Live card</span><div class="pb-live-seg"><button type="button" data-pb-live="prev" data-i18n="previous">Previous</button><button type="button" data-pb-live="a">A</button><button type="button" data-pb-live="b">B</button></div></div>
+              <div class="pb-live-exp" role="group" aria-label="Live card experiment"><span data-i18n="liveCardExp">Live card</span><div class="pb-live-seg"><button type="button" data-pb-live="prev" data-i18n="previous">Previous</button><button type="button" data-pb-live="a">A</button><button type="button" data-pb-live="b">B</button><button type="button" data-pb-live="c">C</button><button type="button" data-pb-live="d">D</button></div></div>
               <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" maxlength="24" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" maxlength="80" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label>
               <div class="pb2-identity-tools"><button type="button" id="pbUndoIdentity" class="ghost small" data-i18n="undo" disabled>Undo</button>
@@ -232,7 +237,7 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=311"></script>
-<script defer src="assets/app-views.js?v=311"></script>
+<script defer src="app.js?v=312"></script>
+<script defer src="assets/app-views.js?v=312"></script>
 </body>
 </html>
