@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=374">
-<link rel="stylesheet" href="assets/styles-views.css?v=374">
+<link rel="stylesheet" href="styles.css?v=375">
+<link rel="stylesheet" href="assets/styles-views.css?v=375">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -242,13 +242,14 @@
       <button type="button" id="avatarFlipH" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="m8 7-4 5 4 5"/><path d="m16 7 4 5-4 5"/></svg><span data-i18n="flipHorizontal">Flip horizontal</span></button>
       <button type="button" id="avatarFlipV" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="m7 8 5-4 5 4"/><path d="m7 16 5 4 5-4"/></svg><span data-i18n="flipVertical">Flip vertical</span></button>
       <button type="button" id="avatarReset" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><circle cx="12" cy="12" r="1"/></svg><span data-i18n="reset">Reset</span></button>
+      <button type="button" id="avatarDownload" class="ghost small avatar-tool-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span data-i18n="downloadPicture">Download</span></button>
     </div>
     <label id="avatarKeepGifRow" class="avatar-keep-gif" hidden><input id="avatarKeepGif" type="checkbox" checked><span><strong data-i18n="keepGif">Keep GIF animation</strong><small data-i18n="keepGifHint">On: original animation is kept. Off: cropped still image is used.</small></span></label>
     <div class="avatar-editor-actions"><button type="button" id="avatarCancel" class="ghost avatar-action-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span data-i18n="cancel">Cancel</span></button><button type="button" id="avatarApply" class="primary avatar-action-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-i18n="apply">Apply</span></button></div>
   </section>
 </div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=374"></script>
-<script defer src="assets/app-views.js?v=374"></script>
+<script defer src="app.js?v=375"></script>
+<script defer src="assets/app-views.js?v=375"></script>
 </body>
 </html>

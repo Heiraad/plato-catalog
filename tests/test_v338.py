@@ -14,6 +14,6 @@ class V338(unittest.TestCase):
   self.assertIn('compactIn',e);self.assertIn('compactOut',e)
   self.assertIn('bar_morph',e)
  def test_version(self):
-  self.assertIn('?v=374',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v374'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=375',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v375'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

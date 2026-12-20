@@ -381,6 +381,26 @@ function openAvatarEditor(file,returnFocus){
   im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('downloadFailed'))};
   im.src=url;
 }
+function avatarEditorCanvas(size){
+  const e=avatarEditorState,cv=document.createElement('canvas');cv.width=size;cv.height=size;
+  const x=cv.getContext('2d'),k=size/avatarEditorCrop();
+  x.translate(size/2+e.x*k,size/2+e.y*k);
+  x.rotate(e.rot*Math.PI/180);x.scale(e.flipX,e.flipY);
+  const dw=e.img.naturalWidth*e.scale*k,dh=e.img.naturalHeight*e.scale*k;
+  x.drawImage(e.img,-dw/2,-dh/2,dw,dh);
+  return cv;
+}
+async function downloadAvatarEditor(){
+  const e=avatarEditorState;if(!e)return;
+  try{
+    const cv=avatarEditorCanvas(1024);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(!blob)throw new Error('no blob');
+    const a=document.createElement('a');a.download='plato-avatar.png';a.href=URL.createObjectURL(blob);a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(t('avatarDownloaded'));
+  }catch(err){toast(t('downloadFailed'))}
+}
 async function applyAvatarEditor(){
   const e=avatarEditorState;if(!e||pbGuardShared())return;
   const req=++pbAvatarReq;
@@ -388,12 +408,7 @@ async function applyAvatarEditor(){
   if(e.animated&&$('#avatarKeepGif').checked){
     setPbAvatarBlob(e.file);pbAvatarSourceBlob=e.file;
   }else{
-    const size=512,cv=document.createElement('canvas');cv.width=size;cv.height=size;
-    const x=cv.getContext('2d'),k=size/avatarEditorCrop();
-    x.translate(size/2+e.x*k,size/2+e.y*k);
-    x.rotate(e.rot*Math.PI/180);x.scale(e.flipX,e.flipY);
-    const dw=e.img.naturalWidth*e.scale*k,dh=e.img.naturalHeight*e.scale*k;
-    x.drawImage(e.img,-dw/2,-dh/2,dw,dh);
+    const cv=avatarEditorCanvas(512);
     let data=cv.toDataURL('image/webp',0.92);
     if(!data.startsWith('data:image/webp'))data=cv.toDataURL('image/png');
     setPbAvatar(data,null,e.file); /* retain original for re-edit */
@@ -410,6 +425,7 @@ function initAvatarEditor(){
   $('#avatarCancel').addEventListener('click',closeAvatarEditor);
   $('#avatarApply').addEventListener('click',applyAvatarEditor);
   $('#avatarReset').addEventListener('click',avatarEditorReset);
+  $('#avatarDownload').addEventListener('click',downloadAvatarEditor);
   $('#avatarRotateLeft').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.rot-=5;avatarEditorPaint()}});
   $('#avatarRotateRight').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.rot+=5;avatarEditorPaint()}});
   $('#avatarFlipH').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.flipX*=-1;avatarEditorPaint()}});

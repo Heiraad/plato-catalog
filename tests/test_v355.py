@@ -6,13 +6,13 @@ class V355(unittest.TestCase):
   html=(R/'index.html').read_text(encoding='utf-8')
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
-  self.assertEqual(html.count('avatar-tool-icon'),7)
+  self.assertEqual(html.count('avatar-tool-icon'),8)
   for key in ['rotateLeft','rotateRight','flipHorizontal','flipVertical','reset','cancel','apply']:
    self.assertIn(f'<span data-i18n="{key}">',html)
   self.assertIn('id="avatarZoomValue"',html);self.assertIn('>100%</output>',html)
   self.assertIn("fmt(Math.round(e.zoom*100))+'%'",js)
   self.assertIn('grid-template-columns:auto 1fr 52px',css)
  def test_version(self):
-  self.assertIn('?v=374',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v374'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=375',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v375'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
