@@ -10,6 +10,7 @@ class V364(unittest.TestCase):
   for s in ['W*0.7853','W*0.1852','bioPx=45','bw-Math.round(W*0.17)']:
    self.assertIn(s,js)
  def test_version(self):
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('Roboto,"Roboto Light",Arial,sans-serif!important;font-weight:400!important',css)
   self.assertIn('?v=364',(R/'index.html').read_text(encoding='utf-8'))
   self.assertIn("VERSION='v364'",(R/'sw.js').read_text(encoding='utf-8'))
