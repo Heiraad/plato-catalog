@@ -309,7 +309,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    once scrolled, full layout returns near the top. Hysteresis stops
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
-let pbCompact=false,pbCompactTick=false,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0,pbKbClosing=false;
+let pbCompact=false,pbCompactTick=false,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0,pbKbClosing=false,pbKbRestoring=false;
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
@@ -336,7 +336,7 @@ function syncPbBar(){
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
 function updatePbCompact(){
-  if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
+  if(pbKeyboard||pbKbClosing||pbKbRestoring)return; /* freeze compact while keyboard open/restoring (v305) */
   /* v262: hysteresis 90px. The anchor adjustment on toggle can
      shift scrollY by ~80px, more than the old 55px band, so the
      bar flip-flopped compact/expanded and controls ghosted over
@@ -439,7 +439,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null;
-let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0;
+let pbKbSettleTimer=0,pbAlignTimer=0,pbAlignTimer2=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbPendingRestoreY=null,pbRestoreWatch=0;
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
 /* v303 debounced absolute align. Relative scrollBy on every
    visualViewport resize frame doubled Chrome native focus scroll
@@ -467,12 +467,25 @@ function alignPbField(el,pinBottom){
      preview/tabs/fields on Android Chrome compositing. */
   scrollTo({top:targetY,behavior:'auto'});
 }
+function pbSetKbTop(){
+  /* v305: large scroll-margin-top for Username/Bio so Chrome
+     late native focus scroll cannot throw the field to the top
+     and lose the preview. Sized from the preview card. */
+  const prev=document.querySelector('#view-profile .pb2-preview-wrap');
+  const vh=window.visualViewport?visualViewport.height:innerHeight;
+  const top=Math.max(180,Math.min((prev?prev.offsetHeight:330)+64,vh-120));
+  document.documentElement.style.setProperty('--pb-kb-top',Math.round(top)+'px');
+}
 function schedulePbAlign(el,pinBottom,delay){
-  clearTimeout(pbAlignTimer);
+  clearTimeout(pbAlignTimer);clearTimeout(pbAlignTimer2);
   pbAlignTimer=setTimeout(()=>{pbAlignTimer=0;
     if(pbKeyboard&&document.activeElement===el)alignPbField(el,pinBottom)},delay);
+  if(pinBottom){/* second stage after native scroll settles */
+    pbAlignTimer2=setTimeout(()=>{pbAlignTimer2=0;
+      if(pbKeyboard&&document.activeElement===el)alignPbField(el,true)},330);
+  }
 }
-function cancelPbAlign(){clearTimeout(pbAlignTimer);pbAlignTimer=0}
+function cancelPbAlign(){clearTimeout(pbAlignTimer);clearTimeout(pbAlignTimer2);pbAlignTimer=0;pbAlignTimer2=0}
 /* v297: after sticky stack returns, reveal the edited field just
    below it (user-scrolled case). v300: glide, do not snap. */
 function revealFieldAfterKeyboard(){
@@ -492,7 +505,7 @@ function revealFieldAfterKeyboard(){
     scrollBy({top:Math.round(top-(stickyBottom+12)),behavior:'auto'});
 }
 function finishPbKeyboardClose(reveal){
-  clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
+  clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;pbKbRestoring=false;pbPendingRestoreY=null;clearInterval(pbRestoreWatch);
   if(pbKeyboard)return;
   document.body.classList.remove('pb-keyboard');
   /* v304: keep transitions/backdrop off briefly while sticky
@@ -501,6 +514,7 @@ function finishPbKeyboardClose(reveal){
   clearTimeout(pbKbSettleClassTimer);
   pbKbSettleClassTimer=setTimeout(()=>document.body.classList.remove('pb-kb-settle'),450);
   document.documentElement.style.removeProperty('--pb-kb-pad');
+  document.documentElement.style.removeProperty('--pb-kb-top');
   pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
   updatePbCompact();
   if(reveal)revealFieldAfterKeyboard();
@@ -514,7 +528,11 @@ function setPbKeyboard(on){
   if(on===pbKeyboard)return;
   if(on){
     pbBaseVH=pbFullVH();
+    if(pbKbRestoring&&pbPendingRestoreY!==null){/* quick refocus:
+       keep the pending restore target as the return pixel */
+      pbPreKbScrollY=pbPendingRestoreY;pbKbRestoring=false;pbPendingRestoreY=null;clearInterval(pbRestoreWatch)}
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
+    pbSetKbTop();
     pbUserScrolledInKb=false;pbKbSeenOpen=false;pbKeyboard=true;
     clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
@@ -531,14 +549,35 @@ function setPbKeyboard(on){
   const reveal=pbUserScrolledInKb;
   pbPreKbScrollY=null;pbUserScrolledInKb=false;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
-    /* v304 instant restore: smooth glide ghosted doubled text. */
-    scrollTo(0,restoreY);finishPbKeyboardClose(false);
+    /* v304 instant restore (anti-ghost) + v305 watch: compact
+       stays frozen until the pixel is reached, max 550ms, so a
+       late native scroll cannot flip tabs mid-restore. */
+    pbKbRestoring=true;pbPendingRestoreY=restoreY;
+    scrollTo(0,restoreY);
+    const t0=performance.now();clearInterval(pbRestoreWatch);
+    pbRestoreWatch=setInterval(()=>{
+      if(pbKeyboard){clearInterval(pbRestoreWatch);return}
+      if(Math.abs(scrollY-restoreY)<=2||performance.now()-t0>550){
+        clearInterval(pbRestoreWatch);finishPbKeyboardClose(false)}
+      else scrollTo(0,restoreY);
+    },50);
   }else finishPbKeyboardClose(reveal);
 }
 /* User scroll during keyboard cancels exact restore. 24px
    threshold ignores touch jitter; scrolling inside the
    color/star lists is not page scrolling and does not count.
    A touch during the close glide settles it at once. */
+addEventListener('scroll',()=>{
+  /* v305 native-scroll guard: Chrome late focus scroll in the
+     first 700ms can overwrite align; if it clips the field,
+     realign once it settles. User touch cancels align anyway. */
+  if(!pbKeyboard||performance.now()-pbFocusAt>700)return;
+  const ae=document.activeElement;
+  if(!pbTextField(ae)||pbUserScrolledInKb)return;
+  const vv=window.visualViewport,vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;
+  const r=ae.getBoundingClientRect();
+  if(r.bottom-vOff>vh-18||r.top-vOff<12)schedulePbAlign(ae,true,60);
+},{passive:true});
 addEventListener('touchstart',e=>{
   cancelPbAlign();
   if(pbKbClosing)finishPbKeyboardClose(false);
@@ -588,7 +627,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      glide back to the pre-keyboard pixel. The 250ms guard
      ignores the resize burst right after first focus. */
   if(vh<fullH-120){pbKbSeenOpen=true;
-    document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
+    document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');pbSetKbTop();
     schedulePbAlign(ae,true,90)}
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
