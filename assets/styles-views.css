@@ -3082,3 +3082,34 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 #clearProfile{grid-column:1/-1!important;min-height:42px!important;background:transparent!important;color:#e87777!important;border:1px solid rgba(232,119,119,.35)!important}
 .pb2-summary-card .hint{display:flex!important;align-items:center!important;gap:7px!important;color:#a8a8b3!important}
 .pb2-summary-card .hint::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fc98a;flex:none}
+
+/* v385 Obsidian Gold: catalog cards, filters, item details and
+   events share the soft-gold dark system. Display preferences live
+   in their own section, away from Flags. */
+:root{--obs-bg:#0b0b0e;--obs-panel:#15151b;--obs-control:#222229;--obs-border:#2c2c34;--obs-gold:#d5bd80;--obs-gold-soft:rgba(213,189,128,.16);--obs-text:#f4f1e8;--obs-muted:#a8a8b3}
+#view-catalog .card,#newWeek .card{background:var(--obs-panel)!important;border:1px solid var(--obs-border)!important;border-radius:16px!important;box-shadow:none!important;transition:border-color .18s ease,transform .18s ease!important}
+#view-catalog .card:hover,#newWeek .card:hover{border-color:rgba(213,189,128,.48)!important}
+#view-catalog .card .thumb,#newWeek .card .thumb{background:#101014!important}
+#view-catalog .card .name{color:var(--obs-text)!important}
+#view-catalog .card .sub{color:var(--obs-muted)!important}
+#view-catalog .price{color:var(--obs-gold)!important}
+#view-catalog .badge{background:var(--obs-control)!important;color:#d8d8df!important;border:1px solid var(--obs-border)!important}
+aside#sidebar,aside{background:var(--obs-panel)!important;border-color:var(--obs-border)!important;box-shadow:none!important}
+aside h3{color:var(--obs-gold)!important;letter-spacing:.1em!important}
+aside .seg,aside select,aside .price-row input{background:var(--obs-control)!important;border-color:var(--obs-border)!important;border-radius:12px!important;box-shadow:none!important}
+aside .seg button{border-radius:10px!important}
+aside .seg button.active{background:var(--obs-gold-soft)!important;color:#e8d5a3!important;border:1px solid rgba(213,189,128,.4)!important}
+aside .check{border-radius:10px!important;color:#dedee5!important}
+aside .check:hover{background:var(--obs-control)!important}
+aside .check input{accent-color:var(--obs-gold)!important}
+aside .display-prefs{margin-top:6px;padding-top:2px;border-top:1px solid var(--obs-border)}
+.drawer-panel{background:var(--obs-panel)!important;border-color:var(--obs-border)!important;box-shadow:none!important}
+.drawer-img{background:#101014!important;border-color:var(--obs-border)!important;border-radius:18px!important}
+.drawer h2{color:var(--obs-text)!important}.drawer .dmeta{color:var(--obs-gold)!important}.drawer .dinfo{color:var(--obs-muted)!important}
+.drawer-actions button,.drawer-actions a{border-radius:12px!important;box-shadow:none!important}
+.drawer .badge{background:var(--obs-control)!important;border:1px solid var(--obs-border)!important;color:#d8d8df!important}
+#view-events .ev-hero,#view-events .ev-card{background:var(--obs-panel)!important;border:1px solid var(--obs-border)!important;border-radius:18px!important;box-shadow:none!important}
+#view-events .ev-card:hover{border-color:rgba(213,189,128,.42)!important}
+#view-events .ev-h,#view-events .ev-rel,#view-events .ev-kicker{color:var(--obs-gold)!important}
+#view-events .ev-unit{background:var(--obs-control)!important;border:1px solid var(--obs-border)!important;border-radius:14px!important;box-shadow:none!important}
+#view-events .ev-note,#view-events .ev-sync{color:var(--obs-muted)!important}

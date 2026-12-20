@@ -38,8 +38,8 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=384">
-<link rel="stylesheet" href="assets/styles-views.css?v=384">
+<link rel="stylesheet" href="styles.css?v=385">
+<link rel="stylesheet" href="assets/styles-views.css?v=385">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -85,9 +85,10 @@
       <div class="price-row"><input id="priceMin" type="text" maxlength="15" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min" aria-label="Min price" data-i18n-aria="priceMin"><span aria-hidden="true">–</span><input id="priceMax" type="text" maxlength="15" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max" aria-label="Max price" data-i18n-aria="priceMax"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist" role="group" aria-label="Flags" data-i18n-aria="flags"></div>
       <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label>
-      <label class="check" id="semanticBadgeRow"><input type="checkbox" id="semanticBadges"> <span data-i18n="semanticBadges">Semantic badge colors (experimental)</span></label><label class="check" id="lightAnimRow"><input type="checkbox" id="lightAnim" checked> <span data-i18n="lightAnim">Light animations (experimental)</span></label></section>
+      </section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid" role="group" aria-label="Color" data-i18n-aria="color"></div><p id="hueSelected" class="hue-selected" aria-live="polite"></p></section>
     <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist" role="group" aria-label="Type" data-i18n-aria="type"></div></section>
+    <section class="display-prefs"><h3 data-i18n="display">Display</h3><label class="check" id="semanticBadgeRow"><input type="checkbox" id="semanticBadges"> <span data-i18n="semanticBadges">Semantic badge colors (experimental)</span></label><label class="check" id="lightAnimRow"><input type="checkbox" id="lightAnim" checked> <span data-i18n="lightAnim">Light animations (experimental)</span></label></section>
   </div>
   <div class="apply-footer"><button type="button" id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></div></aside>
   <div id="scrim" hidden aria-hidden="true"></div>
@@ -249,7 +250,7 @@
   </section>
 </div>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=384"></script>
-<script defer src="assets/app-views.js?v=384"></script>
+<script defer src="app.js?v=385"></script>
+<script defer src="assets/app-views.js?v=385"></script>
 </body>
 </html>
