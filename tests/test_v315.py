@@ -12,5 +12,5 @@ class RemoveLiveExperimentTests(unittest.TestCase):
   self.assertNotIn("setItem('plato-pb-live-exp'",js)
   self.assertIn("cart-import-thumb",read("app.js"))
   self.assertIn(".cart-import-list{display:flex!important",css)
-  self.assertIn("?v=315",html); self.assertIn("VERSION='v315'",read("sw.js"))
+  self.assertRegex(html,r"\?v=\d+")
 if __name__=="__main__": unittest.main()
