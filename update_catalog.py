@@ -68,6 +68,7 @@ import re
 import shutil
 import sys
 import time
+import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
@@ -98,9 +99,23 @@ FLAG_BITS = [("new", 1), ("discounted", 2), ("rare", 4),
 EVENTS_RELEASE_HOUR_UTC = 17
 MAX_MISSING_IMAGE_FRACTION = 0.005
 DEFAULT_CDN_LIMIT = 50
+DETAIL_SHARDS = 32  # data/details/NN.json, shard = int(id) % 32 (build_data)
+MAX_EVENT_TITLE = 300  # one cap for parser AND stored-payload validation
+MAX_EVENTS = 200
 
 
 MAX_FETCH_BYTES = 25 * 1024 * 1024
+
+
+def _is_local_http(url):
+    """http:// on loopback only (local test servers); never a downgrade
+    path for a real host."""
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return False
+    return parsed.scheme == "http" and parsed.hostname in (
+        "localhost", "127.0.0.1", "::1")
 
 
 def fetch(url):
@@ -108,15 +123,22 @@ def fetch(url):
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         # A redirect must never downgrade a fixed https source to http.
-        if not r.geturl().startswith("https://"):
-            raise ValueError(f"non-https redirect from {url}: {r.geturl()}")
+        # The one exception is an explicitly local http:// URL (and a
+        # redirect that stays on loopback), which --verify-live allows
+        # for local test servers; verify_live rejects plain http for
+        # every real host, so the two checks agree.
+        final = r.geturl()
+        if not final.startswith("https://") and not (
+                _is_local_http(url) and _is_local_http(final)):
+            raise ValueError(f"non-https redirect from {url}: {final}")
         body = r.read(MAX_FETCH_BYTES + 1)
         if len(body) > MAX_FETCH_BYTES:
             raise ValueError(f"response too large: {url}")
         return body
 
 
-_ORDER_RE = re.compile(r"^(\d+)(?:\.(\d+))?$")
+# fullmatch below: "$" would also match before a trailing newline.
+_ORDER_RE = re.compile(r"(\d+)(?:\.(\d+))?")
 _CLASS_RE = re.compile(r'class="([^"]*)"')
 
 
@@ -132,7 +154,7 @@ def parse_row(r):
     price_val = price_pips = None
     if type(order) is int:
         order = str(order)
-    match = _ORDER_RE.match(order) if isinstance(order, str) else None
+    match = _ORDER_RE.fullmatch(order) if isinstance(order, str) else None
     if match and len(order) <= 20:
         price_val = int(match.group(1))
         if match.group(2) is not None:
@@ -622,13 +644,15 @@ def parse_events_page(page):
         if day is None:
             problems.append(f"unparseable date: {date_text!r} ({title!r})")
             continue
-        if not title or len(title) > 300:
+        if not title or len(title) > MAX_EVENT_TITLE:
             problems.append(f"empty/overlong title for date: {date_text!r}")
             continue
         key = (day.isoformat(), title)
         if key not in seen:
             seen.add(key)
             events.append({"date": day.isoformat(), "title": title})
+    if len(events) > MAX_EVENTS:
+        problems.append(f"too many events: {len(events)} > {MAX_EVENTS}")
     if problems:
         raise ValueError(
             f"calendar parse dropped {len(problems)} candidate row(s): "
@@ -716,12 +740,20 @@ def events_payload(events, now=None):
 
 
 def _valid_events(events):
-    if not isinstance(events, list) or len(events) > 200:
+    # Same caps the parser enforces (MAX_EVENT_TITLE/MAX_EVENTS): a
+    # 201-300 char title used to parse fine, then fail here as a
+    # "malformed payload" and block the whole events refresh. Dates
+    # must be plain YYYY-MM-DD (fromisoformat also accepts basic/week
+    # forms, which would sort and render differently downstream).
+    if not isinstance(events, list) or len(events) > MAX_EVENTS:
         return False
     for e in events:
         if not isinstance(e, dict) or not isinstance(e.get("date"), str) \
                 or not isinstance(e.get("title"), str) \
-                or not e["title"].strip() or len(e["title"]) > 200:
+                or not e["title"].strip() \
+                or len(e["title"]) > MAX_EVENT_TITLE:
+            return False
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["date"]):
             return False
         try:
             datetime.date.fromisoformat(e["date"])
@@ -863,17 +895,22 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
 
 
 def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
-                delay=10, fetcher=None, sleeper=None):
+                delay=10, fetcher=None, sleeper=None, check_shards=False):
     """Poll the deployed data files until their fingerprints match.
 
     Compares live data/items.json meta (catalog/source fingerprint,
     count), data/health.json (build.catalog_fingerprint,
     catalog.source_fingerprint, events.fingerprint) and
     data/events.json fingerprint against `expected` (None values are
-    skipped). Cache-busting query + no-cache header, because Pages/CDN
-    caching is exactly what this check exists to see through. Returns
-    {ok, attempts, mismatches}; the caller turns ok=False into a
-    nonzero exit + alert."""
+    skipped). With check_shards (the CLI always passes it), the 32
+    data/details/NN.json shards the app actually fetches must also
+    match the partition of the live data/details.json -- verifying the
+    monolith alone let a stale/missing shard deploy pass. When live
+    health carries a profile section, data/profile-assets.json must
+    match its fingerprint too. Cache-busting query + no-cache header,
+    because Pages/CDN caching is exactly what this check exists to see
+    through. Returns {ok, attempts, mismatches}; the caller turns
+    ok=False into a nonzero exit + alert."""
     fetcher = fetcher or fetch
     sleeper = sleeper or time.sleep
     if not isinstance(expected, dict):
@@ -882,10 +919,22 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
     if type(attempts) is not int or attempts < 1:
         return {"ok": False, "attempts": 0,
                 "mismatches": ["verify attempts must be a positive integer"]}
-    if not isinstance(base_url, str) or not base_url.startswith(
-            ("https://", "http://")):
+    # https for every real host: plain http used to be accepted here
+    # while fetch() then rejected the non-https final URL, so an http
+    # base could only ever fail confusingly (and a spoofed http
+    # response must never be able to pass verification). Loopback
+    # http stays allowed for local test servers, matching fetch().
+    parsed_base = urllib.parse.urlparse(base_url) \
+        if isinstance(base_url, str) else None
+    if parsed_base is None or not parsed_base.netloc \
+            or parsed_base.username or parsed_base.password \
+            or parsed_base.query or parsed_base.fragment \
+            or not (parsed_base.scheme == "https"
+                    or _is_local_http(base_url)):
         return {"ok": False, "attempts": 0,
-                "mismatches": ["live base URL must be http(s)"]}
+                "mismatches": ["live base URL must be https "
+                               "(http only on loopback), without "
+                               "credentials/query/fragment"]}
     if not expected.get("catalog_fingerprint") or not expected.get("count"):
         # Never pass vacuously: without a concrete expectation there is
         # nothing to verify against.
@@ -921,7 +970,7 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 meta = {}
                 mismatches.append("items.meta: not an object")
             health = live["data/health.json"]
-            for section in ("build", "catalog", "events"):
+            for section in ("build", "catalog", "events", "profile"):
                 if not isinstance(health.get(section, {}), dict):
                     health[section] = {}
                     mismatches.append(f"health.{section}: not an object")
@@ -995,6 +1044,62 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                     if got != want:
                         mismatches.append(
                             f"{name} sha256: live={got} expected={want}")
+            if check_shards and not mismatches:
+                # Shards must partition the LIVE details monolith
+                # (whose content the catalog fingerprint above already
+                # ties to `expected`), so no separate shard expectation
+                # has to be threaded through the deploy workflow.
+                details = live["data/details.json"]
+                shards = [dict() for _ in range(DETAIL_SHARDS)]
+                bad_id = next((k for k in details
+                               if not (isinstance(k, str)
+                                       and k.isdigit())), None)
+                if bad_id is not None:
+                    mismatches.append(
+                        f"details: non-digit id {bad_id!r}, cannot shard")
+                else:
+                    for item_id, entry in details.items():
+                        shards[int(item_id) % DETAIL_SHARDS][item_id] = entry
+                    for idx, want_shard in enumerate(shards):
+                        name = f"data/details/{idx:02d}.json"
+                        try:
+                            got_shard = json.loads(
+                                fetcher(base + name + bust))
+                        except Exception as e:  # noqa: BLE001
+                            mismatches.append(
+                                f"{name}: fetch failed "
+                                f"({type(e).__name__}: {e})")
+                            break
+                        if got_shard != want_shard:
+                            mismatches.append(
+                                f"{name}: does not match live "
+                                "data/details.json partition")
+                            break
+            profile_health = health.get("profile") or {}
+            if not mismatches and (profile_health
+                                   or expected.get("profile_fingerprint")):
+                name = "data/profile-assets.json"
+                try:
+                    profile_live = json.loads(fetcher(base + name + bust))
+                except Exception as e:  # noqa: BLE001
+                    mismatches.append(
+                        f"{name}: fetch failed ({type(e).__name__}: {e})")
+                else:
+                    got_fp = fingerprint_of(profile_live) \
+                        if isinstance(profile_live, dict) else None
+                    for label, want in (
+                            ("health.profile.fingerprint",
+                             profile_health.get("fingerprint")),
+                            ("profile-assets fingerprint",
+                             expected.get("profile_fingerprint"))):
+                        if want is not None and got_fp != want:
+                            mismatches.append(
+                                f"{label}: live={got_fp!r} "
+                                f"expected={want!r}")
+                    if profile_health and not profile_health.get(
+                            "fingerprint"):
+                        mismatches.append(
+                            "health.profile.fingerprint: missing")
         if not mismatches:
             print(f"live verification ok on attempt {attempt}: "
                   f"catalog_fingerprint="
@@ -1035,7 +1140,7 @@ def check_stale(health, events_data, items_meta=None, now=None,
     if not isinstance(health, dict):
         health = {}
         problems.append("health: not an object")
-    for section in ("catalog", "events", "build", "seo"):
+    for section in ("catalog", "events", "build", "seo", "profile"):
         entry = health.get(section)
         if entry is not None and not isinstance(entry, dict):
             problems.append(f"health.{section}: not an object")
@@ -1086,6 +1191,20 @@ def check_stale(health, events_data, items_meta=None, now=None,
         problems.append(
             f"events stale: fetched {events_fetched.isoformat()} "
             f"(> {max_age_days} days ago)")
+    # Profile assets rebuild in the same weekly refresh, so a present
+    # profile section older than the window means that step stopped
+    # running. Absent section = pre-profile-health data, not stale.
+    profile = health.get("profile")
+    if isinstance(profile, dict):
+        profile_built = _parse_time(profile.get("built_at")
+                                    or profile.get("checked_at"))
+        if profile_built is None:
+            problems.append("profile: no built_at in health")
+        elif (now - profile_built).total_seconds() > \
+                max_age_days * 86400:
+            problems.append(
+                f"profile stale: built {profile_built.isoformat()} "
+                f"(> {max_age_days} days ago)")
     return problems
 
 
@@ -1176,7 +1295,8 @@ def main(argv=None):
                 expected[key] = value
         result = verify_live(args.live_base, expected=expected,
                              attempts=max(1, args.verify_attempts),
-                             delay=max(0, args.verify_delay))
+                             delay=max(0, args.verify_delay),
+                             check_shards=True)
         if not result["ok"]:
             print("ERROR: live site does not match the tested data "
                   f"after {result['attempts']} attempt(s): "
@@ -1185,10 +1305,16 @@ def main(argv=None):
         return 0
 
     if args.check_stale:
+        # read_json returns whatever JSON is in the file: a list/str
+        # items.json used to crash here on .get instead of reporting
+        # stale. check_stale itself tolerates non-object health/events.
+        items_data = read_json(args.items, default={})
+        items_meta = items_data.get("meta", {}) \
+            if isinstance(items_data, dict) else {}
         problems = check_stale(
             read_json(args.health, default={}),
             read_json(args.events_out, default={}),
-            items_meta=read_json(args.items, default={}).get("meta", {}),
+            items_meta=items_meta,
             now=now, max_age_days=args.max_age_days)
         if problems:
             for problem in problems:

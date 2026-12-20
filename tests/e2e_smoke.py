@@ -8,7 +8,7 @@ browser binary; exits 2 (skip) when no Chrome/Chromium is available
 unless E2E_REQUIRED=1 (CI), where a missing browser is a failure.
 """
 import functools
-import glob
+import html
 import http.server
 import json
 import os
@@ -73,7 +73,8 @@ def main():
     with open(os.path.join(ROOT, "data", "events.json"),
               encoding="utf-8") as f:
         events = json.load(f).get("events", [])
-    event_marker = events[0]["title"] if events else "Events"
+    event_marker = (html.escape(events[0]["title"], quote=False)
+                    if events else "Events")
     checks = [
         # (route, must-contain markers, must-not-contain)
         ("", ["PLATO CATALOG", 'id="grid"', f"{total} items",
@@ -81,14 +82,18 @@ def main():
               "object-src 'none'", "base-uri 'self'"],
          ["Loading…", "adaptive-toggle", "warnExpToggle", "motionExpToggle",
           "filterSheetToggle"]),
-        ("#profile", ['data-view="profile"', "Username"],
+        # data-view/Username are static shell: the JS-only proof is
+        # below (view unhidden, tab selected, picker tiles rendered).
+        ("#profile", ['id="view-profile"', "Username"],
          ["adaptive-toggle"]),
         ("#events", ['data-view="events"', event_marker], []),
         # Real state, not shell ids: the drawer must show this item.
-        (f"#item={item[0]}", [f'id="dName" dir="auto">{item[1]}<',
+        (f"#item={item[0]}",
+         [f'id="dName" dir="auto">{html.escape(item[1], quote=False)}<',
                               f"#{item[0]}"],
          ["Item not found"]),
-        (f"#type={type_slug}", [type_name.replace("Game - ", "")], []),
+        (f"#type={type_slug}",
+         [html.escape(type_name.replace("Game - ", ""), quote=False)], []),
         ("#assistant", ["PLATO CATALOG"], ["assistantBtn", "pbAssistantBtn", "Smart Set Assistant"]),
     ]
     failures = []
@@ -107,6 +112,17 @@ def main():
             # catalog route must actually render item cards, not just shell
             if route == "" and dom.count("quick-add") < 10:
                 failures.append("catalog: fewer than 10 item cards rendered")
+            if route == "#profile":
+                sec = re.search(r'<section id="view-profile"[^>]*>', dom)
+                if not sec or "hidden" in sec.group(0):
+                    failures.append("profile: view-profile still hidden "
+                                    "(JS view switch did not run)")
+                tab = re.search(r'<button[^>]*id="tab-profile"[^>]*>', dom)
+                if not tab or 'aria-selected="true"' not in tab.group(0):
+                    failures.append("profile: tab-profile not selected")
+                if dom.count("pb2-item") < 10:
+                    failures.append("profile: fewer than 10 picker tiles "
+                                    "rendered (profile JS/data dead)")
             if route.startswith("#item="):
                 tag = re.search(r'<div id="drawer"[^>]*>', dom)
                 if not tag or "hidden" in tag.group(0):

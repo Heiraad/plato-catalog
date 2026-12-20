@@ -110,20 +110,36 @@ def visual_entry_from_row(row):
 
 
 def hue_from_entry(entry):
-    """Derive the display hue from a sidecar entry (same rule as before:
-    first non-white dominant family covering >=3%, else hue_family).
-    Mostly-white art stays white: a 3.5% black outline must not flip a
-    90%-white item to black. Repeated families are summed first."""
+    """Derive the display hue from a sidecar entry.
+
+    White is the static-preview background, so it is skipped unless it
+    covers >=85% (mostly-white art stays white: a 3.5% black outline
+    must not flip a 90%-white item to black). Otherwise the winner is
+    the non-white family with the LARGEST summed coverage (>=3%), not
+    the first family in dominant order: dominant lists individual
+    colours, so e.g. pink 24.5% used to beat orange 23.2%+15.9% even
+    though orange covers 39.1% of the art. Ties keep dominant order.
+    With no family at >=3%, fall back to the stored hue_family.
+
+    Known limit, not fixable here: animated entries were enriched
+    from a single frame, so a fade-from-black first frame can record
+    ~100% black for colourful art (31 entries are pure black). The
+    sidecar carries no later-frame colours to recover from; those
+    items need re-enrichment, not a build-time guess.
+    """
     totals = {}
-    for hue_idx, pct_tenths in entry[2]:
-        totals[KNOWN_HUES[hue_idx]] = totals.get(KNOWN_HUES[hue_idx], 0) + pct_tenths
+    first_seen = {}
+    for pos, (hue_idx, pct_tenths) in enumerate(entry[2]):
+        family = KNOWN_HUES[hue_idx]
+        totals[family] = totals.get(family, 0) + pct_tenths
+        first_seen.setdefault(family, pos)
     if totals.get("white", 0) >= 850:
         return "white"
-    for hue_idx, pct_tenths in entry[2]:
-        pct_tenths = totals[KNOWN_HUES[hue_idx]]
-        family = KNOWN_HUES[hue_idx]
-        if family != "white" and pct_tenths >= 30:
-            return family
+    candidates = [(total, -first_seen[family], family)
+                  for family, total in totals.items()
+                  if family != "white" and total >= 30]
+    if candidates:
+        return max(candidates)[2]
     return KNOWN_HUES[entry[3]]
 
 

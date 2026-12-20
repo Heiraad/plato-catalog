@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://profile.platocdn.com https://images.weserv.nl data: blob:; connect-src 'self' https://profile.platocdn.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-I1CDekS/hVUyygsbc0ohuZjcgWs6ALkErR26nHN/3AY='; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://profile.platocdn.com https://images.weserv.nl data: blob:; connect-src 'self' https://profile.platocdn.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-biP0hvYEtak78LNYR/3UeHjoazuR0Vuvs2zvlRGI2r0='; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<script>(()=>{document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.dataset.orig||im.dataset.fb)return;im.dataset.fb='1';im.onload=null;im.removeAttribute('crossorigin');if(im.getAttribute('src')!==im.dataset.orig)im.src=im.dataset.orig},true);})();
+</script>
 <title>Star Skins items (6) | Plato Catalog</title>
 <meta name="description" content="Browse all 6 Plato Star Skins items with prices (10,000-100,000 Coins), colors and details. Part of the fan-made Plato Catalog of 12,320 items.">
 <link rel="canonical" href="https://heiraad.github.io/plato-catalog/categories/star-skins.html">
@@ -88,19 +90,5 @@ price, and save items to a cart, or try them in the profile builder.</p>
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>
-<script>(()=>{document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.dataset.orig&&im.src!==im.dataset.orig){im.src=im.dataset.orig}},true);const imgs=[...document.querySelectorAll('img[data-anim]')];
-if(!imgs.length||!('IntersectionObserver' in window))return;
-const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sd=!!(navigator.connection&&navigator.connection.saveData);
-const io=new IntersectionObserver(es=>{for(const e of es){const im=e.target;
-if(e.isIntersecting&&!document.hidden){
- if(!im.getAttribute('src'))im.src=im.dataset.anim;
- if(rm||sd){im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}catch(_e){}}}
-}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');
-}} ,{rootMargin:'100px 0px'});
-imgs.forEach(im=>{im.removeAttribute('src');io.observe(im)});
-document.addEventListener('visibilitychange',()=>{imgs.forEach(im=>{if(document.hidden)im.removeAttribute('src');else{io.unobserve(im);io.observe(im)}})});
-})();
-</script>
 </body>
 </html>

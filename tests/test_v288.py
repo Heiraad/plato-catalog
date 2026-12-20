@@ -2,7 +2,7 @@ import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V288(unittest.TestCase):
  def test_profile_keyboard_no_avatar_overlap(self):
-  views=(R/'assets/app-views.js').read_text();css=(R/'assets/styles-views.css').read_text();index=(R/'index.html').read_text()
+  views=(R/'assets/app-views.js').read_text(encoding='utf-8');css=(R/'assets/styles-views.css').read_text(encoding='utf-8');index=(R/'index.html').read_text(encoding='utf-8')
   # expanded editing unsticks preview with tabs/tools: nothing can
   # paint over the avatar while the keyboard scrolls the page
   self.assertIn("body.pb-keyboard:not(.pb-compact) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}",css)
@@ -15,6 +15,4 @@ class V288(unittest.TestCase):
   self.assertIn("body.pb-keyboard:not(.pb-compact) #pbUsername",css)
   self.assertIn("scroll-margin-top:18px",css)
   self.assertIn("el.closest('.pb-bar')",views)
-  self.assertIn("?v=288",index)
-  self.assertIn("VERSION='v288'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

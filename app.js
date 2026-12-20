@@ -20,6 +20,7 @@ const store={
 };
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 let cart=[...new Set(arrStore('plato-cart'))].slice(0,CART_MAX);
+let cartSet=new Set(cart); const refreshCartSet=()=>{cartSet=new Set(cart)};
 const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
@@ -64,9 +65,11 @@ function pbStoredUser(){
 }
 let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
-let pbAvatar=store.get('plato-pb-avatar','');
+let pbAvatar=store.get('plato-pb-avatar',''); if(typeof pbAvatar!=='string'||(pbAvatar&&pbAvatar!==PB_AVATAR_IDB&&!/^data:image\//.test(pbAvatar)))pbAvatar='';
 const pbAvatarInIdb=pbAvatar===PB_AVATAR_IDB; if(pbAvatarInIdb)pbAvatar='';
-let pbAvatarVer=0, pbAvatarReq=0; /* async avatar race guard */ function setPbAvatar(v){if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}} /* version, not the huge string, goes in render signatures */
+let pbAvatarVer=0, pbAvatarReq=0, pbAvatarBlob=null; /* async avatar race guard; big animated avatar is a Blob + object URL, never a multi-MB base64 string in heap/IDB */
+function setPbAvatar(v,blob){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
+function setPbAvatarBlob(blob){setPbAvatar(URL.createObjectURL(blob),blob)} /* version, not the huge string, goes in render signatures */
 function idbKv(mode,fn){return new Promise((res,rej)=>{try{
   const rq=indexedDB.open('plato-catalog',1);
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
@@ -80,12 +83,15 @@ const idbGet=k=>idbKv('readonly',st=>st.get(k));
 const idbDel=k=>idbKv('readwrite',st=>st.delete(k)).catch(()=>{});
 async function saveAvatar(){
   if(!pbAvatar){store.set('plato-pb-avatar','');idbDel('avatar');return true}
-  if(pbAvatar.length<3000000&&store.set('plato-pb-avatar',pbAvatar)){idbDel('avatar');return true}
-  try{await idbSet('avatar',pbAvatar);return store.set('plato-pb-avatar',PB_AVATAR_IDB)}
+  if(!pbAvatarBlob&&pbAvatar.length<3000000&&store.set('plato-pb-avatar',pbAvatar)){idbDel('avatar');return true}
+  try{await idbSet('avatar',pbAvatarBlob||pbAvatar);return store.set('plato-pb-avatar',PB_AVATAR_IDB)}
   catch{return false} /* stays in memory for this session */
 }
-if(pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar').then(v=>{if(req===pbAvatarReq&&typeof v==='string'&&v){setPbAvatar(v);
-  if(state.view==='profile')renderProfile()}}).catch(()=>{})}
+if(pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar').then(async v=>{if(req!==pbAvatarReq)return;
+  if(v instanceof Blob&&v.size)setPbAvatarBlob(v);
+  else if(typeof v==='string'&&/^data:image\//.test(v)){setPbAvatar(v);try{const b=await (await fetch(v)).blob();if(req===pbAvatarReq&&pbAvatar===v){setPbAvatarBlob(b);saveAvatar()}}catch{}}
+  else return;
+  if(state.view==='profile')renderProfile()}).catch(()=>{})}
 const ESC_MAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc=s=>{s=String(s);return /[&<>"']/.test(s)?s.replace(/[&<>"']/g,c=>ESC_MAP[c]):s};
 /* One cached formatter per locale: toLocaleString rebuilt the whole
@@ -100,13 +106,15 @@ const imgUrl=it=>DATA.meta.image_base+it[6];
    Animated art, drawer and profile preview keep the original CDN
    file; any proxy failure falls back to the original (error
    handler below), so a dead proxy can never blank a card. */
-const weserv=(url,w,q=80)=>'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https:\/\//,''))+'&w='+w+'&we&output=webp&q='+q; /* &we: never upscale a small preview into a heavier file */
+let weservFails=0,weservDown=false; /* circuit breaker: 3 proxy failures -> originals only, no per-card double request */
+const weserv=(url,w,q=80)=>weservDown?url:'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https:\/\//,''))+'&w='+w+'&we&output=webp&q='+q; /* &we: never upscale a small preview into a heavier file */
 /* v250 animated thumbs: weserv &n=-1 keeps every frame while resizing
    (verified: 750px 1.99MB 151 frames -> 360px 0.93MB 151 frames).
    Without n=-1 it flattened to one frame, which is why animated art
    used to ship the full original. Preview/drawer keep the original;
    any proxy failure falls back to it via data-orig. */
-const weservAnim=(url,w=360)=>weserv(url,w,75)+'&n=-1';
+const weservAnim=(url,w=360)=>weservDown?url:weserv(url,w,75)+'&n=-1';
+const weservStatic=url=>url.includes('images.weserv.nl')?url.replace(/&n=-1$/,''):(weservDown?null:weserv(url,720,75)); /* null: proxy down + saver = placeholder, not the full animation */ /* saver: one frame, never the full animation */
 const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w);
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ‌پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره دوز چهارتایی','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی‌بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم دوز چهارتایی','Game - Skeeball (Theme)':'تم اسکی‌بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'ورولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی‌بال','4 in a Row':'دوز چهارتایی','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
@@ -153,7 +161,7 @@ const priceLabel=(it,compact)=>{const ps=itemPrices(it);return ps.length?ps.map(
 /* ---------- i18n EN/ES/FR LTR · FA/AR RTL ---------- */
 const LANGS={en:{dir:'ltr',locale:'en-US'},fa:{dir:'rtl',locale:'fa-IR'},es:{dir:'ltr',locale:'es-ES'},fr:{dir:'ltr',locale:'fr-FR'},ar:{dir:'rtl',locale:'ar-EG'}};
 const I18N={
-en:{notForSale:'Not for sale',catalog:'Catalog',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search {n} items…',items:'items',item:'item',loadMore:'Load more',coin:'Coin',coins:'Coins',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortPriceAsc:'Price ↑',sortPriceDesc:'Price ↓',sortName:'Name A-Z',sortNameDesc:'Name Z-A',reverseSort:'Reverse sort',copyLink:'Copy link',tryProfile:'Try on profile',avatarSaveFailed:'Avatar could not be saved (storage full)',avatarTooBig:'GIF is too big (max 10 MB)',filtersBtn:'Filters',priceWarn:'Min price is higher than Max price',notFound:'Item not found',cleared:'Set cleared',credit:'Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.',yourSet:'Your set',downloadPng:'Download PNG',liveHint:'Live preview. Your set auto-saves on this device and in the share link.',identity:'Identity',username:'Username',bioLabel:'Bio / bubble text',uploadAvatar:'Upload avatar',removeAvatar:'Remove avatar',stars:'Stars',starSkin:'Star Skin',idColor:'ID color',searchColors:'Search colors…',banner:'Banner',frame:'Frame',chatBubble:'Chat Bubble',badge:'Badge',searchBanner:'Search banners…',searchFrame:'Search frames…',searchBubble:'Search chat bubbles…',searchBadge:'Search badges…',shuffle:'Shuffle',none:'None',remove:'Remove',results:'{n} results',showingFirst:'showing first {n}',itemsShowing:'{total} items',noResults:'No results. Try another spelling.',applied:'{name} applied',removedToast:'{name} removed',filtersCleared:'Filters cleared',keysHint:'Keys: / search · Esc close',itemLinkCopied:'Item link copied',profileLinkCopied:'Profile link copied',pngDownloaded:'Profile PNG downloaded',downloadFailed:'Download failed',clearConfirm:'Clear profile set?',avatarUpdated:'Avatar updated',avatarRemoved:'Avatar removed',slotCleared:'Slot cleared',onlyProfile:'Only Banner, Frame, Chat and Badge fit the profile',addedProfile:'{name} added to your profile',setValue:'Set value',total:'Total',animatedBadge:'Animated',flagNew:'New',flagDiscounted:'Discounted',flagRare:'Rare',flagTournament:'Tournament',flagRanked:'Ranked',flagEvent:'Event',defaultSkin:'Default',secProfile:'Profile',secCollection:'Collection',secGames:'Games',secMoreGames:'More games',cart:'Cart',addCart:'Add to cart',inCart:'In cart ✓',cartEmpty:'Your cart is empty. Add items from their page.',cartAdded:'{name} added to cart',cartRemoved:'{name} removed from cart',clearCart:'Clear cart',clearCartConfirm:'Clear the whole cart?',cartCleared:'Cart cleared',copyCartLink:'Copy cart link',cartLinkCopied:'Cart link copied. Share it with anyone.',cartLoaded:'Cart loaded: {n} items',close:'Close',back:'Back',copyFailed:'Copy failed. Copy the link from the address bar.',undo:'Undo',apply:'Apply'},
+en:{notForSale:'Not for sale',catalog:'Catalog',profile:'Profile Builder',filters:'Filters',clear:'Clear all',currency:'Currency',all:'All',price:'Price',type:'Type',flags:'Flags',animated:'Animated only',color:'Color',sort:'Sort',empty:'No items match. Try clearing a filter.',copyProfile:'Copy profile link',clearSet:'Clear set',similar:'Similar items',search:'Search {n} items…',items:'items',item:'item',loadMore:'Load more',coin:'Coin',coins:'Coins',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortPriceAsc:'Price ↑',sortPriceDesc:'Price ↓',sortName:'Name A-Z',sortNameDesc:'Name Z-A',reverseSort:'Reverse sort',copyLink:'Copy link',tryProfile:'Try on profile',avatarSaveFailed:'Avatar could not be saved (storage full)',avatarTooBig:'GIF is too big (max 10 MB)',filtersBtn:'Filters',priceWarn:'Min price is higher than Max price',notFound:'Item not found',cleared:'Set cleared',credit:'Fan-made showcase by Heiraad. Data via Platopedia. Not affiliated with Plato.',yourSet:'Your set',downloadPng:'Download PNG',liveHint:'Live preview. Your set auto-saves on this device and in the share link.',identity:'Identity',username:'Username',bioLabel:'Bio / bubble text',uploadAvatar:'Upload avatar',removeAvatar:'Remove avatar',stars:'Stars',starSkin:'Star Skin',idColor:'ID color',searchColors:'Search 211 Plato colors…',banner:'Banner',frame:'Frame',chatBubble:'Chat Bubble',badge:'Badge',searchBanner:'Search banners…',searchFrame:'Search frames…',searchBubble:'Search chat bubbles…',searchBadge:'Search badges…',shuffle:'Shuffle',none:'None',remove:'Remove',results:'{n} results',showingFirst:'showing first {n}',itemsShowing:'{total} items',noResults:'No results. Try another spelling.',applied:'{name} applied',removedToast:'{name} removed',filtersCleared:'Filters cleared',keysHint:'Keys: / search · Esc close',itemLinkCopied:'Item link copied',profileLinkCopied:'Profile link copied',pngDownloaded:'Profile PNG downloaded',downloadFailed:'Download failed',clearConfirm:'Clear profile set?',avatarUpdated:'Avatar updated',avatarRemoved:'Avatar removed',slotCleared:'Slot cleared',onlyProfile:'Only Banner, Frame, Chat and Badge fit the profile',addedProfile:'{name} added to your profile',setValue:'Set value',total:'Total',animatedBadge:'Animated',flagNew:'New',flagDiscounted:'Discounted',flagRare:'Rare',flagTournament:'Tournament',flagRanked:'Ranked',flagEvent:'Event',defaultSkin:'Default',secProfile:'Profile',secCollection:'Collection',secGames:'Games',secMoreGames:'More games',cart:'Cart',addCart:'Add to cart',inCart:'In cart ✓',cartEmpty:'Your cart is empty. Add items from their page.',cartAdded:'{name} added to cart',cartRemoved:'{name} removed from cart',clearCart:'Clear cart',clearCartConfirm:'Clear the whole cart?',cartCleared:'Cart cleared',copyCartLink:'Copy cart link',cartLinkCopied:'Cart link copied. Share it with anyone.',cartLoaded:'Cart loaded: {n} items',close:'Close',back:'Back',copyFailed:'Copy failed. Copy the link from the address bar.',undo:'Undo',apply:'Apply'},
 fa:{notForSale:'فروشی نیست',catalog:'کاتالوگ',profile:'ساخت پروفایل',filters:'فیلترها',clear:'پاک کردن همه',currency:'ارز',all:'همه',price:'قیمت',type:'نوع',flags:'ویژگی‌ها',animated:'فقط متحرک',color:'رنگ',sort:'مرتب‌سازی',empty:'آیتمی پیدا نشد. یه فیلتر رو پاک کن.',copyProfile:'کپی لینک پروفایل',clearSet:'پاک کردن ست',similar:'آیتم‌های مشابه',search:'جستجوی {n} آیتم…',items:'آیتم',item:'آیتم',loadMore:'نمایش بیشتر',coin:'کوین',coins:'کوین',pip:'پیپ',pips:'پیپ',min:'حداقل',max:'حداکثر',sortPriceAsc:'قیمت ↑',sortPriceDesc:'قیمت ↓',sortName:'نام (A تا Z)',sortNameDesc:'نام (Z تا A)',reverseSort:'معکوس مرتب‌سازی',copyLink:'کپی لینک',tryProfile:'امتحان روی پروفایل',avatarSaveFailed:'آواتار ذخیره نشد (حافظه پره)',avatarTooBig:'گیف خیلی بزرگه (حداکثر ۱۰ مگابایت)',filtersBtn:'فیلترها',priceWarn:'حداقل قیمت از حداکثر بیشتره',notFound:'آیتم پیدا نشد',cleared:'ست پاک شد',credit:'ساخته هواداری هیراد. دیتا از پلاتوپدیا. وابسته به پلاتو نیست.',yourSet:'ست من',downloadPng:'دانلود PNG',liveHint:'پیش‌نمایش زنده. ستت روی همین دستگاه و تو لینک اشتراک ذخیره میشه.',identity:'هویت',username:'نام کاربری',bioLabel:'بایو / متن تم چت',uploadAvatar:'آپلود آواتار',removeAvatar:'حذف آواتار',stars:'ستاره‌ها',starSkin:'اسکین ستاره',idColor:'رنگ آیدی',searchColors:'جستجوی ۲۱۱ رنگ پلاتو…',banner:'بنر',frame:'قاب',chatBubble:'تم چت',badge:'نشان',searchBanner:'جستجوی بنرها…',searchFrame:'جستجوی قابها…',searchBubble:'جستجوی حباب چت…',searchBadge:'جستجوی نشانها…',shuffle:'شانسی',none:'هیچکدام',remove:'حذف',results:'{n} نتیجه',showingFirst:'نمایش {n} تای اول',itemsShowing:'{total} آیتم',noResults:'نتیجه‌ای نیست. یه املای دیگه رو امتحان کن.',applied:'{name} اعمال شد',removedToast:'{name} حذف شد',filtersCleared:'فیلترها پاک شد',keysHint:'کلیدها: / سرچ · Esc بستن',itemLinkCopied:'لینک آیتم کپی شد',profileLinkCopied:'لینک پروفایل کپی شد',pngDownloaded:'PNG پروفایل دانلود شد',downloadFailed:'دانلود ناموفق بود',clearConfirm:'ست پروفایل پاک بشه؟',avatarUpdated:'آواتار عوض شد',avatarRemoved:'آواتار حذف شد',slotCleared:'اسلات پاک شد',onlyProfile:'فقط بنر، قاب، تم چت و نشان روی پروفایل میان',addedProfile:'{name} به پروفایلت اضافه شد',setValue:'ارزش ست',total:'مجموع',animatedBadge:'متحرک',flagNew:'جدید',flagDiscounted:'تخفیف‌دار',flagRare:'کمیاب',flagTournament:'تورنومنت',flagRanked:'رنکد',flagEvent:'ایونت',defaultSkin:'پیش‌فرض',secProfile:'پروفایل',secCollection:'کالکشن',secGames:'بازی‌ها',secMoreGames:'سایر بازی‌ها',cart:'سبد خرید',addCart:'افزودن به سبد',inCart:'تو سبد هست ✓',cartEmpty:'سبدت خالیه. از صفحه هر آیتم به سبد اضافه کن.',cartAdded:'{name} به سبد اضافه شد',cartRemoved:'{name} از سبد حذف شد',clearCart:'پاک کردن سبد',clearCartConfirm:'کل سبد پاک بشه؟',cartCleared:'سبد پاک شد',copyCartLink:'کپی لینک سبد',cartLinkCopied:'لینک سبد کپی شد. برای هرکی بفرست.',cartLoaded:'سبد بارگذاری شد: {n} آیتم',close:'بستن',back:'برگشت',copyFailed:'کپی نشد. لینک رو از نوار آدرس کپی کن.',undo:'برگردون',apply:'اعمال'},
 es:{notForSale:'No está a la venta',catalog:'Catálogo',profile:'Creador de perfil',filters:'Filtros',clear:'Borrar todo',currency:'Moneda',all:'Todo',price:'Precio',type:'Tipo',flags:'Etiquetas',animated:'Solo animados',color:'Color',sort:'Ordenar',empty:'Ningún objeto coincide. Prueba a quitar un filtro.',copyProfile:'Copiar enlace del perfil',clearSet:'Borrar conjunto',similar:'Objetos similares',search:'Buscar {n} objetos…',items:'objetos',item:'objeto',loadMore:'Cargar más',coin:'Moneda',coins:'Monedas',pip:'Pip',pips:'Pips',min:'Mín',max:'Máx',sortPriceAsc:'Precio ↑',sortPriceDesc:'Precio ↓',sortName:'Nombre A-Z',sortNameDesc:'Nombre Z-A',reverseSort:'Invertir orden',copyLink:'Copiar enlace',tryProfile:'Probar en el perfil',avatarSaveFailed:'No se pudo guardar el avatar (almacenamiento lleno)',avatarTooBig:'GIF demasiado grande (máx. 10 MB)',filtersBtn:'Filtros',priceWarn:'El precio mínimo es mayor que el máximo',notFound:'Objeto no encontrado',cleared:'Conjunto borrado',credit:'Muestra de fans de Heiraad. Datos de Platopedia. Sin afiliación con Plato.',yourSet:'Tu conjunto',downloadPng:'Descargar PNG',liveHint:'Vista previa en vivo. Tu conjunto se guarda en este dispositivo y en el enlace.',identity:'Identidad',username:'Nombre de usuario',bioLabel:'Bio / texto de burbuja',uploadAvatar:'Subir avatar',removeAvatar:'Quitar avatar',stars:'Estrellas',starSkin:'Skin de estrella',idColor:'Color del ID',searchColors:'Buscar 211 colores de Plato…',banner:'Banner',frame:'Marco',chatBubble:'Burbuja de chat',badge:'Insignia',searchBanner:'Buscar banners…',searchFrame:'Buscar marcos…',searchBubble:'Buscar burbujas…',searchBadge:'Buscar insignias…',shuffle:'Aleatorio',none:'Ninguno',remove:'Quitar',results:'{n} resultados',showingFirst:'mostrando los primeros {n}',itemsShowing:'{total} objetos',noResults:'Sin resultados. Prueba otra ortografía.',applied:'{name} aplicado',removedToast:'{name} eliminado',filtersCleared:'Filtros borrados',keysHint:'Teclas: / buscar · Esc cerrar',itemLinkCopied:'Enlace copiado',profileLinkCopied:'Enlace del perfil copiado',pngDownloaded:'PNG del perfil descargado',downloadFailed:'Descarga fallida',clearConfirm:'¿Borrar el conjunto del perfil?',avatarUpdated:'Avatar actualizado',avatarRemoved:'Avatar eliminado',slotCleared:'Espacio borrado',onlyProfile:'Solo Banner, Marco, Burbuja e Insignia encajan en el perfil',addedProfile:'{name} añadido a tu perfil',setValue:'Valor del conjunto',total:'Total',animatedBadge:'Animado',flagNew:'Nuevo',flagDiscounted:'Descuento',flagRare:'Raro',flagTournament:'Torneo',flagRanked:'Ranked',flagEvent:'Evento',defaultSkin:'Predeterminado',secProfile:'Perfil',secCollection:'Colección',secGames:'Juegos',secMoreGames:'Más juegos',cart:'Carrito',addCart:'Añadir al carrito',inCart:'En el carrito ✓',cartEmpty:'Tu carrito está vacío. Añade objetos desde su página.',cartAdded:'{name} añadido al carrito',cartRemoved:'{name} eliminado del carrito',clearCart:'Vaciar carrito',clearCartConfirm:'¿Vaciar todo el carrito?',cartCleared:'Carrito vaciado',copyCartLink:'Copiar enlace del carrito',cartLinkCopied:'Enlace del carrito copiado. Compártelo con quien quieras.',cartLoaded:'Carrito cargado: {n} objetos',close:'Cerrar',back:'Atrás',copyFailed:'No se pudo copiar. Copia el enlace de la barra de direcciones.',undo:'Deshacer',apply:'Aplicar'},
 fr:{notForSale:'Non vendu',catalog:'Catalogue',profile:'Créateur de profil',filters:'Filtres',clear:'Tout effacer',currency:'Monnaie',all:'Tout',price:'Prix',type:'Type',flags:'Étiquettes',animated:'Animés uniquement',color:'Couleur',sort:'Trier',empty:'Aucun objet ne correspond. Essayez de retirer un filtre.',copyProfile:'Copier le lien du profil',clearSet:'Effacer le set',similar:'Objets similaires',search:'Rechercher {n} objets…',items:'objets',item:'objet',loadMore:'Charger plus',coin:'Pièce',coins:'Pièces',pip:'Pip',pips:'Pips',min:'Min',max:'Max',sortPriceAsc:'Prix ↑',sortPriceDesc:'Prix ↓',sortName:'Nom A-Z',sortNameDesc:'Nom Z-A',reverseSort:'Inverser le tri',copyLink:'Copier le lien',tryProfile:'Essayer sur le profil',avatarSaveFailed:'Avatar non enregistré (stockage plein)',avatarTooBig:'GIF trop grand (max 10 Mo)',filtersBtn:'Filtres',priceWarn:'Le prix minimum dépasse le maximum',notFound:'Objet introuvable',cleared:'Set effacé',credit:'Vitrine de fan par Heiraad. Données via Platopedia. Non affilié à Plato.',yourSet:'Votre set',downloadPng:'Télécharger PNG',liveHint:'Aperçu en direct. Votre set est enregistré sur cet appareil et dans le lien.',identity:'Identité',username:'Nom d’utilisateur',bioLabel:'Bio / texte de bulle',uploadAvatar:'Envoyer un avatar',removeAvatar:'Retirer l’avatar',stars:'Étoiles',starSkin:'Skin d’étoile',idColor:'Couleur de l’ID',searchColors:'Rechercher 211 couleurs Plato…',banner:'Bannière',frame:'Cadre',chatBubble:'Bulle de chat',badge:'Badge',searchBanner:'Rechercher des bannières…',searchFrame:'Rechercher…',searchBubble:'Rechercher…',searchBadge:'Rechercher…',shuffle:'Aléatoire',none:'Aucun',remove:'Retirer',results:'{n} résultats',showingFirst:'affichage des {n} premiers',itemsShowing:'{total} objets',noResults:'Aucun résultat. Essayez une autre orthographe.',applied:'{name} appliqué',removedToast:'{name} retiré',filtersCleared:'Filtres effacés',keysHint:'Touches : / rechercher · Échap fermer',itemLinkCopied:'Lien de l’objet copié',profileLinkCopied:'Lien du profil copié',pngDownloaded:'PNG du profil téléchargé',downloadFailed:'Téléchargement échoué',clearConfirm:'Effacer le set du profil ?',avatarUpdated:'Avatar mis à jour',avatarRemoved:'Avatar retiré',slotCleared:'Emplacement effacé',onlyProfile:'Seuls Bannière, Cadre, Bulle et Badge vont sur le profil',addedProfile:'{name} ajouté à votre profil',setValue:'Valeur du set',total:'Total',animatedBadge:'Animé',flagNew:'Nouveau',flagDiscounted:'Promo',flagRare:'Rare',flagTournament:'Tournoi',flagRanked:'Ranked',flagEvent:'Événement',defaultSkin:'Défaut',secProfile:'Profil',secCollection:'Collection',secGames:'Jeux',secMoreGames:'Autres jeux',cart:'Panier',addCart:'Ajouter au panier',inCart:'Dans le panier ✓',cartEmpty:'Votre panier est vide. Ajoutez des objets depuis leur page.',cartAdded:'{name} ajouté au panier',cartRemoved:'{name} retiré du panier',clearCart:'Vider le panier',clearCartConfirm:'Vider tout le panier ?',cartCleared:'Panier vidé',copyCartLink:'Copier le lien du panier',cartLinkCopied:'Lien du panier copié. Partagez-le.',cartLoaded:'Panier chargé : {n} objets',close:'Fermer',back:'Retour',copyFailed:'Copie impossible. Copiez le lien depuis la barre d’adresse.',undo:'Annuler',apply:'Appliquer'},
@@ -178,7 +186,7 @@ Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
-Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
+Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت {tz} نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار ({time} به وقت {tz}) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
 Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Toutes les heures sont affichées à l’heure de {tz}. Plato n’annonce que la date de sortie. Le compte à rebours est une estimation basée sur l’heure de sortie habituelle, {time}.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تُعرض جميع الأوقات بتوقيت {tz}. تعلن Plato تاريخ الإصدار فقط. العد التنازلي تقديري ويعتمد على وقت الإصدار المعتاد {time}.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
@@ -285,9 +293,11 @@ function syncCurrencyThumb(instant){
    never paint together (no ghost), scroll is kept, rapid clicks
    restart via a token, and reduced motion is instant everywhere. */
 let curGridToken=0;
+function cancelCurrencyGrid(){curGridToken++;for(const el of [$('#grid'),$('#newWeek')])el?.getAnimations?.().forEach(a=>a.cancel())}
 function animateCurrencyGrid(){
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(state.view!=='catalog')return;
   if(reduce||!grid||!grid.animate){applyFilters();return}
   const token=++curGridToken,y=scrollY;
   const visible=()=>[grid,rail&&!rail.hidden?rail:null].filter(Boolean);
@@ -298,6 +308,7 @@ function animateCurrencyGrid(){
   }
   setTimeout(()=>{
     if(token!==curGridToken)return;
+    if(state.view!=='catalog'){cancelCurrencyGrid();return} /* view switch mid-fade: never scroll/filter the other view */
     applyFilters(true); /* keepScroll: no jump to top mid-switch */
     const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
@@ -353,7 +364,7 @@ function aliasEntries(map){
 const FA_ALIASES={'4 in a Row':['دوز'],Chat:['چت','تم'],'Cup Pong':['کاپ پونگ'],Frame:['قاب'],Banner:['بنر'],Badge:['نشان'],Game:['بازی'],Star:['ستاره'],Skin:['اسکین']};
 /* Words that only frame the query ('red color', 'couleur rouge', 'رنگ قرمز',
    'marcos de ...'): dropped instead of failing every item. */
-const SEARCH_STOPWORDS={'':['color','colour','couleur','colores','couleurs','type','tipo','types','category','categoría','catégorie','categorias','categories','item','items','objeto','objetos','objet','objets','de','del','la','el','los','las','le','les','du','des','un','una','une','رنگ','نوع','دسته','آیتم','لون','نوع','فئة','عنصر','عناصر']};
+const SEARCH_STOPWORDS={'':['color','colour','couleur','colores','couleurs','type','tipo','types','category','categoría','catégorie','categorias','categories','item','items','objeto','objetos','objet','objets','de','del','la','el','los','las','le','les','du','des','un','una','une','au','aux','et','pour','avec','dans','con','para','por','رنگ','نوع','دسته','آیتم','لون','نوع','فئة','عنصر','عناصر']};
 const ALIAS_ENTRIES=[...aliasEntries(TYPE_FA),...aliasEntries(HUE_FA),...aliasEntries(FA_ALIASES),
   ...aliasEntries(TYPE_AR),...aliasEntries(HUE_AR),...aliasEntries(TYPE_ES),...aliasEntries(HUE_ES),
   ...aliasEntries(TYPE_FR),...aliasEntries(HUE_FR),...aliasEntries(TYPE_EN_ALIASES),...aliasEntries(HUE_EN_ALIASES),
@@ -389,7 +400,7 @@ function faQueryToEn(raw){
 const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){s=String(s);let x=(NON_ASCII.test(s)?toLatinDigits(normFa(s)):s).toLowerCase(); /* ASCII names skip 6 no-op replaces */ /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9|]+/g,' ').replace(/\|+/g,'|').replace(/^\||\|$/g,'').trim()} /* keep rose|pink OR groups */
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], nameRankReady=false;
+let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], nameRankReady=false;
 /* Item details are sharded (data/details/NN.json, int(id)%32): opening
    one drawer fetches ~28KB, not all 12k details (~888KB). Bounded LRU:
    at most 4 parsed shards stay in memory. */
@@ -411,10 +422,10 @@ function buildNormCache(){
   HUE_PARTS=(DATA.hues||[]).map(h=>h.includes('-')?h.split('-'):null);
   const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
   NAME_RANK=new Int32Array(n); nameRankReady=false; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
-  BY_TYPE=Array.from({length:DATA.types.length},()=>[]);
+  BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); NORM_TOKS=null;
   ITEM_RANK=new Uint8Array(n);
   const PT=new Set(['Banner','Frame','Chat','Badge']);
-  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3}
+  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3}
   /* Alphabetical rank is only a tie-break on first paint; build it in idle
      time instead of blocking the first grid. Name sorts force it sync. */
   if('requestIdleCallback' in window)requestIdleCallback(ensureNameRank,{timeout:2500});
@@ -598,7 +609,7 @@ function renderNewWeek(){
   const sec=$('#newWeek'); if(!sec||!DATA){newWeekVisible=false;return null}
   syncNewWeekLayout();
   const plain=!state.q&&!state.types.size&&!state.min&&!state.max&&!state.flags.size&&!state.hues.size&&!state.animated;
-  const fresh=plain?ITEMS.filter(it=>(it[5]&1)&&(state.currency===''||priceForCurrency(it,+state.currency)!==null)):[];
+  const fresh=plain?(state.currency===''?NEW_ITEMS:NEW_ITEMS.filter(it=>priceForCurrency(it,+state.currency)!==null)):[]; /* 42 cached, no 12k scan per filter */
   if(!fresh.length){sec.hidden=true;sec.classList.add('nw-none');newWeekVisible=false;return null}
   sec.classList.remove('nw-none');
   const sig=lang+'|'+state.currency+'|'+fresh.length+'|'+fresh.slice(0,16).map(x=>x[0]).join(',');
@@ -651,12 +662,13 @@ function badges(it){
 }
 const CART_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 function syncQuickAdd(){
-  const cartSet=new Set(cart);$$('.quick-add').forEach(b=>{const inC=cartSet.has(b.dataset.id);b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+(it?': '+it[1]:''))});
+  refreshCartSet();$$('.quick-add').forEach(b=>{const inC=cartSet.has(b.dataset.id);b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+(it?': '+it[1]:''))});
 }
 function latestCart(){return [...new Set(arrStore('plato-cart'))].slice(0,CART_MAX)}
 function toggleCart(it){
   cart=latestCart(); /* another tab may have changed it since this tab loaded */
-  if(cart.includes(it[0])){cart=cart.filter(id=>id!==it[0]);toast(t('cartRemoved',{name:it[1]}))}
+  refreshCartSet();
+  if(cartSet.has(it[0])){cart=cart.filter(id=>id!==it[0]);toast(t('cartRemoved',{name:it[1]}))}
   else{if(cart.length>=CART_MAX){toast(t('cartFull'));renderCart();syncQuickAdd();return}cart.push(it[0]);toast(t('cartAdded',{name:it[1]}))}
   if(!saveCart())toast(t('saveFailed'));
   renderCart();syncCartBtn();syncQuickAdd();
@@ -670,7 +682,8 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
    in only once it has really loaded, never a black box first. */
 document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG')im.classList.add('img-loaded')},true);
 document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')im.classList.remove('img-loaded')},true);
-const saveData=()=>!!(navigator.connection&&navigator.connection.saveData);
+const reducedDataMq=matchMedia('(prefers-reduced-data: reduce)');
+const saveData=()=>!!((navigator.connection&&navigator.connection.saveData)||reducedDataMq.matches);
 function freezeAnim(img){
   if(img.dataset.frozen||!img.naturalWidth)return;
   try{
@@ -686,9 +699,17 @@ const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
     if(e.isIntersecting){
       if(img.dataset.frozen)continue;
       if(!img.getAttribute('src')){
-        if(reduceMotion.matches||saveData()){img.crossOrigin='anonymous';img.addEventListener('load',()=>freezeAnim(img),{once:true})}
         if(img.dataset.prio)img.fetchPriority='high';
-        img.src=img.dataset.animSrc;img.classList.remove('anim-paused');
+        if(saveData()&&!reduceMotion.matches){
+          /* saver: single-frame proxy thumb, same size/frame, a
+             fraction of the animated bytes. Marked frozen so the
+             offscreen/hidden src-drop does not refetch it. */
+          img.dataset.frozen='saver';img.dataset.saverStatic='1';
+          const st=weservStatic(img.dataset.animSrc);if(st){img.src=st;img.classList.remove('anim-paused')}
+        }else{
+          if(reduceMotion.matches){img.crossOrigin='anonymous';img.addEventListener('load',()=>freezeAnim(img),{once:true})}
+          img.src=img.dataset.animSrc;img.classList.remove('anim-paused');
+        }
       }
     }else if(img.getAttribute('src')&&!img.dataset.frozen){
       img.removeAttribute('src');img.classList.add('anim-paused');
@@ -696,8 +717,16 @@ const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
   }
 },{rootMargin:'100px 0px'}):null;
 function watchAnim(root){
-  if(!animIO){root.querySelectorAll('img[data-anim-src]').forEach(i=>{i.src=i.dataset.animSrc});return}
-  root.querySelectorAll('img[data-anim-src]').forEach(i=>animIO.observe(i));
+  const roots=Array.isArray(root)?root:[root];
+  const imgs=roots.flatMap(r=>r?(r.matches&&r.matches('img[data-anim-src]')?[r]:[...(r.querySelectorAll?r.querySelectorAll('img[data-anim-src]'):[])]):[]);
+  if(!animIO){imgs.forEach(i=>{if(saveData()&&!reduceMotion.matches){i.dataset.frozen='saver';i.dataset.saverStatic='1';const st=weservStatic(i.dataset.animSrc);if(st)i.src=st}else if(reduceMotion.matches){i.crossOrigin='anonymous';i.addEventListener('load',()=>freezeAnim(i),{once:true});i.src=i.dataset.animSrc}else i.src=i.dataset.animSrc;i.classList.remove('anim-paused')});return}
+  imgs.forEach(i=>animIO.observe(i));
+}
+/* Cache-served thumbs can be complete before the load listener sees
+   them and would stay at opacity 0; sweep a fresh batch once. */
+function sweepLoadedImgs(root){
+  if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll('img').forEach(im=>{if(im.complete&&im.naturalWidth)im.classList.add('img-loaded')});
 }
 function unwatchImgs(root){
   if(!root)return;
@@ -710,12 +739,12 @@ document.addEventListener('visibilitychange',()=>{
   const imgs=$$('img[data-anim-src]');
   if(document.hidden){for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');im.classList.add('anim-paused')}}
   else if(animIO){for(const im of imgs)if(!im.dataset.frozen){animIO.unobserve(im);animIO.observe(im)}} /* re-observe: IO may not re-fire for still-intersecting imgs */
-  else{for(const im of imgs)if(!im.dataset.frozen)im.src=im.dataset.animSrc}
+  else{for(const im of imgs)if(!im.dataset.frozen){const u=(saveData()&&!reduceMotion.matches)?weservStatic(im.dataset.animSrc):im.dataset.animSrc;if(u)im.src=u}}
 });
 reduceMotion.addEventListener?.('change',()=>{
   $$('img[data-anim-src]').forEach(i=>{
     if(reduceMotion.matches){if(!i.dataset.frozen&&i.getAttribute('src')){i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}}
-    else{delete i.dataset.frozen;if(i.getAttribute('src')&&i.src.startsWith('data:'))i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}
+    else{if(i.dataset.frozen==='saver'&&saveData())return;delete i.dataset.frozen;delete i.dataset.saverStatic;if(i.getAttribute('src')&&(i.src.startsWith('data:')||i.dataset.saverStatic))i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}
   });
   if(state.view==='profile')renderProfile();
 });
@@ -784,18 +813,21 @@ function fitTitle(el){
     if(titleFitCache.size>2000)titleFitCache.clear();
     titleFitCache.set(key,hit);
   }
-  el.style.setProperty('--fit',hit.size+'px');
-  el.style.lineHeight=String(hit.ratio);
-  /* Self-correct against real layout once per key (font metrics differ
-     per language); a corrected cache hit must not force a reflow by
-     re-reading scrollHeight for every card on every scroll batch. */
-  if(!hit.corrected){
+  /* Batched by queueFitTitles: all reads/canvas first, then all
+     writes, then scrollHeight corrections. Interleaving read/write
+     per card forced a reflow per card (layout thrashing). */
+  const write=()=>{el.style.setProperty('--fit',hit.size+'px');
+    el.style.lineHeight=String(hit.ratio);el.dataset.lines=String(hit.lines)};
+  if(hit.corrected)return{write};
+  /* Self-correct against real layout once per key (font metrics
+     differ per language). */
+  const correct=()=>{
     let size=hit.size;
     while(size>min&&el.scrollHeight>boxH+1){size-=.5;
       el.style.setProperty('--fit',size+'px')}
-    hit={...hit,size,corrected:true};titleFitCache.set(key,hit);
-  }
-  el.dataset.lines=String(hit.lines);
+    titleFitCache.set(key,{...hit,size,corrected:true});
+  };
+  return{write,correct};
 }
 const fitQueue=new Set(); let fitRaf=0;
 function queueFitTitles(root){
@@ -806,16 +838,26 @@ function queueFitTitles(root){
   }
   if(fitQueue.size&&!fitRaf)fitRaf=requestAnimationFrame(()=>{
     fitRaf=0; const els=[...fitQueue]; fitQueue.clear();
-    for(const el of els)if(el.isConnected){
-      if(el.classList.contains('badges'))fitBadges(el);
-      else if(el.classList.contains('sub'))fitSub(el);
-      else if(el.classList.contains('price')||el.classList.contains('pb2-item-price'))fitPrice(el);
-      else fitTitle(el);
+    const jobs=[];
+    for(const el of els){
+      if(!el.isConnected||!el.getClientRects().length)continue; /* hidden view: no fit, no reads */
+      const job=el.classList.contains('badges')?fitBadges(el)
+        :el.classList.contains('sub')?fitSub(el)
+        :(el.classList.contains('price')||el.classList.contains('pb2-item-price'))?fitPrice(el)
+        :fitTitle(el);
+      if(job)jobs.push(job);
     }
+    for(const j of jobs)j.write();
+    for(const j of jobs)if(j.correct)j.correct();
   });
 }
+/* Fit targets are only ever created inside a card-wrap (catalog,
+   rail, similar) or a pb2-item tile (picker). Observing every added
+   node made cart rows, color buttons, toasts and menus each pay a
+   subtree querySelectorAll for nothing. */
 new MutationObserver(records=>{
-  for(const r of records)for(const n of r.addedNodes)queueFitTitles(n);
+  for(const r of records)for(const n of r.addedNodes)
+    if(n.nodeType===1&&n.matches?.('.card-wrap,.pb2-item,#grid,.pb2-results,.new-week-row,.similar'))queueFitTitles(n);
 }).observe(document.body,{childList:true,subtree:true});
 let fitResizeT=0;
 addEventListener('resize',()=>{clearTimeout(fitResizeT);
@@ -857,12 +899,12 @@ function fitOneLine(el,base,min,weight){
     if(fitCache.size>2000)fitCache.clear();
     fitCache.set(key,size);
   }
-  el.style.fontSize=size<base-.1?(Math.round(size*4)/4)+'px':'';
-  el.style.textOverflow=size<=min+.01&&width<text.length*min*.45?'ellipsis':'clip';
+  return{write:()=>{el.style.fontSize=size<base-.1?(Math.round(size*4)/4)+'px':'';
+    el.style.textOverflow=size<=min+.01&&width<text.length*min*.45?'ellipsis':'clip'}};
 }
 function fitSub(el){
   const compact=!!el.closest('.new-week.is-compact');
-  fitOneLine(el,compact?11:12,compact?9.5:10,400);
+  return fitOneLine(el,compact?11:12,compact?9.5:10,400);
 }
 function fitPrice(el){
   const picker=el.classList.contains('pb2-item-price');
@@ -887,7 +929,7 @@ function fitPrice(el){
     if(fitCache.size>2000)fitCache.clear();
     fitCache.set(key,size);
   }
-  el.style.fontSize=size<base-.1?(Math.round(size*4)/4)+'px':'';
+  return{write:()=>{el.style.fontSize=size<base-.1?(Math.round(size*4)/4)+'px':''}};
 }
 function fitBadges(el){
   const badges=[...el.children];
@@ -906,7 +948,7 @@ function fitBadges(el){
     fitCache.set(key,total);
   }
   const size=total<=avail?'':(Math.round(Math.max(min,base*avail/total)*4)/4)+'px';
-  if(el.dataset.fitSize!==size){el.dataset.fitSize=size;badges.forEach(b=>b.style.fontSize=size)}
+  if(el.dataset.fitSize!==size)return{write:()=>{el.dataset.fitSize=size;badges.forEach(b=>b.style.fontSize=size)}};
 }
 function syncSortWidths(){
   $$('.pb2-picker-tools').forEach(tools=>{
@@ -923,7 +965,7 @@ function syncSortWidths(){
 }
 function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
-  const b=document.createElement('button'); b.className='card'; b.type='button';
+  const b=document.createElement('button'); b.className='card type-'+typeName(it).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); b.type='button';
   b.dataset.id=it[0]; b.dataset.type=it[2];
   b.innerHTML=`<span class="thumb"><img crossorigin="anonymous" ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"${prio?' data-prio="1"':''}`:`src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"`}></span>
     <span class="body"><span class="name" dir="auto" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}"><bdi>${esc(it[1])}</bdi></span>
@@ -934,7 +976,7 @@ function card(it,prio){
   if(im&&im.complete&&im.naturalWidth)im.classList.add('img-loaded'); /* v272 cache hit: no blank fade */
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
   wrap.appendChild(b); wrap.appendChild(q); if(it[8])watchAnim(wrap);
-  const inC=cart.includes(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
+  const inC=cartSet.has(it[0]); q.classList.toggle('in-cart',inC); q.innerHTML=inC?'✓':CART_SVG;
   q.setAttribute('aria-pressed',String(inC)); q.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+it[1]);
   return wrap;
 }
@@ -986,11 +1028,20 @@ function capGridBottom(){
     shown-=batch;
   }
 }
-function prependGrid(){
+/* How many prepend batches cover the -500px threshold, from one
+   measurement: the old loop inserted, forced reflow, re-measured,
+   up to 20 times per scroll frame. */
+function prependBatches(container,first,cols,batchItems){
+  if(!first)return 1;
+  const gap=parseFloat(getComputedStyle(container).rowGap)||0;
+  const batchH=Math.max(1,(batchItems/cols)*(first.offsetHeight+gap));
+  return Math.max(1,Math.min(20,Math.ceil((first.getBoundingClientRect().top+500)/batchH)));
+}
+function prependGrid(batches=1){
   const grid=$('#grid');
   if(!grid||gridStart<=0||state.view!=='catalog')return;
   const cols=gridCols();
-  const batch=Math.min(Math.ceil(pageSize()/cols)*cols,gridStart);
+  const batch=Math.min(Math.ceil(pageSize()/cols)*cols*batches,gridStart);
   const anchor=grid.children[0], before=anchor?anchor.offsetTop:0;
   const frag=document.createDocumentFragment();
   for(let i=gridStart-batch;i<gridStart;i++)frag.appendChild(card(filtered[i]));
@@ -1026,8 +1077,8 @@ addEventListener('scroll',()=>{
         unwatchImgs(box);box.innerHTML='';box.style.paddingTop='0px';delete box.dataset.sig;delete box.dataset.listSig;
         pbStart[pbOpenSlot]=0;pbShown[pbOpenSlot]=PB_PAGE;renderPicker(pbOpenSlot);return;
       }
-      let guard=0;
-      while(box&&pbStart[pbOpenSlot]>0&&box.children[0]&&box.children[0].getBoundingClientRect().top>-500&&guard++<20)prependPicker(pbOpenSlot);
+      if(box&&pbStart[pbOpenSlot]>0&&box.children[0]&&box.children[0].getBoundingClientRect().top>-500)
+        prependPicker(pbOpenSlot,prependBatches(box,box.children[0],colsOf(box),PB_PAGE));
       if(box&&box.getBoundingClientRect().bottom<innerHeight+900){let g2=0;while(box.getBoundingClientRect().bottom<innerHeight+900&&g2++<20){const before=pbShown[pbOpenSlot];appendPicker(pbOpenSlot);if(pbShown[pbOpenSlot]===before)break}}
       return;
     }
@@ -1040,23 +1091,34 @@ addEventListener('scroll',()=>{
       /* fast jump to top: one prepend per scroll event left blank padding */
       unwatchImgs(grid);grid.innerHTML='';gridStart=0;shown=0;grid.style.paddingTop='0px';renderMore();return;
     }
-    let guard=0;while(gridStart>0&&grid.children[0]&&grid.children[0].getBoundingClientRect().top>-500&&guard++<20)prependGrid();
+    if(gridStart>0&&grid.children[0]&&grid.children[0].getBoundingClientRect().top>-500)
+      prependGrid(prependBatches(grid,grid.children[0],gridCols(),pageSize()));
     if(shown<filtered.length&&grid.getBoundingClientRect().bottom<innerHeight+900)renderMore();
   });
 },{passive:true});
 
 /* ---------- drawer ---------- */
+const similarCache=new Map(); let NORM_TOKS=null;
 function similar(it){
-  const toks=new Set((NORM_NAME[it._i]||norm(it[1])).split(' ').filter(t=>t.length>2));
-  return (BY_TYPE[it[2]]||[]).filter(x=>x[0]!==it[0]).map(x=>{
-    let s=0,nameHit=false;
-    for(const t of (NORM_NAME[x._i]||'').split(' ')) if(toks.has(t)){s+=4;nameHit=true}
+  const hit=similarCache.get(it[0]);
+  if(hit){similarCache.delete(it[0]);similarCache.set(it[0],hit);return hit}
+  if(!NORM_TOKS)NORM_TOKS=NORM_NAME.map(n=>n.split(' ').filter(Boolean)); /* lazy: boot RAM untouched until first drawer */
+  const toks=new Set((NORM_TOKS[it._i]||[]).filter(t=>t.length>2));
+  const itNfs=isNotForSale(it), itLog=Math.log10(it[3]+1), scored=[];
+  for(const x of BY_TYPE[it[2]]||[]){
+    if(x[0]===it[0])continue;
+    let s=3,nameHit=false; /* same type by construction (BY_TYPE) */
+    for(const t of NORM_TOKS[x._i]||[]) if(toks.has(t)){s+=4;nameHit=true}
     const hueHit=x[7]===it[7];
-    if(x[2]===it[2])s+=3; if(hueHit)s+=2; if(x[4]===it[4])s+=1;
+    if(hueHit)s+=2; if(x[4]===it[4])s+=1;
     if(x[8]&&it[8])s+=1;
-    if(!isNotForSale(x)&&!isNotForSale(it)&&Math.abs(Math.log10(x[3]+1)-Math.log10(it[3]+1))<0.4)s+=1;
-    return [s,x,nameHit||hueHit];
-  }).filter(x=>x[2]&&x[0]>=5).sort((a,b)=>b[0]-a[0]||nameCmp(a[1],b[1])).slice(0,12).map(x=>x[1]);
+    if(!itNfs&&!isNotForSale(x)&&Math.abs(Math.log10(x[3]+1)-itLog)<0.4)s+=1;
+    if((nameHit||hueHit)&&s>=5)scored.push([s,x]);
+  }
+  const out=scored.sort((a,b)=>b[0]-a[0]||nameCmp(a[1],b[1])).slice(0,12).map(x=>x[1]);
+  similarCache.set(it[0],out);
+  while(similarCache.size>24)similarCache.delete(similarCache.keys().next().value);
+  return out;
 }
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge','Star Skins':'starskin'}[typeName(it)]||null}
 let lastFocus=null, drawerStack=[], drawerDeep=false;
@@ -1108,18 +1170,30 @@ function renderDrawerAudio(it){
     `<audio controls preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[0][1])}"></audio>`;
   const sel=$('#dAudioSel'); if(sel)sel.addEventListener('change',()=>{const a=box.querySelector('audio');stopDrawerAudio();const picked=list[Number(sel.value)];if(picked)a.src=DATA.meta.audio_base+picked[1]});
 }
+/* Item info is untrusted text: escape everything, then re-allow only
+   platoapp.com anchors (65 Monsterpedia links) as real links with
+   rel=noopener. Other tags/URLs stay visible escaped text; a '<3'
+   heart is just text and survives untouched. */
+function renderInfoHtml(raw){
+  return esc(raw||'')
+    .replace(/&lt;a\s+href=(?:&quot;|&#39;)(https:\/\/(?:www\.)?platoapp\.com(?:\/[A-Za-z0-9\-._~!$&()*+,;=:@%#?/]*)?)(?:&quot;|&#39;)(?:\s+target=(?:&quot;|&#39;)_blank(?:&quot;|&#39;))?\s*&gt;([\s\S]*?)&lt;\/a&gt;/g,
+      (m,url,text)=>'<a href="'+url.replace(/&amp;/g,'&amp;')+'" target="_blank" rel="noopener noreferrer">'+text.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</a>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');
+}
 function openDrawer(it,keepFocus,fromHistory){
   const changed=!current||current[0]!==it[0];
   if(changed)stopDrawerAudio();
   current=it;
   ensureDetails(it); /* load only this item's detail shard */
   const dImg=$('#dImg'); delete dImg.dataset.frozen;
-  if(it[8]&&(reduceMotion.matches||saveData())){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
-  dImg.fetchPriority='high'; dImg.src=imgUrl(it); dImg.alt=it[1];
+  const saverStatic=it[8]&&saveData()&&!reduceMotion.matches;
+  if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
+  dImg.fetchPriority='high'; const dSrc=saverStatic?weservStatic(imgUrl(it)):imgUrl(it); if(dSrc)dImg.src=dSrc;else dImg.removeAttribute('src'); dImg.alt=it[1];
+  if(dImg.complete&&dImg.naturalWidth)dImg.classList.add('img-loaded');
   $('#dName').textContent=it[1];
   $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it)} · <bdi>#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
-  $('#dInfo').innerHTML=esc(it[10]||'').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');
+  $('#dInfo').innerHTML=renderInfoHtml(it[10]);
   renderDrawerAudio(it);
   $('#dFlags').innerHTML=badges(it);
   $('#dPlatopedia').href=`https://platopedia.com/items?id=${encodeURIComponent(it[0])}`;
@@ -1151,10 +1225,11 @@ function closeDrawer(){
 }
 
 /* ---------- cart ---------- */
-function saveCart(){return store.set('plato-cart',cart)}
-function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;const inC=cart.includes(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+current[1])}
+function saveCart(){refreshCartSet();return store.set('plato-cart',cart)}
+function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;refreshCartSet();const inC=cartSet.has(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+current[1])}
 function cartItems(){return cart.map(id=>byId.get(id)).filter(Boolean)}
 function renderCart(){
+  refreshCartSet();
   if(byId.size){const pruned=cart.filter(id=>byId.has(id));if(pruned.length!==cart.length){cart=pruned;saveCart()}}
   const items=cartItems();
   const cb=$('#cartBtn'); if(cb){const prev=cb.dataset.count;cb.dataset.count=items.length;cb.classList.toggle('has-items',items.length>0);cb.setAttribute('aria-label',t('cart')+' ('+fmt(items.length)+')');const c=$('#cartCount');if(c){c.hidden=items.length===0;c.textContent=fmt(items.length)}if(prev!==undefined&&+prev!==items.length&&!reduceMotion.matches){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')}}
@@ -1193,7 +1268,7 @@ function openCart(fromHistory){
   if(wasHidden)$('#cartDrawer .close')?.focus();
   if(!fromHistory&&!(history.state&&history.state.cart))history.pushState({cart:1},'','#cart');
 }
-function closeCartUI(){hideDrawer($('#cartDrawer'),()=>{if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})}
+function closeCartUI(){hideDrawer($('#cartDrawer'),()=>{const list=$('#cartList');if(list){unwatchImgs(list);list.innerHTML=''}const tt=$('#cartTotals');if(tt)tt.innerHTML='';const il=$('#cartImportList');if(il)il.innerHTML='';if($('#drawer').hidden)document.body.style.overflow='';restoreLastFocus('#cartBtn')})} /* closed cart frees its DOM/bitmaps; reopen rebuilds via renderCart */
 let cartDeep=false;
 function closeCart(){
   if($('#cartDrawer').hidden)return;
@@ -1205,12 +1280,13 @@ function renderCartImport(){
   const box=$('#cartImport'); if(!box)return;
   if(!pendingCartImport){box.hidden=true;return}
   const {ids,dup,invalid}=pendingCartImport;
-  const already=ids.filter(id=>cart.includes(id)).length;
+  refreshCartSet();
+  const already=ids.filter(id=>cartSet.has(id)).length;
   box.hidden=false;
   $('#cartImportTitle').textContent=t('cartImportTitle');
   $('#cartImportText').textContent=tp('cartImportText',ids.length,{n:fmt(ids.length),new:fmt(ids.length-already),already:fmt(already),
     dup:dup?t('cartImportDup',{n:fmt(dup)}):'',invalid:invalid?t('cartImportInvalid',{n:fmt(invalid)}):''});
-  $('#cartImportList').innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cart.includes(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
+  $('#cartImportList').innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cartSet.has(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}<span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
   $('#cartImportMerge').textContent=t('cartImportMerge');
   $('#cartImportReplace').textContent=t('cartImportReplace');
   $('#cartImportCancel').textContent=t('cartImportCancel');
@@ -1221,7 +1297,8 @@ function finishCartImport(mode){
   let added=0,skipped=0;
   if(mode==='merge'){
     cart=latestCart();
-    for(const id of ids){if(cart.includes(id))continue;if(cart.length>=CART_MAX){skipped++;continue}cart.push(id);added++}
+    const have=new Set(cart);
+    for(const id of ids){if(have.has(id))continue;if(cart.length>=CART_MAX){skipped++;continue}cart.push(id);have.add(id);added++}
     toast(tp('cartMerged',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
   }else if(mode==='replace'){
     added=Math.min(ids.length,CART_MAX); skipped=ids.length-added; cart=ids.slice(0,CART_MAX);

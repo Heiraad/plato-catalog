@@ -2,12 +2,10 @@ import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V282(unittest.TestCase):
  def test_compact_badge_plate_below_thumb_and_liquid_filter(self):
-  index=(R/'index.html').read_text();css=(R/'assets/styles-views.css').read_text();js=(R/'assets/app-views.js').read_text()
-  self.assertIn('.new-week.is-compact .card[data-type="0"] .thumb img{clip-path:inset(0 0 calc(100% - 62px) 0)}',css)
+  index=(R/'index.html').read_text(encoding='utf-8');css=(R/'assets/styles-views.css').read_text(encoding='utf-8');js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  self.assertIn('.new-week.is-compact .card.type-badge .thumb img{clip-path:inset(0 0 calc(100% - 62px) 0)}',css)
   self.assertNotIn('data-filter-glass',css)
   self.assertIn('blur(28px) saturate(175%)',css)
   self.assertNotIn('filterGlassToggle',js)
   self.assertNotIn('dataset.filterGlass',index)
-  self.assertIn('?v=288',index)
-  self.assertIn("VERSION='v288'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

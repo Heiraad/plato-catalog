@@ -9,5 +9,9 @@ targetRules = ["generic-api-key"]
 paths = [
   '''data/items\.json''',
   '''data/details\.json''',
+  # The 32 detail shards carry the same descriptions/hashes as
+  # data/details.json (they are its partition), so they need the
+  # same narrow generic-api-key allowance.
+  '''data/details/[0-9]{2}\.json''',
   '''data/profile-assets\.json''',
 ]

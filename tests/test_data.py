@@ -178,7 +178,7 @@ class AtomicBuildTests(unittest.TestCase):
             out = os.path.join(tmp, "data")
             os.makedirs(out)
             for name in ("items.json", "details.json"):
-                with open(os.path.join(out, name), "w") as f:
+                with open(os.path.join(out, name), "w", encoding="utf-8") as f:
                     f.write("OLD")
             src = self._write_src(
                 tmp, [row("1", currency="Pips", price_pips=3)])
@@ -187,14 +187,14 @@ class AtomicBuildTests(unittest.TestCase):
                                      visual_path=os.path.join(tmp, "v.json"),
                                      health_path=None, min_items=0)
             for name in ("items.json", "details.json"):
-                with open(os.path.join(out, name)) as f:
+                with open(os.path.join(out, name), encoding="utf-8") as f:
                     self.assertEqual(f.read(), "OLD")
 
     def test_atomic_write_many_rolls_back_on_replace_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             a, b = os.path.join(tmp, "a.txt"), os.path.join(tmp, "b.txt")
             for path in (a, b):
-                with open(path, "w") as f:
+                with open(path, "w", encoding="utf-8") as f:
                     f.write("OLD")
             real_replace = os.replace
             calls = []
@@ -213,7 +213,7 @@ class AtomicBuildTests(unittest.TestCase):
             finally:
                 catalog_common.os.replace = real_replace
             for path in (a, b):
-                with open(path) as f:
+                with open(path, encoding="utf-8") as f:
                     self.assertEqual(f.read(), "OLD")
 
     def test_image_coverage_threshold(self):
@@ -262,7 +262,7 @@ class UpdaterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             health = os.path.join(tmp, "health.json")
             events_out = os.path.join(tmp, "events.json")
-            with open(events_out, "w") as f:
+            with open(events_out, "w", encoding="utf-8") as f:
                 f.write("OLD")
 
             def boom():
@@ -272,9 +272,9 @@ class UpdaterTests(unittest.TestCase):
                 True, events_out=events_out, health_path=health,
                 fetcher=boom)
             self.assertFalse(result["ok"])
-            with open(events_out) as f:
+            with open(events_out, encoding="utf-8") as f:
                 self.assertEqual(f.read(), "OLD")  # old file kept
-            with open(health) as f:
+            with open(health, encoding="utf-8") as f:
                 self.assertEqual(json.load(f)["events"]["status"], "error")
 
     def test_cdn_counts_checked_skipped_failed(self):
@@ -355,18 +355,19 @@ class SeoTests(unittest.TestCase):
                 "items": [["1", "Alpha", 0, 500, 0, 5, "a.webp", 8, 1],
                           ["2", "Beta", 1, 10, 1, 0, "b.webp", 7, 0]],
             }
-            with open(items_path, "w") as f:
+            with open(items_path, "w", encoding="utf-8") as f:
                 json.dump(payload, f)
             os.makedirs(os.path.join(tmp, "categories"))
-            with open(os.path.join(tmp, "categories", "stale.html"), "w") as f:
+            with open(os.path.join(tmp, "categories", "stale.html"), "w", encoding="utf-8") as f:
                 f.write("stale")
-            with open(os.path.join(tmp, "sitemap.xml"), "w") as f:
+            with open(os.path.join(tmp, "sitemap.xml"), "w", encoding="utf-8") as f:
                 f.write("<lastmod>2026-12-18</lastmod>")
             result = build_seo.build_seo(items_path, tmp, health_path=None)
             self.assertEqual(result["categories"], 2)
             pages = sorted(os.listdir(os.path.join(tmp, "categories")))
             self.assertEqual(pages, ["badge.html", "game-pool-cue.html"])
-            with open(os.path.join(tmp, "categories", "badge.html")) as f:
+            with open(os.path.join(tmp, "categories", "badge.html"),
+                          encoding="utf-8") as f:
                 page = f.read()
             self.assertIn('<link rel="canonical" href="https://heiraad.'
                           'github.io/plato-catalog/categories/badge.html">',
@@ -387,7 +388,7 @@ class SeoTests(unittest.TestCase):
             self.assertIn("in total", item_list["description"])
             self.assertIn("../#item=1", page)
             self.assertEqual(result["lastmod"], "2026-12-18")
-            with open(os.path.join(tmp, "sitemap.xml")) as f:
+            with open(os.path.join(tmp, "sitemap.xml"), encoding="utf-8") as f:
                 sitemap = f.read()
             self.assertEqual(sitemap.count("<url>"), 3)
             self.assertIn("<lastmod>2026-12-18</lastmod>", sitemap)
@@ -492,7 +493,7 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(catalog["rows"], [])
             self.assertIn("none", label)
             bad = os.path.join(tmp, "items.json")
-            with open(bad, "w") as f:
+            with open(bad, "w", encoding="utf-8") as f:
                 json.dump({"items": "nope", "types": []}, f)
             with self.assertRaises(ValueError):
                 update_catalog.load_baseline(
@@ -502,16 +503,16 @@ class BaselineTests(unittest.TestCase):
     def test_load_old_catalog_fills_visual_from_sidecar(self):
         with tempfile.TemporaryDirectory() as tmp:
             local = os.path.join(tmp, "catalog.json")
-            with open(local, "w") as f:
+            with open(local, "w", encoding="utf-8") as f:
                 json.dump({"meta": {}, "rows": [row("1")]}, f)
             # Strip visual from the local catalog; sidecar must refill it.
-            with open(local) as f:
+            with open(local, encoding="utf-8") as f:
                 data = json.load(f)
             data["rows"][0].pop("visual")
-            with open(local, "w") as f:
+            with open(local, "w", encoding="utf-8") as f:
                 json.dump(data, f)
             visual_path = os.path.join(tmp, "visual.json")
-            with open(visual_path, "w") as f:
+            with open(visual_path, "w", encoding="utf-8") as f:
                 json.dump(sidecar_for([row("1")]), f)
             old, label = update_catalog.load_old_catalog(
                 os.path.join(tmp, "absent-out.json"), local_catalog=local,
@@ -534,7 +535,7 @@ class BaselineTests(unittest.TestCase):
                                           "hues": build_data.KNOWN_HUES,
                                           "items": {}})):
             paths[name] = os.path.join(tmp, f"{name}.json")
-            with open(paths[name], "w") as f:
+            with open(paths[name], "w", encoding="utf-8") as f:
                 json.dump(payload, f)
         return paths
 
@@ -583,7 +584,6 @@ class BaselineTests(unittest.TestCase):
 
 
 class FailoverTests(unittest.TestCase):
-    GOOD = None  # built per-test (mutable payloads)
 
     def _good(self):
         return raw_live([("1", "Badge", "Alpha", "500", "c", "hello",
@@ -605,7 +605,8 @@ class FailoverTests(unittest.TestCase):
 
     def test_unsafe_media_uri_is_conversion_error(self):
         for uri in ("../secret.webp", "//evil.example/x.webp",
-                    "bad uri.webp", "x.webp?y=1", "a" * 301):
+                    "bad uri.webp", "x.webp?y=1", "a" * 301,
+                    "x.webp\n"):
             bad = self._good()
             bad["media"]["1"]["med"]["images"] = [{"uri": uri}]
             with self.assertRaises(ValueError, msg=uri):
@@ -683,7 +684,7 @@ class CalendarTests(unittest.TestCase):
             events_out = os.path.join(tmp, "events.json")
             health = os.path.join(tmp, "health.json")
             payload = update_catalog.events_payload(self.OLD, now=self.NOW)
-            with open(events_out, "w") as f:
+            with open(events_out, "w", encoding="utf-8") as f:
                 json.dump(payload, f)
             with open(events_out, "rb") as f:
                 before = f.read()
@@ -694,7 +695,7 @@ class CalendarTests(unittest.TestCase):
             self.assertIn("suspicious events drop", result["error"])
             with open(events_out, "rb") as f:
                 self.assertEqual(f.read(), before)  # old file kept
-            with open(health) as f:
+            with open(health, encoding="utf-8") as f:
                 section = json.load(f)["events"]
             self.assertEqual(section["status"], "error")
             # Preserved fingerprint stays in health for --verify-live.
@@ -704,14 +705,14 @@ class CalendarTests(unittest.TestCase):
     def test_legit_rolloff_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
             events_out = os.path.join(tmp, "events.json")
-            with open(events_out, "w") as f:
+            with open(events_out, "w", encoding="utf-8") as f:
                 json.dump(update_catalog.events_payload(
                     self.OLD, now=self.NOW), f)
             result = update_catalog.update_events(
                 True, events_out=events_out, health_path=None,
                 fetcher=lambda: self.OLD[1:], now=self.NOW)
             self.assertTrue(result["ok"])
-            with open(events_out) as f:
+            with open(events_out, encoding="utf-8") as f:
                 self.assertEqual(len(json.load(f)["events"]), 5)
 
 
@@ -915,12 +916,15 @@ class RepoDataTests(unittest.TestCase):
         m = re.search(r"const VERSION='v(\d+)'", sw)
         self.assertIsNotNone(m, "sw.js VERSION missing")
         v = m.group(1)
-        self.assertIn(f"styles.css?v={v}", idx)
-        self.assertIn(f"app.js?v={v}", idx)
-        # sw.js derives its versioned asset URLs from VERSION, so the
-        # precache list can never lag a version bump.
-        self.assertIn("'styles.css?v='+VERSION.slice(1)", sw)
-        self.assertIn("'app.js?v='+VERSION.slice(1)", sw)
+        # All four split parts ship under the one version: both CSS
+        # and both JS files, in index.html and in the sw.js precache
+        # (which derives its URLs from VERSION, so it cannot lag).
+        for asset in ("styles.css", "assets/styles-views.css",
+                      "app.js", "assets/app-views.js"):
+            self.assertIn(f"{asset}?v={v}", idx, asset)
+            self.assertIn(f"'{asset}?v='+VERSION.slice(1)", sw, asset)
+        # No stray ?v= at any other number anywhere in index.html.
+        self.assertEqual(set(re.findall(r"\?v=(\d+)", idx)), {v})
 
     def test_adaptive_layout_is_permanent(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -984,7 +988,8 @@ class ValidationHardeningTests(unittest.TestCase):
             self.assertTrue(catalog_common.safe_uri(good), good)
         for bad in ("", "../x.webp", "//evil/x", "a//b", "a/./b", "a/../b",
                     "a/x.webp?q=1", "a/x y.webp", "/a/x.webp", "a/x.webp/",
-                    "https://evil.example/x.webp", 'a/"x".webp', None, 5):
+                    "https://evil.example/x.webp", 'a/"x".webp', None, 5,
+                    "a/x.webp\n", "a/x.webp\r\n", "a/\nx.webp"):
             self.assertFalse(catalog_common.safe_uri(bad), repr(bad))
 
     def test_atomic_write_many_rejects_duplicate_destination(self):

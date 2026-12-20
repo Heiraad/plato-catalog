@@ -1903,10 +1903,12 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    Star Skins) align to the thumb top instead of center. The short
    thumb then crops above the plate, so no white line shows and
    no empty strip is left. Classic and grid cards are untouched. */
-.new-week.is-compact .card[data-type="0"] .thumb img,
-.new-week.is-compact .card[data-type="2"] .thumb img,
-.new-week.is-compact .card[data-type="3"] .thumb img,
-.new-week.is-compact .card[data-type="30"] .thumb img{align-self:start}
+/* Type classes, not numeric data-type indexes: 30 was Archery,
+   the plate types are Badge/Frame/Chat/Star Skins (31). */
+.new-week.is-compact .card.type-badge .thumb img,
+.new-week.is-compact .card.type-frame .thumb img,
+.new-week.is-compact .card.type-chat .thumb img,
+.new-week.is-compact .card.type-star-skins .thumb img{align-self:start}
 /* v282 owner screenshot: the white line was still there in desktop
    mode. Measured on his crop, the plate top sat about 64px into
    the 72px compact thumb, so top alignment alone left an 8px
@@ -1916,7 +1918,7 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    classic and grid cards are untouched. On narrow compact
    thumbs the 62px clip sits below the 54px thumb, so nothing
    changes there. */
-.new-week.is-compact .card[data-type="0"] .thumb img{clip-path:inset(0 0 calc(100% - 62px) 0)}
+.new-week.is-compact .card.type-badge .thumb img{clip-path:inset(0 0 calc(100% - 62px) 0)}
 
 /* v283 liquid glass filter finalized by owner: black liquid
    surface like the finalized profile controls, one backdrop

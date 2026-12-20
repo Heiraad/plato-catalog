@@ -30,9 +30,12 @@ class UiContractTests(unittest.TestCase):
         cls.sw = read("sw.js")
 
     def test_version_refs_match(self):
+        # Dynamic: every ?v= in index.html equals the sw.js VERSION,
+        # whatever the current release number is (no hardcoded bump).
+        m = re.search(r"const VERSION='v(\d+)';", self.sw)
+        self.assertIsNotNone(m, "sw.js VERSION missing")
         versions = set(re.findall(r"\?v=(\d+)", self.index))
-        self.assertEqual(versions, {"288"})
-        self.assertIn("const VERSION='v288';", self.sw)
+        self.assertEqual(versions, {m.group(1)})
 
     def test_inert_has_one_owner(self):
         self.assertIn("function syncDialogInert()", self.app)

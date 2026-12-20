@@ -6,7 +6,10 @@ and service-worker globals, then drives fetch/install/activate events:
 home-shell fallback only for the home path, network-first exact pages for
 categories, a self-contained offline page, one verified CORS image cache
 (opaque responses are never stored), content-type guards on every stored
-response, and the atomic install / runtime-cache-preserving activate.
+response, the atomic install / runtime-cache-preserving activate,
+saveData-aware optional warming (copy, never download), a fresh
+manifest on install, WARM_OPTIONAL language fonts, no-cors 404 /
+CORS-failure handling, and trim() protected-entry + byte caps.
 
 Run: python3 -m unittest discover -s tests -v
 Skips (rather than fails) when node is not available.
@@ -34,6 +37,14 @@ const ORIGIN = 'https://heiraad.github.io';
 const SCOPE = ORIGIN + '/plato-catalog/';
 const CAT = SCOPE + 'categories/badge.html';
 const CDN = 'https://profile.platocdn.com/badges/x.png';
+const listConst = name => {
+  const m = code.match(new RegExp('const ' + name + '=(\\[[^\\]]*\\])'));
+  assert(m, name + ' list found in sw.js');
+  return new Function('VERSION', 'return ' + m[1])(version);
+};
+const REQUIRED = listConst('REQUIRED');
+const OPTIONAL = listConst('OPTIONAL');
+const DEFERRED = listConst('DEFERRED');
 let passed = 0;
 function ok(cond, msg) { assert(cond, msg); passed++; console.log('ok - ' + msg); }
 async function bodyIs(res, expected, msg) {
@@ -58,6 +69,7 @@ class FakeResponse {
     });
   }
   async text() { return this._body; }
+  async blob() { return { size: this._body.length }; } /* ASCII bodies */
   static error() {
     const r = new FakeResponse('', { status: 0 });
     r.type = 'error'; r.ok = false; return r;
@@ -140,7 +152,7 @@ class FakeCache {
   async delete(req) { return this.store.delete(this.keyOf(req)); }
 }
 
-function makeEnv(seed, handlerRef) {
+function makeEnv(seed, handlerRef, opts = {}) {
   const listeners = {}, stores = new Map(), fetchCalls = [];
   for (const [name, entries] of Object.entries(seed || {})) {
     const m = new Map();
@@ -174,6 +186,7 @@ function makeEnv(seed, handlerRef) {
     location: new URL(SCOPE + 'sw.js'),
     registration: { scope: SCOPE },
     skipped: false, claimed: false,
+    navigator: { connection: { saveData: !!opts.saveData } },
     addEventListener: (t, f) => { listeners[t] = f; },
     skipWaiting: async () => { self.skipped = true; },
     clients: { claim: async () => { self.claimed = true; } },
@@ -207,7 +220,12 @@ function makeEnv(seed, handlerRef) {
     };
     return dispatch('fetch', e);
   }
-  return { self, stores, fetchCalls, fetchEvent, lifecycle };
+  function message(data) {
+    const e = { data, waits: [],
+      waitUntil(p) { this.waits.push(Promise.resolve(p)); } };
+    return dispatch('message', e);
+  }
+  return { self, stores, fetchCalls, fetchEvent, lifecycle, message };
 }
 
 const offline = () => { throw new Error('offline'); };
@@ -313,8 +331,8 @@ const offline = () => { throw new Error('offline'); };
       'CORS request ignores the opaque cache entry and fetches readable pixels');
     ok(env.stores.get(IMG) && env.stores.get(IMG).get(CDN).type === 'cors',
        'CORS image stored in the single runtime cache');
-    ok(env.stores.get(IMG).get(CDN).type === 'cors',
-       'legacy opaque entry replaced by the verified CORS copy');
+    ok(env.stores.get(IMG).size === 1,
+       'legacy opaque entry replaced, not duplicated, by the CORS copy');
     const calls = env.fetchCalls.length;
     h.fn = offline;
     e = await env.fetchEvent(CDN, { mode: 'cors', destination: 'image' });
@@ -456,6 +474,209 @@ const offline = () => { throw new Error('offline'); };
     await bodyIs(e.response, 'RANDOM', 'arbitrary same-origin fetch served');
     ok(!env.stores.get(CORE) || env.stores.get(CORE).size === 0,
        'arbitrary same-origin response is not runtime-cached');
+  }
+
+
+  /* --- no-cors: a readable 404 is final; CORS failure falls back --- */
+  {
+    const h = { fn: () => corsImg('NOPE', { status: 404 }) };
+    const env = makeEnv({}, h);
+    const e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
+    ok(e.response.status === 404, 'no-cors image 404 returned as-is');
+    await bodyIs(e.response, 'NOPE', 'no-cors 404 body is not replaced');
+    ok(env.fetchCalls.length === 1,
+       'no-cors 404 needs one fetch only (no opaque retry)');
+    ok(!env.stores.has(IMG) || env.stores.get(IMG).size === 0,
+       'no-cors 404 is never cached');
+  }
+  {
+    const h = { fn: req => {
+      if (req.mode === 'cors') throw new Error('no CORS');
+      return opaque('OPAQUE-FALLBACK');
+    } };
+    const env = makeEnv({}, h);
+    const e = await env.fetchEvent(CDN, { mode: 'no-cors', destination: 'image' });
+    await bodyIs(e.response, 'OPAQUE-FALLBACK',
+      'CORS verification failure serves the original no-cors response');
+    ok(env.fetchCalls.length === 2, 'fallback retries as the original request');
+    ok(!env.stores.has(IMG) || env.stores.get(IMG).size === 0,
+       'unverified fallback response is never cached');
+  }
+
+  /* --- install: the manifest is fresh, never a stale copied one --- */
+  {
+    const old = {};
+    for (const u of REQUIRED) old[u] = typedOk(new FakeRequest(u));
+    old['manifest.webmanifest'] = new FakeResponse('OLD-MANIFEST',
+      { headers: { 'content-type': 'application/manifest+json' } });
+    const h = { fn: req => req.url.endsWith('manifest.webmanifest')
+      ? new FakeResponse('NEW-MANIFEST',
+          { headers: { 'content-type': 'application/manifest+json' } })
+      : typedOk(req) };
+    const env = makeEnv({ 'plato-catalog-v0-old': old }, h);
+    await env.lifecycle('install');
+    const stored = env.stores.get(CORE).get(SCOPE + 'manifest.webmanifest');
+    ok(stored && (await stored.text()) === 'NEW-MANIFEST',
+       'install fetches a fresh manifest (stale copy never shadows it)');
+    ok(env.fetchCalls.some(u => u.endsWith('manifest.webmanifest')),
+       'manifest was actually requested at install');
+  }
+
+  /* --- activate warming: OPTIONAL fetched, DEFERRED copy-only;
+         saveData downloads nothing but still copies OPTIONAL over --- */
+  const warmSeed = () => {
+    const old = { 'index.html': html('OLD') };
+    for (const u of OPTIONAL) old[u] = typedOk(new FakeRequest(u));
+    for (const u of DEFERRED) old[u] = new FakeResponse('OLD-DEFERRED',
+      { headers: { 'content-type': 'font/woff2' } });
+    return { 'plato-catalog-v0-old': old, [CORE]: { 'index.html': html('HOME') } };
+  };
+  {
+    const env = makeEnv(warmSeed(), { fn: typedOk });
+    await env.lifecycle('activate');
+    for (const u of OPTIONAL) {
+      ok(env.stores.get(CORE).has(new URL(u, SCOPE).href),
+         'activate warms OPTIONAL ' + u);
+      ok(env.fetchCalls.some(c => c === new URL(u, SCOPE).href),
+         'OPTIONAL warmed from network: ' + u);
+    }
+    for (const u of DEFERRED) {
+      const hit = env.stores.get(CORE).get(new URL(u, SCOPE).href);
+      ok(hit && (await hit.text()) === 'OLD-DEFERRED',
+         'activate copies DEFERRED from old cache: ' + u);
+      ok(!env.fetchCalls.some(c => c === new URL(u, SCOPE).href),
+         'DEFERRED never downloaded at activate: ' + u);
+    }
+    ok(!env.stores.has('plato-catalog-v0-old'),
+       'old cache deleted after warming copies are safe');
+  }
+  {
+    const env = makeEnv(warmSeed(), { fn: typedOk }, { saveData: true });
+    await env.lifecycle('activate');
+    ok(env.fetchCalls.length === 0,
+       'saveData activate downloads nothing (got ' + env.fetchCalls + ')');
+    for (const u of [...OPTIONAL, ...DEFERRED]) {
+      ok(env.stores.get(CORE).has(new URL(u, SCOPE).href),
+         'saveData still copies ' + u + ' from the old cache');
+    }
+    ok(!env.stores.has('plato-catalog-v0-old'),
+       'saveData old cache deleted only after copies are safe');
+  }
+
+  /* --- WARM_OPTIONAL message: active-language fonts only --- */
+  {
+    const fa = ['assets/fonts/vazirmatn-arabic.woff2',
+                'assets/fonts/vazirmatn-latin.woff2'];
+    const env = makeEnv(
+      { [CORE]: { [fa[0]]: new FakeResponse('CACHED',
+          { headers: { 'content-type': 'font/woff2' } }) } },
+      { fn: typedOk });
+    await env.message({ type: 'WARM_OPTIONAL', lang: 'fa' });
+    ok(env.fetchCalls.length === 1 &&
+       env.fetchCalls[0] === SCOPE + fa[1],
+       'WARM_OPTIONAL fa fetches only the uncached fa font');
+    ok(env.stores.get(CORE).has(SCOPE + fa[1]), 'warmed fa font stored');
+    const kept = env.stores.get(CORE).get(SCOPE + fa[0]);
+    ok((await kept.text()) === 'CACHED', 'cached fa font not refetched');
+    await env.message({ type: 'WARM_OPTIONAL', lang: 'xx' });
+    await env.message({ type: 'WARM_OPTIONAL', lang: 'en' });
+    ok(env.fetchCalls.length === 1,
+       'WARM_OPTIONAL unknown/en language fetches nothing');
+    await env.message({ type: 'SKIP_WAITING' });
+    ok(env.self.skipped, 'SKIP_WAITING message skips waiting');
+  }
+  {
+    const env = makeEnv({}, { fn: typedOk }, { saveData: true });
+    await env.message({ type: 'WARM_OPTIONAL', lang: 'fa' });
+    ok(env.fetchCalls.length === 0, 'saveData WARM_OPTIONAL downloads nothing');
+    ok(!env.stores.has(CORE) || env.stores.get(CORE).size === 0,
+       'saveData WARM_OPTIONAL stores nothing');
+  }
+  {
+    const env = makeEnv({}, { fn: () => html('ERROR PAGE') });
+    await env.message({ type: 'WARM_OPTIONAL', lang: 'es' });
+    ok(!env.stores.get(CORE) ||
+       !env.stores.get(CORE).has(SCOPE + 'assets/fonts/inter-latin-ext.woff2'),
+       'wrong-type font response is not warmed into the cache');
+  }
+
+  /* --- trim: protected core entries are never evicted --- */
+  {
+    const seed = {};
+    const protectedUrls = [...REQUIRED, ...OPTIONAL, ...DEFERRED]
+      .map(u => new URL(u, SCOPE).href);
+    for (const u of protectedUrls) seed[u] = typedOk(new FakeRequest(u));
+    for (let i = 0; i < 145; i++) {
+      seed[SCOPE + 'assets/old-' + i + '.png'] = corsImg('OLD' + i);
+    }
+    const env = makeEnv({ [CORE]: seed }, { fn: () => corsImg('TRIGGER') });
+    const trigger = SCOPE + 'assets/trigger.png';
+    const e = await env.fetchEvent(trigger,
+      { mode: 'no-cors', destination: 'image' });
+    await bodyIs(e.response, 'TRIGGER', 'trim trigger asset served');
+    const store = env.stores.get(CORE);
+    ok(store.size <= 140, 'core trimmed to its entry cap (got ' + store.size + ')');
+    ok(protectedUrls.every(u => store.has(u)),
+       'trim never evicts a protected core entry');
+    ok(store.has(trigger), 'trim keeps the newest entry');
+    ok(!store.has(SCOPE + 'assets/old-0.png'),
+       'trim evicts the oldest unprotected entries first');
+  }
+
+  /* --- trim: byte cap evicts oldest images past 60 MiB --- */
+  {
+    const mib = { headers: { 'content-type': 'image/png',
+                             'content-length': '1048576' } };
+    const seed = {};
+    for (let i = 0; i < 301; i++) {
+      seed['https://profile.platocdn.com/x/' + i + '.png'] =
+        corsImg('IMG' + i, mib);
+    }
+    const tiny = { headers: { 'content-type': 'image/png',
+                              'content-length': '1024' } };
+    const env = makeEnv({ [IMG]: seed }, { fn: () => corsImg('NEW', tiny) });
+    /* Byte scan is periodic (every 25 puts, phase is an internal
+       detail): drive 25 negligible-size puts so a scan must run,
+       and the cap must hold whenever in the cycle it ran. */
+    let trigger, e;
+    for (let i = 0; i < 25; i++) {
+      trigger = 'https://profile.platocdn.com/x/new' + i + '.png';
+      e = await env.fetchEvent(trigger, { mode: 'cors', destination: 'image' });
+    }
+    await bodyIs(e.response, 'NEW', 'byte-trim trigger image served');
+    const store = env.stores.get(IMG);
+    let total = 0;
+    for (const r of store.values()) {
+      total += Number(r.headers.get('content-length')) || 0;
+    }
+    ok(total <= 60 * 1024 * 1024 + 25 * 1024,
+       'image cache trimmed to the byte cap (got ' + total + ')');
+    ok(store.has(trigger), 'byte trim keeps the newest image');
+    ok(!store.has('https://profile.platocdn.com/x/0.png'),
+       'byte trim evicts the oldest images first');
+  }
+
+  {
+    /* No content-length: real body size decides, so 70 x 1 MiB
+       headerless images still trim to the cap (a 250 KB guess
+       would see only ~17 MiB and evict nothing). */
+    const big = 'x'.repeat(1024 * 1024);
+    const seed = {};
+    for (let i = 0; i < 70; i++) {
+      seed['https://profile.platocdn.com/y/' + i + '.png'] = corsImg(big);
+    }
+    const env = makeEnv({ [IMG]: seed }, { fn: () => corsImg('SMALL') });
+    let trigger;
+    for (let i = 0; i < 25; i++) {
+      trigger = 'https://profile.platocdn.com/y/new' + i + '.png';
+      await env.fetchEvent(trigger, { mode: 'cors', destination: 'image' });
+    }
+    const store = env.stores.get(IMG);
+    ok(store.size <= 85,
+       'headerless byte trim evicted to the cap (got ' + store.size + ')');
+    ok(store.has(trigger), 'headerless byte trim keeps the newest image');
+    ok(!store.has('https://profile.platocdn.com/y/0.png'),
+       'headerless byte trim evicts the oldest first');
   }
 
   console.log('SW-HARNESS-PASS ' + passed + ' assertions');

@@ -41,18 +41,27 @@ depending on Platopedia?
    check), reporting checked/skipped/failed counts explicitly
    (`--cdn-limit`, default 50; the rest are counted as skipped, never
    silently capped). A CDN miss fails the run before anything writes.
-6. Then `python3 build_data.py` rebuilds `data/items.json` +
-   `data/details.json` for the site. Item tuple index 9 is the
+6. Then `python3 build_data.py` rebuilds `data/items.json`, the
+   item details, and their browser shards for the site: details are
+   sharded into `data/details/00.json` … `31.json`
+   (`int(id) % 32`, one shard lazy-loaded per opened item), while
+   `data/details.json` remains the pipeline/baseline/fingerprint
+   source and legacy fallback. Item tuple index 9 is the
    secondary Pips amount, present only on dual-currency items
    (primary Coins). Details keep every audio:
    `["info", [[type, uri], ...]]` (plain `"info"` when none).
-   Both files are staged and validated before either is replaced, so
-   a failed or tiny build leaves the previous data byte-identical.
+   Items, details, and all 32 shards are staged and validated before
+   any of them is replaced, so a failed or tiny build leaves the
+   previous data byte-identical.
 7. `python3 build_profile_assets.py` rebuilds `data/profile-assets.json`
    from `profile-options.json` (same primary/mirror chain), joined to
    catalog ids by exact type+name for the profile builder.
 8. `python3 build_seo.py` regenerates the 33 category pages under
-   `categories/` and `sitemap.xml` from `data/items.json`.
+   `categories/` and `sitemap.xml` from `data/items.json`. Category
+   (and catalog card) thumbnails use the weserv resize proxy
+   (`images.weserv.nl`, WebP, never upscaled, animated frames kept)
+   with the original `profile.platocdn.com` URL in `data-orig` as
+   fallback; the catalog data itself stores only Plato CDN URIs.
 
 Dry-run by default; `--write` to apply. Verified 2026-12-18:
 12,320 rows, 0 new / 0 removed / 0 changed vs current catalog,

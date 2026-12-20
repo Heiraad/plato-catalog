@@ -99,7 +99,11 @@ Opening `index.html` via `file://` will not load the JSON data
   and dual-currency rows, refuses large shrink without `--force`,
   keeps backups, and writes atomically (a failed build leaves the
   previous data byte-identical). See `DATA-SOURCE.md`.
-- Images hotlink `https://profile.platocdn.com/<uri>`, lazy loaded.
+- Item images live at `https://profile.platocdn.com/<uri>`, lazy
+  loaded. Card/category thumbnails go through the weserv resize proxy
+  (`images.weserv.nl`, WebP, never upscaled; animated thumbs keep
+  every frame) with the original Plato CDN URL in `data-orig` as the
+  fallback if the proxy fails.
 - Not-for-sale placeholder prices are labelled and excluded from
   totals. The 1 Pip ≈ 250 Coins rate is used for price sorting only;
   Coins and Pips totals are always kept separate.
@@ -119,7 +123,8 @@ After visual enrichment of new items, merge them into the sidecar with
 `python3 build_data.py --write-visual-sidecar` (merging can never wipe
 existing entries). Then commit and push; GitHub Pages redeploys via the
 Actions deploy workflow (`deploy.yml`). When shipping code changes, bump the `?v=` versions in
-`index.html` and the cache name in `sw.js` together.
+`index.html` (all four parts: `styles.css`, `assets/styles-views.css`,
+`app.js`, `assets/app-views.js`) and the cache name in `sw.js` together.
 
 GitHub Actions: `ci.yml` runs syntax checks, the data tests, and a
 headless-Chrome E2E smoke on push and pull requests. `deploy.yml`
@@ -133,7 +138,7 @@ scope; commit `.github/workflows/` with an account/token that has it.
 
 ```bash
 node --check app.js && node --check assets/app-views.js && node --check sw.js
-python3 -m py_compile build_data.py build_profile_assets.py build_seo.py catalog_common.py update_catalog.py
+python3 -m py_compile *.py tests/*.py
 python3 -m unittest discover -s tests -v
 python3 tests/e2e_smoke.py
 ```

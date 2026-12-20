@@ -24,7 +24,8 @@ Usage:
 import argparse, json, os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_common import atomic_write_json, safe_uri
+from catalog_common import (HEALTH_PATH, atomic_write_many, fingerprint_of,
+                            iso_now, merged_health, safe_uri, update_health)
 
 SOURCES = [
     "https://platopedia.com/docs/assets/data/profile-options.json",
@@ -147,39 +148,117 @@ def build(po, data):
     return out
 
 
-def main():
+def validate_output(out):
+    """Shape-check the compact output (also run on the staged text)."""
+    if not isinstance(out, dict) or set(out) != {
+            "banner", "frame", "bubble", "badge"}:
+        raise BuildError("profile-assets output must have exactly "
+                         "banner/frame/bubble/badge slots")
+    for slot, entries in out.items():
+        if not isinstance(entries, dict):
+            raise BuildError(f"profile-assets {slot} is not an object")
+        for item_id, entry in entries.items():
+            if not (isinstance(item_id, str) and item_id.isdigit()):
+                raise BuildError(f"profile-assets {slot}: bad id {item_id!r}")
+            if slot in ("banner", "badge"):
+                ok = safe_uri(entry)
+            elif slot == "frame":
+                ok = safe_uri(entry) or (
+                    isinstance(entry, list) and len(entry) == 2
+                    and safe_uri(entry[0]) and entry[1] == "u")
+            else:  # bubble: [uri, preview, textColour]
+                ok = (isinstance(entry, list) and len(entry) == 3
+                      and safe_uri(entry[0])
+                      and (entry[1] == "" or safe_uri(entry[1]))
+                      and isinstance(entry[2], str) and re.fullmatch(
+                          r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}"
+                          r"|[0-9a-fA-F]{8})", entry[2]) is not None)
+            if not ok:
+                raise BuildError(
+                    f"profile-assets {slot}[{item_id}]: bad entry {entry!r}")
+    return out
+
+
+def write_output(out, source, health_path=HEALTH_PATH):
+    """Write profile-assets.json and its health section atomically.
+
+    This builder used to record no health at all, so a stale/failed
+    profile-assets refresh was invisible to --check-stale/--verify-live
+    while every other pipeline stage reported in. Data + health go in
+    one atomic_write_many: a crash cannot leave new data beside an old
+    fingerprint (or vice versa)."""
+    validate_output(out)
+    text = json.dumps(out, separators=(",", ":"), ensure_ascii=False)
+    writes = [(OUT, text, lambda staged: validate_output(json.loads(staged)))]
+    if health_path:
+        health = merged_health("profile", {
+            "status": "ok", "built_at": iso_now(), "source": source,
+            "fingerprint": fingerprint_of(out),
+            "counts": {slot: len(entries)
+                       for slot, entries in out.items()},
+            "stored": sum(len(entries) for entries in out.values()),
+        }, path=health_path)
+        health_text = json.dumps(health, indent=1, ensure_ascii=False) + "\n"
+        writes.append((health_path, health_text,
+                       lambda staged: json.loads(staged)))
+    atomic_write_many(writes)
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", help="local profile-options.json instead of fetching")
-    args = ap.parse_args()
+    ap.add_argument("--health", default=None,
+                    help="health.json path (default: data/health.json)")
+    ap.add_argument("--no-health", action="store_true")
+    args = ap.parse_args(argv)
+    health_path = None if args.no_health else (args.health or HEALTH_PATH)
+
+    def fail(message):
+        # Mark health so --check-stale alerts, keeping the old
+        # profile-assets.json untouched (same contract as events).
+        if health_path:
+            try:
+                update_health("profile", {"status": "error",
+                                          "error": message},
+                              path=health_path)
+            except (OSError, ValueError):
+                pass
+        sys.exit(f"profile-assets build failed, nothing changed: {message}")
 
     try:
         with open(ITEMS, encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
-        sys.exit(f"profile-assets build failed, nothing changed: {e}")
+        fail(str(e))
 
     if args.src:
+        source = "local file"
         try:
             with open(args.src, encoding='utf-8') as f:
                 po = json.load(f)
             out = build(po, data)
         except (OSError, ValueError) as e:
-            sys.exit(f"profile-assets build failed, nothing changed: {e}")
+            fail(str(e))
     else:
         out = None
+        source = None
         for url in SOURCES:
             try:
                 po = json.loads(fetch(url))
                 out = build(po, data)  # validation inside the failover loop
+                source = url
                 print(f"source: {url}")
                 break
             except Exception as e:  # noqa: BLE001
                 print(f"source failed: {url} ({type(e).__name__}: {e})",
                       file=sys.stderr)
         if out is None:
-            sys.exit("all profile-options sources failed; nothing changed")
+            fail("all profile-options sources failed")
 
-    atomic_write_json(OUT, out)
+    try:
+        write_output(out, source, health_path=health_path)
+    except (OSError, ValueError) as e:
+        fail(str(e))
     print(f"wrote {OUT} size={os.path.getsize(OUT)} bytes")
 
 

@@ -165,9 +165,61 @@ def display_type(type_name):
     return type_name[7:] if type_name.startswith("Game - ") else type_name
 
 
-ANIM_SCRIPT = "(()=>{document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.dataset.orig&&im.src!==im.dataset.orig){im.src=im.dataset.orig}},true);const imgs=[...document.querySelectorAll('img[data-anim]')];\nif(!imgs.length||!('IntersectionObserver' in window))return;\nconst rm=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst sd=!!(navigator.connection&&navigator.connection.saveData);\nconst io=new IntersectionObserver(es=>{for(const e of es){const im=e.target;\nif(e.isIntersecting&&!document.hidden){\n if(!im.getAttribute('src'))im.src=im.dataset.anim;\n if(rm||sd){im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);im.src=c.toDataURL();io.unobserve(im)}catch(_e){}}}\n}else if(!e.isIntersecting&&im.getAttribute('src'))im.removeAttribute('src');\n}} ,{rootMargin:'100px 0px'});\nimgs.forEach(im=>{im.removeAttribute('src');io.observe(im)});\ndocument.addEventListener('visibilitychange',()=>{imgs.forEach(im=>{if(document.hidden)im.removeAttribute('src');else{io.unobserve(im);io.observe(im)}})});\n})();\n"
-ANIM_SCRIPT_HASH = "sha256-" + base64.b64encode(
-    hashlib.sha256(ANIM_SCRIPT.encode("utf-8")).digest()).decode("ascii")
+# Category-page image script. The <img> src in the HTML is always the
+# STILL weserv URL (no &n=-1, so weserv flattens to one frame): no-JS,
+# reduced-motion and Save-Data visitors never download every animated
+# frame just to have it frozen/discarded afterwards, and there is no
+# canvas freeze (hence no crossOrigin-before-src ordering and no
+# onload handler re-firing on its own data: URL). With JS and motion
+# allowed, data-anim (&n=-1, all frames) is swapped in only while the
+# card is near the viewport and the tab is visible; offscreen/hidden
+# swaps back to the still (already cached as the initial src) instead
+# of removing src and leaving a blank card that re-downloads on return.
+# The error fallback is registered from <head>, before any card image
+# can fail, and is one-shot: a failed weserv URL falls back to the
+# origin CDN once (clearing any crossorigin/onload first, so the
+# fallback is a plain image load), and a failed origin does not loop.
+_FALLBACK_JS = (
+    "document.addEventListener('error',e=>{const im=e.target;"
+    "if(!im||im.tagName!=='IMG'||!im.dataset.orig||im.dataset.fb)return;"
+    "im.dataset.fb='1';im.onload=null;im.removeAttribute('crossorigin');"
+    "if(im.getAttribute('src')!==im.dataset.orig)im.src=im.dataset.orig"
+    "},true);")
+FALLBACK_SCRIPT = "(()=>{" + _FALLBACK_JS + "})();\n"
+ANIM_SCRIPT = (
+    "(()=>{" + _FALLBACK_JS
+    + "const setup=()=>{"
+      "const imgs=[...document.querySelectorAll('img[data-anim]')];"
+      "if(!imgs.length||!('IntersectionObserver' in window))return;"
+      "const rm=matchMedia('(prefers-reduced-motion: reduce)');"
+      "const sd=!!(navigator.connection&&navigator.connection.saveData);"
+      "let vis=!document.hidden;"
+      "const set=im=>{if(im.dataset.fb)return;"
+      "const want=vis&&im.dataset.in&&!rm.matches&&!sd"
+      "?im.dataset.anim:im.dataset.anim.replace(/&n=-1$/,'');"
+      "if(im.getAttribute('src')!==want)im.src=want};"
+      "const io=new IntersectionObserver(es=>{for(const e of es){"
+      "e.target.dataset.in=e.isIntersecting?'1':'';set(e.target)}},"
+      "{rootMargin:'100px 0px'});"
+      "imgs.forEach(im=>io.observe(im));"
+      "document.addEventListener('visibilitychange',()=>{"
+      "vis=!document.hidden;imgs.forEach(set)});"
+      "if(rm.addEventListener)rm.addEventListener('change',"
+      "()=>imgs.forEach(set))};"
+      "if(document.readyState==='loading')"
+      "document.addEventListener('DOMContentLoaded',setup,{once:true});"
+      "else setup()})();\n")
+
+
+def _script_hash(script):
+    return "sha256-" + base64.b64encode(
+        hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
+
+
+ANIM_SCRIPT_HASH = _script_hash(ANIM_SCRIPT)
+FALLBACK_SCRIPT_HASH = _script_hash(FALLBACK_SCRIPT)
+
+
 def _image_origin(image_base):
     parsed = urllib.parse.urlparse(image_base or "")
     if parsed.scheme != "https" or not parsed.netloc \
@@ -178,13 +230,14 @@ def _image_origin(image_base):
     return f"https://{parsed.netloc}"
 
 
-def category_csp(image_base):
+def category_csp(image_base, script_hash=None):
     origin = _image_origin(image_base)
     return (
         f"default-src 'self'; img-src 'self' {origin} https://images.weserv.nl data: blob:; "
         f"connect-src 'self' {origin}; "
         "style-src 'self' 'unsafe-inline'; "
-        f"script-src 'self' '{ANIM_SCRIPT_HASH}'; font-src 'self'; "
+        f"script-src 'self' '{script_hash or ANIM_SCRIPT_HASH}'; "
+        "font-src 'self'; "
         "base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
@@ -249,14 +302,16 @@ def render_category(type_name, items, all_types, image_base, total_count):
         orig_src = image_base + i[6] if i[6] else "../assets/logo.jpg"
         if i[6]:
             width = 720 if type_name == "Banner" else 480
+            # src is always the still (single-frame) URL; the animated
+            # all-frames URL lives only in data-anim for the script to
+            # swap in when motion/data allow it (see ANIM_SCRIPT).
             img_src = ("https://images.weserv.nl/?url="
                        + urllib.parse.quote(orig_src.removeprefix("https://"),
                                             safe="")
-                       + f"&w={width}&we&output=webp&q=80"
-                       + ("&n=-1" if i[8] else ""))
+                       + f"&w={width}&we&output=webp&q=80")
         else:
             img_src = orig_src
-        anim = (f' data-anim="{html.escape(img_src, quote=True)}"'
+        anim = (f' data-anim="{html.escape(img_src + "&n=-1", quote=True)}"'
                 if i[8] and i[6] else '')
         orig = (f' data-orig="{html.escape(orig_src, quote=True)}"'
                 if i[6] else '')
@@ -284,18 +339,25 @@ def render_category(type_name, items, all_types, image_base, total_count):
     stats_html = "".join(
         f'<div class="stat"><b>{v}</b><span>{label}</span></div>'
         for v, label in stat_cells)
+    # Pages whose top items include no animated card (29 of 33 today)
+    # ship only the tiny fallback script, not the animation observer;
+    # the CSP hash must match whichever script the page carries.
+    has_anim = any(i[8] and i[6] for i in top)
+    script = ANIM_SCRIPT if has_anim else FALLBACK_SCRIPT
+    script_hash = ANIM_SCRIPT_HASH if has_anim else FALLBACK_SCRIPT_HASH
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="{category_csp(image_base)}">
+<meta http-equiv="Content-Security-Policy" content="{category_csp(image_base, script_hash)}">
+<script>{script}</script>
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description, quote=True)}">
 <link rel="canonical" href="{url}">
 <link rel="preconnect" href="https://images.weserv.nl">
-<link rel="preconnect" href="https://profile.platocdn.com">
+<link rel="preconnect" href="{_image_origin(image_base)}">
 <link rel="icon" href="../assets/logo.jpg" type="image/jpeg" sizes="512x512">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
@@ -336,7 +398,6 @@ price, and save items to a cart{", or try them in the profile builder" if type_n
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>
-<script>{ANIM_SCRIPT}</script>
 </body>
 </html>
 """

@@ -93,13 +93,13 @@ let pbSharedView=false, pbSharedLeft=false, pbOwnBackup=null; /* viewing someone
 const pbAvatarRegistry=new Map(); let pbAvatarTokenSeq=0;
 function pbAvatarToken(str){
   if(!str)return '';
-  for(const [tok,val] of pbAvatarRegistry)if(val===str)return tok;
-  const tok='av'+(++pbAvatarTokenSeq); pbAvatarRegistry.set(tok,str); return tok;
-} /* snapshots hold a token, never another copy of a multi-MB GIF string */
+  for(const [tok,val] of pbAvatarRegistry)if(val.url===str)return tok;
+  const tok='av'+(++pbAvatarTokenSeq); pbAvatarRegistry.set(tok,{url:str,blob:pbAvatarBlob}); return tok;
+} /* snapshots hold a token, never another copy of a multi-MB GIF */
 function pbPruneAvatarRegistry(){
   const keep=new Set(pbHistory.map(x=>x&&x.pbAvatarToken).filter(Boolean));
   if(pbAvatar)keep.add(pbAvatarToken(pbAvatar));
-  for(const tok of [...pbAvatarRegistry.keys()])if(!keep.has(tok))pbAvatarRegistry.delete(tok);
+  for(const tok of [...pbAvatarRegistry.keys()])if(!keep.has(tok)){const v=pbAvatarRegistry.get(tok);if(v&&v.blob&&v.url.startsWith('blob:'))URL.revokeObjectURL(v.url);pbAvatarRegistry.delete(tok)}
 }
 function pbSnapshot(){return{profile:JSON.parse(JSON.stringify(profile)),pbUser,pbAvatarToken:pbAvatarToken(pbAvatar)}}
 function syncUndoBtn(){for(const id of ['#pbUndo','#pbUndoIdentity']){const b=$(id);if(b)b.disabled=!pbHistory.length||(id==='#pbUndoIdentity'&&pbSharedView)}}
@@ -149,16 +149,16 @@ function pbTrimHistory(){
      the undo registry; oldest steps drop until under ~8M chars. Current
      avatar is always kept (prune keeps it), so one big GIF still works. */
   pbPruneAvatarRegistry();
-  let bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.length;
+  let bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.blob?v.blob.size:v.url.length;
   while(bytes>8000000&&pbHistory.length>1){pbHistory.shift();pbPruneAvatarRegistry();
-    bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.length}
+    bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.blob?v.blob.size:v.url.length}
   pbPruneAvatarRegistry(); syncUndoBtn();
 }
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbTrimHistory()}
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return;
   try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':s.pbUser.slice(0,24)):pbUser);pbSharedView=false;pbSharedLeft=false;
-    if('pbAvatarToken' in s)setPbAvatar(s.pbAvatarToken?(pbAvatarRegistry.get(s.pbAvatarToken)??pbAvatar):'');
+    if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob);else if(!s.pbAvatarToken)setPbAvatar('')}
     else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return}
   pbPruneAvatarRegistry();
   if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();
@@ -219,11 +219,12 @@ function makeBubbleCanvas(img){
   context.drawImage(horizontal,0,0,canvas.width,top,0,0,canvas.width,top);
   context.drawImage(horizontal,0,bottom,canvas.width,1,0,top,canvas.width,repeat_y);
   context.drawImage(horizontal,0,bottom,canvas.width,top,0,top+repeat_y,canvas.width,top);
+  horizontal.width=0;horizontal.height=0; /* free intermediate bitmap; geometry unchanged */
   return canvas;
 }
 function drawNineSlice(x,img,dx,dy,dw,dh){
   const c=makeBubbleCanvas(img); if(!c)return;
-  x.drawImage(c,dx,dy,dw,dh);
+  x.drawImage(c,dx,dy,dw,dh); c.width=0;c.height=0;
 }
 let pbBubbleImg=null, pbBubbleSrc='', pbBubbleCanvas=null, pbBubbleCanvasSrc='', pbBubblePaintedSrc='';
 function renderPbBubble(){
@@ -361,14 +362,12 @@ function updatePbCompact(){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btns=$$('.pb2-tabs button');
   const pill=document.querySelector('.pb-pill');
-  const before=reduce?null:new Map([...btns,...(pill?[pill]:[])].map(el=>[el,el.getBoundingClientRect()]));
-  const labelBefore=reduce?null:new Map(btns.map(b=>[b,b.querySelector('.pb-tab-label')?.getBoundingClientRect()]));
+  const before=!reduce; /* fade-in-place only; the old FLIP rect maps were measured and never read */
   /* v249: anchor on the results grid, not the count line. The count
      hides in compact (it rested half-clipped under the glass bar in
      owner video), so anchoring on it kept that clipped position. */
   const anchor=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-results`);
   const anchorTop=anchor&&anchor.offsetParent!==null?anchor.getBoundingClientRect().top:null;
-  const navBefore=document.querySelector('.pb2-tabs')?.getBoundingClientRect();
   pbCompact=on;document.body.classList.toggle('pb-compact',on);syncPbBar();
   /* v262: clip the FLIP inside the tab strip / capsule while it
      runs, so travelling Banner/Badge labels can never paint over
@@ -453,8 +452,8 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
       const bar=document.querySelector('#view-profile .pb-bar');
       if(bar)floor=Math.max(floor,Math.round(bar.getBoundingClientRect().bottom)+12);
     }
-    if(r.bottom>vh-12)scrollBy(0,Math.round(r.bottom-(vh-12)));
-    else if(r.top<floor)scrollBy(0,Math.round(r.top-floor));
+    if(r.top<floor)scrollBy(0,Math.round(r.top-floor));
+    else if(r.bottom>vh-12)scrollBy(0,Math.round(Math.min(r.bottom-(vh-12),Math.max(0,r.top-floor)))); /* never push the field top under the sticky stack to satisfy the bottom */
   });
 });
 addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});
@@ -719,17 +718,17 @@ function capPickerBottom(slot){
   }
   box.dataset.sig=pbPickerSig(slot);
 }
-function prependPicker(slot){
+function prependPicker(slot,batches=1){
   const box=$('#results-'+slot), list=pbLists[slot];
   if(!box||!list||slot!==pbOpenSlot||pbStart[slot]<=0)return;
   const cols=colsOf(box);
-  const batch=Math.min(Math.ceil(PB_PAGE/cols)*cols,pbStart[slot]);
+  const batch=Math.min(Math.ceil(PB_PAGE/cols)*cols*batches,pbStart[slot]);
   const anchor=box.children[0], before=anchor?anchor.offsetTop:0;
   box.insertAdjacentHTML('afterbegin',list.slice(pbStart[slot]-batch,pbStart[slot]).map(it=>pbTile(slot,it)).join(''));
   pbStart[slot]-=batch;
   if(anchor)box.style.paddingTop=Math.max(0,parseFloat(box.style.paddingTop||0)-(anchor.offsetTop-before))+'px';
   if(pbStart[slot]===0)box.style.paddingTop='0px';
-  pbBindTiles(box); watchAnim(box);
+  pbBindTiles(box); watchAnim([...box.children].slice(0,batch)); sweepLoadedImgs(box);
   capPickerBottom(slot);
   box.dataset.sig=pbPickerSig(slot);
   pbUpdateCount(slot);
@@ -753,7 +752,7 @@ function renderPicker(slot){
   const show=list.slice(pbStart[slot],pbShown[slot]);
   unwatchImgs(box);
   box.innerHTML=show.length?show.map(it=>pbTile(slot,it)).join(''):`<div class="pb2-no-results">${t('noResults')}</div>`;
-  pbBindTiles(box); watchAnim(box); pbUpdateCount(slot);
+  pbBindTiles(box); watchAnim(box); sweepLoadedImgs(box); pbUpdateCount(slot);
 }
 function appendPicker(slot){
   const box=$('#results-'+slot), list=pbLists[slot];
@@ -762,7 +761,7 @@ function appendPicker(slot){
   box.insertAdjacentHTML('beforeend',list.slice(from,pbShown[slot]).map(it=>pbTile(slot,it)).join(''));
   capPickerTop(slot); /* DOM cap: top rows become padding, prepend rebuilds them */
   box.dataset.sig=pbPickerSig(slot);
-  pbBindTiles(box); watchAnim(box); pbUpdateCount(slot);
+  pbBindTiles(box); watchAnim([...box.children].slice(-(pbShown[slot]-from))); sweepLoadedImgs(box); pbUpdateCount(slot);
 }
 function renderPbIdentity(){
   const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar||pbSharedView;
@@ -940,7 +939,9 @@ function pbSwapArt(el,html,srcs){
   /* v250 refresh: boot script already painted the saved art; swapping
      in an identical img would restart the animation and blank it. */
   const bootImg=el.querySelector('img[data-boot-art]');
-  if(bootImg&&(srcs||[]).includes(bootImg.dataset.bootArt))return;
+  if(bootImg&&(srcs||[]).includes(bootImg.dataset.bootArt)){
+    if(html.includes('class="anim')){bootImg.classList.add('anim','anim-paused');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.removeAttribute('src');watchAnim(el)}
+    return}
   const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
   const apply=()=>{if(pbArtTokens.get(el)===token){el.innerHTML=html;watchAnim(el)}};
   const urls=(srcs||[]).filter(Boolean);
@@ -1039,6 +1040,7 @@ function roundRectPath(x,px,py,w,h,r){
   x.lineTo(px+rr[3],py+h);x.arcTo(px,py+h,px,py+h-rr[3],rr[3]);
   x.lineTo(px,py+rr[0]);x.arcTo(px,py,px+rr[0],py,rr[0]);x.closePath();
 }
+const firstStrongDir=s=>{const m=String(s||'').match(/[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF]/);return m&&/[\u0590-\u08FF]/.test(m[0])?'rtl':'ltr'};
 async function downloadProfilePng(){
   const snapProfile={...profile},snapUser=pbUser,snapAvatar=pbEffectiveAvatar();
   try{await document.fonts.ready}catch{}
@@ -1095,7 +1097,7 @@ async function downloadProfilePng(){
     fontPx-=2;
   }
   const k=fontPx/50;
-  x.fillStyle=snapProfile.color||PB_DEFAULT_COLOR;x.direction=/[\u0590-\u08FF]/.test(name)?'rtl':'ltr';
+  x.fillStyle=snapProfile.color||PB_DEFAULT_COLOR;x.direction=firstStrongDir(name);
   let sx=(W-groupW)/2;
   x.textAlign='left'; x.fillText(name,sx,y); sx+=nameW;
   if(starsW){sx+=16*k;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40*k,45*k,45*k);sx+=48*k}sx-=2*k}
@@ -1109,8 +1111,8 @@ async function downloadProfilePng(){
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#ffffff';
-  x.direction=/[\u0590-\u08FF]/.test(snapProfile.bio||'')?'rtl':'ltr';
-  const bioText=snapProfile.bio||sampleBio();
+  const bioText=snapProfile.bio||sampleBio(); /* direction from the drawn text: empty bio draws the fa/ar sample */
+  x.direction=firstStrongDir(bioText);
   /* Wrap on word boundaries (Persian letter joins survive); only a single
      word wider than the bubble falls back to grapheme splitting. */
   const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
@@ -1140,7 +1142,7 @@ async function downloadProfilePng(){
   try{
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob)return{ok:false,missing:''};
-    const a=document.createElement('a');a.download='plato-snapProfile.png';a.href=URL.createObjectURL(blob);a.click();
+    const a=document.createElement('a');a.download='plato-profile.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
   }catch(e){dbg('PNG FAIL '+(e&&e.message));return{ok:false,missing:''}}
 }
@@ -1223,9 +1225,11 @@ async function renderEvents(){
  const upcoming=all.filter(e=>e!==heroEv&&(e.ts>now||e===next));
  const past=all.filter(e=>e.ts<=now&&e!==live).reverse();
  const tzRaw=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
- const tz=tzRaw.split('/').pop().replace(/_/g,' ')||tzRaw; /* friendly city name, e.g. Tehran / New York */
+ /* fa times are always Tehran (evWhen/evRel), so the note must name
+    Tehran and the Tehran release clock, not the visitor's city. */
+ const tz=lang==='fa'?'تهران':(tzRaw.split('/').pop().replace(/_/g,' ')||tzRaw);
  const _now=new Date(), refTs=heroEv?heroEv.ts:Date.UTC(_now.getUTCFullYear(),_now.getUTCMonth(),_now.getUTCDate(),hourUtc);
- const time=new Intl.DateTimeFormat(evLocale(),{hour:'numeric',minute:'2-digit'}).format(refTs); /* usual release, local clock (DST-aware via next event) */
+ const time=new Intl.DateTimeFormat(evLocale(),{hour:'numeric',minute:'2-digit',...(lang==='fa'?{timeZone:'Asia/Tehran',hourCycle:'h23'}:{})}).format(refTs);
  let hero='';
  if(heroEv){
   hero=`<article class="ev-hero" style="--ev:${evKind(heroEv.title)[1]}">
@@ -1271,6 +1275,7 @@ let viewRenderToken=0;let morphAnims=[];let switchGuardTimer=0;
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
+  if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
   /* v250 rapid-switch ghost root: a morph still in flight left the
      header at the old height with the search row forced visible, so
      the next switch measured a fake height and the search ghosted
@@ -1504,6 +1509,7 @@ function buildFilters(){
     if(aside){aside.addEventListener('wheel',markUser,{once:true,passive:true});
       aside.addEventListener('touchmove',markUser,{once:true,passive:true})}
     const settle=()=>{
+      if(aside){aside.removeEventListener('wheel',markUser);aside.removeEventListener('touchmove',markUser)}
       if(rows._animToken!==token)return;
       rows._smartRaf=0;rows.classList.remove('animating');
       rows.style.height='';rows.style.opacity='';
@@ -1553,8 +1559,11 @@ function bind(){
      the windowed grid scrolls: listeners stay flat instead of 2 per card. */
   document.addEventListener('error',e=>{
     const im=e.target;
-    if(im&&im.tagName==='IMG'&&im.dataset.orig&&im.src!==im.dataset.orig){im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return}
-    if(im&&im.tagName==='IMG'&&im.dataset.imgFallback==='dim')im.style.opacity=.15;
+    if(!im||im.tagName!=='IMG')return;
+    if(im.src&&im.src.includes('images.weserv.nl')&&++weservFails>=3)weservDown=true; /* breaker: future thumbs skip the dead proxy */
+    if(im.dataset.saverStatic)return; /* saver: never fall back to the full animated original */
+    if(im.dataset.orig&&im.src!==im.dataset.orig){im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return}
+    if(im.dataset.imgFallback==='dim')im.style.opacity=.15;
   },true);
   document.addEventListener('click',e=>{
     const q=e.target.closest('.quick-add');
@@ -1628,7 +1637,7 @@ function bind(){
     for(const root of [$('#newWeekRow'),$('#grid')])root?.querySelectorAll('.card-wrap').forEach(w=>{const id=w.querySelector('.card')?.dataset.id;if(id&&!reusePool.has(id)){reusePool.set(id,w);w.remove()}});
     if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
       ensureNameRank();
-      filtered=ITEMS.filter(it=>it[5]&1).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
+      filtered=NEW_ITEMS.slice().sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
       shown=0;gridStart=0;newWeekVisible=false;if(sec){sec.hidden=true;sec.classList.add('nw-none')}
       $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
       const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
@@ -1844,6 +1853,7 @@ function bind(){
     hideDrawer($('#drawer'));hideDrawer($('#cartDrawer'));document.body.style.overflow='';
     switchView('profile');
     await loadPbAssets();
+    if(state.view!=='profile')return; /* user left while assets loaded */
     let applied=true;
     if(slot==='starskin'){
       const skin=STAR_SKINS.find(s=>s[3]===it[0]||norm(s[1])===norm(it[1]));
@@ -1902,15 +1912,13 @@ function bind(){
     if(f.type==='image/gif'||f.type==='image/webp'||/\.(gif|webp)$/i.test(f.name)){
       /* keep the animation: store the original file, never canvas-flatten it */
       if(f.size>10*1024*1024){toast(t('avatarTooBig'));return}
-      const rd=new FileReader();
-      rd.onload=()=>{if(req!==pbAvatarReq)return;const im=new Image();
-        im.onload=async()=>{if(req!==pbAvatarReq)return;
-          if(im.naturalWidth>4096||im.naturalHeight>4096||im.naturalWidth*im.naturalHeight>16000000){toast(t('avatarTooBig'));return}
-          pbPushHistory();setPbAvatar(rd.result);pbTrimHistory();
-          const saved=await saveAvatar();if(req!==pbAvatarReq)return;renderProfile();
-          toast(saved?t('avatarUpdated'):t('avatarSaveFailed'))};
-        im.onerror=()=>{if(req===pbAvatarReq)toast(t('downloadFailed'))};im.src=rd.result};
-      rd.onerror=()=>{if(req===pbAvatarReq)toast(t('downloadFailed'))};rd.readAsDataURL(f);return;
+      const url=URL.createObjectURL(f), im=new Image();
+      im.onload=async()=>{URL.revokeObjectURL(url);if(req!==pbAvatarReq)return;
+        if(im.naturalWidth>4096||im.naturalHeight>4096||im.naturalWidth*im.naturalHeight>16000000){toast(t('avatarTooBig'));return}
+        pbPushHistory();setPbAvatarBlob(f);pbTrimHistory();
+        const saved=await saveAvatar();if(req!==pbAvatarReq)return;renderProfile();
+        toast(saved?t('avatarUpdated'):t('avatarSaveFailed'))};
+      im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('downloadFailed'))};im.src=url;return;
     }
     if(f.size>15*1024*1024){toast(t('avatarTooBig'));return}
     const url=URL.createObjectURL(f), im=new Image();
@@ -1966,7 +1974,7 @@ function ensureDetails(it){
   if(!it||it._detailLoaded)return Promise.resolve();
   const shard=String(((parseInt(it[0],10)%32)+32)%32).padStart(2,'0');
   const cachedShard=detailShardCache.get(shard);
-  if(cachedShard){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);return Promise.resolve().then(()=>{applyDetail(it,cachedShard[it[0]]||'');if(current&&current[0]===it[0]&&!$('#drawer').hidden){$('#dInfo').innerHTML=esc(it[10]||'').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');renderDrawerAudio(it)}})}
+  if(cachedShard){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);return Promise.resolve().then(()=>{applyDetail(it,cachedShard[it[0]]||'');if(current&&current[0]===it[0]&&!$('#drawer').hidden){$('#dInfo').innerHTML=renderInfoHtml(it[10]);renderDrawerAudio(it)}})}
   let promise=detailShardPromises.get(shard);
   if(!promise){
     promise=(async()=>{
@@ -1989,7 +1997,7 @@ function ensureDetails(it){
     if(det&&it[0] in det)applyDetail(it,det[it[0]]);
     else if(det)applyDetail(it,'');
     if(current&&current[0]===it[0]&&!$('#drawer').hidden){
-      $('#dInfo').innerHTML=esc(it[10]||'').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\s*\|\s*/g,'<br>');
+      $('#dInfo').innerHTML=renderInfoHtml(it[10]);
       renderDrawerAudio(it);
     }
   }).catch(()=>{});
@@ -2046,16 +2054,18 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     fr:{new:'Nouveau','price-desc':'Prix décroissant','price-asc':'Prix croissant',name:'Nom A-Z','name-desc':'Nom Z-A'},
     ar:{new:'الجديد','price-desc':'السعر من الأعلى','price-asc':'السعر من الأقل',name:'الاسم A-Z','name-desc':'الاسم Z-A'}};
   let menu=null,anchor=null;
-  function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a)a.focus({preventScroll:true})}}
+  function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a)a.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true})}}
   function outside(e){if(menu&&!menu.contains(e.target)&&e.target!==anchor)close()}
   function keys(e){
     if(!menu)return;
-    if(e.key==='Escape'){e.preventDefault();close(true)}
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(e.key==='Escape'){e.preventDefault();close(true);return}
+    if(e.key==='Tab'){close();return} /* focus leaves: no orphan menu */
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
       e.preventDefault();
       const items=[...menu.querySelectorAll('button')];
       const i=items.indexOf(document.activeElement);
-      const n=e.key==='ArrowDown'?Math.min(items.length-1,i+1):Math.max(0,i-1);
+      const n=e.key==='Home'?0:e.key==='End'?items.length-1
+        :e.key==='ArrowDown'?Math.min(items.length-1,i+1):Math.max(0,i-1);
       items[n]&&items[n].focus();
     }
   }
@@ -2072,20 +2082,27 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
       b.innerHTML='<span></span><span class="sort-check" aria-hidden="true">'+(opt.value===sel.value?'✓':'')+'</span>';
       b.firstChild.textContent=labels[opt.value]||opt.textContent;
       b.addEventListener('click',()=>{
-        sel.value=opt.value;
-        sel.dispatchEvent(new Event('change',{bubbles:true}));
+        if(sel.value!==opt.value){ /* native select fires no change for the same value */
+          sel.value=opt.value;
+          sel.dispatchEvent(new Event('change',{bubbles:true}));
+        }
         close(true);
       });
       menu.appendChild(b);
     }
+    sel.setAttribute('aria-haspopup','listbox');sel.setAttribute('aria-expanded','true');
     document.body.appendChild(menu);
     const r=sel.getBoundingClientRect();
     const w=Math.max(210,r.width+90);
     let left=document.documentElement.dir==='rtl'?r.right-w:r.left;
     left=Math.max(8,Math.min(innerWidth-w-8,left));
     menu.style.width=w+'px';menu.style.left=left+'px';
-    menu.style.top=(r.bottom+6)+'px';
-    requestAnimationFrame(()=>menu.classList.add('open'));
+    /* Flip above the select when the menu would run off the bottom
+       (scroll closes it, so an off-screen row was unreachable). */
+    const mh=menu.offsetHeight;
+    const top=r.bottom+6+mh<=innerHeight-8?r.bottom+6:Math.max(8,r.top-6-mh);
+    menu.style.top=top+'px';
+    const m=menu;requestAnimationFrame(()=>{if(menu===m)m.classList.add('open')}); /* close-before-frame race */
     document.addEventListener('pointerdown',outside,true);
     document.addEventListener('keydown',keys,true);
     const active=menu.querySelector('[aria-selected="true"]');

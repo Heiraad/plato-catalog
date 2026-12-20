@@ -21,12 +21,14 @@ HEALTH_PATH = os.path.join(HERE, "data", "health.json")
 # plain segments only. No scheme, host, query, fragment, dot segment,
 # empty segment, whitespace or markup characters can reach the site data.
 _URI_RE = re.compile(
-    r"^[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*$")
+    r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*")
 
 
 def safe_uri(uri):
+    # fullmatch, not match+$: in Python "$" also matches just before a
+    # trailing newline, so "a.webp\n" used to pass as a safe uri.
     return (isinstance(uri, str) and 0 < len(uri) <= 300
-            and ".." not in uri and _URI_RE.match(uri) is not None)
+            and ".." not in uri and _URI_RE.fullmatch(uri) is not None)
 
 
 def now_tehran():
@@ -184,15 +186,17 @@ def read_json(path, default=None):
         return default
 
 
-def update_health(section, values, path=HEALTH_PATH):
-    """Merge one section into data/health.json (best-effort status file).
+HEALTH_SECTIONS = ("catalog", "events", "build", "seo", "profile")
 
-    Health format (version 1): top-level sections "catalog", "events",
-    "build", "seo", each a dict with at least status/checked_at. The file
-    is committed so a stale or failed refresh is visible in the repo, and
-    `update_catalog.py --check-stale` turns it into an exit code.
+
+def merged_health(section, values, path=HEALTH_PATH):
+    """Return the health dict with one section merged in, unwritten.
+
+    Callers that must replace a data file and its health section
+    together (build_profile_assets.py) stage both payloads in one
+    atomic_write_many instead of writing data first and health second.
     """
-    if section not in ("catalog", "events", "build", "seo"):
+    if section not in HEALTH_SECTIONS:
         raise ValueError(f"unknown health section: {section!r}")
     if not isinstance(values, dict):
         raise ValueError("health values must be an object")
@@ -204,5 +208,18 @@ def update_health(section, values, path=HEALTH_PATH):
     entry = dict(values)
     entry.setdefault("checked_at", iso_now())
     health[section] = entry
+    return health
+
+
+def update_health(section, values, path=HEALTH_PATH):
+    """Merge one section into data/health.json (best-effort status file).
+
+    Health format (version 1): top-level sections "catalog", "events",
+    "build", "seo", "profile", each a dict with at least
+    status/checked_at. The file is committed so a stale or failed
+    refresh is visible in the repo, and
+    `update_catalog.py --check-stale` turns it into an exit code.
+    """
+    health = merged_health(section, values, path=path)
     atomic_write_json(path, health, indent=1)
     return health

@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v288';
+const VERSION='v289';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -60,7 +60,10 @@ function expectedType(u,r){
   return isImage(r);
 }
 async function trim(cacheName,cap){
-  trim.puts=trim.puts||0;
+  /* Start one put short of a byte-cap scan, so the first image put
+     after each worker start enforces the cap even if this worker
+     never sees 25 puts; steady state then scans every 25. */
+  if(trim.puts===undefined)trim.puts=24;
   try{
     const cache=await caches.open(cacheName);
     const keys=await cache.keys(); /* insertion order: oldest first */
@@ -73,15 +76,27 @@ async function trim(cacheName,cap){
     if(cacheName!==C){
       /* Byte-cap scan reads every entry header; running it on every
          image put made scrolling O(n^2) in the worker. Entry cap runs
-         every put, byte cap every 25 puts or when over the entry cap. */
-      if(keys.length<=cap&&(++trim.puts%25)!==0)return;
+         every put, byte cap every 25 puts. Gating the scan on being
+         over the entry cap defeated that: once the cache is full,
+         every new image is momentarily over cap, so the full scan
+         ran on every scroll put in steady state. */
+      if((++trim.puts%25)!==0)return;
       /* byte cap too: 300 animated images can be far heavier than
-         300 badges. content-length is absent on opaque responses,
-         those count as a conservative 250KB each. */
+         300 badges. A missing content-length is measured from the
+         stored body instead of guessed: counting every headerless
+         entry as 250KB evicted small thumbs far below the real cap.
+         Legacy opaque entries (never stored now) keep the guess,
+         since their body size is not readable. */
       const CAP=60*1024*1024; let total=0; const sized=[];
       for(const k of await cache.keys()){
         const r=await cache.match(k);
-        const len=r?(Number.isFinite(Number(r.headers.get('content-length')))&&Number(r.headers.get('content-length'))>0?Number(r.headers.get('content-length')):250*1024):0;
+        let len=0;
+        if(r){
+          const cl=Number(r.headers.get('content-length'));
+          if(Number.isFinite(cl)&&cl>0)len=cl;
+          else if(r.type==='opaque')len=250*1024;
+          else{try{len=(await r.blob()).size}catch(err){len=250*1024}}
+        }
         sized.push([k,len]); total+=len;
       }
       for(const [k,len] of sized){
@@ -99,11 +114,14 @@ self.addEventListener('install',e=>{
     const existed=(await caches.keys()).includes(C);
     const cache=await caches.open(C);
     try{
-      /* Unchanged heavy core (items data, fonts, icons, manifest) is
-         copied from the previous cache instead of re-downloaded on
-         every version bump; only shell/code is fetched fresh. If no
-         old copy exists it is fetched, so first install is complete. */
-      const fresh=new Set(REQUIRED.slice(0,5));
+      /* Unchanged heavy core (items data, font) is copied from the
+         previous cache instead of re-downloaded on every version
+         bump; items data still revalidates via stale-while-revalidate.
+         Shell/code plus the small manifest and brand/currency icons
+         are fetched fresh: copying those forward meant a manifest or
+         icon change never shipped, however many versions passed. If
+         no old copy exists it is fetched, so first install is complete. */
+      const fresh=new Set([...REQUIRED.slice(0,5),'assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest']);
       const staged=await Promise.all(REQUIRED.map(async u=>{
         if(!fresh.has(u)){
           const old=await caches.match(u,{ignoreSearch:true});
@@ -130,20 +148,25 @@ self.addEventListener('activate',e=>{
     /* Optional precache: never blocks or fails activation. If the network
        is gone, copy the file from an old cache before that cache is deleted. */
     const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
+    /* Copying an old file costs no network, and only a copy with the
+       expected content type may be stored, same as every other store. */
+    const preserve=async u=>{
+      const cur=await cache.match(u);
+      if(cur&&expectedType(u,cur))return;
+      if(cur)await cache.delete(u).catch(()=>{}); /* wrong-type entry must not shadow the old copy */
+      const old=await caches.match(u,{ignoreSearch:true});
+      if(old&&expectedType(u,old))await cache.put(u,old.clone()).catch(()=>{});
+    };
     const warm=async u=>{
       try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok||!expectedType(u,r))throw new Error(r.status);await cache.put(u,r);}
-      catch(err){
-        const old=await caches.match(u,{ignoreSearch:true});
-        if(old)await cache.put(u,old.clone()).catch(()=>{});
-      }
+      catch(err){await preserve(u);}
     };
-    await Promise.allSettled((saver?[]:OPTIONAL).map(warm));
+    /* saveData: download nothing, but preserve the old OPTIONAL files.
+       Skipping them outright deleted them along with the old cache
+       below, so a saver upgrade lost icons/events it already had. */
+    await Promise.allSettled(OPTIONAL.map(saver?preserve:warm));
     /* Deferred: preserve an old copy, do not download now. */
-    await Promise.allSettled(DEFERRED.map(async u=>{
-      if(await cache.match(u))return;
-      const old=await caches.match(u,{ignoreSearch:true});
-      if(old)await cache.put(u,old.clone()).catch(()=>{});
-    }));
+    await Promise.allSettled(DEFERRED.map(preserve));
     /* New core is complete: now, and only now, drop old core caches.
        The runtime image cache survives version bumps. */
     const keys=await caches.keys();
@@ -160,7 +183,8 @@ self.addEventListener('message',e=>{
     e.waitUntil((async()=>{
       const cache=await caches.open(C);
       for(const u of (LANG_FONTS[e.data.lang]||[])){ /* only the active language fonts, sequential idle warm */
-        if(await cache.match(u))continue;
+        const hit=await cache.match(u);
+        if(hit&&expectedType(u,hit))continue; /* a wrong-type entry is refetched, not kept forever */
         try{const r=await fetch(u,{cache:'no-cache'});
           if(r.ok&&expectedType(u,r))await cache.put(u,r)}catch(err){}
       }
@@ -172,7 +196,9 @@ const OFFLINE_IMG='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="2
 
 /* Self-contained offline page for navigations with no exact cached copy:
    inline styles only, no relative assets to resolve in the wrong directory,
-   and an absolute link back to the catalog home (the scope root). */
+   and an absolute link back to the catalog home (the scope root). Colours
+   are the site's current charcoal tokens (--bg/--card/--line/--text/
+   --muted/--gold/--gold2), not the retired navy/bright-gold palette. */
 function offlinePage(){
   const home=SCOPE_PATH.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'+
@@ -180,13 +206,13 @@ function offlinePage(){
     '<meta name="color-scheme" content="dark"><title>Offline | Plato Catalog</title>'+
     '<style>:root{color-scheme:dark}*{box-sizing:border-box}'+
     'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;'+
-    'font-family:system-ui,-apple-system,\'Segoe UI\',Roboto,sans-serif;background:#0e0f13;color:#f2f0e6;line-height:1.55}'+
-    'main{max-width:34rem;background:#171922;border:1px solid #2a2d3d;border-radius:16px;padding:28px}'+
-    'h1{margin:0 0 .35em;font-size:1.6rem}p{color:#cfc9b8}'+
+    'font-family:system-ui,-apple-system,\'Segoe UI\',Roboto,sans-serif;background:#0a0a0c;color:#ececec;line-height:1.55}'+
+    'main{max-width:34rem;background:#16161c;border:1px solid #2a2a33;border-radius:16px;padding:28px}'+
+    'h1{margin:0 0 .35em;font-size:1.6rem}p{color:#a3a3ad}'+
     '.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}'+
     'a,button{font:inherit;font-weight:700;border-radius:12px;padding:11px 20px;cursor:pointer}'+
-    'a{background:#f5c542;color:#171307;text-decoration:none}'+
-    'button{background:transparent;color:#f5c542;border:1px solid #f5c542}</style></head>'+
+    'a{background:#d8c690;color:#171106;text-decoration:none}'+
+    'button{background:transparent;color:#d8c690;border:1px solid #b8a15a}</style></head>'+
     '<body><main><h1>You are offline</h1>'+
     '<p>This page has not been saved on this device yet, so it cannot be shown without a connection. '+
     'Pages you have already opened, and the catalog home, still work offline.</p>'+
@@ -199,7 +225,7 @@ function offlinePage(){
 async function runtimeCacheFirst(e,cacheName,cap,corsOnly){
   const cache=await caches.open(cacheName);
   const hit=await cache.match(e.request);
-  if(hit&&hit.type==='cors')return hit; /* opaque entries never replay */
+  if(hit&&hit.type==='cors'&&isImage(hit))return hit; /* opaque/wrong-type entries never replay */
   try{
     let r;
     if(corsOnly){
@@ -309,8 +335,13 @@ self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
 
   if(url.origin!==location.origin){
-    const isCdnImg=(url.hostname==='profile.platocdn.com'||url.hostname.endsWith('.platocdn.com')||url.hostname==='images.weserv.nl')&&
-      (e.request.destination==='image'||/\.(?:png|jpe?g|webp|gif|svg|avif)$/i.test(url.pathname));
+    /* weserv URLs are /?url=... with no file extension, and a fetch()
+       for one has no image destination, so the host alone identifies
+       that image proxy; only verified image responses are ever
+       stored, so this cannot cache an error page. */
+    const isWeserv=url.hostname==='images.weserv.nl';
+    const isCdnImg=(isWeserv||url.hostname==='profile.platocdn.com'||url.hostname.endsWith('.platocdn.com'))&&
+      (isWeserv||e.request.destination==='image'||/\.(?:png|jpe?g|webp|gif|svg|avif)$/i.test(url.pathname));
     if(isCdnImg&&e.request.mode==='cors'){
       /* Credentialed requests keep plain browser handling: a public cached
          copy must not answer them, and their response must not be cached. */
@@ -332,12 +363,26 @@ self.addEventListener('fetch',e=>{
      a page or asset never gets a different page substituted. */
   e.respondWith((async()=>{
     const cache=await caches.open(C);
+    const rel=url.pathname.startsWith(SCOPE_PATH)
+      ?url.pathname.slice(SCOPE_PATH.length):'';
     const hit=await cache.match(e.request);
-    if(hit)return hit;
+    const revalidate=rel==='manifest.webmanifest'||/^assets\/logo-(?:icon|maskable)/.test(rel);
+    if(hit&&(!revalidate||expectedType(rel,hit))){
+      /* The manifest and install icons are unversioned and fetched
+         rarely, so revalidate them in the background: a change then
+         ships without waiting for the next version bump. Page icons
+         (logo/coin/pip) stay pure cache-first here, since a
+         background fetch per <img> would multiply requests; those
+         are fetched fresh at install instead. */
+      if(revalidate){
+        e.waitUntil(fetch(e.request,{cache:'no-cache'}).then(async r=>{
+          if(r.ok&&r.status===200&&expectedType(rel,r))await cache.put(e.request,r);
+        }).catch(()=>{}));
+      }
+      return hit;
+    }
     try{
       const r=await fetch(e.request);
-      const rel=url.pathname.startsWith(SCOPE_PATH)
-        ?url.pathname.slice(SCOPE_PATH.length):'';
       const storable=rel.startsWith('assets/')||rel.startsWith('categories/')
         ||['index.html','manifest.webmanifest','robots.txt','sitemap.xml',
            'styles.css','app.js'].includes(rel);
