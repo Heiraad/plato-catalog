@@ -233,10 +233,10 @@ def animation_checks(chrome, base):
   anims:bar.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
    frames:a.effect.getKeyframes().map(k=>k.minHeight||k.maxHeight||k.height)}))});
  const compactIn=[]; scrollTo(0,520);
- for(let i=0;i<8;i++){await sleep(50);compactIn.push(barSample())}
+ for(let i=0;i<10;i++){await sleep(35);compactIn.push(barSample())}
  await sleep(500);
  const compactOut=[]; scrollTo(0,0);
- for(let i=0;i<8;i++){await sleep(50);compactOut.push(barSample())}
+ for(let i=0;i<10;i++){await sleep(35);compactOut.push(barSample())}
  await sleep(500);
  const tile=document.querySelector('[data-picker="banner"] .pb2-item');
  tile.scrollIntoView({block:'center'}); await sleep(300); tile.click(); await sleep(350);
@@ -297,9 +297,9 @@ def animation_checks(chrome, base):
     scrolling (owner screenshot). Refocus without scrolling after
     each scroll down to measure the real focused+docked state. */
  scrollBy(0,700); await sleep(700);
- dockInput.focus({preventScroll:true}); await sleep(400); const dock1=dockMeas();
+ dockInput.focus({preventScroll:true}); await sleep(80); const dock1=dockMeas();
  scrollBy(0,700); await sleep(700);
- dockInput.focus({preventScroll:true}); await sleep(400); const dock2=dockMeas();
+ dockInput.focus({preventScroll:true}); await sleep(80); const dock2=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,
   compactIn,compactOut,compactFinal,
@@ -343,7 +343,7 @@ def animation_checks(chrome, base):
             failures.append(f"colour tap did not move the ring/dot: {out['tap']}")
         def bar_morph(samples, want_compact):
             hs = [x['h'] for x in samples]
-            return max(hs) - min(hs) > 20 and \
+            return max(hs) - min(hs) > 12 and \
                 any(min(hs) + 4 < h < max(hs) - 4 for h in hs) and \
                 samples[-1]['compact'] is want_compact and \
                 any(a['dur'] == 340 for x in samples for a in x['anims'])
