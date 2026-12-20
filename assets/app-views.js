@@ -1506,8 +1506,8 @@ async function downloadProfilePng(){
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
     drawCover(bannerIm,0,0,W,bh);x.restore();
   }
-  const frameSize=Math.round(W*0.3821),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.1610); /* v351 pfp/frame 4% smaller, same centre and ratio */
-  const avatarSize=Math.round(W*0.2661),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
+  const frameSize=Math.round(W*0.3733),fx=(W-frameSize)/2,fy=Math.round(W*0.385-W*0.1566); /* v354 Plato pfp/frame proportions, same centre */
+  const avatarSize=Math.round(W*0.2600),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameIm=await need('frame',snapProfile.frame);
   const frameAsset=pbAsset('frame',snapProfile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
@@ -1521,7 +1521,7 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.075);
+  let y=fy+frameSize+Math.round(W*0.0523); /* 6.34cqw pfp-to-username gap */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));

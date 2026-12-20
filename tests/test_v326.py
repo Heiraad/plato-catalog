@@ -42,6 +42,6 @@ class V326(unittest.TestCase):
   self.assertNotIn('pb-history-tools',css)  # v327: row removed, not hidden
   self.assertIn('opacity:1!important;animation:none!important;transition:none!important',tail)
  def test_version(self):
-  self.assertIn('?v=353',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v353'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=354',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v354'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

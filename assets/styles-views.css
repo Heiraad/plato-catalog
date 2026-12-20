@@ -2825,13 +2825,12 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
  margin-top:-13.5cqw!important;margin-bottom:0!important;
  max-width:none;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
 
-/* v351 owner order: pfp a very little smaller, about 4%.
-   Avatar 27.72 -> 26.61cqw and frame 39.80 -> 38.21cqw,
-   keeping the Platopedia frame/avatar ratio 112/78, the same
-   centre, and the same card/layout flow. */
+/* v354 Plato screenshot proportions: pfp 26.00cqw, frame keeps
+   the 112/78 ratio at 37.33cqw, same centre, and the visible
+   pfp-to-username gap is 6.34cqw. */
 #view-profile .pb2-frame{
- width:38.21cqw!important;height:38.21cqw!important;
- margin-top:-16.10cqw!important;margin-bottom:-6.00cqw!important;
+ width:37.33cqw!important;height:37.33cqw!important;
+ margin-top:-15.66cqw!important;margin-bottom:-1.67cqw!important;
  max-width:100%;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
 #view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}
 .pb2-identity-tools:has(#pbAvatarEdit:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))!important}
