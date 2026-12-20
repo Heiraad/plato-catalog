@@ -2662,22 +2662,27 @@ html[data-saver="on"] .topbar .tabs{background:rgba(18,18,24,.96)!important;-web
    JS animates height+opacity+translate; these rules give the
    chevron the same duration and make a colour tap visibly move
    the gold ring, dot and name from the old card to the new one. */
-#pbColorToggle .chev,#pbStarSkinToggle .chev{
+body #view-profile .pb2-panel #pbColorToggle .chev,
+body #view-profile .pb2-panel #pbStarSkinToggle .chev{
  transition:transform .34s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
 #pbColorPop,#pbStarSkinPop{transform-origin:50% 0}
-#pbColorPop .pb2-color{
+body #view-profile .pb2-panel #pbColorPop .pb2-color{
  transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.22,1,.36,1)!important}
-#pbColorPop .pb2-color-dot{
+body #view-profile .pb2-panel #pbColorPop .pb2-color-dot{
  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease!important}
 #pbColorPop .pb2-color.active .pb2-color-dot{
  transform:scale(1.18);box-shadow:0 0 0 1.5px rgba(238,214,136,.55),0 4px 12px rgba(0,0,0,.35)}
-#pbColorPop .pb2-color-name{transition:color .28s ease!important}
-.pb2-starskin-btn{
+body #view-profile .pb2-panel #pbColorPop .pb2-color-name{transition:color .28s ease!important}
+body #view-profile .pb2-panel .pb2-starskin-btn{
  transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.22,1,.36,1)!important}
 .pb2-starskin-btn.active{box-shadow:0 0 0 .5px rgba(238,214,136,.55),0 0 12px rgba(201,162,39,.14)}
 @media(prefers-reduced-motion:reduce){
- #pbColorToggle .chev,#pbStarSkinToggle .chev,#pbColorPop .pb2-color,
- #pbColorPop .pb2-color-dot,#pbColorPop .pb2-color-name,.pb2-starskin-btn{transition:none!important}}
+ body #view-profile .pb2-panel #pbColorToggle .chev,
+ body #view-profile .pb2-panel #pbStarSkinToggle .chev,
+ body #view-profile .pb2-panel #pbColorPop .pb2-color,
+ body #view-profile .pb2-panel #pbColorPop .pb2-color-dot,
+ body #view-profile .pb2-panel #pbColorPop .pb2-color-name,
+ body #view-profile .pb2-panel .pb2-starskin-btn{transition:none!important}}
 
 /* v336 profile tab item dot: label and dot are one centred inline
    group. The dot can never wrap under the label, in the expanded
@@ -2691,3 +2696,25 @@ html[data-saver="on"] .topbar .tabs{background:rgba(18,18,24,.96)!important;-web
 #view-profile .pb2-tabs button.has-slot .pb-tab-label::after{
  content:'';flex:0 0 6px;width:6px;height:6px;margin:0;border-radius:50%;
  background:#d9a62e;vertical-align:middle}
+
+/* v337 Your set Total row: one compact centred line. Equal top
+   and bottom padding, equal icon-to-text gaps in both currency
+   groups, and the separator dot centred between them. */
+#pbSummary .pb2-summary-row.total{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:9px 2px!important;min-height:38px!important;
+ box-sizing:border-box;line-height:1!important}
+#pbSummary .pb2-summary-row.total>span:first-child,
+#pbSummary .pb2-summary-row.total>strong,
+#pbSummary .pb2-summary-row.total>span:last-child{display:none!important}
+#pbSummary .pb2-summary-row.total>span:nth-child(2){
+ flex:none;line-height:1;text-align:start}
+#pbSummary .pb2-total-value{
+ display:inline-flex!important;align-items:center;gap:7px;margin-inline-start:auto;
+ white-space:nowrap;font-size:12.5px;line-height:1;text-align:end}
+#pbSummary .pb2-total-part{display:inline-flex;align-items:center;gap:5px;line-height:1}
+#pbSummary .pb2-total-part .curIcon{
+ display:block;width:16px;height:16px;flex:none;margin:0;vertical-align:baseline}
+#pbSummary .pb2-total-dot{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:7px;height:16px;flex:none;line-height:1}

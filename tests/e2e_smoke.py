@@ -214,7 +214,18 @@ def animation_checks(chrome, base):
    centre:Math.abs((lr.left+lr.right)/2-(br.left+br.right)/2),
    display:getComputedStyle(l).display,whiteSpace:getComputedStyle(l).whiteSpace,
    dotW:after.width,dotH:after.height}});
- return {starOpen,starClose,colOpen,colClose,before,tap,tabs,
+ document.querySelector('[data-pb-tab="set"]').click(); await sleep(500);
+ const trow=document.querySelector('#pbSummary .pb2-summary-row.total');
+ const tcs=getComputedStyle(trow),tr=trow.getBoundingClientRect();
+ const parts=[...trow.querySelectorAll('.pb2-total-part')].map(part=>{
+  const kids=[...part.children].map(k=>k.getBoundingClientRect());
+  return {gaps:kids.slice(1).map((r,i)=>Math.round((r.left-kids[i].right)*10)/10),
+   centres:kids.map(r=>Math.round(((r.top+r.bottom)/2-tr.top)*10)/10)}});
+ const dot=trow.querySelector('.pb2-total-dot').getBoundingClientRect();
+ const total={h:Math.round(tr.height),padTop:tcs.paddingTop,padBottom:tcs.paddingBottom,
+  parts,dotCentre:Math.round(((dot.top+dot.bottom)/2-tr.top)*10)/10,
+  rowCentre:Math.round(tr.height/2*10)/10};
+ return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
         res = ws.call('Runtime.evaluate',
@@ -252,6 +263,16 @@ def animation_checks(chrome, base):
         if not out['tap'][-1]['active'] or \
                 out['tap'][-1]['dotTransform'] == out['before']['dotTransform']:
             failures.append(f"colour tap did not move the ring/dot: {out['tap']}")
+        tot = out['total']
+        if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
+            failures.append(f"total row not compact/balanced: {tot}")
+        gaps = [g for part in tot['parts'] for g in part['gaps']]
+        if not gaps or max(gaps) - min(gaps) > 1:
+            failures.append(f"total icon-text gaps unequal: {tot}")
+        centres = [c for part in tot['parts'] for c in part['centres']]
+        if max(centres + [tot['dotCentre']]) - min(centres + [tot['dotCentre']]) > 1.5 \
+                or abs(tot['dotCentre'] - tot['rowCentre']) > 1.5:
+            failures.append(f"total dot/items not centred: {tot}")
         for t in out['tabs']:
             if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
                     or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
