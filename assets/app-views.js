@@ -288,139 +288,26 @@ function pbAnimatePop(pop,opening){
   pop.classList.add('pb-pop-grid');
   pop.dataset.pbPopAnimating=opening?'opening':'closing';
   pop.style.pointerEvents=opening?'':'none';
+  pop.getAnimations().forEach(a=>a.cancel());
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
     pop.classList.toggle('is-open',opening);
     delete pop.dataset.pbPopAnimating;
     pop.style.removeProperty('pointer-events');
     return null;
   }
-  if(opening){
-    pop.classList.remove('is-open');
-    void pop.offsetHeight; /* commit 0fr before opening */
-    requestAnimationFrame(()=>{if(pop.dataset.pbPopAnimating==='opening')pop.classList.add('is-open')});
-  }else pop.classList.remove('is-open');
-  const finished=new Promise(resolve=>setTimeout(()=>{
+  pop.classList.toggle('is-open',opening);
+  const anim=pop.animate([
+    {gridTemplateRows:opening?'0fr':'1fr',marginTop:opening?'0px':'10px'},
+    {gridTemplateRows:opening?'1fr':'0fr',marginTop:opening?'10px':'0px'}
+  ],{duration:250,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+  const finished=anim.finished.catch(()=>{}).then(()=>{
     if(pop.dataset.pbPopAnimating===(opening?'opening':'closing')){
       delete pop.dataset.pbPopAnimating;
       pop.style.removeProperty('pointer-events');
+      anim.cancel();
     }
-    resolve();
-  },270));
+  });
   return {finished};
-}
-
-/* v348 Platopedia-style local avatar editor. The file never
-   leaves the device: crop circle, drag/pinch/wheel zoom, rotate,
-   flip, reset. Animated files can keep the original animation;
-   otherwise Apply stores a cropped still frame. */
-let avatarEditorState=null;
-function avatarEditorCrop(){const st=$('#avatarStage');return st?st.clientWidth*0.78:0}
-function avatarEditorClamp(){
-  const e=avatarEditorState;if(!e||!e.img)return;
-  const crop=avatarEditorCrop(),dw=e.img.naturalWidth*e.scale,dh=e.img.naturalHeight*e.scale;
-  const c=Math.abs(Math.cos(e.rot*Math.PI/180)),sn=Math.abs(Math.sin(e.rot*Math.PI/180));
-  const ew=dw*c+dh*sn,eh=dw*sn+dh*c;
-  const mx=Math.max(0,ew/2-crop/2),my=Math.max(0,eh/2-crop/2);
-  e.x=Math.max(-mx,Math.min(mx,e.x));e.y=Math.max(-my,Math.min(my,e.y));
-}
-function avatarEditorPaint(){
-  const e=avatarEditorState,img=$('#avatarEditorImg');if(!e||!img||!e.img)return;
-  avatarEditorClamp();
-  img.style.width=(e.img.naturalWidth*e.scale)+'px';img.style.height=(e.img.naturalHeight*e.scale)+'px';
-  img.style.transform=`translate(-50%,-50%) translate(${e.x}px,${e.y}px) rotate(${e.rot}deg) scale(${e.flipX},${e.flipY})`;
-  const z=$('#avatarZoom');if(z)z.value=String(e.zoom);
-}
-function avatarEditorReset(){
-  const e=avatarEditorState;if(!e||!e.img)return;
-  const crop=avatarEditorCrop();
-  e.baseScale=Math.max(crop/e.img.naturalWidth,crop/e.img.naturalHeight);
-  e.zoom=1;e.scale=e.baseScale;e.x=0;e.y=0;e.rot=0;e.flipX=1;e.flipY=1;
-  avatarEditorPaint();
-}
-function closeAvatarEditor(){
-  const box=$('#avatarEditor');if(box)box.hidden=true;
-  if(avatarEditorState&&avatarEditorState.url)URL.revokeObjectURL(avatarEditorState.url);
-  const back=avatarEditorState&&avatarEditorState.returnFocus;
-  avatarEditorState=null;
-  if(back&&document.contains(back))back.focus({preventScroll:true});
-}
-function openAvatarEditor(file,returnFocus){
-  if(!file||pbGuardShared())return;
-  const animated=file.type==='image/gif'||file.type==='image/webp'||/\.(gif|webp)$/i.test(file.name||'');
-  if(animated&&file.size>10*1024*1024){toast(t('avatarTooBig'));return}
-  if(!animated&&file.size>15*1024*1024){toast(t('avatarTooBig'));return}
-  const req=++pbAvatarReq,url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{
-    if(req!==pbAvatarReq){URL.revokeObjectURL(url);return}
-    const maxSide=animated?4096:8192,maxPx=animated?16000000:40000000;
-    if(im.naturalWidth>maxSide||im.naturalHeight>maxSide||im.naturalWidth*im.naturalHeight>maxPx){URL.revokeObjectURL(url);toast(t('avatarTooBig'));return}
-    avatarEditorState={file,url,img:im,animated,returnFocus,pointers:new Map(),pinchDist:0,zoom:1,scale:1,baseScale:1,x:0,y:0,rot:0,flipX:1,flipY:1};
-    const box=$('#avatarEditor'),img=$('#avatarEditorImg');
-    img.src=url;
-    $('#avatarKeepGifRow').hidden=!animated;
-    $('#avatarKeepGif').checked=true;
-    box.hidden=false;
-    requestAnimationFrame(()=>{avatarEditorReset();$('#avatarStage')?.focus({preventScroll:true})});
-  };
-  im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('downloadFailed'))};
-  im.src=url;
-}
-async function applyAvatarEditor(){
-  const e=avatarEditorState;if(!e||pbGuardShared())return;
-  const req=++pbAvatarReq;
-  pbPushHistory();
-  if(e.animated&&$('#avatarKeepGif').checked){
-    setPbAvatarBlob(e.file);
-  }else{
-    const size=512,cv=document.createElement('canvas');cv.width=size;cv.height=size;
-    const x=cv.getContext('2d'),k=size/avatarEditorCrop();
-    x.translate(size/2+e.x*k,size/2+e.y*k);
-    x.rotate(e.rot*Math.PI/180);x.scale(e.flipX,e.flipY);
-    const dw=e.img.naturalWidth*e.scale*k,dh=e.img.naturalHeight*e.scale*k;
-    x.drawImage(e.img,-dw/2,-dh/2,dw,dh);
-    let data=cv.toDataURL('image/webp',0.92);
-    if(!data.startsWith('data:image/webp'))data=cv.toDataURL('image/png');
-    setPbAvatar(data);
-  }
-  pbTrimHistory();
-  const saved=await saveAvatar();
-  if(req!==pbAvatarReq)return;
-  closeAvatarEditor();renderProfile();
-  toast(saved?t('avatarUpdated'):t('avatarSaveFailed'));
-}
-function initAvatarEditor(){
-  const stage=$('#avatarStage');if(!stage||stage.dataset.ready)return;stage.dataset.ready='1';
-  $$('#avatarEditor [data-avatar-close]').forEach(el=>el.addEventListener('click',closeAvatarEditor));
-  $('#avatarCancel').addEventListener('click',closeAvatarEditor);
-  $('#avatarApply').addEventListener('click',applyAvatarEditor);
-  $('#avatarReset').addEventListener('click',avatarEditorReset);
-  $('#avatarRotateLeft').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.rot-=5;avatarEditorPaint()}});
-  $('#avatarRotateRight').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.rot+=5;avatarEditorPaint()}});
-  $('#avatarFlipH').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.flipX*=-1;avatarEditorPaint()}});
-  $('#avatarFlipV').addEventListener('click',()=>{if(avatarEditorState){avatarEditorState.flipY*=-1;avatarEditorPaint()}});
-  $('#avatarZoom').addEventListener('input',ev=>{const e=avatarEditorState;if(!e)return;e.zoom=+ev.target.value;e.scale=e.baseScale*e.zoom;avatarEditorPaint()});
-  stage.addEventListener('wheel',ev=>{const e=avatarEditorState;if(!e)return;ev.preventDefault();e.zoom=Math.max(1,Math.min(4,e.zoom*(ev.deltaY<0?1.08:0.92)));e.scale=e.baseScale*e.zoom;avatarEditorPaint()},{passive:false});
-  stage.addEventListener('pointerdown',ev=>{const e=avatarEditorState;if(!e)return;stage.setPointerCapture(ev.pointerId);e.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(e.pointers.size===2){const a=[...e.pointers.values()];e.pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
-  stage.addEventListener('pointermove',ev=>{
-    const e=avatarEditorState;if(!e||!e.pointers.has(ev.pointerId))return;
-    const prev=e.pointers.get(ev.pointerId);e.pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-    if(e.pointers.size===1){e.x+=ev.clientX-prev.x;e.y+=ev.clientY-prev.y}
-    else if(e.pointers.size===2){const a=[...e.pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(e.pinchDist>0){e.zoom=Math.max(1,Math.min(4,e.zoom*d/e.pinchDist));e.scale=e.baseScale*e.zoom}e.pinchDist=d}
-    avatarEditorPaint();
-  });
-  const end=ev=>{const e=avatarEditorState;if(e){e.pointers.delete(ev.pointerId);e.pinchDist=0}};
-  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
-  stage.addEventListener('keydown',ev=>{
-    const e=avatarEditorState;if(!e)return;const step=ev.shiftKey?12:4;let used=true;
-    if(ev.key==='ArrowLeft')e.x-=step;else if(ev.key==='ArrowRight')e.x+=step;
-    else if(ev.key==='ArrowUp')e.y-=step;else if(ev.key==='ArrowDown')e.y+=step;
-    else if(ev.key==='+'||ev.key==='='){e.zoom=Math.min(4,e.zoom*1.08);e.scale=e.baseScale*e.zoom}
-    else if(ev.key==='-'||ev.key==='_'){e.zoom=Math.max(1,e.zoom*0.92);e.scale=e.baseScale*e.zoom}
-    else used=false;
-    if(used){ev.preventDefault();avatarEditorPaint()}
-  });
-  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&avatarEditorState){ev.preventDefault();closeAvatarEditor()}});
-  addEventListener('resize',()=>{if(avatarEditorState)avatarEditorReset()});
 }
 function pbCloseIdentityPop(popId,toggleId){
   const pop=document.getElementById(popId),tg=document.getElementById(toggleId);
