@@ -3264,3 +3264,22 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
   border:1px solid rgba(255,255,255,.13)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
 }
+
+/* v404 search/keyboard ghost root fix (owner video): while search
+   is open or the keyboard is up, the compact bar paints fully
+   opaque black with no backdrop sampling and no background
+   transition, so cards/preview behind can never bleed through as
+   a red ghost strip or double layer. Resting closed toolbar keeps
+   the darker black glass. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
+ html[data-liquid-glass="on"] body.pb-compact.pb-keyboard #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle #view-profile .pb-bar{
+  background:#07080c!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  background-color:#101218!important}
+}
