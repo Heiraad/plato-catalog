@@ -288,7 +288,10 @@ def animation_checks(chrome, base):
    keyboard:document.body.classList.contains('pb-keyboard'),
    open:dockTools.classList.contains('search-open'),scrollY:Math.round(scrollY),active:document.activeElement&&document.activeElement.className,
    barTop:Math.round(br.top),barBottom:Math.round(br.bottom),barH:Math.round(br.height),
-   barPos:getComputedStyle(bar).position,
+   barPos:getComputedStyle(bar).position,barDisplay:getComputedStyle(bar).display,
+   barTopCss:getComputedStyle(bar).top,innerW:innerWidth,
+   selMatch:document.body.matches('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open .pb2-search:focus)'),
+   toolsInBar:!!dockTools.closest('.pb-bar'),inputInBar:!!dockInput.closest('.pb-bar'),
    toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
    close:{w:Math.round(cr.width),h:Math.round(cr.height),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
    input:{top:Math.round(ir.top),bottom:Math.round(ir.bottom),h:Math.round(ir.height)}}};
