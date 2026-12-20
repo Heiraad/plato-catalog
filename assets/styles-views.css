@@ -2257,57 +2257,6 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
  body.pb-keyboard.pb-live-a:has(#pbUsername:focus,#pbBio:focus) .pb2-setvalue-pill{font-size:10px;padding:4px 7px;top:6px;inset-inline-end:6px}
  body.pb-keyboard.pb-live-b:has(#pbUsername:focus,#pbBio:focus) .pb2-setvalue-pill{font-size:11px;padding:5px 9px;top:8px;inset-inline-end:8px}
 }
-
-/* v312 Gemini experiment modes. C live stage: identity typing
-   hides the tab bar, card scales to about 70 percent, field under
-   it, no sticky. C search: card collapses narrow so search and
-   about two item rows fit above the keyboard. D tap to edit plus
-   smart crop: lower half of the full card stays above an inline
-   Name/Bio editor, tab bar hidden. Previous/A/B untouched. */
-.pb-inline-editor{display:none}
-@media(max-width:860px){
- body.pb-live-d #pbName,body.pb-live-d #pbBubble{cursor:pointer}
- body.pb-keyboard.pb-live-c:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb-bar,
- body.pb-keyboard.pb-live-d:has(#pbUsername:focus,#pbBio:focus,#pbInlineText:focus) #view-profile .pb-bar{display:none!important}
- body.pb-keyboard.pb-live-c:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-preview-wrap{
-  position:static!important;top:auto!important;width:100%!important;max-width:100%!important;
-  display:grid!important;place-items:center!important;padding:4px 0 6px!important;background:var(--bg,#0a0a0c)!important;
-  animation:none!important;transition:none!important}
- body.pb-keyboard.pb-live-c:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-card{
-  width:min(70%,calc(var(--pb-kb-vh,100svh)*.62))!important;max-width:273px!important}
- body.pb-keyboard.pb-live-c:has(.pb2-search:focus,#pbColorSearch:focus) #view-profile .pb2-preview-wrap{
-  position:static!important;top:auto!important;width:100%!important;max-width:100%!important;
-  display:grid!important;place-items:center!important;padding:2px 0 4px!important;background:var(--bg,#0a0a0c)!important;
-  animation:none!important;transition:none!important}
- body.pb-keyboard.pb-live-c:has(.pb2-search:focus,#pbColorSearch:focus) #view-profile .pb2-card{
-  width:min(104px,calc(var(--pb-kb-vh,100svh)*.28))!important;max-width:104px!important}
- body.pb-keyboard.pb-live-c:has(.pb2-search:focus) #view-profile .pb2-count{display:none!important}
- body.pb-keyboard.pb-live-c:has(.pb2-search:focus) #view-profile .pb2-setvalue-pill{display:none!important}
- body.pb-keyboard.pb-live-d:has(#pbUsername:focus,#pbBio:focus,#pbInlineText:focus) #view-profile .pb2-preview-wrap{
-  position:sticky!important;top:0!important;z-index:70!important;
-  width:100%!important;max-width:100%!important;height:min(190px,calc(var(--pb-kb-vh,100svh)*.46))!important;
-  overflow:hidden!important;display:grid!important;place-items:start center!important;
-  padding:0!important;background:#000!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-  animation:none!important;transition:none!important}
- body.pb-keyboard.pb-live-d:has(#pbUsername:focus,#pbBio:focus,#pbInlineText:focus) #view-profile .pb2-card{
-  width:min(358px,100%)!important;max-width:358px!important;
-  transform:translateY(calc(min(190px,calc(var(--pb-kb-vh,100svh)*.46)) - 314px))!important;
-  animation:none!important;transition:none!important}
- .pb-inline-editor:not([hidden]){
-  position:sticky;top:min(190px,calc(var(--pb-kb-vh,100svh)*.46));z-index:71;
-  display:flex;align-items:center;gap:8px;padding:10px;
-  background:#0e0f16;border-block:1px solid rgba(255,255,255,.12)}
- .pb-inline-seg{display:flex;flex:none;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#101016}
- .pb-inline-seg button{min-height:38px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:#c9c9d2;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
- .pb-inline-seg button.active{background:#f2f0e6;color:#111116}
- #pbInlineText{flex:1 1 auto;min-width:0;height:44px;min-height:44px;padding:11px 15px;
-  border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;color:#f2f0e6;
-  font:inherit;font-size:16px;line-height:20px;resize:none;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
- #pbInlineText::-webkit-scrollbar{display:none}
- .pb-inline-done{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:#f2f0e6;color:#111116;font-size:20px;font-weight:900;cursor:pointer}
-}
-
 /* v313 shared cart rows carry the item thumbnail, same surface
    and fallback as cart rows, sized to the import row height. */
 .cart-import-row .cart-import-thumb{width:52px;height:42px;flex:none;border-radius:9px}
