@@ -14,6 +14,6 @@ class V396(unittest.TestCase):
   self.assertIn("!['banner','frame','bubble','badge'].includes(pbActiveTab)||y<=300",views)
   self.assertIn('Identity/Your set bar always visible',views)
  def test_version(self):
-  self.assertIn('?v=396',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v396'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=397',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v397'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

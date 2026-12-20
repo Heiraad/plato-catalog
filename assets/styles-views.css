@@ -3098,3 +3098,35 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 #dAudio.audio-hybrid-mode .audio-play{width:40px;height:40px;min-width:40px;min-height:40px;font-size:13px}
 #dAudio.audio-hybrid-mode .audio-seek{height:7px}
 #dAudio.audio-hybrid-mode .audio-time{min-width:64px;font-size:11px}
+
+
+/* v397 ghost root fix (owner videos): the v393 hide rule lost its
+   opacity to the older opacity:1!important anti-ghost rules, so the
+   bar slid as a fully opaque stale layer over the cards, and its
+   transition also outranked the keyboard/settle transition kill
+   (same specificity, later in file), doubling preview/tabs/fields
+   while typing in Identity. Hide now truly fades, keyboard and
+   instant reveals paint one opaque frame with no transition,
+   animation or backdrop layer, and Identity never hides. */
+@media(max-width:860px){
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar{opacity:0!important}
+ body.pb-bar-instant #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-kb-settle #view-profile .pb-bar{
+  transform:none!important;opacity:1!important;visibility:visible!important;
+  transition:none!important;animation:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-keyboard #view-profile .pb2-preview-wrap,
+ body.pb-kb-settle #view-profile .pb2-preview-wrap,
+ body.pb-keyboard #view-profile .pb2-editor,
+ body.pb-kb-settle #view-profile .pb2-editor,
+ body.pb-keyboard #view-profile .pb2-panel,
+ body.pb-kb-settle #view-profile .pb2-panel,
+ body.pb-keyboard #pbUsername,body.pb-kb-settle #pbUsername,
+ body.pb-keyboard #pbBio,body.pb-kb-settle #pbBio{
+  opacity:1!important;transition:none!important;animation:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}

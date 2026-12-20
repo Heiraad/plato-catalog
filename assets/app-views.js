@@ -280,6 +280,18 @@ function cancelPbGhostAnimations(){
   const pill=document.querySelector('.pb-pill');
   if(pill)pill.style.opacity='1'
 }
+/* v397 ghost root fix: revealing the compact bar must never run
+   its hide/show transform transition at the same time as a layout
+   change (tab switch to Identity, compact morph, search open/close,
+   keyboard open). Two moving copies of the same bar/search/cards
+   painted on Android. Reveal in one opaque frame instead; the
+   scroll-direction hide/show transition itself is unchanged. */
+function revealPbBarInstant(){
+  if(!document.body.classList.contains('pb-bar-hide'))return;
+  document.body.classList.add('pb-bar-instant');
+  document.body.classList.remove('pb-bar-hide');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('pb-bar-instant')));
+}
 /* v346 identity pop animation: grid-template-rows 0fr to 1fr
    with an inner min-height:0 clip. No guessed max-height, no
    padding transition, no opacity or transform, so closing stays
@@ -601,7 +613,7 @@ function updatePbCompact(){
     .filter(el=>el&&el.offsetParent!==null)
     .map((el,i)=>({el,r:el.getBoundingClientRect(),tools:i===1}));
   pbCompactLockUntil=performance.now()+360;
-  pbCompact=on;document.body.classList.toggle('pb-compact',on);document.body.classList.remove('pb-bar-hide');syncPbBar();
+  pbCompact=on;document.body.classList.toggle('pb-compact',on);revealPbBarInstant();syncPbBar();
   /* v325: compact and expanded are the same single bar in two
      layouts. No pb-animating state, no opacity fade, no travelling
      labels: the final opaque layout paints in one frame. */
@@ -695,7 +707,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    that pixel on close unless the user scrolled while typing.
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
-let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null;
+let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null,pbKbTouchMoveAt=0;
 let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0;
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
 /* v303 debounced absolute align. Relative scrollBy on every
@@ -708,7 +720,7 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    Coordinates subtract visualViewport.offsetTop. */
 function alignPbField(el,pinBottom){
   if(innerWidth>1100)return; /* desktop: no keyboard align */
-  if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el)return;
+  if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el))return; /* v397: manual scroll to the card wins, typing never pulls back down */
   const vv=window.visualViewport;
   const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;
   const r=el.getBoundingClientRect();
@@ -732,7 +744,7 @@ function alignPbField(el,pinBottom){
   scrollTo({top:targetY,behavior:'auto'});
 }
 function schedulePbAlign(el,pinBottom,delay){
-  if(pbKbManualField===el){cancelPbAlign();return}
+  if(pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el)){cancelPbAlign();return}
   clearTimeout(pbAlignTimer);
   pbAlignTimer=setTimeout(()=>{pbAlignTimer=0;
     if(pbKeyboard&&document.activeElement===el)alignPbField(el,pinBottom)},delay);
@@ -789,8 +801,9 @@ function setPbKeyboard(on){
     clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
-    document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill')
-      .forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+    revealPbBarInstant(); /* v397: Identity typing never hides/fades the bar */
+    document.querySelectorAll('#view-profile .pb2-preview-wrap,#view-profile .pb-bar,#view-profile .pb-bar *,#view-profile .pb2-editor,#view-profile .pb2-panel,#pbUsername,#pbBio')
+      .forEach(el=>{if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel())});
     /* No scroll here: layout work inside focusin cancelled the
        Android IME on first tap. visualViewport resize frames
        the field once the keyboard is really opening. */
@@ -823,7 +836,7 @@ addEventListener('touchstart',e=>{
 },{passive:true});
 addEventListener('touchmove',e=>{
   if(!pbKeyboard||pbKbTouchY===null||!e.touches||!e.touches.length)return;
-  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>12){
+  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>8){pbKbTouchMoveAt=performance.now();
     /* v318: manual scroll wins for this field and keyboard
        session. Cancel pending align and never let typing or a
        viewport resize pull the page back down. Only a new tap
@@ -836,7 +849,8 @@ addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
    page scroll while the keyboard is open that our own align did
    not cause (160ms guard) locks manual mode for the session. */
 addEventListener('scroll',()=>{
-  if(!pbKeyboard||!pbKbSeenOpen||performance.now()<pbAligningUntil||performance.now()-pbFocusAt<700)return; /* native focus scroll is not manual */
+  if(!pbKeyboard||!pbKbSeenOpen||performance.now()<pbAligningUntil)return;
+  if(performance.now()-pbFocusAt<700&&performance.now()-pbKbTouchMoveAt>1500)return; /* native focus scroll is not manual; a real finger scroll is, even right after focus */
   if(pbTextField(document.activeElement)){
     pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
   }
@@ -863,7 +877,7 @@ document.addEventListener('input',e=>{
   /* v331: typing never re-aligns and cancels any pending align,
      so a resize timer queued before the keystroke cannot pull
      the page down after a manual scroll up. */
-  if(pbTextField(e.target))cancelPbAlign();
+  if(pbTextField(e.target)){cancelPbAlign();if(pbUserScrolledInKb)pbKbManualField=e.target}
 });
 document.addEventListener('click',e=>{
   /* v331: tapping the already focused field to place the cursor
@@ -976,7 +990,7 @@ function syncPbTabs(){
      below then makes the only intentional scroll change. */
   const tabScrollY=pbTabJustChanged?scrollY:null;
   document.body.classList.toggle('pb-no-tools',!['banner','frame','bubble','badge'].includes(pbActiveTab));
-  if(!['banner','frame','bubble','badge'].includes(pbActiveTab))document.body.classList.remove('pb-bar-hide'); /* v396: Identity/Your set bar always visible */
+  if(!['banner','frame','bubble','badge'].includes(pbActiveTab))revealPbBarInstant(); /* v396/v397: Identity/Your set bar always visible, no ghost transition */
   $$('[data-pb-tab]').forEach(b=>{
     const on=b.dataset.pbTab===pbActiveTab;
     b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; b.classList.toggle('has-slot',!!profile[b.dataset.pbTab]||(b.dataset.pbTab==='set'&&PB_SLOTS.some(([k])=>profile[k])));
@@ -1071,12 +1085,12 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    document.body.classList.remove('pb-bar-hide');tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
+    cancelPbGhostAnimations();revealPbBarInstant();tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
     if(inp.value){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))}
-    tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
+    cancelPbGhostAnimations();revealPbBarInstant();tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
     tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
   }));
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('keydown',e=>{

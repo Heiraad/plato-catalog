@@ -26,7 +26,7 @@ class Align(unittest.TestCase):
 
     def test_restore_and_user_scroll_kept(self):
         self.assertIn("const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;", JS)
-        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>12", JS)
+        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>8", JS)
 
     def test_desktop_filter_and_pinch_kept(self):
         self.assertIn("#sidebar{background:#101014!important", CSS)
