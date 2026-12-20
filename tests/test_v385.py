@@ -7,5 +7,5 @@ class V385(unittest.TestCase):
   for x in ['v385 Obsidian Gold','#view-catalog .card','aside .display-prefs','.drawer-panel','#view-events .ev-card']:self.assertIn(x,css)
   self.assertIn('class="display-prefs"',html);self.assertLess(html.index('data-i18n="type"'),html.index('class="display-prefs"'))
   self.assertEqual(js.count("display:'"),5)
-  self.assertIn('?v=385',html);self.assertIn("VERSION='v385'",(R/'sw.js').read_text())
+  self.assertIn('?v=386',html);self.assertIn("VERSION='v386'",(R/'sw.js').read_text())
 if __name__=='__main__':unittest.main()

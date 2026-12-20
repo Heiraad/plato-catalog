@@ -12,6 +12,6 @@ class V346(unittest.TestCase):
   self.assertIn('transition:grid-template-rows .25s',tail)
   self.assertIn('padding:12px',tail)
  def test_version(self):
-  self.assertIn('?v=385',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v385'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=386',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v386'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

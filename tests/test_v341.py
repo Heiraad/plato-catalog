@@ -16,6 +16,6 @@ class V341(unittest.TestCase):
   self.assertIn('body #view-profile .pb2-picker-tools .pb2-search:focus',tail)
   self.assertIn('align-self:flex-start!important',tail)
  def test_version(self):
-  self.assertIn('?v=385',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v385'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=386',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v386'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
