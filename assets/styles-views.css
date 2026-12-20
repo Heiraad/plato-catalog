@@ -2957,14 +2957,6 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    so margin-top moves from -18.76cqw to -13.64cqw. */
 #view-profile .pb2-frame{margin-top:-13.64cqw!important}
 
-/* v367 smart adaptive bubble: JS measures the bio and sets
-   width/height/font vars. Short = narrow + one line, long =
-   Plato max width with wrapped lines. Smooth resize both ways. */
-#view-profile .pb2-bubble{width:var(--pb-bubble-w,78.53%)!important;height:var(--pb-bubble-h,18.52cqw)!important;min-height:var(--pb-bubble-h,18.52cqw)!important;max-height:var(--pb-bubble-h,18.52cqw)!important;transition:width .32s cubic-bezier(.22,1,.36,1),height .32s cubic-bezier(.22,1,.36,1),min-height .32s cubic-bezier(.22,1,.36,1),max-height .32s cubic-bezier(.22,1,.36,1)}
-#view-profile .pb2-bubble canvas{width:100%!important;height:var(--pb-bubble-h,18.52cqw)!important;transition:height .32s cubic-bezier(.22,1,.36,1)}
-#view-profile .pb2-bubble b{font-size:var(--pb-bubble-font,4.59cqw)!important;padding-inline:10.8%!important;transition:font-size .32s cubic-bezier(.22,1,.36,1)}
-@media(prefers-reduced-motion:reduce){#view-profile .pb2-bubble,#view-profile .pb2-bubble canvas,#view-profile .pb2-bubble b{transition:none!important}}
-
 /* v368 bubble balance: balanced line breaks, no legacy two-line
    clamp, no hidden overflow on the text itself. */
 #view-profile .pb2-bubble b{text-wrap:balance;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important}
@@ -2973,3 +2965,10 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    on the card. Only the no-art default bubble keeps its dark fill. */
 #view-profile .pb2-bubble.has-art{background:transparent!important;background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}
 #view-profile .pb2-bubble.has-art canvas{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}
+
+
+/* v370 fixed Plato bubble always: adaptive width/height/font removed.
+   Exact owner-measured size, no resize transition, text stays inside. */
+#view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important;transition:none!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important;transition:none!important}
+#view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;padding-inline:10.8%!important;transition:none!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-overflow:ellipsis}
