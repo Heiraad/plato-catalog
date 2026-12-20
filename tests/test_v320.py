@@ -12,10 +12,10 @@ class V320(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8');app=(R/'app.js').read_text(encoding='utf-8')
   self.assertIn('#toast.has-action{pointer-events:auto!important}',css)
   self.assertIn('#toast .toast-action::after',css)
-  self.assertIn("classList.add('has-action')",app)
+  self.assertIn("classList.toggle('has-action'",app)
   self.assertIn('items.length===0',app)
   self.assertIn('.cart-thumb.type-star-skins img',css)
  def test_version(self):
-  self.assertIn('?v=323',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v323'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=324',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v324'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -2405,3 +2405,13 @@ body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-ins
 .cart-total-row{justify-content:flex-start!important;gap:10px!important;padding-inline:2px!important}
 .cart-total-row>span{gap:8px!important}
 .cart-total-row strong{margin-inline-start:2px}
+
+/* v324 single instant toast: replacement never crossfades over the
+   previous message, Undo always stays inside the toast box, and
+   only transform animates (no backdrop blur repaint on quick taps). */
+#toast{box-sizing:border-box!important;width:fit-content!important;max-width:calc(100vw - 24px)!important;overflow:hidden!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:transform .18s ease,visibility .18s ease!important;will-change:transform}
+#toast.toast-instant{transition:none!important}
+#toast>span{flex:1 1 auto;min-width:0}
+#toast .toast-action{flex:0 0 auto;max-width:100%}
+#toast .toast-action::after{inset:-7px 0!important}
+@media(prefers-reduced-motion:reduce){#toast{transition:visibility .01s!important}}

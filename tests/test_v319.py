@@ -12,9 +12,9 @@ class V319(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8');app=(R/'app.js').read_text(encoding='utf-8')
   self.assertIn('#toast .toast-action{flex:none;pointer-events:auto!important',css)
   self.assertIn("closest('.toast-action'))return",app)
-  self.assertIn('b.onclick=()=>{hideToast();actionFn()}',app)
+  self.assertIn('hideToast();actionFn()',app)
   self.assertIn('border-radius:18px!important',css)
  def test_version(self):
-  self.assertIn('?v=323',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v323'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=324',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v324'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
