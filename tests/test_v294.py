@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""v294: Android Chrome autofill accessory bar on Username/Bio.
-type=search drops the manual-filling fallback (key/card/location);
-native search decoration hidden; Enter/Done blurs."""
+"""v294/v295: Android Chrome autofill accessory bar on Username/Bio.
+Single-line textarea never gets the manual-filling fallback
+(key/card/location); Enter/Done blurs, newlines stripped."""
 import os
 import unittest
 
@@ -22,7 +22,7 @@ class AutofillBarTests(unittest.TestCase):
 
     def test_username_search_type(self):
         self.assertIn(
-            '<input type="search" enterkeyhint="done" id="pbUsername" '
+            '<textarea rows="1" enterkeyhint="done" id="pbUsername" '
             'name="plato-display-name" maxlength="24" '
             'autocomplete="plato-display-name" autocapitalize="off" '
             'autocorrect="off" spellcheck="false" data-1p-ignore '
@@ -31,7 +31,7 @@ class AutofillBarTests(unittest.TestCase):
 
     def test_bio_search_type_no_forced_capitalize(self):
         self.assertIn(
-            '<input type="search" enterkeyhint="done" id="pbBio" '
+            '<textarea rows="1" enterkeyhint="done" id="pbBio" '
             'name="plato-profile-bio" maxlength="80" '
             'autocomplete="plato-profile-bio" autocorrect="off" '
             'spellcheck="false" data-1p-ignore data-lpignore="true" '
@@ -45,9 +45,14 @@ class AutofillBarTests(unittest.TestCase):
                       self.index)
         self.assertNotIn('id="pbUsername" value=', self.index)
 
-    def test_native_search_decoration_hidden(self):
-        self.assertIn("#pbUsername::-webkit-search-cancel-button", self.css)
-        self.assertIn("#pbBio::-webkit-search-decoration", self.css)
+    def test_single_line_textarea_look(self):
+        self.assertIn("#pbUsername,#pbBio{height:44px", self.css)
+        self.assertIn("resize:none;white-space:nowrap", self.css)
+        self.assertIn("</textarea></label>", self.index)
+
+    def test_newlines_stripped(self):
+        self.assertIn(r"replace(/[\r\n]+/g,'')", self.views)
+        self.assertIn(r"replace(/[\r\n]+/g,' ')", self.views)
 
     def test_enter_blurs(self):
         self.assertIn(

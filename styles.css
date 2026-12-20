@@ -371,8 +371,8 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 .pb2-item-price.pips{color:#4db2ff}
 .pb2-no-results{color:#9a9aa3;padding:22px;text-align:center;border:1px dashed #2a2a30;border-radius:14px;grid-column:1/-1}
 .pb2-label{display:grid;gap:8px;color:#9a9aa3;font-size:13px;font-weight:700;margin-top:14px}
-.pb2-label input{padding:11px 15px;border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;outline:none;color:#f2f0e6;min-height:44px}
-.pb2-label input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.pb2-label input,.pb2-label textarea{padding:11px 15px;border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;outline:none;color:#f2f0e6;min-height:44px}
+.pb2-label input:focus-visible,.pb2-label textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .pb2-identity-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .pb2-star-picker,.pb2-starskin-picker{display:flex;gap:6px;flex-wrap:wrap}
 .pb2-star-btn{background:#16161a;border:1px solid #2a2a30;color:#ffcf3f;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px;min-height:44px}
@@ -527,7 +527,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-loadmore[hidden]{display:none}
 .pb2-editor,.pb2-panel,.pb2-picker,.pb2-id-section{min-width:0;max-width:100%;box-sizing:border-box}
 .pb2-panel{overflow:hidden}
-.pb2-id-section .pb2-label,.pb2-id-section input{width:100%;min-width:0;box-sizing:border-box}
+.pb2-id-section .pb2-label,.pb2-id-section input,.pb2-id-section textarea{width:100%;min-width:0;box-sizing:border-box}
 .pb2-identity-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pb2-identity-tools>*{min-width:0;width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pb2-color-toggle,.pb2-color-pop{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
@@ -1174,7 +1174,7 @@ button:active,.filelabel:active{transform:scale(.97)}
 .filter-chip{animation:chipIn .3s cubic-bezier(.22,1,.36,1) both;transition:transform .25s ease,border-color .25s ease}
 @keyframes chipIn{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
 .empty:not([hidden]),.warn:not([hidden]),.pb2-no-results{animation:panelSoft .3s cubic-bezier(.22,1,.36,1) both}
-#search,.pb2-search,#pbColorSearch,.pb2-label input,.price-row input{transition:border-color .3s ease,box-shadow .3s ease}
+#search,.pb2-search,#pbColorSearch,.pb2-label input,.pb2-label textarea,.price-row input{transition:border-color .3s ease,box-shadow .3s ease}
 .pb2-summary-row{transition:background-color .25s ease}
 .cart-open{transition:border-color .3s ease,transform .3s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover){.cart-open:hover{transform:translateY(-1px)}}

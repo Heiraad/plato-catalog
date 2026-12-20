@@ -37,7 +37,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 
 /* audit round 2: invalid price range + shared-profile read-only identity */
 .price-row input[aria-invalid="true"]{border-color:#f87171!important;box-shadow:0 0 0 1px #f87171}
-.pb2-label input[readonly]{opacity:.75;cursor:default}
+.pb2-label input[readonly],.pb2-label textarea[readonly]{opacity:.75;cursor:default}
 .filelabel[aria-disabled="true"]{opacity:.45;cursor:not-allowed} /* no pointer-events:none: the copy-edit title hint must still show */
 #pbColorSearch:disabled,.pb2-color-toggle:disabled{opacity:.45;cursor:not-allowed}
 
@@ -49,7 +49,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 .footer-categories a,.site-footer a{display:inline-flex;align-items:center;min-height:24px;padding-block:4px}
 .filter-chip{min-height:28px}
 @media(max-width:700px){
- #search,.price-row input,.pb2-search,#pbColorSearch,.pb2-label input{font-size:16px!important}
+ #search,.price-row input,.pb2-search,#pbColorSearch,.pb2-label input,.pb2-label textarea{font-size:16px!important}
 }
 
 .check input{width:24px;height:24px}
@@ -2007,11 +2007,12 @@ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!i
  body.pb-keyboard.pb-compact #pbUsername,body.pb-keyboard.pb-compact #pbBio,
  body.pb-keyboard.pb-compact #pbColorSearch,body.pb-keyboard.pb-compact .pb2-search{scroll-margin-top:calc(var(--pb-preview-h,345px) + 74px);scroll-margin-bottom:18px}
 }
-/* v294: Username/Bio are type=search so Android Chrome drops its
-   manual-filling accessory bar (key/card/location). Hide the native
-   search clear/decoration so the fields look exactly as before. */
-#pbUsername::-webkit-search-cancel-button,#pbBio::-webkit-search-cancel-button,
-#pbUsername::-webkit-search-decoration,#pbBio::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+/* v295: Username/Bio are single-line textareas. Android Chrome
+   manual filling (key/card/location bar) never attaches to textarea,
+   unlike text/search inputs. Exact same pill look as the old inputs:
+   44px tall, one line, no resize handle, no visible scrollbar. */
+#pbUsername,#pbBio{height:44px;min-height:44px;line-height:20px;resize:none;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;font-family:inherit}
+#pbUsername::-webkit-scrollbar,#pbBio::-webkit-scrollbar{display:none}
 /* Keyboard resize can trip the short-height landscape cap and
    shrink the card mid-edit. Editing keeps the exact phone width. */
 @media(max-width:560px){

@@ -1904,14 +1904,14 @@ function bind(){
   $('#pbUsername').addEventListener('input',e=>{
     if(pbSharedView){e.target.value=pbUser||'';pbGuardShared();return}
     pbTextFirstInput();
-    pbUser=e.target.value.slice(0,24);
+    const uv=e.target.value.replace(/[\r\n]+/g,'');if(uv!==e.target.value)e.target.value=uv;pbUser=uv.slice(0,24);
     if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));
     $('#pbName').textContent=pbUser||PB_DEFAULT_USER;pbLightSave();
   });
   $('#pbBio')?.addEventListener('input',e=>{
     if(pbSharedView){e.target.value=profile.bio||'';pbGuardShared();return}
     pbTextFirstInput();
-    profile.bio=e.target.value.slice(0,80);
+    const bv=e.target.value.replace(/[\r\n]+/g,' ');if(bv!==e.target.value)e.target.value=bv;profile.bio=bv.slice(0,80);
     if(!store.set('plato-profile',profile))toast(t('saveFailed'));
     $('#pbBioText').textContent=profile.bio||sampleBio();pbLightSave();
   });
