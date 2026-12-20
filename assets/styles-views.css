@@ -2770,3 +2770,15 @@ html body #sort:focus{
  border:1px solid rgba(255,232,170,.75)!important;
  font-size:15px!important;line-height:1!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.30)!important}
+
+/* v344 Download PNG matches the Your set dark liquid family:
+   neutral black glass, soft top rim, no blue-grey fill. */
+#downloadProfile{
+ background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 42%,rgba(0,0,0,.16)),linear-gradient(180deg,rgba(18,18,22,.92),rgba(10,10,13,.96))!important;
+ border:1px solid rgba(255,255,255,.11)!important;color:#f2f0e6!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.035),inset 0 -1px 0 rgba(0,0,0,.42),0 8px 20px rgba(0,0,0,.22)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+@media(hover:hover){#downloadProfile:hover{border-color:rgba(255,255,255,.18)!important}}
+#downloadProfile:active{transform:scale(.985)}
+@media(prefers-reduced-transparency:reduce){#downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}
