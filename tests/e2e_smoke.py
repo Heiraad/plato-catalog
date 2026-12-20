@@ -283,7 +283,7 @@ def animation_checks(chrome, base):
  const dockMeas=()=>{const bar=document.querySelector('.pb-bar');
   const br=bar.getBoundingClientRect();
   const tg=dockTools.querySelector('.pb2-search-toggle'),cl=dockTools.querySelector('.pb2-search-close');
-  const tr=tg.getBoundingClientRect(),cr=cl.getBoundingClientRect(),ir=dockInput.getBoundingClientRect();
+  const so=dockTools.querySelector('.pb2-sort');const tr=tg.getBoundingClientRect(),cr=cl.getBoundingClientRect(),ir=dockInput.getBoundingClientRect(),sr=so.getBoundingClientRect();
   return {compact:document.body.classList.contains('pb-compact'),
    keyboard:document.body.classList.contains('pb-keyboard'),
    open:dockTools.classList.contains('search-open'),scrollY:Math.round(scrollY),active:document.activeElement&&document.activeElement.className,
@@ -293,7 +293,8 @@ def animation_checks(chrome, base):
    selMatch:document.body.matches('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open)'),
    toolsInBar:!!dockTools.closest('.pb-bar'),inputInBar:!!dockInput.closest('.pb-bar'),
    toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
-   close:{w:Math.round(cr.width),h:Math.round(cr.height),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
+   close:{w:Math.round(cr.width),h:Math.round(cr.height),left:Math.round(cr.left),right:Math.round(cr.right),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
+   sort:{w:Math.round(sr.width),h:Math.round(sr.height),left:Math.round(sr.left),right:Math.round(sr.right),display:getComputedStyle(so).display},
    input:{top:Math.round(ir.top),bottom:Math.round(ir.bottom),h:Math.round(ir.height)}}};
  /* headless Chrome dismisses its virtual keyboard on scroll and
     blurs the field; on a real phone the keyboard stays open while
@@ -305,8 +306,10 @@ def animation_checks(chrome, base):
   await sleep(80)};
  scrollBy(0,700); await sleep(700); await dockRefocus(); const dock1=dockMeas();
  scrollBy(0,700); await sleep(700); await dockRefocus(); const dock2=dockMeas();
+ /* v383 Android Back model: blur/keyboard-down keeps scroll and dock. */
+ dockInput.blur(); await sleep(700); const dockBack=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
-  sortAfter,sortFocus,searchFocus,dock1,dock2,
+  sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
@@ -382,10 +385,18 @@ def animation_checks(chrome, base):
                     or dock['close']['w'] != 38 or dock['close']['h'] != 38 \
                     or dock['close']['radius'] != '10px' \
                     or dock['input']['h'] != 42 \
-                    or dock['input']['top'] < 0:
+                    or dock['input']['top'] < 0 \
+                    or dock['sort']['display'] == 'none' or dock['sort']['w'] < 70 \
+                    or dock['sort']['left'] < dock['close']['right'] - 1:
                 failures.append(f"compact search not docked/previous-model: {dock}")
         if out['dock1']['barTop'] != out['dock2']['barTop']:
             failures.append(f"compact search dock moved: {out['dock1']} {out['dock2']}")
+        back = out['dockBack']
+        if back['keyboard'] or not back['open'] or back['barPos'] != 'sticky' \
+                or abs(back['scrollY'] - out['dock2']['scrollY']) > 2 \
+                or back['barTop'] != out['dock2']['barTop'] \
+                or back['sort']['display'] == 'none':
+            failures.append(f"keyboard back jumped/undocked compact search: {out['dock2']} {back}")
         tot = out['total']
         if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")

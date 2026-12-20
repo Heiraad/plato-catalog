@@ -58,7 +58,7 @@ class SmoothGlide(unittest.TestCase):
         self.assertIn("if(on&&pbKbClosing)", JS)
 
     def test_exact_restore_kept(self):
-        self.assertIn("const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;", JS)
+        self.assertIn("const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;", JS)
         self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>12", JS)
 
 if __name__ == "__main__":

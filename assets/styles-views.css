@@ -3031,3 +3031,16 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important;border-radius:10px!important;aspect-ratio:auto!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important;border-radius:10px!important}
 }
+
+
+/* v383 owner model: sort stays beside X while compact search is
+   open, and the search bar stays docked after Android Back closes
+   the keyboard. Keeping the same sticky geometry before and after
+   keyboard close prevents the jump/ghost from the bar unsticking
+   and resticking in successive frames. */
+@media(max-width:860px){
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important;width:min(var(--sort-w,88px),42vw)!important;min-width:0!important;height:42px!important;min-height:42px!important;border-radius:999px!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-shuffle{display:none!important}
+}

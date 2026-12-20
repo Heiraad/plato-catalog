@@ -1,5 +1,6 @@
 # Changelog
 
+- v383: compact search keeps sort beside X; keyboard Back closes only the keyboard, with no scroll restore, jump, or ghost.
 - v382: compact search restored to the previous no-side-circles model, keeping the v381 dock fix.
 - v379: reverted the v378 experimental lab completely at the owner request, restoring v377 behavior.
 Notable releases of Plato Catalog. The live site version is the `?v=`

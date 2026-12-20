@@ -778,8 +778,13 @@ function setPbKeyboard(on){
     return;
   }
   pbKeyboard=false;pbKbSeenOpen=false;
-  const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
-  const reveal=false;const keepScroll=pbUserScrolledInKb;
+  /* v383 owner model: Android Back/keyboard-down in compact search
+     only closes the keyboard. It never restores the pre-keyboard
+     pixel, toggles compact, or pulls the page back up; the docked
+     search bar and current scroll stay exactly where they are. */
+  const compactSearch=!!(pbLastField&&pbLastField.classList&&pbLastField.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&pbLastField.closest('.pb-bar .pb2-picker-tools.search-open'));
+  const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
+  const reveal=false;const keepScroll=compactSearch||pbUserScrolledInKb;
   pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
     /* v304 instant restore: smooth glide ghosted doubled text. */

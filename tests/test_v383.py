@@ -1,0 +1,19 @@
+import unittest
+from pathlib import Path
+R=Path(__file__).resolve().parents[1]
+class V383(unittest.TestCase):
+ def test_sort_beside_close(self):
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  self.assertIn('.pb2-picker-tools.search-open .pb2-sort{display:block!important',css)
+  self.assertIn('flex:0 0 min(var(--sort-w,88px),42vw)!important',css)
+ def test_keyboard_back_keeps_scroll_and_dock(self):
+  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  self.assertIn('const compactSearch=',js)
+  self.assertIn('const restoreY=(!compactSearch&&',js)
+  self.assertIn('const keepScroll=compactSearch||pbUserScrolledInKb',js)
+  self.assertIn('body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important',css)
+ def test_version(self):
+  self.assertIn('?v=383',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v383'",(R/'sw.js').read_text(encoding='utf-8'))
+if __name__=='__main__':unittest.main()

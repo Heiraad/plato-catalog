@@ -16,6 +16,6 @@ class V320(unittest.TestCase):
   self.assertIn('items.length===0',app)
   self.assertIn('.cart-thumb.type-star-skins img',css)
  def test_version(self):
-  self.assertIn('?v=382',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v382'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=383',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v383'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

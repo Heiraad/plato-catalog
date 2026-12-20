@@ -12,6 +12,6 @@ class V381(unittest.TestCase):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn("el.closest('.pb-bar .pb2-picker-tools.search-open')&&visTop>=8&&visBot<=vh-12)return",js)
  def test_version(self):
-  self.assertIn('?v=382',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v382'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=383',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v383'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

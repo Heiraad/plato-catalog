@@ -14,7 +14,7 @@ class ScrollRestore(unittest.TestCase):
 
     def test_restore_exact_pixel_unless_user_scrolled(self):
         self.assertIn(
-            "const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null",
+            "const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null",
             JS)
         # v304: instant restore, smooth glide ghosted doubled text
         self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false,false);", JS)
