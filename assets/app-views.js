@@ -295,10 +295,24 @@ function pbAnimatePop(pop,opening){
     pop.style.removeProperty('pointer-events');
     return null;
   }
-  pop.classList.toggle('is-open',opening);
+  /* Grid 0fr/1fr is the layout/clip model; Chrome will not
+     interpolate fr tracks in an auto-height pop, so WAAPI drives
+     the measured pixel height of that same grid. Opaque surface,
+     inner clip, static padding: no ghost, no guessed max-height. */
+  const inner=pop.querySelector('.pb-pop-inner');
+  let from,to;
+  if(opening){
+    pop.classList.add('is-open');
+    to=Math.ceil(inner?inner.getBoundingClientRect().height:pop.scrollHeight);
+    from=0;
+  }else{
+    from=Math.ceil(pop.getBoundingClientRect().height);
+    to=0;
+    pop.classList.remove('is-open');
+  }
   const anim=pop.animate([
-    {gridTemplateRows:opening?'0fr':'1fr',marginTop:opening?'0px':'10px'},
-    {gridTemplateRows:opening?'1fr':'0fr',marginTop:opening?'10px':'0px'}
+    {height:from+'px',marginTop:opening?'0px':'10px'},
+    {height:to+'px',marginTop:opening?'10px':'0px'}
   ],{duration:250,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
   const finished=anim.finished.catch(()=>{}).then(()=>{
     if(pop.dataset.pbPopAnimating===(opening?'opening':'closing')){
