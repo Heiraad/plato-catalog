@@ -2719,3 +2719,12 @@ body #view-profile .pb2-panel .pb2-starskin-btn{
 #pbSummary .pb2-total-dot{
  display:inline-flex;align-items:center;justify-content:center;
  width:7px;height:16px;flex:none;line-height:1}
+
+/* v339 compact morph height, subtle sort focus, one-line toast */
+body.pb-compact .pb-bar .pb2-tabs.pb-morphing{height:auto!important}
+#sort:focus-visible,.pb2-sort:focus-visible{
+ outline:1px solid rgba(201,162,39,.45)!important;outline-offset:1px!important;
+ box-shadow:0 0 0 1px rgba(201,162,39,.12)!important}
+#toast{max-width:min(94vw,440px)!important;font-size:12.5px!important}
+#toast>span{white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;overflow-wrap:normal!important;line-height:1.25}

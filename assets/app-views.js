@@ -183,7 +183,7 @@ function pbSetSlot(slot,id,announce=true){
   pbPushHistory();
   profile[slot]=id;
   renderProfile();
-  if(announce&&id&&byId.get(id))toast(t('applied',{name:byId.get(id)[1]}));
+  if(announce&&id&&byId.get(id))toast('✓ '+byId.get(id)[1]);
 }
 function pbParams(shared){
   const o=shared?{share:1}:{}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
@@ -488,24 +488,6 @@ function updatePbCompact(){
   if(on)scrollActivePbTab(false);
   movePbPill(true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    /* v338 visible compact morph: the tab controller expands/collapses
-       by height (expanded 3x2 tab grid <-> compact strip), so the
-       content below glides instead of snapping. Tabs/tools FLIP on
-       transform in the same 340ms. Opaque throughout, no ghost. */
-    if(barEl&&barOldH){
-      const barNewH=barEl.getBoundingClientRect().height;
-      if(Math.abs(barNewH-barOldH)>2){
-        barEl.getAnimations().forEach(a=>a.cancel());
-        barEl.style.overflow='hidden';
-        barEl.style.height=barNewH+'px';
-        const barAnim=barEl.animate([
-          {height:barOldH+'px',opacity:1},
-          {height:barNewH+'px',opacity:1}
-        ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-        const settleBar=()=>{barEl.style.removeProperty('height');barEl.style.removeProperty('overflow')};
-        barAnim.onfinish=settleBar;barAnim.oncancel=settleBar;
-      }
-    }
     for(const {el,r,tools} of flipEls){
       if(!el.isConnected||el.offsetParent===null)continue;
       const nr=el.getBoundingClientRect();
@@ -516,6 +498,26 @@ function updatePbCompact(){
         {transform:`translate3d(${dx}px,${dy+(tools?6:0)}px,0)`,opacity:tools?.35:1},
         {transform:'translate3d(0,0,0)',opacity:1}
       ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
+    /* v338 visible compact morph: the tab controller expands and
+       collapses by height (expanded 3x2 grid <-> compact strip),
+       so content below glides instead of snapping. Runs after the
+       FLIP loop so its cancel-all cannot kill the height motion,
+       and .pb-morphing lifts the compact height:48px!important
+       that would otherwise override the animation. */
+    if(barEl&&barOldH){
+      const barNewH=barEl.getBoundingClientRect().height;
+      if(Math.abs(barNewH-barOldH)>2){
+        barEl.classList.add('pb-morphing');
+        barEl.style.overflow='hidden';
+        barEl.style.height=barNewH+'px';
+        const barAnim=barEl.animate([
+          {height:barOldH+'px',opacity:1},
+          {height:barNewH+'px',opacity:1}
+        ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+        const settleBar=()=>{barEl.classList.remove('pb-morphing');barEl.style.removeProperty('height');barEl.style.removeProperty('overflow')};
+        barAnim.onfinish=settleBar;barAnim.oncancel=settleBar;
+      }
     }
   }
 }
@@ -965,7 +967,7 @@ function pbTile(slot,it){
     <span class="pb2-item-name" dir="auto" style="--fit:${titleTier(it[1])}px"><bdi>${esc(it[1])}</bdi></span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
     <span class="pb2-item-price ${it[4]?'pips':''}">${priceLabel(it,true)}</span></button>`;
 }
-function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?t('removedToast',{name:it[1]}):t('slotCleared'))}else pbSetSlot(slot,id)})}
+function pbBindTiles(box){if(box.dataset.delegated)return;box.dataset.delegated=1;box.addEventListener('click',e=>{const b=e.target.closest('.pb2-item');if(!b||!box.contains(b))return;const slot=b.dataset.slot,id=b.dataset.id;if(profile[slot]===id){pbSetSlot(slot,'',false);const it=byId.get(id);toast(it?'✕ '+it[1]:t('slotCleared'))}else pbSetSlot(slot,id)})}
 const pbListCache=new Map();
 function pbPickerList(slot){
   const cacheKey=slot+'|'+(pbQuery[slot]||'')+'|'+pbSort[slot]+'|'+(PB_ASSETS?1:0);
@@ -1929,7 +1931,7 @@ function bind(){initUx316();
     const open=e.target.closest('.cart-open');
     if(open){const row=open.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(it){closeCartUI();openDrawer(it,false,false,open)}return}
     const rem=e.target.closest('.cart-remove');
-    if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=latestCart().filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast(t('cartRemoved',{name:it[1]}),t('undo'),()=>{cart=latestCart();const from=totals(new Set(cart)),fromCount=cart.length;if(!cart.includes(it[0]))cart.push(it[0]);saveCart();renderCart({ids:[it[0]],from,fromCount});syncCartBtn();syncQuickAdd()});$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
+    if(rem){const row=rem.closest('.cart-row'),it=row&&byId.get(row.dataset.id);if(!row||!it||row.classList.contains('leaving'))return;const done=()=>{cart=latestCart().filter(id=>id!==it[0]);saveCart();renderCart();syncCartBtn();syncQuickAdd();toast('✕ '+it[1],t('undo'),()=>{cart=latestCart();const from=totals(new Set(cart)),fromCount=cart.length;if(!cart.includes(it[0]))cart.push(it[0]);saveCart();renderCart({ids:[it[0]],from,fromCount});syncCartBtn();syncQuickAdd()});$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
   $('.skip-link')?.addEventListener('click',e=>{e.preventDefault();$('#mainContent')?.focus({preventScroll:false})});
   $('#newWeekLayout')?.addEventListener('click',()=>{
@@ -2219,7 +2221,7 @@ function bind(){initUx316();
       else applied=false; /* unknown skin / shared lock: no fake success toast */
     }else{const before=profile[slot];pbSetSlot(slot,it[0],false);if(profile[slot]!==it[0]&&before!==it[0])applied=false}
     const q=pbParams();history.replaceState({view:'profile',localProfile:1},'',q?'#profile?'+q:'#profile');
-    if(applied)toast(t('addedProfile',{name:it[1]}));
+    if(applied)toast('✓ '+it[1]);
   });
   $('#downloadProfile').addEventListener('click',async e=>{
     const btn=e.currentTarget; if(btn.disabled)return;
@@ -2473,7 +2475,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     fr:{new:'Nouveau','price-desc':'Prix décroissant','price-asc':'Prix croissant',name:'Nom A-Z','name-desc':'Nom Z-A'},
     ar:{new:'الجديد','price-desc':'السعر من الأعلى','price-asc':'السعر من الأقل',name:'الاسم A-Z','name-desc':'الاسم Z-A'}};
   let menu=null,anchor=null;
-  function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a)a.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true})}}
+  function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a)a.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true});else if(a&&document.activeElement===a)a.blur()}}
   function outside(e){if(menu&&!menu.contains(e.target)&&e.target!==anchor)close()}
   function keys(e){
     if(!menu)return;
@@ -2505,7 +2507,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
           sel.value=opt.value;
           sel.dispatchEvent(new Event('change',{bubbles:true}));
         }
-        close(true);
+        close();
       });
       menu.appendChild(b);
     }
@@ -2531,7 +2533,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     const sel=e.target.closest&&e.target.closest('select.pb2-sort,select#sort');
     if(!sel||innerWidth>860)return;
     e.preventDefault();
-    if(menu&&anchor===sel)close(true);else open(sel);
+    if(menu&&anchor===sel)close();else open(sel);
   },true);
   addEventListener('scroll',()=>{if(menu)close()},{passive:true,capture:true});
   addEventListener('resize',close);

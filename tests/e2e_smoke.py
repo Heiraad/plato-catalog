@@ -238,7 +238,27 @@ def animation_checks(chrome, base):
  const compactOut=[]; scrollTo(0,0);
  for(let i=0;i<8;i++){await sleep(50);compactOut.push(barSample())}
  await sleep(500);
- return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,
+ const tile=document.querySelector('[data-picker="banner"] .pb2-item');
+ tile.scrollIntoView({block:'center'}); await sleep(300); tile.click(); await sleep(350);
+ const toastEl=document.querySelector('#toast');
+ const toastAdded={text:toastEl.textContent.trim(),h:Math.round(toastEl.getBoundingClientRect().height),
+  whiteSpace:getComputedStyle(toastEl.querySelector('span')).whiteSpace};
+ tile.click(); await sleep(350);
+ const toastRemoved={text:toastEl.textContent.trim(),h:Math.round(toastEl.getBoundingClientRect().height)};
+ const sort=document.querySelector('[data-picker="banner"] .pb2-sort');
+ sort.scrollIntoView({block:'center'}); await sleep(300);
+ sort.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
+ await sleep(300);
+ const opt=document.querySelector('.sort-menu button[aria-selected="false"]');
+ if(opt)opt.click(); await sleep(300);
+ const sortAfter={focused:document.activeElement===sort,
+  outlineW:getComputedStyle(sort).outlineWidth,outlineColor:getComputedStyle(sort).outlineColor};
+ sort.focus(); await sleep(80);
+ const sortFocus={outlineW:getComputedStyle(sort).outlineWidth,
+  outlineColor:getComputedStyle(sort).outlineColor};
+ scrollTo(0,scrollY+40); await sleep(200);
+ return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+  sortAfter,sortFocus,
   compactIn,compactOut,compactFinal:document.body.classList.contains('pb-compact'),
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
@@ -287,6 +307,17 @@ def animation_checks(chrome, base):
             failures.append(f"compact controller did not animate in: {out['compactIn']}")
         if not bar_morph(out['compactOut'], False) or out['compactFinal']:
             failures.append(f"compact controller did not animate out: {out['compactOut']}")
+        if not out['toastAdded']['text'].startswith('✓ ') or \
+                'applied' in out['toastAdded']['text'] or out['toastAdded']['h'] > 44 or \
+                out['toastAdded']['whiteSpace'] != 'nowrap':
+            failures.append(f"added toast not one-line check+name: {out['toastAdded']}")
+        if not out['toastRemoved']['text'].startswith('✕ ') or \
+                'removed' in out['toastRemoved']['text'] or out['toastRemoved']['h'] > 44:
+            failures.append(f"removed toast not one-line X+name: {out['toastRemoved']}")
+        if out['sortAfter']['focused']:
+            failures.append(f"sort kept focus ring after select: {out['sortAfter']}")
+        if out['sortFocus']['outlineW'] not in ('1px', '0px'):
+            failures.append(f"sort focus ring too thick: {out['sortFocus']}")
         tot = out['total']
         if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")
