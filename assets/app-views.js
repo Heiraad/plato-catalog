@@ -655,22 +655,6 @@ function updatePbCompact(){
   }
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
-/* v390: compact profile bar (search/sort/tabs) hides scrolling
-   down, returns scrolling up, same thresholds as the header.
-   Never hides while typing/keyboard or a modal is open. */
-let pbBarLastY=Math.max(0,scrollY),pbBarAcc=0,pbBarTick=false;
-addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimationFrame(()=>{pbBarTick=false;
-  const y=Math.max(0,scrollY),dy=y-pbBarLastY;pbBarLastY=y;
-  const ae=document.activeElement;
-  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||y<=300||pbKeyboard||pbKbClosing||
-    (ae&&ae.closest&&ae.closest('.pb-bar')&&ae.matches('input,select,textarea'))||
-    !$('#drawer').hidden||!$('#cartDrawer').hidden||document.querySelector('#sidebar')?.classList.contains('open');
-  if(hold){pbBarAcc=0;document.body.classList.remove('pb-bar-hide');return}
-  if(!dy)return;
-  pbBarAcc=(pbBarAcc*dy<0)?dy:Math.max(-120,Math.min(120,pbBarAcc+dy));
-  if(pbBarAcc>28){pbBarAcc=0;document.body.classList.add('pb-bar-hide')}
-  else if(pbBarAcc<-14){pbBarAcc=0;document.body.classList.remove('pb-bar-hide')}
-})},{passive:true});
 /* v288 owner screenshots: v286 kept the preview sticky while the
    tabs unstuck, so the keyboard scroll painted the Identity bar
    across the avatar. While a profile text field is focused,
@@ -1067,17 +1051,13 @@ function buildPbPickers(){
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    document.body.classList.remove('pb-bar-hide');tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
+    tools.classList.add('search-open');b.setAttribute('aria-expanded','true');inp.focus({preventScroll:true}); /* v383: native focus scroll pulled page up */
   }));
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
-    if(tools.dataset.closing)return;
     if(inp.value){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))}
-    const finish=()=>{delete tools.dataset.closing;tools.classList.remove('search-open','search-closing');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
-      tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
-      if(!reduceMotion.matches){const tabs=document.querySelector('.pb-bar .pb2-tabs');tabs?.animate([{opacity:.35,transform:'translate3d(0,4px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'})}};
-    if(reduceMotion.matches||!tools.classList.contains('search-open'))finish();
-    else{tools.dataset.closing='1';tools.classList.add('search-closing');setTimeout(finish,170)}
+    tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
+    tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
   }));
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&inp.closest('.pb2-picker-tools').classList.contains('search-open'))
@@ -2058,7 +2038,7 @@ function buildFilters(){
 
 function syncHueSelected(){const el=$('#hueSelected');if(!el||!DATA)return;const names=[...state.hues].map(i=>hueLabel(DATA.hues[i]));el.textContent=names.length?t('selectedColors')+': '+names.join(', '):''}
 function initUx316(){
- const sem=$('#semanticBadges');if(sem){sem.checked=localStorage.getItem('plato-semantic-badges')!=='off';document.body.classList.toggle('semantic-badges',sem.checked);sem.onchange=()=>{document.body.classList.toggle('semantic-badges',sem.checked);try{localStorage.setItem('plato-semantic-badges',sem.checked?'on':'off')}catch(e){}}}
+ const sem=$('#semanticBadges');if(sem){sem.checked=localStorage.getItem('plato-semantic-badges')==='on';document.body.classList.toggle('semantic-badges',sem.checked);sem.onchange=()=>{document.body.classList.toggle('semantic-badges',sem.checked);try{localStorage.setItem('plato-semantic-badges',sem.checked?'on':'off')}catch(e){}}}
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
  const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(menu)menu.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))};
  if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitem" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
@@ -2066,7 +2046,7 @@ function initUx316(){
   menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;menu.hidden=true;btn.setAttribute('aria-expanded','false');sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
   document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#langMenu,#langBtn')){menu.hidden=true;btn.setAttribute('aria-expanded','false')}});
   sel.addEventListener('change',syncLang);syncLang()}
- const top=$('#backTop');if(top){addEventListener('scroll',()=>{top.hidden=scrollY<900||state.view!=='catalog'||$('#sidebar')?.classList.contains('open')},{passive:true});top.onclick=()=>scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'})}
+ const top=$('#backTop');if(top){addEventListener('scroll',()=>{top.hidden=scrollY<900||state.view!=='catalog'},{passive:true});top.onclick=()=>scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'})}
  const swipe=(el,close)=>{if(!el)return;let x0=null,y0=null;el.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,select,.cart-import-list,.cart-list'))return;x0=e.clientX;y0=e.clientY},{passive:true});el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6)close()},{passive:true})};
  swipe($('#sidebar'),()=>setSide(false));swipe($('#drawer .drawer-panel'),()=>closeDrawer());swipe($('#cartDrawer .drawer-panel'),()=>closeCart());
  syncHueSelected();
@@ -2271,7 +2251,7 @@ function bind(){initUx316();
     if(open&&!was&&innerWidth<=860&&!fromHistory)history.pushState({filter:1},'',location.pathname+location.search+location.hash);
     if(!open&&was&&!fromHistory&&history.state&&history.state.filter){history.back();return} /* popstate closes the sheet */
     if(!open){const sc=side.querySelector('.side-scroll');if(sc){sc.style.removeProperty('padding-bottom');side.style.removeProperty('height')}}
-    side.classList.toggle('open',open);scrim.hidden=!open;const bt=$('#backTop');if(bt)bt.hidden=open||scrollY<900||state.view!=='catalog'; /* v389: no back-to-top over filter sheet */$('#filterBtn')?.setAttribute('aria-expanded',String(open));
+    side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));
     if(open)requestAnimationFrame(()=>syncCurrencyThumb(true)); /* v377: sheet was hidden, thumb had width 0 */
     const sheet=open&&innerWidth<=860;
     if(sheet){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true')}else{side.removeAttribute('role');side.removeAttribute('aria-modal')}
