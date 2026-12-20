@@ -15,7 +15,7 @@ class Align(unittest.TestCase):
 
     def test_input_only_when_clipped(self):
         self.assertIn("const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);", JS)
-        self.assertIn("schedulePbAlign(e.target,false,50);", JS)
+        self.assertNotIn("schedulePbAlign(e.target,false,50);", JS)  # v318 typing never re-aligns
 
     def test_debounce_and_touch_cancel(self):
         self.assertIn("schedulePbAlign(ae,true,90)", JS)
@@ -26,7 +26,7 @@ class Align(unittest.TestCase):
 
     def test_restore_and_user_scroll_kept(self):
         self.assertIn("const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;", JS)
-        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>24", JS)
+        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>12", JS)
 
     def test_desktop_filter_and_pinch_kept(self):
         self.assertIn("#sidebar{background:#101014!important", CSS)

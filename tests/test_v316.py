@@ -10,6 +10,6 @@ class Ux316(unittest.TestCase):
   for x in ['darkConfirm','audio-player','cartImportTotals','pendingCartImport']: self.assertIn(x,app)
   for x in ['pbRedoStack','pb2-summary-thumb','pb2-clear-skin','cardTap','syncHueSelected','initUx316','defaultWhite']: self.assertIn(x,views)
   for x in ['semantic-badges','.cart-totals,.cart-actions{position:sticky','.hue.active::after','.lang-menu']: self.assertIn(x,css)
-  self.assertIn('?v=317',html);self.assertIn("VERSION='v317'",read('sw.js'))
+  self.assertIn('?v=318',html);self.assertIn("VERSION='v318'",read('sw.js'))
   self.assertNotIn('pb-live-a',html+views+css)
 if __name__=='__main__':unittest.main()

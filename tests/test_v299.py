@@ -23,7 +23,7 @@ class ScrollRestore(unittest.TestCase):
         self.assertIn("if(reveal)revealFieldAfterKeyboard();", JS)
 
     def test_touch_threshold_and_list_exclusion(self):
-        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>24", JS)
+        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>12", JS)
         self.assertIn("e.target.closest('#pbColors,#pbStarSkinPop')", JS)
         self.assertIn("addEventListener('wheel'", JS)
 

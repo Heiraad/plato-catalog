@@ -443,7 +443,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    that pixel on close unless the user scrolled while typing.
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
-let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null;
+let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null;
 let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0;
 function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
 /* v303 debounced absolute align. Relative scrollBy on every
@@ -456,7 +456,7 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    Coordinates subtract visualViewport.offsetTop. */
 function alignPbField(el,pinBottom){
   if(innerWidth>1100)return; /* desktop: no keyboard align */
-  if(!el||!el.isConnected||!pbKeyboard)return;
+  if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el)return;
   const vv=window.visualViewport;
   const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;
   const r=el.getBoundingClientRect();
@@ -474,6 +474,7 @@ function alignPbField(el,pinBottom){
   scrollTo({top:targetY,behavior:'auto'});
 }
 function schedulePbAlign(el,pinBottom,delay){
+  if(pbKbManualField===el){cancelPbAlign();return}
   clearTimeout(pbAlignTimer);
   pbAlignTimer=setTimeout(()=>{pbAlignTimer=0;
     if(pbKeyboard&&document.activeElement===el)alignPbField(el,pinBottom)},delay);
@@ -522,7 +523,7 @@ function setPbKeyboard(on){
   if(on){
     pbBaseVH=pbFullVH();
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
-    pbUserScrolledInKb=false;pbKbSeenOpen=false;pbKeyboard=true;
+    pbUserScrolledInKb=false;pbKbManualField=null;pbKbSeenOpen=false;pbKeyboard=true;
     clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
@@ -536,7 +537,7 @@ function setPbKeyboard(on){
   pbKeyboard=false;pbKbSeenOpen=false;
   const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
   const reveal=pbUserScrolledInKb;
-  pbPreKbScrollY=null;pbUserScrolledInKb=false;
+  pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
     /* v304 instant restore: smooth glide ghosted doubled text. */
     scrollTo(0,restoreY);finishPbKeyboardClose(false);
@@ -555,16 +556,25 @@ addEventListener('touchstart',e=>{
 },{passive:true});
 addEventListener('touchmove',e=>{
   if(!pbKeyboard||pbKbTouchY===null||!e.touches||!e.touches.length)return;
-  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>24)pbUserScrolledInKb=true;
+  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>12){
+    /* v318: manual scroll wins for this field and keyboard
+       session. Cancel pending align and never let typing or a
+       viewport resize pull the page back down. Only a new tap
+       on a field re-enables one align. */
+    pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
+  }
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
 addEventListener('wheel',e=>{
   cancelPbAlign();
   if(pbKbClosing)finishPbKeyboardClose(false);
-  if(pbKeyboard&&!(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop')))pbUserScrolledInKb=true;
+  if(pbKeyboard&&!(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop'))){
+    pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
+  }
 },{passive:true});
 document.addEventListener('focusin',e=>{
   if(!pbTextField(e.target))return;
+  pbKbManualField=null;
   pbLastField=e.target;pbFocusAt=performance.now();
   const alreadyOpen=pbKeyboard&&pbKbSeenOpen;
   setPbKeyboard(true);
@@ -574,8 +584,17 @@ document.addEventListener('focusin',e=>{
   if(alreadyOpen)schedulePbAlign(e.target,true,70);
 });
 document.addEventListener('input',e=>{
-  if(!pbKeyboard||!pbTextField(e.target))return;
-  schedulePbAlign(e.target,false,50);
+  /* v318: typing never re-aligns. The one align belongs to the
+     focus tap / keyboard opening, so scrolling up to read the
+     card while typing cannot be fought by the next keystroke. */
+  if(pbKbManualField===e.target)cancelPbAlign();
+});
+document.addEventListener('click',e=>{
+  if(!pbKeyboard||!pbKbSeenOpen||!pbTextField(e.target))return;
+  if(document.activeElement!==e.target)return;
+  /* A deliberate new tap on the already focused field is the
+     only way back to one align after manual scrolling. */
+  pbKbManualField=null;pbLastField=e.target;schedulePbAlign(e.target,true,70);
 });
 document.addEventListener('focusout',e=>{
   if(!pbTextField(e.target))return;
@@ -601,7 +620,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
 addEventListener('orientationchange',()=>{
-  cancelPbAlign();pbKbSeenOpen=false;pbPreKbScrollY=null;pbUserScrolledInKb=true;
+  cancelPbAlign();pbKbSeenOpen=false;pbPreKbScrollY=null;pbUserScrolledInKb=true;pbKbManualField=document.activeElement;
   if(pbKbClosing)finishPbKeyboardClose(false);
   setTimeout(()=>{if(!pbKeyboard)pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight)},250);
 },{passive:true});
