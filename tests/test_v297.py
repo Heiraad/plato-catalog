@@ -28,7 +28,7 @@ class ColorPop(unittest.TestCase):
 class KeyboardClose(unittest.TestCase):
     def test_no_180ms_pause(self):
         self.assertNotIn("setPbKeyboard(false)},180)", JS)
-        self.assertIn("setPbKeyboard(false)},40)", JS)
+        self.assertIn("setPbKeyboard(false)},50)", JS)  # v300 grace
         self.assertIn("if(e.relatedTarget){setPbKeyboard(false);return}", JS)
         self.assertIn("if(pbTextField(e.relatedTarget))return", JS)
 
@@ -36,11 +36,13 @@ class KeyboardClose(unittest.TestCase):
         self.assertIn("ae.blur();setPbKeyboard(false)", JS)
         self.assertIn("function revealFieldAfterKeyboard", JS)
         self.assertIn("pbLastField=e.target", JS)
-        self.assertIn("updatePbCompact();revealFieldAfterKeyboard()", JS)
+        # v300: reveal runs in finishPbKeyboardClose after class removal
+        self.assertIn("if(reveal)revealFieldAfterKeyboard();", JS)
         self.assertIn("stickyBottom+12", JS)
 
-    def test_frame_margin_44(self):
-        self.assertIn("r.bottom>vh-44", JS)
+    def test_frame_margin(self):
+        # v300: visual-viewport bottom minus 28px clearance
+        self.assertIn("r.bottom>vBot-28", JS)
 
 if __name__ == "__main__":
     unittest.main()

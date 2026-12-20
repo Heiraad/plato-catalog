@@ -3,7 +3,10 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class DesktopModeTouchTests(unittest.TestCase):
  def test_smart_adaptive_zoom_scroll(self):
   index=(R/'index.html').read_text(encoding='utf-8');css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
-  self.assertIn('interactive-widget=resizes-content',index)
+  # v300: resizes-visual (resizes-content left a black hole on
+  # keyboard close); dm-touch reads visualViewport directly
+  self.assertIn('interactive-widget=resizes-visual',index)
+  self.assertIn('--dm-vvh',index)
   self.assertIn("classList.toggle('dm-touch',on)",index)
   self.assertIn('fit<0.9',index)
   self.assertIn('html.dm-touch .topbar #search',css)

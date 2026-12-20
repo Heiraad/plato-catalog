@@ -309,7 +309,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    once scrolled, full layout returns near the top. Hysteresis stops
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
-let pbCompact=false,pbCompactTick=false,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0;
+let pbCompact=false,pbCompactTick=false,pbAnimTimer=0,pbKeyboard=false,pbKeyboardTimer=0,pbKbClosing=false;
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
   if(!nav||!act)return;
@@ -336,7 +336,7 @@ function syncPbBar(){
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
 function updatePbCompact(){
-  if(pbKeyboard)return; /* v286: freeze compact state while keyboard is open */
+  if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
   /* v262: hysteresis 90px. The anchor adjustment on toggle can
      shift scrollY by ~80px, more than the old 55px band, so the
      bar flip-flopped compact/expanded and controls ghosted over
@@ -425,29 +425,36 @@ addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;reques
    the page scrolls in flow with no layer over another, and keeps
    the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
-let pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
+/* v300: interactive-widget=resizes-visual. Layout height stays
+   full behind the keyboard, so closing it paints the real page
+   (Bio, Undo, Upload, Stars) instead of the black hole that
+   resizes-content left for ~220ms. The visual viewport alone
+   shrinks; --pb-kb-pad adds temporary scroll room so fields near
+   the page end can still frame above the keyboard. */
+let pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
 let pbKbSeenOpen=false,pbLastField=null;
-/* v299: exact pre-keyboard scroll restore. framePbField scrolls
-   200-250px to fit the keyboard, crossing the 185px compact
-   threshold; on close updatePbCompact then flipped tabs to the
-   one-row bar and buried Username. Save scrollY on the closed to
-   open transition only (direct Username to Bio switch keeps the
-   original), restore that exact pixel on close unless the user
-   scrolled the page themselves while typing. */
-let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbRestoreRaf=0;
-function framePbField(el){
+/* v299 exact restore kept: save scrollY on closed to open only
+   (direct Username to Bio switch keeps the original), restore
+   that pixel on close unless the user scrolled while typing.
+   v300: restore glides smooth with the keyboard slide, and the
+   pb-keyboard class plus pad come off only after it settles. */
+let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null;
+let pbKbSettleTimer=0,pbFocusAt=0;
+function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?visualViewport.height:0)}
+function framePbField(el,instant){
   if(!el||!el.isConnected)return;
-  const vh=window.visualViewport?visualViewport.height:innerHeight;
-  const r=el.getBoundingClientRect();
-  /* v297: 44px clearance above the keyboard. Never push the field
-     top above 16px to satisfy the bottom. */
-  if(r.bottom>vh-44)scrollBy(0,Math.round(Math.min(r.bottom-(vh-44),Math.max(0,r.top-16))));
-  else if(r.top<16)scrollBy(0,Math.round(r.top-16));
+  const vv=window.visualViewport,vTop=vv?vv.offsetTop:0;
+  const vBot=vTop+(vv?vv.height:innerHeight),r=el.getBoundingClientRect();
+  let delta=0;
+  /* Never push the field top above the visual top to satisfy
+     the bottom clearance. */
+  if(r.bottom>vBot-28)delta=Math.min(r.bottom-(vBot-28),Math.max(0,r.top-(vTop+16)));
+  else if(r.top<vTop+16)delta=r.top-(vTop+16);
+  if(Math.abs(delta)>2)scrollBy({top:Math.round(delta),
+    behavior:(instant||reduceMotion.matches)?'auto':'smooth'});
 }
-/* v297: keyboard close restores the sticky preview/bar stack
-   (~400px) at the keyboard-era scrollY, burying Username/Bio and
-   dumping the user at Stars. Reveal the edited field just below
-   the sticky stack synchronously, before paint. */
+/* v297: after sticky stack returns, reveal the edited field just
+   below it (user-scrolled case). v300: glide, do not snap. */
 function revealFieldAfterKeyboard(){
   const target=pbLastField;
   if(!target||!target.isConnected||innerWidth>1100)return;
@@ -461,40 +468,56 @@ function revealFieldAfterKeyboard(){
   }
   const anchor=target.closest('.pb2-label')||target;
   const top=anchor.getBoundingClientRect().top;
-  if(stickyBottom>0&&top<stickyBottom+12)scrollBy(0,Math.round(top-(stickyBottom+12)));
+  if(stickyBottom>0&&top<stickyBottom+12)
+    scrollBy({top:Math.round(top-(stickyBottom+12)),
+      behavior:reduceMotion.matches?'auto':'smooth'});
+}
+function finishPbKeyboardClose(reveal){
+  clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
+  if(pbKeyboard)return;
+  document.body.classList.remove('pb-keyboard');
+  document.documentElement.style.removeProperty('--pb-kb-pad');
+  pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
+  updatePbCompact();
+  if(reveal)revealFieldAfterKeyboard();
 }
 function setPbKeyboard(on){
   clearTimeout(pbKeyboardTimer);
-  if(pbRestoreRaf){cancelAnimationFrame(pbRestoreRaf);pbRestoreRaf=0}
+  if(on&&pbKbClosing){/* retap during the close glide: stop the
+       restore scroll where it is, keep the class and pad */
+    clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
+    scrollTo(0,scrollY)}
   if(on===pbKeyboard)return;
-  if(on){pbBaseVH=Math.max(pbBaseVH,window.visualViewport?visualViewport.height:innerHeight);
-    pbPreKbScrollY=scrollY;pbUserScrolledInKb=false}
-  pbKbSeenOpen=false;
-  pbKeyboard=on;document.body.classList.toggle('pb-keyboard',on);
-  if(on){document.body.classList.remove('pb-animating');
-    document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
-    requestAnimationFrame(()=>{if(pbTextField(document.activeElement))framePbField(document.activeElement)})}
-  else{/* same frame, before paint: no unsticky flash, no burial.
-       v299: back to the exact pre-keyboard pixel and tab state
-       when the user did not scroll; if they did, keep the v297
-       reveal of the edited field below the sticky stack. */
-    const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
-    pbPreKbScrollY=null;pbUserScrolledInKb=false;
-    pbBaseVH=window.visualViewport?visualViewport.height:innerHeight;
-    if(restoreY!==null){scrollTo(0,restoreY);updatePbCompact();
-      /* Chrome resizes-content can nudge scroll after keyboard
-         close; re-sync once next frame, cancelled by any touch. */
-      pbRestoreRaf=requestAnimationFrame(()=>{pbRestoreRaf=0;
-        if(pbKeyboard)return;
-        if(Math.abs(scrollY-restoreY)>1)scrollTo(0,restoreY);
-        updatePbCompact()})}
-    else{updatePbCompact();revealFieldAfterKeyboard()}}
+  if(on){
+    pbBaseVH=pbFullVH();
+    if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
+    pbUserScrolledInKb=false;pbKbSeenOpen=false;pbKeyboard=true;
+    document.body.classList.add('pb-keyboard');
+    document.body.classList.remove('pb-animating');
+    document.querySelectorAll('#view-profile .pb-bar,#view-profile .pb2-tabs,#view-profile .pb2-tabs button,#view-profile .pb2-picker-tools,#view-profile .pb-pill')
+      .forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+    /* No scroll here: layout work inside focusin cancelled the
+       Android IME on first tap. visualViewport resize frames
+       the field once the keyboard is really opening. */
+    return;
+  }
+  pbKeyboard=false;pbKbSeenOpen=false;
+  const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
+  const reveal=pbUserScrolledInKb;
+  pbPreKbScrollY=null;pbUserScrolledInKb=false;
+  if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
+    if(reduceMotion.matches){scrollTo(0,restoreY);finishPbKeyboardClose(false)}
+    else{pbKbClosing=true;
+      scrollTo({top:restoreY,behavior:'smooth'});
+      pbKbSettleTimer=setTimeout(()=>finishPbKeyboardClose(false),300)}
+  }else finishPbKeyboardClose(reveal);
 }
-/* v299: user scroll during keyboard cancels exact restore.
-   24px threshold ignores touch jitter; scrolling inside the
-   color/star lists is not page scrolling and does not count. */
+/* User scroll during keyboard cancels exact restore. 24px
+   threshold ignores touch jitter; scrolling inside the
+   color/star lists is not page scrolling and does not count.
+   A touch during the close glide settles it at once. */
 addEventListener('touchstart',e=>{
-  if(pbRestoreRaf){cancelAnimationFrame(pbRestoreRaf);pbRestoreRaf=0}
+  if(pbKbClosing)finishPbKeyboardClose(false);
   if(!pbKeyboard||!e.touches||!e.touches.length)return;
   if(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop'))return;
   pbKbTouchY=e.touches[0].clientY;
@@ -505,41 +528,46 @@ addEventListener('touchmove',e=>{
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
 addEventListener('wheel',e=>{
+  if(pbKbClosing)finishPbKeyboardClose(false);
   if(pbKeyboard&&!(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop')))pbUserScrolledInKb=true;
 },{passive:true});
 document.addEventListener('focusin',e=>{
   if(!pbTextField(e.target))return;
-  pbLastField=e.target;
+  pbLastField=e.target;pbFocusAt=performance.now();
+  const alreadyOpen=pbKeyboard&&pbKbSeenOpen;
   setPbKeyboard(true);
-  /* Direct Username to Bio switch: keyboard stays, frame new field. */
-  requestAnimationFrame(()=>framePbField(e.target));
+  /* First tap: defer to visualViewport resize so the IME is not
+     cancelled. Direct Username to Bio switch with keyboard
+     already open: glide the new field into place. */
+  if(alreadyOpen)requestAnimationFrame(()=>framePbField(e.target));
 });
 document.addEventListener('focusout',e=>{
   if(!pbTextField(e.target))return;
   if(pbTextField(e.relatedTarget))return;
   clearTimeout(pbKeyboardTimer);
-  /* v297: 180ms pause read as a freeze then jump. A known next
-     focus closes now; unknown (Done/Back) gets 40ms grace. */
   if(e.relatedTarget){setPbKeyboard(false);return}
-  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},40);
+  pbKeyboardTimer=setTimeout(()=>{if(!pbTextField(document.activeElement))setPbKeyboard(false)},50);
 });
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
-  const vh=visualViewport.height;
-  if(!pbKeyboard){pbBaseVH=vh;return}
+  const vh=visualViewport.height,fullH=pbFullVH();
+  if(!pbKeyboard){if(vh>=innerHeight-40)pbBaseVH=Math.max(innerHeight,vh);return}
   const ae=document.activeElement;
   if(!pbTextField(ae))return;
-  /* v296: Android Back closes the keyboard without blur. Viewport
-     shrink marks keyboard seen open; grow back to base means Back
-     closed it, so blur now and the native caret handle (painted
-     above every z-index) disappears instead of floating over the
-     preview/tabs while scrolling. v297: also leave keyboard state
-     in the same frame instead of waiting out the focusout timer. */
-  if(vh<pbBaseVH-120){pbKbSeenOpen=true;requestAnimationFrame(()=>framePbField(ae))}
-  else if(pbKbSeenOpen&&vh>=pbBaseVH-60){pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
+  /* Shrink marks keyboard seen open and sizes the scroll pad.
+     Grow back to full means Android Back closed it without
+     blur: blur now so the native caret handle disappears, and
+     glide back to the pre-keyboard pixel. The 250ms guard
+     ignores the resize burst right after first focus. */
+  if(vh<fullH-120){pbKbSeenOpen=true;
+    document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
+    requestAnimationFrame(()=>framePbField(ae))}
+  else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
+    pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
 addEventListener('orientationchange',()=>{
   pbKbSeenOpen=false;pbPreKbScrollY=null;pbUserScrolledInKb=true;
-  setTimeout(()=>{if(!pbKeyboard)pbBaseVH=window.visualViewport?visualViewport.height:innerHeight},250);
+  if(pbKbClosing)finishPbKeyboardClose(false);
+  setTimeout(()=>{if(!pbKeyboard)pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight)},250);
 },{passive:true});
 /* v296 caret guard: floating/external keyboard with no viewport
    shrink, or focus left behind after close. If a focused field

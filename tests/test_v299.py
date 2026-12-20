@@ -10,17 +10,18 @@ class ScrollRestore(unittest.TestCase):
         # setPbKeyboard early-returns when state unchanged, so a
         # direct Username to Bio switch never overwrites the save.
         self.assertIn("if(on===pbKeyboard)return;", JS)
-        self.assertIn("pbPreKbScrollY=scrollY;pbUserScrolledInKb=false", JS)
+        self.assertIn("if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;", JS)
 
     def test_restore_exact_pixel_unless_user_scrolled(self):
         self.assertIn(
             "const restoreY=(!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null",
             JS)
-        self.assertIn("scrollTo(0,restoreY);updatePbCompact();", JS)
-        self.assertIn("if(Math.abs(scrollY-restoreY)>1)scrollTo(0,restoreY);", JS)
+        # v300: smooth glide back, class off after settle
+        self.assertIn("scrollTo({top:restoreY,behavior:'smooth'});", JS)
+        self.assertIn("pbKbSettleTimer=setTimeout(()=>finishPbKeyboardClose(false),300)", JS)
 
     def test_user_scrolled_keeps_v297_reveal(self):
-        self.assertIn("else{updatePbCompact();revealFieldAfterKeyboard()}", JS)
+        self.assertIn("if(reveal)revealFieldAfterKeyboard();", JS)
 
     def test_touch_threshold_and_list_exclusion(self):
         self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>24", JS)
@@ -28,9 +29,8 @@ class ScrollRestore(unittest.TestCase):
         self.assertIn("addEventListener('wheel'", JS)
 
     def test_restore_cancelled_by_touch_and_rotation(self):
-        self.assertIn(
-            "if(pbRestoreRaf){cancelAnimationFrame(pbRestoreRaf);pbRestoreRaf=0}",
-            JS)
+        # v300: touch during close glide settles it at once
+        self.assertIn("if(pbKbClosing)finishPbKeyboardClose(false);", JS)
         self.assertIn("pbPreKbScrollY=null;pbUserScrolledInKb=true;", JS)
 
 class ScrollChaining(unittest.TestCase):

@@ -1854,9 +1854,10 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
    boot from visualViewport.scale) the search and price fields use
    22px, close to readable at that scale, so the browser needs
    little or no focus zoom. The viewport meta also uses
-   interactive-widget=resizes-content, so the keyboard shrinks the
-   layout height for real and the sticky filter panel (max-height
-   in dvh) fits above the keyboard with its inner scroller live. */
+   interactive-widget=resizes-visual since v300 (was resizes-content:
+   black hole on keyboard close). --dm-vvh is read straight from
+   visualViewport.height, so the sticky filter panel still fits
+   above the keyboard with its inner scroller live. */
 html.dm-touch .topbar #search,html.dm-touch #sidebar .price-row input{font-size:22px!important}
 /* placeholder stays at the approved 16px so it never clips in the
    narrow desktop-mode search field; typed text is the 22px part */
@@ -2133,3 +2134,12 @@ html[data-saver="on"] #pbColorPop #pbColorSearch{
 #pbColorPop #pbColors,#pbStarSkinPop{
  overscroll-behavior:auto!important;overscroll-behavior-y:auto!important;
  touch-action:pan-y}
+
+/* v300: resizes-visual keeps layout height full behind the
+   keyboard (no black hole on close). Temporary bottom pad,
+   sized from the visual viewport shrink, gives scroll room so
+   fields near the page end frame above the keyboard. Removed
+   with the pb-keyboard class after the close glide settles. */
+@media(max-width:1100px){
+ body.pb-keyboard #view-profile{padding-bottom:var(--pb-kb-pad,0px)}
+}

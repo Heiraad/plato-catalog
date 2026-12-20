@@ -18,8 +18,8 @@ class KeyboardUnstick(unittest.TestCase):
 
     def test_back_close_blur_and_caret_guard(self):
         self.assertIn("pbKbSeenOpen", JS)
-        self.assertIn("vh<pbBaseVH-120", JS)
-        self.assertIn("vh>=pbBaseVH-60", JS)
+        self.assertIn("vh<fullH-120", JS)
+        self.assertIn("vh>=fullH-60", JS)
         self.assertIn("ae.blur()", JS)
         self.assertIn("pbCaretTick", JS)
         self.assertIn("coverBottom+4", JS)
