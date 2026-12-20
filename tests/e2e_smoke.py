@@ -292,8 +292,14 @@ def animation_checks(chrome, base):
    toggle:{w:Math.round(tr.width),h:Math.round(tr.height),display:getComputedStyle(tg).display,radius:getComputedStyle(tg).borderRadius},
    close:{w:Math.round(cr.width),h:Math.round(cr.height),display:getComputedStyle(cl).display,radius:getComputedStyle(cl).borderRadius},
    input:{top:Math.round(ir.top),bottom:Math.round(ir.bottom),h:Math.round(ir.height)}}};
- scrollBy(0,700); await sleep(700); const dock1=dockMeas();
- scrollBy(0,700); await sleep(700); const dock2=dockMeas();
+ /* headless Chrome dismisses its virtual keyboard on scroll and
+    blurs the field; on a real phone the keyboard stays open while
+    scrolling (owner screenshot). Refocus without scrolling after
+    each scroll down to measure the real focused+docked state. */
+ scrollBy(0,700); await sleep(700);
+ dockInput.focus({preventScroll:true}); await sleep(400); const dock1=dockMeas();
+ scrollBy(0,700); await sleep(700);
+ dockInput.focus({preventScroll:true}); await sleep(400); const dock2=dockMeas();
  return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,
   compactIn,compactOut,compactFinal,
