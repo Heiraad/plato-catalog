@@ -537,8 +537,8 @@ const offline = () => { throw new Error('offline'); };
     for (const u of OPTIONAL) {
       ok(env.stores.get(CORE).has(new URL(u, SCOPE).href),
          'activate warms OPTIONAL ' + u);
-      ok(env.fetchCalls.some(c => c === new URL(u, SCOPE).href),
-         'OPTIONAL warmed from network: ' + u);
+      ok(!env.fetchCalls.some(c => c === new URL(u, SCOPE).href),
+         'OPTIONAL copied from old cache, not refetched: ' + u);
     }
     for (const u of DEFERRED) {
       const hit = env.stores.get(CORE).get(new URL(u, SCOPE).href);

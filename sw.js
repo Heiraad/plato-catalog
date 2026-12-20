@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v292';
+const VERSION='v293';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -134,7 +134,7 @@ self.addEventListener('install',e=>{
           const old=await caches.match(u,{ignoreSearch:true});
           if(old&&expectedType(u,old))return [u,old.clone()];
         }
-        const r=await fetch(new Request(u,{cache:'reload'}));
+        const r=await fetch(new Request(u,{cache:'no-cache'})); /* revalidate, not reload: page just downloaded these, unchanged bytes come back 304 */
         if(!r.ok||!expectedType(u,r))throw new Error(u+' '+r.status+' '+typeOf(r));
         return [u,r];
       }));
@@ -165,6 +165,9 @@ self.addEventListener('activate',e=>{
       if(old&&expectedType(u,old))await cache.put(u,old.clone()).catch(()=>{});
     };
     const warm=async u=>{
+      await preserve(u); /* old copy first: icons/events already on device are not refetched every version */
+      const cur=await cache.match(u);
+      if(cur&&expectedType(u,cur))return;
       try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok||!expectedType(u,r))throw new Error(r.status);await cache.put(u,r);}
       catch(err){await preserve(u);}
     };

@@ -37,9 +37,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"Plato Catalog","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"Plato Catalog","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
-<link rel="preload" href="data/items.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=292">
-<link rel="stylesheet" href="assets/styles-views.css?v=292">
+<link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
+<link rel="stylesheet" href="styles.css?v=293">
+<link rel="stylesheet" href="assets/styles-views.css?v=293">
 </head>
 <body data-view="catalog">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -83,7 +83,8 @@
     <section><h3 data-i18n="price">Price</h3>
       <div class="price-row"><input id="priceMin" type="text" maxlength="15" inputmode="numeric" autocomplete="off" placeholder="Min" data-i18n-ph="min" aria-label="Min price" data-i18n-aria="priceMin"><span aria-hidden="true">–</span><input id="priceMax" type="text" maxlength="15" inputmode="numeric" autocomplete="off" placeholder="Max" data-i18n-ph="max" aria-label="Max price" data-i18n-aria="priceMax"></div></section>
     <section><h3 data-i18n="flags">Flags</h3><div id="flagList" class="checklist" role="group" aria-label="Flags" data-i18n-aria="flags"></div>
-      <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label></section>
+      <label class="check" id="animatedRow"><input type="checkbox" id="animatedOnly"> <span data-i18n="animated">Animated only</span><span class="n" id="animatedCount"></span></label>
+      <label class="check" id="lightAnimRow"><input type="checkbox" id="lightAnim" checked> <span data-i18n="lightAnim">Light animations (experimental)</span></label></section>
     <section><h3 data-i18n="color">Color</h3><div id="hueList" class="huegrid" role="group" aria-label="Color" data-i18n-aria="color"></div></section>
     <section><h3 data-i18n="type">Type</h3><div id="typeList" class="checklist" role="group" aria-label="Type" data-i18n-aria="type"></div></section>
   </div>
@@ -91,6 +92,8 @@
   <div id="scrim" hidden aria-hidden="true"></div>
 
   <main id="mainContent" tabindex="-1">
+    <p id="loadError" class="warn load-error" role="alert" hidden>Could not load the catalog. Check your connection and try again.</p>
+    <button id="loadRetry" class="primary load-retry" type="button" hidden>Retry</button>
     <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
       <section id="newWeek" class="new-week" hidden aria-labelledby="newWeekTitle">
         <div class="new-week-head"><h2 id="newWeekTitle" data-i18n="newWeek">New this week</h2><span id="newWeekCount" class="new-week-count"></span><button type="button" id="newWeekLayout" class="ghost small nw-layout"></button><button type="button" id="newWeekAll" class="ghost small" data-i18n="seeAll">See all</button></div>
@@ -99,8 +102,6 @@
       <div class="resultbar"><strong id="resultCount" aria-live="polite" tabindex="-1"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span></div>
       <div id="priceWarn" class="warn" role="alert" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div id="empty" class="empty" hidden><span data-i18n="empty">No items match. Try clearing a filter.</span> <button type="button" id="emptyClear" class="ghost small" data-i18n="clear">Clear all</button></div>
-      <p id="loadError" class="warn load-error" role="alert" hidden>Could not load the catalog. Check your connection and try again.</p>
-      <button id="loadRetry" class="primary load-retry" type="button" hidden>Retry</button>
       <button id="loadMore" class="primary" type="button" hidden>Load more</button>
     </section>
 
@@ -229,7 +230,7 @@
   </article>
 </div>
 <div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=292"></script>
-<script defer src="assets/app-views.js?v=292"></script>
+<script defer src="app.js?v=293"></script>
+<script defer src="assets/app-views.js?v=293"></script>
 </body>
 </html>

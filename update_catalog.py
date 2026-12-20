@@ -167,7 +167,17 @@ def parse_row(r):
     if ("c" in classes) != ("p" in classes):
         currency = "Coins" if "c" in classes else "Pips"
     def flag(value):
-        return value if type(value) is int and value in (0, 1) else None
+        # Source sends flags as int 0/1 or string "0"/"1" (v293: the
+        # string form failed validate() on both mirrors, bad flags).
+        # Only those exact forms pass; anything else stays None so
+        # validate() rejects the row loudly.
+        if type(value) is int and value in (0, 1):
+            return value
+        if value == "0":
+            return 0
+        if value == "1":
+            return 1
+        return None
     return {
         "id": r[0], "type": r[1],
         "name": html.unescape(r[2]) if isinstance(r[2], str) else None,

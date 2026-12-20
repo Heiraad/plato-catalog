@@ -1002,7 +1002,7 @@ function renderProfile(){
   renderSharedBar();
   if(!pbSharedView){if(!store.set('plato-profile',profile)&&!renderProfile._warned){renderProfile._warned=true;toast(t('saveFailed'))}store.set('plato-profile-local-sig',pbParams())}
   if(state.view==='profile'){
-    const q=pbParams();
+    const q=pbParams(pbSharedView); /* keep share=1 so refresh stays a shared view, even for an empty set */
     history.replaceState(pbSharedView?{view:'profile',sharedProfile:1}:{view:'profile',localProfile:1},'',q?'#profile?'+q:'#profile');
   }
 }
@@ -1022,7 +1022,15 @@ function openProfile(){
   loadPbColors();
   renderProfile();
   document.body.classList.add('profile-ready');
-  if(!PB_ASSETS)loadPbAssets().then(d=>{if(d&&state.view==='profile')renderProfile()});
+  if(!PB_ASSETS)loadPbAssets().then(d=>{
+    const old=$('#pbAssetsError'); if(old)old.remove();
+    if(d){if(state.view==='profile')renderProfile();return}
+    if(state.view!=='profile')return;
+    const box=document.createElement('div');box.id='pbAssetsError';box.className='empty';box.setAttribute('role','alert');
+    box.innerHTML=`${t('loadFailed')} <button type="button" class="primary" id="pbAssetsRetry">${t('retry')}</button>`;
+    $('.pb2-layout')?.before(box);
+    box.querySelector('#pbAssetsRetry')?.addEventListener('click',()=>openProfile());
+  });
 }
 function randomSlot(slot){
   const pool=pbPool(slot); if(!pool.length)return;
@@ -1209,7 +1217,7 @@ async function renderEvents(){
  clearInterval(eventsTimer); eventsTimer=0; eventsTick=null;
  const data=await loadEvents();
  if(state.view!=='events'||gen!==eventsRenderGen)return;
- if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty">${t('eventsLoadFail')}</div>`;return}
+ if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty">${t('eventsLoadFail')} <button type="button" class="primary" id="eventsRetry">${t('retry')}</button></div>`;root.querySelector('#eventsRetry')?.addEventListener('click',()=>renderEvents());return}
  const hourUtc=Number.isInteger(data.releaseHourUtc)&&data.releaseHourUtc>=0&&data.releaseHourUtc<=23?data.releaseHourUtc:17;
  const now=Date.now();
  const all=data.events.filter(e=>e&&typeof e.title==='string'&&e.title
@@ -1561,7 +1569,8 @@ function bind(){
     const im=e.target;
     if(!im||im.tagName!=='IMG')return;
     if(im.src&&im.src.includes('images.weserv.nl')&&++weservFails>=3)weservDown=true; /* breaker: future thumbs skip the dead proxy */
-    if(im.dataset.saverStatic)return; /* saver: never fall back to the full animated original */
+    if(im.dataset.saverStatic||im.dataset.poster){ /* saver/poster: never fall back to the full animated original, that bypassed the light-animation cap for every card when the proxy hiccuped */
+      if(im.dataset.poster){im.removeAttribute('src');im.classList.add('anim-paused')} return}
     if(im.dataset.orig&&im.src!==im.dataset.orig){im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return}
     if(im.dataset.imgFallback==='dim')im.style.opacity=.15;
   },true);
@@ -1679,11 +1688,12 @@ function bind(){
       clearTimeout(el._deb);el._deb=setTimeout(()=>applyFilters(),150);
     });
   $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;applyFilters()});
+  const la=$('#lightAnim'); if(la){la.checked=lightAnim;la.addEventListener('change',()=>{lightAnim=la.checked;try{localStorage.setItem('plato-light-anim',lightAnim?'on':'off')}catch(e){}scheduleAnim()})}
   const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
-  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;syncReverseBtn();syncSortNote();applyFilters()});
+  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();applyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
   $('#reverseSort')?.addEventListener('click',()=>{
     const pair={'price-asc':'price-desc','price-desc':'price-asc','name':'name-desc','name-desc':'name'};
-    if(pair[state.sort]){state.sort=pair[state.sort];$('#sort').value=state.sort}
+    if(pair[state.sort]){state.sort=pair[state.sort];state.sortRev=false;$('#sort').value=state.sort}
     else state.sortRev=!state.sortRev;
     syncReverseBtn();applyFilters();
   });
@@ -2073,7 +2083,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
   function outside(e){if(menu&&!menu.contains(e.target)&&e.target!==anchor)close()}
   function keys(e){
     if(!menu)return;
-    if(e.key==='Escape'){e.preventDefault();close(true);return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return} /* topmost only: global Escape must not also close the filter panel */
     if(e.key==='Tab'){close();return} /* focus leaves: no orphan menu */
     if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
       e.preventDefault();
@@ -2168,9 +2178,9 @@ async function init(){
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');
     const grid=$('#grid'); if(grid)grid.innerHTML='';
-    const retry2=$('#loadRetry'); if(retry2){retry2.hidden=false;retry2.textContent=t('retry')} const le2=$('#loadError'); if(le2){le2.hidden=false;le2.textContent=t('loadFailed')}
+    const retry2=$('#loadRetry'); if(retry2){retry2.hidden=false;retry2.textContent=t('retry');retry2.focus({preventScroll:true})} const le2=$('#loadError'); if(le2){le2.hidden=false;le2.textContent=t('loadFailed')}
     console.error(err); dbg('INIT FAIL '+(err&&err.stack||err));
-  }finally{initRunning=false;viewBooted=true}
+  }finally{initRunning=false;viewBooted=true;setTimeout(()=>scheduleAnim(),120)}
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
   navigator.serviceWorker.register('sw.js').then(reg=>{

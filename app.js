@@ -81,6 +81,17 @@ function idbKv(mode,fn){return new Promise((res,rej)=>{try{
 const idbSet=(k,v)=>idbKv('readwrite',st=>st.put(v,k));
 const idbGet=k=>idbKv('readonly',st=>st.get(k));
 const idbDel=k=>idbKv('readwrite',st=>st.delete(k)).catch(()=>{});
+/* Legacy avatar migration: fetch(data:) is blocked by our CSP
+   (connect-src has no data:), so decode the base64 by hand. */
+function dataUrlToBlob(u){
+  const m=/^data:([^;,]+)(;base64)?,([\s\S]*)$/.exec(u); if(!m)return null;
+  try{
+    if(!m[2])return new Blob([decodeURIComponent(m[3])],{type:m[1]});
+    const bin=atob(m[3].replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:m[1]});
+  }catch{return null}
+}
 async function saveAvatar(){
   if(!pbAvatar){store.set('plato-pb-avatar','');idbDel('avatar');return true}
   if(!pbAvatarBlob&&pbAvatar.length<3000000&&store.set('plato-pb-avatar',pbAvatar)){idbDel('avatar');return true}
@@ -89,7 +100,7 @@ async function saveAvatar(){
 }
 if(pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar').then(async v=>{if(req!==pbAvatarReq)return;
   if(v instanceof Blob&&v.size)setPbAvatarBlob(v);
-  else if(typeof v==='string'&&/^data:image\//.test(v)){setPbAvatar(v);try{const b=await (await fetch(v)).blob();if(req===pbAvatarReq&&pbAvatar===v){setPbAvatarBlob(b);saveAvatar()}}catch{}}
+  else if(typeof v==='string'&&/^data:image\//.test(v)){setPbAvatar(v);try{const b=dataUrlToBlob(v);if(b&&req===pbAvatarReq&&pbAvatar===v){setPbAvatarBlob(b);saveAvatar()}}catch{}}
   else return;
   if(state.view==='profile')renderProfile()}).catch(()=>{})}
 const ESC_MAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -185,6 +196,7 @@ Object.assign(I18N.fr,{catBanners:'Bannières',catFrames:'Cadres',catChats:'Bull
 Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات',catChats:'فقاعات الدردشة',catBadges:'الشارات',video:'فيديو',removeCart:'إزالة من السلة',nwLayout:'تخطيط جديد هذا الأسبوع: {mode}. التبديل إلى {target}',updateReady:'إصدار جديد جاهز. حدّث الصفحة.'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
+Object.assign(I18N.en,{lightAnim:'Light animations (experimental)'});Object.assign(I18N.fa,{lightAnim:'انیمیشن سبک (آزمایشی)'});Object.assign(I18N.es,{lightAnim:'Animaciones ligeras (experimental)'});Object.assign(I18N.fr,{lightAnim:'Animations légères (expérimental)'});Object.assign(I18N.ar,{lightAnim:'رسوم خفيفة (تجريبي)'});
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
 Object.assign(I18N.fa,{events:'رویدادها',nextEvent:'رویداد بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز رویداد تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'رویدادها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
@@ -298,7 +310,7 @@ function animateCurrencyGrid(){
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(state.view!=='catalog')return;
-  if(reduce||!grid||!grid.animate){applyFilters();return}
+  if(reduce||!grid||!grid.animate){applyFilters(false,true);return}
   const token=++curGridToken,y=scrollY;
   const visible=()=>[grid,rail&&!rail.hidden?rail:null].filter(Boolean);
   for(const el of visible()){
@@ -309,7 +321,7 @@ function animateCurrencyGrid(){
   setTimeout(()=>{
     if(token!==curGridToken)return;
     if(state.view!=='catalog'){cancelCurrencyGrid();return} /* view switch mid-fade: never scroll/filter the other view */
-    applyFilters(true); /* keepScroll: no jump to top mid-switch */
+    applyFilters(true,true); /* keepScroll: no jump to top mid-switch */
     const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
     for(const el of visible()){
@@ -491,7 +503,8 @@ function syncPriceValidity(min,max){
     if(bad)el.setAttribute('aria-describedby','priceWarn');else el.removeAttribute('aria-describedby');}
   return bad;
 }
-function applyFilters(keepScroll){
+function applyFilters(keepScroll,fromCurrency){
+  if(!fromCurrency&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid(); /* a filter change during the currency fade wins; the pending fade must not restore the old scroll */
   if(state.sort==='relevance')state.sort='new'; /* v175: Recommended removed, migrate */
   if(!DATA)return;
   const q=norm(faQueryToEn(state.q)), minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
@@ -623,7 +636,7 @@ function renderNewWeek(){
   const row=$('#newWeekRow'); unwatchImgs(row); row.innerHTML='';
   const frag=document.createDocumentFragment();
   fresh.slice(0,16).forEach((it,i)=>frag.appendChild(card(it,i<4)));
-  row.appendChild(frag);
+  row.appendChild(frag); watchAnim(row); /* observe after insertion: detached-card observation did not reliably fire */
   return new Set(fresh.slice(0,16).map(x=>x[0]));
 }
 let facetCtx=null;
@@ -694,36 +707,94 @@ function freezeAnim(img){
     const scale=Math.min(1,480/img.naturalWidth),cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    img.src=cv.toDataURL('image/png');img.dataset.frozen='1';animIO.unobserve(img);
+    img.src=cv.toDataURL('image/png');img.dataset.frozen='1';animNear.delete(img);animGranted.delete(img);if(animIO)animIO.unobserve(img);
   }catch{/* tainted/failed: leave animated */}
+}
+/* v293 light animations (experimental, owner revert toggle in
+   Filters): animated thumbs are the RAM cost, not the JS heap.
+   Lab PSS: 6 animated +148.7MiB vs 6 static +87.7MiB over an empty
+   tab. So: static first-frame poster for every animated thumb,
+   full animation only for the ones truly on screen, capped at
+   6 simultaneous on mobile / 12 on desktop (drawer/profile art
+   first). Offscreen src is dropped, freeing the decoder. Toggle
+   off = every visible thumb animates, as before. Data Saver or
+   reduced-motion: static poster only, never the full animation
+   (both together used to fall through to the animated download). */
+let lightAnim=true; try{lightAnim=localStorage.getItem('plato-light-anim')!=='off'}catch(e){}
+const animNear=new Set(), animGranted=new Set();
+let animSchedTick=false;
+function animPoster(img){
+  const st=weservStatic(img.dataset.animSrc);
+  img.dataset.poster='1';
+  if(st){if(img.getAttribute('src')!==st)img.src=st}
+  else if(img.getAttribute('src'))img.removeAttribute('src');
+  img.classList.add('anim-paused');
+}
+function applyAnimState(img){
+  if(img.dataset.frozen)return;
+  if(saveData()||reduceMotion.matches){
+    const st=weservStatic(img.dataset.animSrc);
+    if(st){img.dataset.frozen=saveData()?'saver':'reduce';img.dataset.saverStatic='1';delete img.dataset.poster;
+      if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused');return}
+    if(reduceMotion.matches&&!saveData()){ /* proxy down: freeze first frame via canvas */
+      if(!img.getAttribute('src')){img.crossOrigin='anonymous';img.addEventListener('load',()=>freezeAnim(img),{once:true});img.src=img.dataset.animSrc}
+      return;
+    }
+    animPoster(img);return; /* saver + proxy down: placeholder, not full animation */
+  }
+  if(animGranted.has(img)){
+    delete img.dataset.poster;
+    if(img.dataset.prio)img.fetchPriority='high';
+    if(img.getAttribute('src')!==img.dataset.animSrc)img.src=img.dataset.animSrc;
+    img.classList.remove('anim-paused');
+  }else if(animNear.has(img))animPoster(img);
+  else{delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
+}
+function scheduleAnim(){
+  if(animSchedTick)return; animSchedTick=true;
+  const run=()=>{
+    if(!animSchedTick)return; animSchedTick=false;
+    const cap=lightAnim?(innerWidth<=700?6:12):Infinity;
+    const vh=innerHeight, scored=[];
+    /* IO can miss the first delivery for cards observed while
+       detached and moved through a fragment; a bounded DOM scan
+       (windowed grid, ~100 nodes) on the same rAF keeps the cap
+       honest even then. */
+    for(const img of document.querySelectorAll('img[data-anim-src]')){
+      if(img.dataset.frozen||animNear.has(img))continue;
+      const r=img.getBoundingClientRect();
+      if(r.height>0&&r.bottom>-200&&r.top<vh+200&&r.right>0&&r.left<innerWidth){
+        animNear.add(img); if(animIO)animIO.observe(img); applyAnimState(img);
+      }
+    }
+    for(const img of animNear){
+      if(!img.isConnected){animGranted.delete(img);continue} /* keep near: cards are briefly detached while the grid rebuilds/reuses them, and IO does not re-fire on reinsert */
+      const r=img.getBoundingClientRect();
+      const visH=Math.min(r.bottom,vh)-Math.max(r.top,0);
+      if(r.height>0&&visH>=Math.min(r.height*0.4,r.height))scored.push([img,Math.abs((r.top+r.bottom)/2-vh/2)]);
+    }
+    scored.sort((a,b)=>((b[0].dataset.prio?1:0)-(a[0].dataset.prio?1:0))||a[1]-b[1]);
+    const next=new Set(scored.slice(0,cap).map(x=>x[0]));
+    for(const img of [...animGranted])if(!next.has(img)){animGranted.delete(img);applyAnimState(img)}
+    for(const img of next)if(!animGranted.has(img)){animGranted.add(img);applyAnimState(img)}
+    for(const img of animNear)if(!animGranted.has(img))applyAnimState(img);
+  };
+  requestAnimationFrame(run); setTimeout(run,60); /* rAF can stall on an idle/background page; cap must still apply */
 }
 const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
   for(const e of es){
     const img=e.target;
-    if(e.isIntersecting){
-      if(img.dataset.frozen)continue;
-      if(!img.getAttribute('src')){
-        if(img.dataset.prio)img.fetchPriority='high';
-        if(saveData()&&!reduceMotion.matches){
-          /* saver: single-frame proxy thumb, same size/frame, a
-             fraction of the animated bytes. Marked frozen so the
-             offscreen/hidden src-drop does not refetch it. */
-          img.dataset.frozen='saver';img.dataset.saverStatic='1';
-          const st=weservStatic(img.dataset.animSrc);if(st){img.src=st;img.classList.remove('anim-paused')}
-        }else{
-          if(reduceMotion.matches){img.crossOrigin='anonymous';img.addEventListener('load',()=>freezeAnim(img),{once:true})}
-          img.src=img.dataset.animSrc;img.classList.remove('anim-paused');
-        }
-      }
-    }else if(img.getAttribute('src')&&!img.dataset.frozen){
-      img.removeAttribute('src');img.classList.add('anim-paused');
-    }
+    if(img.dataset.frozen)continue;
+    if(e.isIntersecting){animNear.add(img);applyAnimState(img)}
+    else{animNear.delete(img);animGranted.delete(img);applyAnimState(img)}
   }
-},{rootMargin:'100px 0px'}):null;
+  scheduleAnim();
+},{rootMargin:'200px 0px',threshold:[0,0.4]}):null;
+addEventListener('scroll',()=>{if(animNear.size)scheduleAnim()},{passive:true});
 function watchAnim(root){
   const roots=Array.isArray(root)?root:[root];
   const imgs=roots.flatMap(r=>r?(r.matches&&r.matches('img[data-anim-src]')?[r]:[...(r.querySelectorAll?r.querySelectorAll('img[data-anim-src]'):[])]):[]);
-  if(!animIO){imgs.forEach(i=>{if(saveData()&&!reduceMotion.matches){i.dataset.frozen='saver';i.dataset.saverStatic='1';const st=weservStatic(i.dataset.animSrc);if(st)i.src=st}else if(reduceMotion.matches){i.crossOrigin='anonymous';i.addEventListener('load',()=>freezeAnim(i),{once:true});i.src=i.dataset.animSrc}else i.src=i.dataset.animSrc;i.classList.remove('anim-paused')});return}
+  if(!animIO){imgs.forEach(i=>{animNear.add(i);animGranted.add(i);applyAnimState(i)});return}
   imgs.forEach(i=>animIO.observe(i));
 }
 /* Cache-served thumbs can be complete before the load listener sees
@@ -737,19 +808,24 @@ function unwatchImgs(root){
   const imgs=[];
   if(root.matches&&root.matches('img[data-anim-src]'))imgs.push(root);
   if(root.querySelectorAll)imgs.push(...root.querySelectorAll('img[data-anim-src]'));
-  for(const im of imgs){if(animIO)animIO.unobserve(im);im.removeAttribute('src')} /* drop decoder + observer before DOM removal */
+  for(const im of imgs){if(animIO)animIO.unobserve(im);animNear.delete(im);animGranted.delete(im);im.removeAttribute('src')} /* drop decoder + observer before DOM removal */
+  if(imgs.length)scheduleAnim();
 }
 document.addEventListener('visibilitychange',()=>{
   const imgs=$$('img[data-anim-src]');
-  if(document.hidden){for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');im.classList.add('anim-paused')}}
-  else if(animIO){for(const im of imgs)if(!im.dataset.frozen){animIO.unobserve(im);animIO.observe(im)}} /* re-observe: IO may not re-fire for still-intersecting imgs */
-  else{for(const im of imgs)if(!im.dataset.frozen){const u=(saveData()&&!reduceMotion.matches)?weservStatic(im.dataset.animSrc):im.dataset.animSrc;if(u)im.src=u}}
+  if(document.hidden){animGranted.clear();for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');delete im.dataset.poster;im.classList.add('anim-paused')}}
+  else if(animIO){for(const im of imgs)if(!im.dataset.frozen){animIO.unobserve(im);animIO.observe(im)}scheduleAnim()} /* re-observe: IO may not re-fire for still-intersecting imgs */
+  else{for(const im of imgs)if(!im.dataset.frozen){animNear.add(im);animGranted.add(im);applyAnimState(im)}}
 });
 reduceMotion.addEventListener?.('change',()=>{
   $$('img[data-anim-src]').forEach(i=>{
-    if(reduceMotion.matches){if(!i.dataset.frozen&&i.getAttribute('src')){i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}}
-    else{if(i.dataset.frozen==='saver'&&saveData())return;delete i.dataset.frozen;delete i.dataset.saverStatic;if(i.getAttribute('src')&&(i.src.startsWith('data:')||i.dataset.saverStatic))i.removeAttribute('src');animIO&&animIO.unobserve(i);animIO&&animIO.observe(i)}
+    if(i.dataset.frozen==='1')return; /* canvas-frozen stays frozen */
+    delete i.dataset.frozen;delete i.dataset.saverStatic;delete i.dataset.poster;
+    if(i.getAttribute('src'))i.removeAttribute('src');
+    animGranted.delete(i);
+    if(animIO){animIO.unobserve(i);animIO.observe(i)}else{animNear.add(i);animGranted.add(i);applyAnimState(i)}
   });
+  scheduleAnim();
   if(state.view==='profile')renderProfile();
 });
 
@@ -1061,7 +1137,7 @@ function renderMore(){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
   const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],shown===0&&i<prioN))} /* first viewport: LCP priority */
-  grid.appendChild(frag); shown=end;
+  grid.appendChild(frag); shown=end; watchAnim(grid); scheduleAnim();
   capGrid();
   syncLoadMore();
   /* Tall viewport / no scroll yet: keep filling until past the fold.
@@ -1198,7 +1274,7 @@ function openDrawer(it,keepFocus,fromHistory){
   current=it;
   ensureDetails(it); /* load only this item's detail shard */
   const dImg=$('#dImg'); delete dImg.dataset.frozen;
-  const saverStatic=it[8]&&saveData()&&!reduceMotion.matches;
+  const saverStatic=it[8]&&(saveData()||reduceMotion.matches);
   if(it[8]&&reduceMotion.matches){dImg.crossOrigin='anonymous';dImg.addEventListener('load',()=>freezeAnim(dImg),{once:true})}else dImg.removeAttribute('crossorigin');
   dImg.fetchPriority='high'; const dSrc=saverStatic?weservStatic(imgUrl(it)):imgUrl(it); if(dSrc)dImg.src=dSrc;else dImg.removeAttribute('src'); dImg.alt=it[1];
   if(dImg.complete&&dImg.naturalWidth)dImg.classList.add('img-loaded');

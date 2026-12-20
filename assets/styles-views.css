@@ -1984,6 +1984,12 @@ html[data-saver="on"] #sidebar{background:rgba(10,10,14,.96)!important;-webkit-b
  body.pb-keyboard:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
  body.pb-keyboard:not(.pb-compact) #view-profile .pb2-picker-tools{position:static!important;top:auto!important}
  body.pb-keyboard.pb-compact #view-profile .pb-bar{position:sticky!important;top:var(--pb-preview-h,345px)!important}
+/* v293 audit geometry: compact + keyboard + picker search focused,
+   the sticky preview (345px) plus bar left 13px of the 42px search
+   field visible above the keyboard. While that search is focused
+   the preview unsticks and the bar pins to the top instead. */
+body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!important}
  html[data-liquid-glass] body.pb-keyboard #view-profile .pb-bar,
  html[data-liquid-glass] body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
  html[data-liquid-glass] body.pb-keyboard #view-profile .pb2-picker-tools,
