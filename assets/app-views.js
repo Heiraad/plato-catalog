@@ -1521,7 +1521,7 @@ async function downloadProfilePng(){
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   await drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.0523); /* 6.34cqw pfp-to-username gap */
+  let y=fy+frameSize+Math.round(W*0.0435); /* 5.46cqw pfp-to-username gap */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
   const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));
@@ -1549,9 +1549,9 @@ async function downloadProfilePng(){
   if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
-  y+=32;
+  y+=Math.round(W*0.049); /* 3.90cqw username-to-bubble gap */
   const bubbleIm=await need('bubble',snapProfile.bubble);
-  const bw=Math.round(W*0.795),bh2=Math.round(W*0.154),bx=(W-bw)/2;
+  const bw=Math.round(W*0.795),bh2=Math.round(W*0.1561),bx=(W-bw)/2;
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);

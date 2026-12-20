@@ -2830,7 +2830,7 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    pfp-to-username gap is 6.34cqw. */
 #view-profile .pb2-frame{
  width:37.33cqw!important;height:37.33cqw!important;
- margin-top:-15.66cqw!important;margin-bottom:-1.67cqw!important;
+ margin-top:-15.66cqw!important;margin-bottom:-2.55cqw!important;
  max-width:100%;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
 #view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}
 .pb2-identity-tools:has(#pbAvatarEdit:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -2888,3 +2888,10 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 @keyframes cartSlideIn{from{transform:translate3d(100%,0,0);opacity:1}to{transform:translate3d(0,0,0);opacity:1}}
 @keyframes cartSlideInRtl{from{transform:translate3d(-100%,0,0);opacity:1}to{transform:translate3d(0,0,0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#cartDrawer .drawer-panel,#cartDrawer.closing .drawer-panel{animation:none!important;transition:none!important}}
+
+/* v357 Plato screenshot: pfp height 26.00cqw, pfp-to-username
+   gap 5.46cqw, username-to-bubble visible gap 3.90cqw and
+   bubble height 15.61cqw. Name-row slack accounts for 0.40cqw
+   of the bubble gap, hence margin-top 3.50cqw. */
+#view-profile .pb2-bubble{height:15.61cqw!important;min-height:15.61cqw!important;max-height:15.61cqw!important;margin-top:3.50cqw!important}
+#view-profile .pb2-bubble canvas{height:15.61cqw!important}

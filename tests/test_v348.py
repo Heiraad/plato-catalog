@@ -6,7 +6,7 @@ class V348(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   tail=css[css.index('/* v354 Plato screenshot proportions'):]
   self.assertIn('width:37.33cqw!important;height:37.33cqw!important',tail)
-  self.assertIn('margin-top:-15.66cqw!important;margin-bottom:-1.67cqw!important',tail)
+  self.assertIn('margin-top:-15.66cqw!important;margin-bottom:-2.55cqw!important',tail)
   self.assertIn('#view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}',tail)
   self.assertAlmostEqual(26.61*112/78,38.21,places=2)
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
@@ -24,6 +24,6 @@ class V348(unittest.TestCase):
    self.assertIn(lang+':{',app)
   self.assertEqual(app.count('keepGif:'),5)
  def test_version(self):
-  self.assertIn('?v=356',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v356'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=357',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v357'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
