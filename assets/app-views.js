@@ -451,6 +451,7 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    touch cancels pending align so manual scroll is never fought.
    Coordinates subtract visualViewport.offsetTop. */
 function alignPbField(el,pinBottom){
+  if(innerWidth>1100)return; /* desktop: no keyboard align */
   if(!el||!el.isConnected||!pbKeyboard)return;
   const vv=window.visualViewport;
   const vh=vv?vv.height:innerHeight,vOff=vv?vv.offsetTop:0;
@@ -1113,7 +1114,7 @@ function pbSwapArt(el,html,srcs){
   const apply=()=>{if(pbArtTokens.get(el)===token){el.innerHTML=html;watchAnim(el)}};
   let urls=(srcs||[]).filter(Boolean);
   if(html.includes('class="anim')&&(saveData()||reduceMotion.matches))
-    urls=urls.map(u=>weservStatic(u,750)).filter(Boolean); /* preload poster, never full animation in saver/reduced */
+    urls=urls.map(u=>weservStatic(u)).filter(Boolean); /* preload poster, never full animation in saver/reduced */
   if(!urls.length||!el.querySelector('img')){apply();return}
   Promise.all(urls.map(u=>new Promise(res=>{
     const im=new Image();

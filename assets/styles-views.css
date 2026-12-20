@@ -2194,3 +2194,30 @@ html[data-liquid-glass] body.view-switching #view-profile .pb2-picker-tools{
  background:linear-gradient(180deg,rgba(14,15,22,.94),rgba(14,15,22,.97))!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  transition:none!important}
+
+/* v308 specificity coverage: v257 Liquid Glass selectors also
+   outranked pb-animating, pb-keyboard and pb-kb-settle anti-ghost
+   rules, not only view-switching (v306). Same near-opaque values,
+   selectors that win in every transition state. Settled glass and
+   desktop opaque filter are untouched. */
+html[data-liquid-glass="on"] body.pb-animating[data-view] #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body.pb-animating[data-view] #view-profile .pb2-picker-tools,
+html[data-liquid-glass="on"] body.pb-keyboard[data-view] #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body.pb-keyboard[data-view] #view-profile .pb2-picker-tools,
+html[data-liquid-glass="on"] body.pb-kb-settle[data-view] #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body.pb-kb-settle[data-view] #view-profile .pb2-picker-tools{
+ background:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ transition:none!important}
+html[data-liquid-glass="on"] body.pb-compact.pb-animating[data-view] .pb-bar,
+html[data-liquid-glass="on"] body.pb-compact.pb-keyboard[data-view] .pb-bar,
+html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle[data-view] .pb-bar{
+ background:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ transition:none!important}
+/* v308 header morph geometry 561-860: settled columns are
+   minmax(0,420px) 58px 40px, morph still used 1fr, so language
+   pill jumped sideways during view switch then snapped back. */
+@media(min-width:561px) and (max-width:860px){
+ body[data-view] .topbar.header-morph{grid-template-columns:minmax(0,420px) 58px 40px!important}
+}

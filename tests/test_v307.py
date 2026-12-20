@@ -34,6 +34,6 @@ class V307(unittest.TestCase):
  def test_already_done(self):
   views=self.read('assets/app-views.js')
   self.assertIn('const dayFmt=',views);self.assertIn('tickEls',views)
-  self.assertIn('weservStatic(u,750)',views)
+  self.assertIn('weservStatic(u)',views)
   self.assertIn('c.width=0;c.height=0;pbBubbleCanvas=null',views)
 if __name__=='__main__':unittest.main()
