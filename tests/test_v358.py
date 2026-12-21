@@ -9,6 +9,6 @@ class V358(unittest.TestCase):
   self.assertIn('pbAvatarSourceBlob||pbAvatarBlob||dataUrlToBlob(pbAvatar)',views)
   self.assertNotIn('fetch(pbAvatar)',views)
  def test_version(self):
-  self.assertIn('?v=408',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v408'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=409',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v409'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

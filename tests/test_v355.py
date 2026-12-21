@@ -13,6 +13,6 @@ class V355(unittest.TestCase):
   self.assertIn("fmt(Math.round(e.zoom*100))+'%'",js)
   self.assertIn('grid-template-columns:auto 1fr 52px',css)
  def test_version(self):
-  self.assertIn('?v=408',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v408'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=409',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v409'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

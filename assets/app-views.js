@@ -1476,7 +1476,7 @@ function pbSwapArt(el,html,srcs){
      in an identical img would restart the animation and blank it. */
   const bootImg=el.querySelector('img[data-boot-art]');
   if(bootImg&&(srcs||[]).includes(bootImg.dataset.bootArt)){
-    if(html.includes('class="anim')){bootImg.classList.add('anim','anim-paused');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.removeAttribute('src');watchAnim(el)}
+    if(html.includes('class="anim')){bootImg.classList.add('anim');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.dataset.prio='1';if(bootImg.getAttribute('src')&&bootImg.getAttribute('src')!==bootImg.dataset.bootArt)bootImg.dataset.poster='1';else if(bootImg.complete&&bootImg.naturalWidth)bootImg.dataset.animReady=bootImg.dataset.bootArt;watchAnim(el)} /* v409: never remove the boot src, that blanked the saved animated banner on refresh/scroll */
     return}
   const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
   const apply=()=>{if(pbArtTokens.get(el)===token){el.classList.remove('pb-reserve');el.innerHTML=html;watchAnim(el)}};
@@ -1484,11 +1484,20 @@ function pbSwapArt(el,html,srcs){
   if(html.includes('class="anim')&&(saveData()||reduceMotion.matches))
     urls=urls.map(u=>weservStatic(u)).filter(Boolean); /* preload poster, never full animation in saver/reduced */
   if(!urls.length||!el.querySelector('img')){apply();return}
-  Promise.all(urls.map(u=>new Promise(res=>{
-    const im=new Image();
-    im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(res)};
-    im.onerror=res; im.src=u;
-  }))).then(apply);
+  /* v409: animated preview html already carries a visible static
+     poster, so apply in the same frame. Waiting for the multi-MB
+     animation decode left the old/empty Banner label painted and
+     the expensive pick looked unapplied. Other art keeps the
+     decode-first swap, capped so a stalled file cannot pin it. */
+  if(html.includes('data-prio="1"')){apply();return}
+  Promise.race([
+    Promise.all(urls.map(u=>new Promise(res=>{
+      const im=new Image();
+      im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(res)};
+      im.onerror=res; im.src=u;
+    }))),
+    new Promise(res=>setTimeout(res,600))
+  ]).then(apply);
 }
 function renderProfile(){
   if(!DATA)return;
@@ -1503,9 +1512,11 @@ function renderProfile(){
   const bannerSig=banner?banner[0]+'|'+(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'none|'+lang;
   if(bannerSig!==lastBannerSig){ /* rewriting innerHTML restarted animated banner/frame (GIF avatar included) on every render */
     lastBannerSig=bannerSig;
+    const bannerUrl=banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'';
+    const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||bannerUrl):bannerUrl;
     pbSwapArt($('#pbBanner'),banner
-      ?`<img ${banner[8]?`class="anim anim-paused" data-anim-src="${esc(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner))}"`:''} ${banner[8]?'':`src="${esc(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner))}"`} alt="">`
-      :`<span>${t('banner')}</span>`,banner?[bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)]:[]);
+      ?`<img ${banner[8]?`class="anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}" src="${esc(bannerPoster)}"`:`src="${esc(bannerUrl)}"`} alt="">`
+      :`<span>${t('banner')}</span>`,banner?[bannerUrl]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
   const layer=frameAsset?(frameAsset[2]||'over'):'over';

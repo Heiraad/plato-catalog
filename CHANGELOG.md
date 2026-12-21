@@ -1,5 +1,6 @@
 # Changelog
 
+- v409: expensive animated banners apply to the profile preview poster-first (static frame instantly, multi-MB animation preloads behind it and swaps in decoded), lower animated banners no longer blank grey while the light-animation cap holds them on their poster, and windowed scroll compensation no longer double-jumps with native scroll anchoring.
 - v408: closed compact toolbar matches the dark black Liquid Glass of the search bar, so colourful banner cards no longer bleed through it as a ghost while scrolling.
 - v407: Your set Star Skin remove button is the same transparent circle as the other rows; it previously rendered as a grey rectangle.
 - v406: open compact search docks at the very top instead of under the sticky preview, so with the keyboard up it no longer sits in the middle/bottom of the screen.

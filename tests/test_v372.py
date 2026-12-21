@@ -12,6 +12,6 @@ class V372(unittest.TestCase):
   self.assertIn('const bw=Math.round(W*0.88)',js)
   self.assertIn('y+=Math.round(W*0.0399)+Math.round(W*0.0069)',js)
  def test_version(self):
-  self.assertIn('?v=408',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v408'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=409',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v409'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

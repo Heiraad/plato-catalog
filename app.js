@@ -764,9 +764,8 @@ let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
   const st=weservStatic(img.dataset.animSrc);
   img.dataset.poster='1';
-  if(st){if(img.getAttribute('src')!==st)img.src=st}
-  else if(img.getAttribute('src'))img.removeAttribute('src');
-  img.classList.add('anim-paused');
+  if(st){if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused')} /* v409: poster is a real visible frame, not a paused blank. anim-paused{visibility:hidden} made every non-granted animated tile (and the preview) blank grey, then pop back when granted: the owner scroll ghost/disappear. */
+  else{if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
 }
 function applyAnimState(img){
   if(img.dataset.frozen)return;
@@ -781,10 +780,27 @@ function applyAnimState(img){
     animPoster(img);return; /* saver + proxy down: placeholder, not full animation */
   }
   if(animGranted.has(img)){
-    delete img.dataset.poster;
     if(img.dataset.prio)img.fetchPriority='high';
-    if(img.getAttribute('src')!==img.dataset.animSrc)img.src=img.dataset.animSrc;
-    img.classList.remove('anim-paused');
+    const target=img.dataset.animSrc;
+    if(img.getAttribute('src')===target){delete img.dataset.poster;img.classList.remove('anim-paused');return}
+    if(img.dataset.animReady===target){delete img.dataset.poster;img.src=target;img.classList.remove('anim-paused');return}
+    /* v409 poster-first: expensive animated banners are multi-MB
+       (Gold Rush 3.7MB, Avarice 2.8MB). Swapping src straight to the
+       animation blanked the preview/tile until it decoded, so the
+       pick looked like it never applied. Keep the static poster
+       painted, preload+decode the animation behind it, then swap
+       in one frame only if still granted. */
+    animPoster(img);
+    if(img.dataset.animLoading!==target){
+      img.dataset.animLoading=target;
+      const im=new Image(); if(img.dataset.prio)im.fetchPriority='high';
+      const done=ok=>{if(img.dataset.animLoading===target)delete img.dataset.animLoading;
+        if(ok)img.dataset.animReady=target;
+        if(img.isConnected&&animGranted.has(img)&&img.dataset.animSrc===target)applyAnimState(img)};
+      im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
+      im.onerror=()=>done(true); /* proxy/original hiccup: let the real img + fallback handler decide, never pin the poster forever */
+      im.src=target;
+    }
   }else if(animNear.has(img))animPoster(img);
   else{delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
 }

@@ -3366,3 +3366,16 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
   background:#07080c!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+
+/* v409 expensive animated banners (owner: Price high, preview does
+   not apply, lower banners blank grey, scroll ghost/disappear/jump).
+   Root: non-granted animated tiles got a static poster src but kept
+   anim-paused{visibility:hidden} plus the img-loaded opacity fade,
+   so lower banners painted blank grey and popped back when the
+   light-animation cap granted them. Poster frames are visible in
+   one frame with no fade. Windowed picker/grid padding compensation
+   is exact in JS; native scroll anchoring adjusting on top of it
+   double-compensated and jumped, so anchoring is off there. */
+img.anim-paused[data-poster="1"]{visibility:visible!important}
+.card .thumb img.anim,.pb2-thumb img.anim,#pbBanner img.anim{opacity:1!important;transition:none!important}
+#view-profile .pb2-results,#grid{overflow-anchor:none}
