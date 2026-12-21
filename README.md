@@ -1,6 +1,8 @@
 # PlatoDex
 
 [![Live site](https://img.shields.io/badge/live-heiraad.github.io%2Fplato--catalog-gold)](https://heiraad.github.io/plato-catalog/)
+[![CI](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Heiraad/plato-catalog)](https://github.com/Heiraad/plato-catalog/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Items](https://img.shields.io/badge/items-12%2C320-informational)](#features)
 [![Languages](https://img.shields.io/badge/languages-5-informational)](#supported-languages)
