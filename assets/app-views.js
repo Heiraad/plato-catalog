@@ -99,7 +99,7 @@ function pbAvatarToken(str){
   const tok='av'+(++pbAvatarTokenSeq); pbAvatarRegistry.set(tok,{url:str,blob:pbAvatarBlob,source:pbAvatarSourceBlob}); return tok;
 } /* snapshots hold a token, never another copy of a multi-MB GIF */
 function pbPruneAvatarRegistry(){
-  const keep=new Set(pbHistory.map(x=>x&&x.pbAvatarToken).filter(Boolean));
+  const keep=new Set([...pbHistory,...pbRedoStack].map(x=>x&&x.pbAvatarToken).filter(Boolean)); /* v410: redo avatar blobs must not be revoked */
   if(pbAvatar)keep.add(pbAvatarToken(pbAvatar));
   for(const tok of [...pbAvatarRegistry.keys()])if(!keep.has(tok)){const v=pbAvatarRegistry.get(tok);if(v&&v.blob&&v.url.startsWith('blob:'))URL.revokeObjectURL(v.url);pbAvatarRegistry.delete(tok)}
 }
@@ -150,9 +150,9 @@ function pbTrimHistory(){
      the undo registry; oldest steps drop until under ~8M chars. Current
      avatar is always kept (prune keeps it), so one big GIF still works. */
   pbPruneAvatarRegistry();
-  let bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.blob?v.blob.size:v.url.length;
+  let bytes=0; for(const v of pbAvatarRegistry.values())bytes+=(v.blob?v.blob.size:v.url.length)+(v.source&&v.source!==v.blob?v.source.size:0);
   while(bytes>8000000&&pbHistory.length>1){pbHistory.shift();pbPruneAvatarRegistry();
-    bytes=0; for(const v of pbAvatarRegistry.values())bytes+=v.blob?v.blob.size:v.url.length}
+    bytes=0; for(const v of pbAvatarRegistry.values())bytes+=(v.blob?v.blob.size:v.url.length)+(v.source&&v.source!==v.blob?v.source.size:0)}
   pbPruneAvatarRegistry(); syncUndoBtn();
 }
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbRedoStack.length=0;pbTrimHistory()}
@@ -377,6 +377,8 @@ function avatarEditorReset(){
 }
 function closeAvatarEditor(){
   const box=$('#avatarEditor');if(box)box.hidden=true;
+  const edImg=$('#avatarEditorImg');if(edImg)edImg.removeAttribute('src'); /* v410: release decoded bitmap retained in hidden DOM */
+  syncDialogInert();
   if(avatarEditorState&&avatarEditorState.url)URL.revokeObjectURL(avatarEditorState.url);
   const back=avatarEditorState&&avatarEditorState.returnFocus;
   avatarEditorState=null;
@@ -397,7 +399,7 @@ function openAvatarEditor(file,returnFocus){
     img.src=url;
     $('#avatarKeepGifRow').hidden=!animated;
     $('#avatarKeepGif').checked=true;
-    box.hidden=false;
+    box.hidden=false;syncDialogInert();
     requestAnimationFrame(()=>{avatarEditorReset();$('#avatarStage')?.focus({preventScroll:true})});
   };
   im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('downloadFailed'))};
@@ -692,7 +694,7 @@ addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimati
      holds the bar now. Scroll distance also accumulates through the
      compact lock and the top band instead of being thrown away, so
      hiding starts immediately on the first deliberate scroll down. */
-  const textHold=ae&&ae.closest&&ae.closest('.pb-bar')&&ae.matches&&ae.matches('input,select,textarea,[contenteditable="true"]');
+  const textHold=ae&&ae.closest&&ae.closest('.pb-bar')&&ae.matches&&(ae.matches('input,select,textarea,[contenteditable="true"]')||ae.matches(':focus-visible')); /* v410: keyboard focus holds bar, tapped button focus does not */
   const hold=state.view!=='profile'||innerWidth>860||!pbCompact||!['banner','frame','bubble','badge'].includes(pbActiveTab)||pbKeyboard||pbKbClosing||
     document.querySelector('.pb-bar .search-open,.sort-menu')||textHold||
     !$('#drawer').hidden||!$('#cartDrawer').hidden||document.querySelector('#sidebar')?.classList.contains('open');
@@ -1506,7 +1508,7 @@ function renderProfile(){
   for(const [key] of PB_SLOTS)addItemToTotals(tt,byId.get(profile[key]));
   const skinItem=starSkinItem(); if(profile.stars>0)addItemToTotals(tt,skinItem);
   let c=tt.c,p=tt.p;
-  const setValHtml=`${t('setValue')} <img class="curIcon" src="assets/coin.png" alt="${t('coins')}"> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt="${t('pips')}"> ${fmt(p)} ${t('pips')}`;const pill=$('#pbSetValuePill');if(pill)pill.innerHTML=setValHtml;
+  const setValHtml=`${t('setValue')} <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)} ${t('pips')}`;const pill=$('#pbSetValuePill');if(pill&&pill.innerHTML!==setValHtml)pill.innerHTML=setValHtml; /* v410: no duplicate icon announcement, no live-region rewrite on unrelated edits */
   const banner=byId.get(profile.banner), frame=byId.get(profile.frame), badge=byId.get(profile.badge);
   const bannerAsset=banner?pbAsset('banner',banner[0]):null;
   const bannerSig=banner?banner[0]+'|'+(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'none|'+lang;
@@ -1547,8 +1549,8 @@ function renderProfile(){
     return `<div class="pb2-summary-row" data-summary-slot="${key}" role="button" tabindex="0"><span class="pb2-summary-thumb">${it?`<img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}">`:''}</span><span>${t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[key])}</span><strong dir="auto">${it?'<bdi>'+esc(it[1])+'</bdi>':t('none')}</strong><span class="${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span>${it?`<button type="button" class="pb2-clear-slot" data-slot="${key}" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`:'<span></span>'}</div>`;
   }).join('')+(profile.starskin&&skinItem?`<div class="pb2-summary-row" data-summary-slot="identity" role="button" tabindex="0"><span class="pb2-summary-thumb"><img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(skinItem,180))}" data-orig="${esc(imgUrl(skinItem))}"></span><span>${t('starSkin')}</span><strong dir="auto"><bdi>${esc(skinItem[1])}</bdi></strong><span class="${skinItem[4]?'pips':''}">${priceLabel(skinItem)}</span><button type="button" class="pb2-clear-skin" aria-label="${esc(t('remove'))}: ${esc(skinItem[1])}">✕</button></div>`:'')+`<div class="pb2-summary-row total"><span></span><span>${t('total')}</span><strong></strong><span class="pb2-total-value"><span class="pb2-total-part"><img class="curIcon" src="assets/coin.png" alt="${t('coins')}"><span>${fmt(c)}</span><span>${t('coins')}</span></span><span class="pb2-total-dot" aria-hidden="true">·</span><span class="pb2-total-part"><img class="curIcon" src="assets/pip.png" alt="${t('pips')}"><span>${fmt(p)}</span><span>${t('pips')}</span></span></span><span></span></div>`;
   $$('#pbSummary .pb2-clear-slot').forEach(b=>b.onclick=e=>{e.stopPropagation();const slot=b.dataset.slot;pbSetSlot(slot,'',false);document.querySelector('[data-pb-tab="'+slot+'"]')?.focus({preventScroll:true})});
-  const clearSkin=$('#pbSummary .pb2-clear-skin');if(clearSkin)clearSkin.onclick=e=>{e.stopPropagation();if(pbGuardShared())return;pbPushHistory();profile.starskin='';renderProfile()};
-  $$('#pbSummary [data-summary-slot]').forEach(row=>{const go=()=>setPbTab(row.dataset.summarySlot);row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  const clearSkin=$('#pbSummary .pb2-clear-skin');if(clearSkin)clearSkin.onclick=e=>{e.stopPropagation();if(pbGuardShared())return;pbPushHistory();profile.starskin='';renderProfile();document.querySelector('[data-pb-tab="identity"]')?.focus({preventScroll:true})};
+  $$('#pbSummary [data-summary-slot]').forEach(row=>{const go=()=>setPbTab(row.dataset.summarySlot);row.onclick=e=>{if(e.target.closest('button'))return;go()};row.onkeydown=e=>{if(e.target!==row)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}); /* v410: Enter on row X removes, never hijacked by row navigation */
   renderSharedBar();
   if(!pbSharedView){if(!store.set('plato-profile',profile)&&!renderProfile._warned){renderProfile._warned=true;toast(t('saveFailed'))}store.set('plato-profile-local-sig',pbParams())}
   if(state.view==='profile'){
@@ -1760,7 +1762,7 @@ function loadEvents(){
 }
 function evCard(ev,hourUtc,past){
  const ts=evStart(ev,hourUtc);
- return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> ${esc(evWhen(ts))}</span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
+ return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> <time datetime="${new Date(ts).toISOString()}">${esc(evWhen(ts))}</time></span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
 }
 let eventsRenderGen=0;
 async function renderEvents(){
@@ -1769,7 +1771,7 @@ async function renderEvents(){
  clearInterval(eventsTimer); eventsTimer=0; eventsTick=null;
  const data=await loadEvents();
  if(state.view!=='events'||gen!==eventsRenderGen)return;
- if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty">${t('eventsLoadFail')} <button type="button" class="primary" id="eventsRetry">${t('retry')}</button></div>`;root.querySelector('#eventsRetry')?.addEventListener('click',()=>renderEvents());return}
+ if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty" role="alert">${t('eventsLoadFail')} <button type="button" class="primary" id="eventsRetry">${t('retry')}</button></div>`;root.querySelector('#eventsRetry')?.addEventListener('click',()=>renderEvents());return}
  const hourUtc=Number.isInteger(data.releaseHourUtc)&&data.releaseHourUtc>=0&&data.releaseHourUtc<=23?data.releaseHourUtc:17;
  const now=Date.now();
  const all=data.events.filter(e=>e&&typeof e.title==='string'&&e.title
@@ -1793,7 +1795,7 @@ async function renderEvents(){
  let hero='';
  if(heroEv){
   hero=`<article class="ev-hero" style="--ev:${evKind(heroEv.title)[1]}">
-   <div class="ev-hero-top">${evIcon(heroEv.title,'ev-ico big')}<div><span class="ev-kicker">${t('nextEvent')} · ${esc(live?t('evToday'):evRel(heroEv.ts))}</span><h2><bdi>${esc(heroEv.title)}</bdi></h2><p><span class="ev-approx" title="${esc(t('approx'))}">≈</span> ${esc(evWhen(heroEv.ts))}</p></div></div>
+   <div class="ev-hero-top">${evIcon(heroEv.title,'ev-ico big')}<div><span class="ev-kicker">${t('nextEvent')} · ${esc(live?t('evToday'):evRel(heroEv.ts))}</span><h3 class="ev-hero-title"><bdi>${esc(heroEv.title)}</bdi></h3><p><span class="ev-approx" title="${esc(t('approx'))}">≈</span> <time datetime="${new Date(heroEv.ts).toISOString()}">${esc(evWhen(heroEv.ts))}</time></p></div></div>
    ${live?`<div class="ev-today">${t('evToday')}</div>`:`
    <div class="ev-count-label">${t('startsIn')} <span class="ev-approx">(${t('approx')})</span></div>
    <div class="ev-count" role="timer" aria-label="${esc(t('startsIn'))} ${esc(heroEv.title)}">
@@ -2123,12 +2125,16 @@ function syncHueSelected(){const el=$('#hueSelected');if(!el||!DATA)return;const
 function initUx316(){
  document.body.classList.add('semantic-badges'); /* v398 finalized always on, no toggle */
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
- const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(menu)menu.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))};
- if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitem" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
+ const LANG_NAMES={fa:'فارسی',en:'English',ar:'العربية',es:'Español',fr:'Français'};
+ const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(btn)btn.setAttribute('aria-label','Language / زبان / Idioma / Langue / اللغة: '+LANG_NAMES[lang]);if(menu)menu.querySelectorAll('button').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})};
+ if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="${l}" lang="${l}" aria-label="${LANG_NAMES[l]}">${l.toUpperCase()}</button>`).join('');
+  const closeMenu=focusBtn=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focusBtn)btn.focus({preventScroll:true})};
   btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));syncLang()};
-  menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;menu.hidden=true;btn.setAttribute('aria-expanded','false');sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
-  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#langMenu,#langBtn')){menu.hidden=true;btn.setAttribute('aria-expanded','false')}});
-  sel.addEventListener('change',syncLang);syncLang()}
+  btn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();const items=[...menu.querySelectorAll('button')];(items.find(b=>b.dataset.lang===lang)||items[0])?.focus()}};
+  menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;closeMenu(false);sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
+  menu.onkeydown=e=>{const items=[...menu.querySelectorAll('button')];const idx=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=items[(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Home'||e.key==='End'){e.preventDefault();const n=e.key==='Home'?items[0]:items[items.length-1];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Tab'){closeMenu(false)}};
+  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#langMenu,#langBtn'))closeMenu(false)});
+  sel.addEventListener('change',syncLang);syncLang()} /* v410: language menu keyboard/name/current state */
  const top=$('#backTop');if(top){addEventListener('scroll',()=>{top.hidden=scrollY<900||state.view!=='catalog'},{passive:true});top.onclick=()=>scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'})}
  const swipe=(el,close)=>{if(!el)return;let x0=null,y0=null;el.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,select,.cart-import-list,.cart-list'))return;x0=e.clientX;y0=e.clientY},{passive:true});el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6)close()},{passive:true})};
  swipe($('#sidebar'),()=>setSide(false));swipe($('#drawer .drawer-panel'),()=>closeDrawer());swipe($('#cartDrawer .drawer-panel'),()=>closeCart());
@@ -2410,7 +2416,7 @@ function bind(){initUx316();
     const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open');
     if(!modalOpen&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&(document.activeElement.tagName!=='INPUT'||['pbUsername','pbBio'].includes(document.activeElement.id))){e.preventDefault();pbUndo()}
     if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){pbCloseIdentityPop('pbStarSkinPop','pbStarSkinToggle');$('#pbStarSkinToggle')?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pbCloseIdentityPop('pbColorPop','pbColorToggle');$('#pbColorToggle')?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
-    if(e.key==='Tab'){const dlg=!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
+    if(e.key==='Tab'){const dlg=!$('#avatarEditor')?.hidden?$('#avatarEditor'):(!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null)));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
     const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')
       ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden;
