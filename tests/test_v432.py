@@ -1,0 +1,37 @@
+import pathlib, unittest
+
+R = pathlib.Path(__file__).resolve().parent.parent
+
+
+def read(rel):
+    return (R / rel).read_text(encoding="utf-8")
+
+
+class V432CloudflareAnalyticsTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=432", read("index.html"))
+        self.assertIn("VERSION='v432'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=432", read("README.md"))
+        for p in (R / "categories").glob("*.html"):
+            self.assertIn("assets/social-preview.png?v=432",
+                          p.read_text(encoding="utf-8"))
+
+    def test_beacon_and_csp_main_and_categories(self):
+        token = "e7b8bef5a232473592138f79833aca75"
+        pages = [read("index.html")] + [
+            p.read_text(encoding="utf-8")
+            for p in sorted((R / "categories").glob("*.html"))]
+        self.assertEqual(len(pages), 34)
+        for page in pages:
+            self.assertIn("https://static.cloudflareinsights.com/beacon.min.js", page)
+            self.assertIn(token, page)
+            self.assertIn("script-src 'self' https://static.cloudflareinsights.com", page)
+            self.assertIn("https://cloudflareinsights.com", page)
+        # Generator keeps it on future refreshes.
+        seo = read("build_seo.py")
+        self.assertIn("cloudflareinsights.com/beacon.min.js", seo)
+        self.assertIn(token, seo)
+
+
+if __name__ == "__main__":
+    unittest.main()

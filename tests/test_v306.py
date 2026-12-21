@@ -40,7 +40,7 @@ class V306(unittest.TestCase):
   self.assertNotEqual(gold[7],9)  # not white
  def test_seo_cap_and_csp(self):
   h=read('categories/banner.html')
-  self.assertIn('prefers-reduced-data',h);self.assertIn("connect-src 'none'",h)
+  self.assertIn('prefers-reduced-data',h);self.assertIn("connect-src https://cloudflareinsights.com",h)
   self.assertNotIn('blob:',h.split('Content-Security-Policy')[1].split('>')[0])
  def test_sw_cross_version_guard(self):
   self.assertIn(r"app\.js\?v=",read('sw.js'))

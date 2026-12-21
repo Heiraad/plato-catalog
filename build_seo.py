@@ -244,9 +244,9 @@ def category_csp(image_base, script_hash=None):
     origin = _image_origin(image_base)
     return (
         f"default-src 'self'; img-src 'self' {origin} https://images.weserv.nl; "
-        "connect-src 'none'; "
+        "connect-src https://cloudflareinsights.com; "
         f"style-src 'self' '{_script_hash(CSS)}'; "
-        f"script-src 'self' '{script_hash or ANIM_SCRIPT_HASH}'; "
+        f"script-src 'self' https://static.cloudflareinsights.com '{script_hash or ANIM_SCRIPT_HASH}'; "
         "font-src 'self'; "
         "base-uri 'self'; form-action 'self'; object-src 'none'")
 
@@ -428,6 +428,7 @@ price, and save items to a cart{", or try them in the profile builder" if type_n
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "e7b8bef5a232473592138f79833aca75"}}'></script>
 </body>
 </html>
 """
