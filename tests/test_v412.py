@@ -13,6 +13,6 @@ class V412IconTests(unittest.TestCase):
  def test_manifest_and_version(self):
   m=json.loads((R/'manifest.webmanifest').read_text(encoding='utf-8'))
   self.assertEqual([i['purpose'] for i in m['icons']],['any','any','maskable'])
-  self.assertIn('?v=418',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v418'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=419',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v419'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()

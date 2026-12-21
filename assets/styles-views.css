@@ -3440,3 +3440,9 @@ body:has(#installPrompt.show) #backTop{bottom:calc(112px + env(safe-area-inset-b
 /* v417 header wordmark: exact PlatoDex case, Plato white and Dex gold;
    mixed case takes normal tracking instead of the old all-caps spacing. */
 .brand h1{letter-spacing:.01em!important}
+
+/* v419 header: icon background transparent (no black pad/box) and the
+   PlatoDex wordmark slightly bigger. */
+.brandLogo{background:transparent!important;border-radius:0!important}
+.topbar .brand h1{font-size:24px!important}
+@media(min-width:861px) and (max-width:1100px){.topbar .brand h1{font-size:17px!important}}
