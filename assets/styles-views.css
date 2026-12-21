@@ -3436,3 +3436,7 @@ body:has(#installPrompt.show) #backTop{bottom:calc(112px + env(safe-area-inset-b
 
 /* v416 header icon: tighter crop asset, same layout box, no black pad. */
 .brandLogo{object-fit:cover!important}
+
+/* v417 header wordmark: exact PlatoDex case, Plato white and Dex gold;
+   mixed case takes normal tracking instead of the old all-caps spacing. */
+.brand h1{letter-spacing:.01em!important}
