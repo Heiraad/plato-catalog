@@ -20,7 +20,7 @@ Built with vanilla JavaScript. No backend or build step required.
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
 [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![PlatoDex preview](assets/social-preview.png?v=432)
+![PlatoDex preview](assets/social-preview.png?v=433)
 
 ## Features
 
@@ -47,6 +47,7 @@ Built with vanilla JavaScript. No backend or build step required.
   the usual release time, since Plato announces only the date.
 - **Multilingual Support** — Available in English, Persian, Arabic,
   Spanish, and French, with full RTL support.
+- **Bug Report Center** — Report a bug from the footer with a Report ID; version, browser, page, recent actions and recent errors are attached automatically from local-only session data, then copied or opened as a prefilled GitHub issue. Nothing is sent automatically.
 - **Installable Web App** — Install it on your device; the cached core
   keeps working offline.
 

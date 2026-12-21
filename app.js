@@ -1,7 +1,52 @@
 'use strict';
-function dbg(m){if(location.search.includes('debug')||location.hash.includes('debug'))console.debug('[plato]',m)} /* no #debugPanel/__dbg storage: unbounded log array removed */
-window.addEventListener('error',e=>dbg('ERROR '+e.message+' @'+e.filename+':'+e.lineno));
-window.addEventListener('unhandledrejection',e=>dbg('REJECT '+(e.reason&&e.reason.message||e.reason)));
+function dbg(m){if(location.search.includes('debug')||location.hash.includes('debug'))console.debug('[plato]',m)}
+/* v433 hybrid report center: automatic debug capture is local-only.
+   Nothing is sent anywhere. The ring buffer keeps at most 20 errors
+   and 20 generic actions in sessionStorage so a report can attach
+   version/browser/page context without the user hunting for it.
+   No search text, username, bio, avatar, cart contents or profile
+   values are ever recorded. */
+const SITE_VERSION='v433';
+const DEBUG_KEY='platodex-debug-v1';
+const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
+let debugLog={errors:[],actions:[]};
+try{const saved=JSON.parse(sessionStorage.getItem(DEBUG_KEY)||'null');
+  if(saved&&Array.isArray(saved.errors)&&Array.isArray(saved.actions))debugLog={errors:saved.errors.slice(-20),actions:saved.actions.slice(-20)}}catch(e){}
+function debugSave(){try{sessionStorage.setItem(DEBUG_KEY,JSON.stringify(debugLog))}catch(e){}}
+function debugError(kind,message,detail){
+  const msg=debugClip(message||'Unknown error',300);if(!msg)return;
+  const now=Date.now(),last=debugLog.errors[debugLog.errors.length-1];
+  if(last&&last.kind===kind&&last.message===msg&&now-last.at<2000){last.count=(last.count||1)+1;last.at=now;debugSave();return}
+  debugLog.errors.push({at:now,kind,message:msg,detail:debugClip(detail,700),count:1});
+  debugLog.errors=debugLog.errors.slice(-20);debugSave();
+}
+function debugAction(name){
+  const clean=debugClip(name,80);if(!clean)return;
+  const now=Date.now(),last=debugLog.actions[debugLog.actions.length-1];
+  if(last&&last.name===clean&&now-last.at<800)return;
+  debugLog.actions.push({at:now,name:clean});debugLog.actions=debugLog.actions.slice(-20);debugSave();
+}
+window.addEventListener('error',e=>{
+  const target=e.target;
+  if(target&&target!==window&&target.tagName){
+    if(target.tagName==='SCRIPT'||target.tagName==='LINK'){
+      let src='';try{src=new URL(target.src||target.href,location.href).pathname}catch(err){}
+      debugError('resource','Failed to load '+target.tagName.toLowerCase(),src);
+    }
+    return;
+  }
+  dbg('ERROR '+e.message+' @'+e.filename+':'+e.lineno);
+  let file='';try{file=e.filename?new URL(e.filename,location.href).pathname:''}catch(err){}
+  debugError('error',e.message,[file,e.lineno&&e.lineno+':'+(e.colno||0),e.error&&e.error.stack].filter(Boolean).join(' '));
+},true);
+window.addEventListener('unhandledrejection',e=>{
+  const reason=e.reason;dbg('REJECT '+(reason&&reason.message||reason));
+  debugError('rejection',reason&&reason.message||reason,reason&&reason.stack);
+});
+const nativeConsoleError=console.error.bind(console);
+console.error=(...args)=>{try{const first=args.find(a=>a instanceof Error)||args[0];
+  debugError('console',first&&first.message||first,first&&first.stack)}catch(e){}
+  nativeConsoleError(...args)};
 /* PlatoDex — vanilla JS, no build step.
    Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -200,6 +245,11 @@ Object.assign(I18N.fa,{skipResults:'رفتن به نتایج'});
 Object.assign(I18N.es,{skipResults:'Ir a resultados'});
 Object.assign(I18N.fr,{skipResults:'Aller aux résultats'});
 Object.assign(I18N.ar,{skipResults:'تخطي إلى النتائج'});
+Object.assign(I18N.en,{reportBug:'Report a bug',reportTitle:'Report a bug',reportHint:'Tell us what happened. Version, browser, page and recent errors are added automatically. Nothing is sent until you copy the report or open GitHub.',reportWhat:'What happened?',reportPlaceholder:'Example: On Opera, Hide filters does not close the filter column.',reportId:'Report ID',reportAuto:'Automatic debug details',reportCopy:'Copy report',reportGithub:'Open GitHub issue',reportClear:'Clear debug data',reportCopied:'Report copied',reportCleared:'Debug data cleared',reportNeedText:'Write what happened first, or keep the automatic errors attached.',reportAutoSummary:'{errors} recent errors · {actions} recent actions'});
+Object.assign(I18N.fa,{reportBug:'گزارش باگ',reportTitle:'گزارش باگ',reportHint:'بگو چه اتفاقی افتاد. نسخه، مرورگر، صفحه و خطاهای اخیر خودکار اضافه می‌شوند. تا وقتی گزارش را کپی نکنی یا گیت‌هاب را باز نکنی، چیزی ارسال نمی‌شود.',reportWhat:'چه اتفاقی افتاد؟',reportPlaceholder:'مثال: در Opera دکمه Hide filters ستون فیلتر را نمی‌بندد.',reportId:'کد گزارش',reportAuto:'جزئیات دیباگ خودکار',reportCopy:'کپی گزارش',reportGithub:'باز کردن ایشوی گیت‌هاب',reportClear:'پاک کردن داده دیباگ',reportCopied:'گزارش کپی شد',reportCleared:'داده دیباگ پاک شد',reportNeedText:'اول بگو چه اتفاقی افتاد، یا خطاهای خودکار را نگه دار.',reportAutoSummary:'{errors} خطای اخیر · {actions} اقدام اخیر'});
+Object.assign(I18N.es,{reportBug:'Informar un error',reportTitle:'Informar un error',reportHint:'Cuéntanos qué pasó. La versión, el navegador, la página y los errores recientes se añaden automáticamente. No se envía nada hasta que copies el informe o abras GitHub.',reportWhat:'¿Qué pasó?',reportPlaceholder:'Ejemplo: En Opera, Hide filters no cierra la columna de filtros.',reportId:'ID del informe',reportAuto:'Detalles automáticos de depuración',reportCopy:'Copiar informe',reportGithub:'Abrir issue en GitHub',reportClear:'Borrar datos de depuración',reportCopied:'Informe copiado',reportCleared:'Datos de depuración borrados',reportNeedText:'Escribe primero qué pasó o conserva los errores automáticos.',reportAutoSummary:'{errors} errores recientes · {actions} acciones recientes'});
+Object.assign(I18N.fr,{reportBug:'Signaler un bug',reportTitle:'Signaler un bug',reportHint:'Dis-nous ce qui s’est passé. La version, le navigateur, la page et les erreurs récentes sont ajoutés automatiquement. Rien n’est envoyé avant la copie du rapport ou l’ouverture de GitHub.',reportWhat:'Que s’est-il passé ?',reportPlaceholder:'Exemple : sur Opera, Hide filters ne ferme pas la colonne des filtres.',reportId:'ID du rapport',reportAuto:'Détails de débogage automatiques',reportCopy:'Copier le rapport',reportGithub:'Ouvrir une issue GitHub',reportClear:'Effacer les données de débogage',reportCopied:'Rapport copié',reportCleared:'Données de débogage effacées',reportNeedText:'Écris d’abord ce qui s’est passé ou garde les erreurs automatiques.',reportAutoSummary:'{errors} erreurs récentes · {actions} actions récentes'});
+Object.assign(I18N.ar,{reportBug:'الإبلاغ عن خطأ',reportTitle:'الإبلاغ عن خطأ',reportHint:'أخبرنا بما حدث. تتم إضافة الإصدار والمتصفح والصفحة والأخطاء الأخيرة تلقائيًا. لا يتم إرسال أي شيء حتى تنسخ التقرير أو تفتح GitHub.',reportWhat:'ماذا حدث؟',reportPlaceholder:'مثال: في Opera لا يغلق Hide filters عمود الفلاتر.',reportId:'معرف التقرير',reportAuto:'تفاصيل التصحيح التلقائية',reportCopy:'نسخ التقرير',reportGithub:'فتح مشكلة في GitHub',reportClear:'مسح بيانات التصحيح',reportCopied:'تم نسخ التقرير',reportCleared:'تم مسح بيانات التصحيح',reportNeedText:'اكتب ما حدث أولًا أو احتفظ بالأخطاء التلقائية.',reportAutoSummary:'{errors} أخطاء حديثة · {actions} إجراءات حديثة'});
 Object.assign(I18N.en,{catBanners:'Banners',catFrames:'Frames',catChats:'Chat Bubbles',catBadges:'Badges',video:'VIDEO',removeCart:'Remove from cart',nwLayout:'New this week layout: {mode}. Switch to {target}',updateReady:'A new version is ready. Refresh to update.'});
 Object.assign(I18N.fa,{catBanners:'بنرها',catFrames:'قابها',catChats:'تم چتها',catBadges:'نشانها',video:'ویدیو',removeCart:'حذف از سبد',nwLayout:'چیدمان جدیدهای این هفته: {mode}. تغییر به {target}',updateReady:'نسخه تازه آماده است. برای آپدیت صفحه رو تازه کن.'});
 Object.assign(I18N.es,{catBanners:'Banners',catFrames:'Marcos',catChats:'Burbujas de chat',catBadges:'Insignias',video:'VIDEO',removeCart:'Quitar del carrito',nwLayout:'Diseño de novedades: {mode}. Cambiar a {target}',updateReady:'Hay una versión nueva. Actualiza la página.'});
@@ -360,6 +410,98 @@ $('#installPromptAction')?.addEventListener('click',async()=>{
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hideInstallPrompt(true)}});
 })();
 function darkConfirm(msg){return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="darkConfirmMsg"><p id="darkConfirmMsg"></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');const prevFocus=document.activeElement;const inerted=[...document.querySelectorAll('.topbar,.layout,#drawer,#cartDrawer,#avatarEditor')].filter(el=>!el.hasAttribute('inert'));inerted.forEach(el=>el.setAttribute('inert',''));d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;d.onkeydown=null;inerted.forEach(el=>el.removeAttribute('inert'));if(prevFocus&&document.contains(prevFocus))prevFocus.focus({preventScroll:true});resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){const f=[d.querySelector('[data-no]'),d.querySelector('[data-yes]')];const idx=f.indexOf(document.activeElement);e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};d.querySelector('[data-no]').focus()})} /* v410: complete modal, label/Escape/trap/inert/focus restore */
+/* v433 report center: user text + automatic debug, copy or GitHub.
+   The page URL is sanitised before it leaves the device: profile
+   parameters (username/bio/set), cart item lists and search text
+   never appear in a report. */
+let reportId='',reportPrevFocus=null,reportPrevOverflow='';
+function reportSafeUrl(){
+  const base=location.origin+location.pathname,hash=location.hash||'';
+  if(hash.startsWith('#item=')){const id=hash.slice(6).split(/[?&#]/)[0];return base+'#item='+encodeURIComponent(id.slice(0,20))}
+  if(hash.startsWith('#type=')){const slug=hash.slice(6).split(/[?&#]/)[0];return base+'#type='+encodeURIComponent(slug.slice(0,60))}
+  if(hash.startsWith('#profile'))return base+'#profile';
+  if(hash.startsWith('#events'))return base+'#events';
+  if(hash.startsWith('#cart='))return base+'#cart';
+  return base;
+}
+function reportAutoText(){
+  const lines=[
+    '- Site version: '+SITE_VERSION,
+    '- Page: '+reportSafeUrl(),
+    '- View: '+(state.view||document.body.dataset.view||'catalog'),
+    '- Language: '+lang,
+    '- Browser: '+debugClip(navigator.userAgent,220),
+    '- Viewport: '+innerWidth+'x'+innerHeight+' @'+(devicePixelRatio||1)+'x',
+    '- Touch: '+(matchMedia('(pointer:coarse)').matches?'yes':'no'),
+    '- Online: '+(navigator.onLine?'yes':'no'),
+    '- Installed app: '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'yes':'no'),
+    '- Time: '+new Date().toISOString()
+  ];
+  if(DATA&&DATA.meta)lines.push('- Catalog items: '+DATA.meta.count);
+  lines.push('','Recent actions:');
+  lines.push(debugLog.actions.length?debugLog.actions.map(a=>'- '+new Date(a.at).toISOString()+' '+a.name).join('\n'):'- none recorded');
+  lines.push('','Recent errors:');
+  lines.push(debugLog.errors.length?debugLog.errors.map(e=>'- ['+e.kind+'] '+e.message+(e.count>1?' (x'+e.count+')':'')+(e.detail?'\n  '+e.detail:'')).join('\n'):'- none recorded');
+  return lines.join('\n');
+}
+function reportFullText(){
+  const text=($('#reportText')?.value||'').trim();
+  return ['# PlatoDex bug report','Report ID: '+reportId,'','## What happened',text||'(no description; automatic debug attached)','','## Automatic debug',reportAutoText()].join('\n');
+}
+function reportRefresh(){
+  const idEl=$('#reportId');if(idEl)idEl.textContent=reportId;
+  const sum=$('#reportAutoSummary');
+  if(sum)sum.textContent=t('reportAutoSummary',{errors:fmt(debugLog.errors.length),actions:fmt(debugLog.actions.length)});
+  const prev=$('#reportPreview');if(prev)prev.textContent=reportAutoText();
+  const gh=$('#reportGithub');
+  if(gh){
+    const text=($('#reportText')?.value||'').trim();
+    const what=(text||'(no description; automatic debug attached)')+'\n\nReport ID: '+reportId+'\n\nAutomatic debug:\n'+reportAutoText().slice(0,3500);
+    const q=new URLSearchParams({template:'bug_report.yml',title:'[Bug] '+reportId,what,where:reportSafeUrl(),device:debugClip(navigator.userAgent,180)+' · '+innerWidth+'x'+innerHeight,lang:lang.toUpperCase()});
+    gh.href='https://github.com/Heiraad/plato-catalog/issues/new?'+q.toString();
+  }
+}
+function openReportCenter(){
+  const box=$('#reportCenter');if(!box||!box.hidden)return;
+  reportPrevFocus=document.activeElement;reportPrevOverflow=document.body.style.overflow;
+  const stamp=new Date().toISOString().slice(0,10).replaceAll('-','');
+  const rand=Math.random().toString(36).slice(2,6).toUpperCase();
+  reportId='PDX-'+stamp+'-'+rand;
+  debugAction('open:reportCenter');
+  box.hidden=false;document.body.style.overflow='hidden';syncDialogInert();reportRefresh();
+  $('#reportText')?.focus({preventScroll:true});
+}
+function closeReportCenter(){
+  const box=$('#reportCenter');if(!box||box.hidden)return;
+  box.hidden=true;document.body.style.overflow=reportPrevOverflow;syncDialogInert();
+  if(reportPrevFocus&&document.contains(reportPrevFocus))reportPrevFocus.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('button,a,[role="tab"]');if(!el)return;
+  if(el.id==='reportOpen'){openReportCenter();return}
+  if(el.id==='reportClose'){closeReportCenter();return}
+  const card=el.closest('.card[data-id]');
+  const name=el.id?'click:'+el.id:(el.dataset.view?'view:'+el.dataset.view:(el.dataset.pbTab?'profile-tab:'+el.dataset.pbTab:(card?'item:'+card.dataset.id:(el.dataset.category?'category:'+el.dataset.category:''))));
+  if(name)debugAction(name);
+});
+document.addEventListener('input',e=>{if(e.target.id==='reportText')reportRefresh()});
+document.addEventListener('click',async e=>{
+  if(e.target.id==='reportCopy'){
+    const text=($('#reportText')?.value||'').trim();
+    if(!text&&!debugLog.errors.length){toast(t('reportNeedText'));$('#reportText')?.focus();return}
+    reportRefresh();
+    const ok=typeof copy==='function'?await copy(reportFullText()):false;
+    toast(ok?t('reportCopied'):t('copyFailed'));
+  }
+  if(e.target.id==='reportClear'){
+    debugLog={errors:[],actions:[]};debugSave();reportRefresh();toast(t('reportCleared'));
+  }
+  if(e.target.id==='reportCenter')closeReportCenter();
+});
+document.addEventListener('keydown',e=>{
+  const box=$('#reportCenter');if(!box||box.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeReportCenter()}
+});
 
 let metaCounts=null,metaCountsKey='';
 function renderMetaLine(){const el=$('#metaLine');if(!el||!DATA)return;
@@ -1361,7 +1503,7 @@ function similar(it){
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge','Star Skins':'starskin'}[typeName(it)]||null}
 let lastFocus=null, drawerStack=[], drawerDeep=false;
 const closeTimers=new WeakMap();
-function syncDialogInert(){const modal=!$('#drawer').hidden||!$('#cartDrawer').hidden||!$('#avatarEditor')?.hidden; /* v410 avatar editor modal */const sheet=!!document.querySelector('#sidebar.open')&&innerWidth<=860;const top=$('.topbar');if(top){if(modal||sheet||top.classList.contains('hide'))top.setAttribute('inert','');else top.removeAttribute('inert')}const layout=$('.layout');if(layout){if(modal)layout.setAttribute('inert','');else layout.removeAttribute('inert')}const main=$('#mainContent');if(main&&!modal){if(sheet)main.setAttribute('inert','');else main.removeAttribute('inert')}}
+function syncDialogInert(){const modal=!$('#drawer').hidden||!$('#cartDrawer').hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden; /* v433 report center modal */const sheet=!!document.querySelector('#sidebar.open')&&innerWidth<=860;const top=$('.topbar');if(top){if(modal||sheet||top.classList.contains('hide'))top.setAttribute('inert','');else top.removeAttribute('inert')}const layout=$('.layout');if(layout){if(modal)layout.setAttribute('inert','');else layout.removeAttribute('inert')}const main=$('#mainContent');if(main&&!modal){if(sheet)main.setAttribute('inert','');else main.removeAttribute('inert')}}
 function showDrawer(el){if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','true');const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}closeCallbacks.delete(el);el.classList.remove('closing');el.hidden=false;
   syncDialogInert();
   if(wasClosing&&!reduceMotion.matches){/* reopened mid-close: restart the soft open instead of snapping */
