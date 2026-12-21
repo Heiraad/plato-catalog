@@ -461,7 +461,7 @@ def main():
                     if events else "Events")
     checks = [
         # (route, must-contain markers, must-not-contain)
-        ("", ["PLATODEX", 'id="grid"', f"{total} items",
+        ("", ['<h1>PLATO<span class="brand-dex">DEX</span></h1>', 'id="grid"', f"{total} items",
               "skip-link", "Content-Security-Policy",
               "object-src 'none'", "base-uri 'self'"],
          ["Loading…", "adaptive-toggle", "warnExpToggle", "motionExpToggle",
@@ -478,8 +478,8 @@ def main():
          ["Item not found"]),
         (f"#type={type_slug}",
          [html.escape(type_name.replace("Game - ", ""), quote=False)], []),
-        ("#assistant", ["PLATODEX"], ["assistantBtn", "pbAssistantBtn", "Smart Set Assistant"]),
-        (f"#cart={item[0]}", ["PLATODEX"], []),
+        ("#assistant", ['<h1>PLATO<span class="brand-dex">DEX</span></h1>'], ["assistantBtn", "pbAssistantBtn", "Smart Set Assistant"]),
+        (f"#cart={item[0]}", ['<h1>PLATO<span class="brand-dex">DEX</span></h1>'], []),
         ("#profile?share=1&user=Test", ["Username"], []),
         ("categories/banner.html", ["Plato Banner items"], []),
     ]
