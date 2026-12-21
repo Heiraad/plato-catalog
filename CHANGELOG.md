@@ -1,5 +1,6 @@
 # Changelog
 
+- v416: header icon uses a tighter crop, removing the black padding so the dice and catalog cards appear larger in the same header space.
 - v415: improved PlatoDex social banner applied and header DEX set in gold; install prompt can be swiped down to dismiss and never reappears in the same browser session.
 - v414: project rebranded to PlatoDex across the site header, page titles, manifest, category pages, offline page, PNG credit, and docs. The repository and site URL are unchanged.
 - v413: installed app name and short name set to PlatoDex.

@@ -3433,3 +3433,6 @@ body:has(#installPrompt.show) #backTop{bottom:calc(112px + env(safe-area-inset-b
 /* v415 header wordmark: PLATO stays white, DEX carries the banner gold. */
 .brand h1{background:none!important;color:var(--text)!important}
 .brand-dex{background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* v416 header icon: tighter crop asset, same layout box, no black pad. */
+.brandLogo{object-fit:cover!important}
