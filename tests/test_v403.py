@@ -10,6 +10,6 @@ class V403(unittest.TestCase):
   self.assertIn('.pb-bar:has(.pb2-picker-tools.search-open)',tail)
   self.assertNotIn('rgba(255,255,255,.14),rgba(255,255,255,.045)',tail)
  def test_version(self):
-  self.assertIn('?v=411',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v411'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=412',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v412'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

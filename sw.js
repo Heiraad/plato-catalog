@@ -16,12 +16,12 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v411';
+const VERSION='v412';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
-/* logo-icon (101 KB, install/apple-touch only) and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
+/* logo-icon (52 KB, install/apple-touch only) and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
 const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
