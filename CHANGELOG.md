@@ -1,5 +1,6 @@
 # Changelog
 
+- v413: installed app name and short name set to PlatoDex.
 - v412: owner-selected Q app icon (white Plato dice holding black-and-gold catalog cards) applied to the 512px, 192px, and maskable icons, distinct from the official Plato app.
 
 - v411: app icons optimized at the same size and appearance (owner approved the preview): 512px icon about 104KB to 24KB, 192px about 25KB to 8KB, maskable 512px about 106KB to 24KB.
