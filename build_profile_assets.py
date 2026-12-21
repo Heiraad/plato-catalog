@@ -199,7 +199,7 @@ def write_output(out, source, health_path=HEALTH_PATH):
         health = merged_health("profile", {
             "status": "ok", "built_at": iso_now(), "source": source,
             "fingerprint": fingerprint_of(out),
-            "counts": {slot: len(entries)
+            "stored_counts": {slot: len(entries)
                        for slot, entries in out.items()},
             "stored": sum(len(entries) for entries in out.values()),
         }, path=health_path)

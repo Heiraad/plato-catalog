@@ -18,7 +18,7 @@ Built with vanilla JavaScript. No backend or build step required.
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
 [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![PlatoDex preview](assets/social-preview.png?v=423)
+![PlatoDex preview](assets/social-preview.png?v=424)
 
 ## Features
 
@@ -123,9 +123,10 @@ python3 update_catalog.py --check-stale # nonzero if refresh data is stale
 After visual enrichment of new items, merge them into the sidecar with
 `python3 build_data.py --write-visual-sidecar` (merging can never wipe
 existing entries). Then commit and push; GitHub Pages redeploys via the
-Actions deploy workflow (`deploy.yml`). When shipping code changes, bump the `?v=` versions in
-`index.html` (all four parts: `styles.css`, `assets/styles-views.css`,
-`app.js`, `assets/app-views.js`) and the cache name in `sw.js` together.
+Actions deploy workflow (`deploy.yml`). When shipping code changes, bump every `?v=` version together
+(`index.html`, category pages, README preview, and `build_seo.py`) and
+the cache name in `sw.js`, or visitors and share previews keep the old
+cached build.
 
 GitHub Actions: `ci.yml` runs syntax checks, the data tests, and a
 headless-Chrome E2E smoke on push and pull requests. `deploy.yml`

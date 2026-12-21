@@ -21,9 +21,9 @@ Thanks for helping improve PlatoDex.
    `python3 -m py_compile *.py tests/*.py`
    and `python3 -m unittest discover -s tests -v`
    (the browser smoke test in `tests/e2e_smoke.py` runs in CI).
-4. If you change `app.js`, `assets/app-views.js`, `styles.css`, or
-   `assets/styles-views.css`, bump the `?v=` versions in
-   `index.html` and the cache name in `sw.js` together, or visitors
-   will keep the old cached build.
+4. If you change shipped code or preview assets, bump every `?v=`
+   version together (`index.html`, category pages, README preview, and
+   `build_seo.py`) and the cache name in `sw.js`, or visitors and share
+   previews will keep the old cached build.
 5. Open a pull request describing what changed and how you tested it,
    ideally with a mobile screenshot for UI changes.

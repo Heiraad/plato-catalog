@@ -306,7 +306,7 @@ const offline = () => { throw new Error('offline'); };
     const env = makeEnv(
       { [CORE]: { 'data/items.json': new FakeResponse('{"items":[]}',
           { headers: { 'content-type': 'application/json' } }),
-                  'assets/logo.jpg': corsImg('LOGO') } },
+                  'assets/logo-icon-192.png': corsImg('LOGO') } },
       { fn: offline });
     let e = await env.fetchEvent(SCOPE + 'data/items.json',
       { mode: 'cors', destination: '' });
@@ -315,7 +315,7 @@ const offline = () => { throw new Error('offline'); };
       { mode: 'cors', destination: '' });
     ok(e.response.status === 503, 'uncached data offline -> 503');
     await bodyIs(e.response, '{"error":"offline"}', 'uncached data offline -> JSON error');
-    e = await env.fetchEvent(SCOPE + 'assets/logo.jpg',
+    e = await env.fetchEvent(SCOPE + 'assets/logo-icon-192.png',
       { mode: 'no-cors', destination: 'image' });
     await bodyIs(e.response, 'LOGO', 'cached asset served cache-first offline');
     e = await env.fetchEvent(CAT, { method: 'POST' });

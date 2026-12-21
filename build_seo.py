@@ -274,7 +274,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
     # Social cards use the committed preview image, whose type and
     # 1280x640 size are known. Remote item images have varying sizes,
     # so claiming width/height for them would be a guess.
-    og_image = BASE_URL + "assets/social-preview.png?v=423"
+    og_image = BASE_URL + "assets/social-preview.png?v=424"
     og_image_alt = f"PlatoDex: {disp} items"
     item_list = {
         "@context": "https://schema.org",
@@ -309,7 +309,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
                        if (i[8] if bit is None else i[5] & bit))
         prio = ' fetchpriority="high"' if pos == 0 else ''
         lazy = '' if pos < 4 else ' loading="lazy"'
-        orig_src = image_base + i[6] if i[6] else "../assets/logo.jpg"
+        orig_src = image_base + i[6] if i[6] else "../assets/logo-icon-192.png"
         if i[6]:
             width = 720 if type_name == "Banner" else 480
             # src is always the still (single-frame) URL; the animated
@@ -368,7 +368,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <link rel="canonical" href="{url}">
 <link rel="preconnect" href="https://images.weserv.nl">
 <link rel="preconnect" href="{_image_origin(image_base)}">
-<link rel="icon" href="../assets/logo.jpg" type="image/jpeg" sizes="512x512">
+<link rel="icon" href="../assets/logo-icon-192.png" type="image/png" sizes="192x192">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PlatoDex">

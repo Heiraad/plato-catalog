@@ -5,9 +5,9 @@ class V415BannerInstallPromptTests(unittest.TestCase):
   data=(R/'assets/social-preview.png').read_bytes()
   self.assertEqual(data[:8],b'\x89PNG\r\n\x1a\n')
   self.assertEqual(struct.unpack('>II',data[16:24]),(1280,640))
-  self.assertLess(len(data),120000)
+  self.assertLess(len(data),250000)  # v424 restored the old blue banner (195,852 bytes)
   html=(R/'index.html').read_text(encoding='utf-8')
-  self.assertIn('assets/social-preview.png',html);self.assertIn('?v=423',html)
+  self.assertIn('assets/social-preview.png',html);self.assertIn('?v=424',html)
   self.assertIn('<h1>Plato<span class="brand-dex">Dex</span></h1>',html)
   self.assertIn('.brand-dex', (R/'assets/styles-views.css').read_text(encoding='utf-8'))
  def test_install_prompt_swipe_down_session_dismissal(self):
@@ -18,7 +18,7 @@ class V415BannerInstallPromptTests(unittest.TestCase):
   self.assertIn("addEventListener('beforeinstallprompt'",js)
   self.assertIn("sessionStorage.setItem(INSTALL_DISMISS_KEY,'1')",js)
   self.assertIn('dy>=56',js);self.assertIn('hideInstallPrompt(true)',js)
-  self.assertIn("VERSION='v423'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v424'",(R/'sw.js').read_text(encoding='utf-8'))
   self.assertIn('.install-prompt',css);self.assertIn('touch-action:none',css)
   for lang in ('en','fa','es','fr','ar'):
    self.assertIn(f'I18N.{lang},{{installText:',js)

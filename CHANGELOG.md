@@ -1,5 +1,9 @@
 # Changelog
 
+Notable releases of PlatoDex. The live site version is the `?v=`
+number in `index.html`, matched by the service worker cache name.
+
+- v424: social banner reverted to the old blue Plato Catalog banner on the site, category pages, and README at owner request; full repo audit fixes: favicon now uses the Q PlatoDex icon instead of the official blue Plato logo, broken manifest screenshots removed, issue chooser routes security reports privately, profile health counts renamed to stored_counts, and version-bump instructions completed.
 - v423: PlatoDex header wordmark bigger (26px to 29px; 17px to 20px in the 861-1100px desktop-mode range), Dex stays gold.
 - v422: original owner-selected PlatoDex social banner (without the FAN-MADE CATALOG top line) now used by the site, category pages, and README, matching the GitHub social preview; preview URLs cache-busted so shares fetch the original banner.
 - v421: PlatoDex header wordmark slightly bigger (24px to 26px).
@@ -12,7 +16,6 @@
 - v414: project rebranded to PlatoDex across the site header, page titles, manifest, category pages, offline page, PNG credit, and docs. The repository and site URL are unchanged.
 - v413: installed app name and short name set to PlatoDex.
 - v412: owner-selected Q app icon (white Plato dice holding black-and-gold catalog cards) applied to the 512px, 192px, and maskable icons, distinct from the official Plato app.
-
 - v411: app icons optimized at the same size and appearance (owner approved the preview): 512px icon about 104KB to 24KB, 192px about 25KB to 8KB, maskable 512px about 106KB to 24KB.
 - v410: exhaustive audit fixes with no design change: Your set remove buttons work from keyboard, confirm and avatar editor are complete modals, language menu has keyboard support and current state, hidden profile banner no longer starts its expensive animation, redo avatar blobs survive pruning, editor bitmap released on close, toast action stays reachable, set-value pill contrast and announcements fixed, focus rings and touch targets strengthened, Events semantics, 404 keeps query, health profile and source fingerprint backfilled.
 - v409: expensive animated banners apply to the profile preview poster-first (static frame instantly, multi-MB animation preloads behind it and swaps in decoded), lower animated banners no longer blank grey while the light-animation cap holds them on their poster, and windowed scroll compensation no longer double-jumps with native scroll anchoring.
@@ -23,9 +26,6 @@
 - v383: compact search keeps sort beside X; keyboard Back closes only the keyboard, with no scroll restore, jump, or ghost.
 - v382: compact search restored to the previous no-side-circles model, keeping the v381 dock fix.
 - v379: reverted the v378 experimental lab completely at the owner request, restoring v377 behavior.
-Notable releases of Plato Catalog. The live site version is the `?v=`
-number in `index.html`, matched by the service worker cache name.
-
 ## v377 — 2026-12-20
 
 - Profile Builder opens on Identity by default; the currency filter

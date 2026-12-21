@@ -1052,7 +1052,7 @@ class ValidationHardeningTests(unittest.TestCase):
             ["Badge"], "https://cdn.example/", 1)
         self.assertIn("Content-Security-Policy", page)
         self.assertIn("sha256-", page)
-        self.assertIn("../assets/logo.jpg", page)
+        self.assertIn("../assets/logo-icon-192.png", page)
         with self.assertRaises(ValueError):
             build_seo.category_csp("http://cdn.example/")
         with self.assertRaises(ValueError):

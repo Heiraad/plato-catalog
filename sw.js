@@ -16,19 +16,19 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v423';
+const VERSION='v424';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=300;
-/* logo-icon (52 KB, install/apple-touch only) and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
-const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+/* logo-icon 512 (52 KB, install/apple-touch only); the 192 favicon is precached and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
+const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo-icon-192.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
-const OPTIONAL=['assets/logo-icon-192.png','assets/logo-maskable-512.png','data/events.json']; /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
+const OPTIONAL=['assets/logo-maskable-512.png','data/events.json']; /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
 const DEFERRED=['assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
 const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:[]};
 
@@ -130,7 +130,7 @@ self.addEventListener('install',e=>{
          are fetched fresh: copying those forward meant a manifest or
          icon change never shipped, however many versions passed. If
          no old copy exists it is fetched, so first install is complete. */
-      const fresh=new Set([...REQUIRED.slice(0,5),'assets/logo.jpg','assets/coin.png','assets/pip.png','manifest.webmanifest']);
+      const fresh=new Set([...REQUIRED.slice(0,5),'assets/logo-icon-192.png','assets/coin.png','assets/pip.png','manifest.webmanifest']);
       const staged=await Promise.all(REQUIRED.map(async u=>{
         if(!fresh.has(u)){
           const old=await caches.match(u,{ignoreSearch:true});

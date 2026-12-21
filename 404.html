@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-jFx/NDrfj2ADvKQAhc2J62XOSONSJYhjaTYH3OmqU20='; script-src 'sha256-u5W7IOBldyPGfQF7+m5CqfBuRfSdI5ODeEge7VHLOPg='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-jFx/NDrfj2ADvKQAhc2J62XOSONSJYhjaTYH3OmqU20='; script-src 'sha256-Ph/ew03T6u8jj6yvnFkTfHeLFqfyM1k5fL1B0cZi/1U='; base-uri 'none'; form-action 'none'">
 <title>Page not found | PlatoDex</title>
-<link rel="icon" href="/plato-catalog/assets/logo.jpg" type="image/jpeg" sizes="512x512">
+<link rel="icon" href="/plato-catalog/assets/logo-icon-192.png" type="image/png" sizes="192x192">
 <meta name="theme-color" content="#0a0a0c">
 <script>
 (function () {
@@ -20,7 +20,7 @@
   var home = location.pathname.indexOf('/plato-catalog') === 0
     ? '/plato-catalog/' : '/';
   var icon=document.querySelector('link[rel="icon"]');
-  if(icon)icon.href=home+'assets/logo.jpg';
+  if(icon)icon.href=home+'assets/logo-icon-192.png';
   var a=document.querySelector('a'); if(a)a.href=home;
   location.replace(home + location.search + location.hash);
 })();

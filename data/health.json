@@ -73,13 +73,13 @@
   "built_at": "2026-12-20T12:02:04+03:30",
   "source": "backfilled from committed data/profile-assets.json (v410 audit)",
   "fingerprint": "4f555a1c938091b1",
-  "counts": {
+  "stored": 2068,
+  "checked_at": "2026-12-20T12:02:04+03:30",
+  "stored_counts": {
    "banner": 1,
    "frame": 1046,
    "bubble": 966,
    "badge": 55
-  },
-  "stored": 2068,
-  "checked_at": "2026-12-20T12:02:04+03:30"
+  }
  }
 }

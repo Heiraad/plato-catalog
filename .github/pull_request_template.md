@@ -8,4 +8,4 @@
 - [ ] `python3 tests/e2e_smoke.py` (or CI runs it)
 - [ ] Checked on mobile width and desktop
 - [ ] Checked FA/AR (RTL) if UI text or layout changed
-- [ ] Bumped `?v=` in index.html and cache name in sw.js (if app.js, assets/app-views.js, styles.css, or assets/styles-views.css changed)
+- [ ] Bumped every `?v=` (index.html, categories, README, build_seo.py) and cache name in sw.js if shipped code or preview assets changed
