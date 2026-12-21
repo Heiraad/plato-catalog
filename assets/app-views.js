@@ -1698,7 +1698,7 @@ async function downloadProfilePng(){
   const lineH=Math.round(bioPx*1.28); /* v373: matches CSS line box */
   lines.forEach((l,i)=>{const m=x.measureText(l),asc=m.actualBoundingBoxAscent||bioPx*0.72,desc=m.actualBoundingBoxDescent||bioPx*0.21,cy=y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.022;x.fillText(l,W/2,cy+(asc-desc)/2)}); /* v373: glyph-box optical centre */
   x.direction='ltr';x.fillStyle='#9a9aa3';x.font='24px Inter,Vazirmatn,sans-serif';
-  x.fillText('Plato Catalog by Heiraad',W/2,Math.min(H-28,y+bh2+52));
+  x.fillText('PlatoDex by Heiraad',W/2,Math.min(H-28,y+bh2+52));
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
   try{
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));

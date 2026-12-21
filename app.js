@@ -2,7 +2,7 @@
 function dbg(m){if(location.search.includes('debug')||location.hash.includes('debug'))console.debug('[plato]',m)} /* no #debugPanel/__dbg storage: unbounded log array removed */
 window.addEventListener('error',e=>dbg('ERROR '+e.message+' @'+e.filename+':'+e.lineno));
 window.addEventListener('unhandledrejection',e=>dbg('REJECT '+(e.reason&&e.reason.message||e.reason)));
-/* Plato Catalog — vanilla JS, no build step.
+/* PlatoDex — vanilla JS, no build step.
    Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* v232: v231 warnings cleanup finalized by owner. Tab text without

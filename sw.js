@@ -1,4 +1,4 @@
-/* Plato Catalog service worker.
+/* PlatoDex service worker.
    Required core install is all-or-nothing: every required file is staged
    (fetched fresh or copied from the previous cache) before any of it is
    stored, so a failed install never activates and the old cache keeps
@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v413';
+const VERSION='v414';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -215,7 +215,7 @@ function offlinePage(){
   const home=SCOPE_PATH.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'+
     '<meta name="viewport" content="width=device-width, initial-scale=1">'+
-    '<meta name="color-scheme" content="dark"><title>Offline | Plato Catalog</title>'+
+    '<meta name="color-scheme" content="dark"><title>Offline | PlatoDex</title>'+
     '<style>:root{color-scheme:dark}*{box-sizing:border-box}'+
     'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;'+
     'font-family:system-ui,-apple-system,\'Segoe UI\',Roboto,sans-serif;background:#0a0a0c;color:#ececec;line-height:1.55}'+
@@ -228,7 +228,7 @@ function offlinePage(){
     '<body><main><h1>You are offline</h1>'+
     '<p>This page has not been saved on this device yet, so it cannot be shown without a connection. '+
     'Pages you have already opened, and the catalog home, still work offline.</p>'+
-    '<div class="actions"><a href="'+home+'">Open Plato Catalog</a>'+
+    '<div class="actions"><a href="'+home+'">Open PlatoDex</a>'+
     '<a href="" style="background:transparent;color:#d8c690;border:1px solid #b8a15a">Try again</a></div>'+
     '</main></body></html>';
   return new Response(html,{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});

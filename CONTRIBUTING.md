@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Plato Catalog.
+Thanks for helping improve PlatoDex.
 
 ## Ground rules
 

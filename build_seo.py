@@ -257,7 +257,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
     url = f"{BASE_URL}categories/{slug}.html"
     stats = category_stats(items)
     top = top_items(items)
-    title = f"{disp} items ({stats['count']:,}) | Plato Catalog"
+    title = f"{disp} items ({stats['count']:,}) | PlatoDex"
     price_bits = []
     if stats["min_coins"] is not None:
         lo, hi = stats["min_coins"], stats["max_coins"]
@@ -270,12 +270,12 @@ def render_category(type_name, items, all_types, image_base, total_count):
         + (f" ({'; '.join(price_bits)})" if price_bits else "")
         + (", colors and animated previews. " if stats["animated"]
            else ", colors and details. ")
-        + f"Part of the fan-made Plato Catalog of {total_count:,} items.")
+        + f"Part of the fan-made PlatoDex catalog of {total_count:,} items.")
     # Social cards use the committed preview image, whose type and
     # 1280x640 size are known. Remote item images have varying sizes,
     # so claiming width/height for them would be a guess.
     og_image = BASE_URL + "assets/social-preview.png"
-    og_image_alt = f"Plato Catalog: {disp} items"
+    og_image_alt = f"PlatoDex: {disp} items"
     item_list = {
         "@context": "https://schema.org",
         "@graph": [
@@ -283,7 +283,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
              "name": title, "description": description,
              "isPartOf": {"@id": BASE_URL + "#website"}},
             {"@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Plato Catalog",
+                {"@type": "ListItem", "position": 1, "name": "PlatoDex",
                  "item": BASE_URL},
                 {"@type": "ListItem", "position": 2, "name": disp,
                  "item": url}]},
@@ -371,7 +371,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <link rel="icon" href="../assets/logo.jpg" type="image/jpeg" sizes="512x512">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Plato Catalog">
+<meta property="og:site_name" content="PlatoDex">
 <meta property="og:title" content="{html.escape(title, quote=True)}">
 <meta property="og:description" content="{html.escape(description, quote=True)}">
 <meta property="og:url" content="{url}">
@@ -390,7 +390,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
 </head>
 <body>
 <div class="wrap">
-<header><nav aria-label="Breadcrumb"><a href="../">Plato Catalog</a> / {html.escape(disp)}</nav></header>
+<header><nav aria-label="Breadcrumb"><a href="../">PlatoDex</a> / {html.escape(disp)}</nav></header>
 <main>
 <h1>Plato {html.escape(disp)} items</h1>
 <p class="lede">{html.escape(description)} Search, filter by color and
@@ -404,7 +404,7 @@ price, and save items to a cart{", or try them in the profile builder" if type_n
 <h2>All categories</h2>
 <nav class="cats" aria-label="All categories">{nav}</nav>
 </main>
-<footer>Plato Catalog is an independent, fan-made project, not affiliated
+<footer>PlatoDex is an independent, fan-made project, not affiliated
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>

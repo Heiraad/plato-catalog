@@ -1,6 +1,6 @@
-# Plato Catalog context for Gemini
+# PlatoDex context for Gemini
 
-You are a second reviewer for this public Plato Catalog site. Muse verifies every finding in code and on the live site before it counts.
+You are a second reviewer for this public PlatoDex site. Muse verifies every finding in code and on the live site before it counts.
 
 - Standard: masterpiece polish, lowest RAM, maximum speed and smoothness, no lag, no crashes, no bugs, calm soft animation.
 - Verify at mobile and desktop widths. A fix in code is not a fix seen live.

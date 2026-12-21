@@ -1,4 +1,4 @@
-# Plato Catalog
+# PlatoDex
 
 [![Live site](https://img.shields.io/badge/live-heiraad.github.io%2Fplato--catalog-gold)](https://heiraad.github.io/plato-catalog/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -18,7 +18,7 @@ Built with vanilla JavaScript. No backend or build step required.
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
 [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![Plato Catalog preview](assets/social-preview.png)
+![PlatoDex preview](assets/social-preview.png)
 
 ## Features
 
@@ -159,7 +159,7 @@ respective owners.
 
 ## Disclaimer
 
-Plato Catalog is an independent, fan-made project. It is not affiliated
+PlatoDex is an independent, fan-made project. It is not affiliated
 with, endorsed by, or sponsored by Plato or Platopedia.
 
 ## License

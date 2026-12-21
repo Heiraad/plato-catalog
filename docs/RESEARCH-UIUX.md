@@ -2,7 +2,7 @@
 
 # UI/UX Research and Applied System
 
-Date: 2026-12-17. Scope: Plato Catalog (catalog grid, filters, collection, profile builder), 5 languages EN/FA/ES/FR/AR.
+Date: 2026-12-17. Scope: PlatoDex (catalog grid, filters, collection, profile builder), 5 languages EN/FA/ES/FR/AR.
 
 ## Findings
 

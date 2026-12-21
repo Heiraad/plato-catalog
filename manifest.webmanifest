@@ -39,14 +39,14 @@
    "sizes": "1280x640",
    "type": "image/png",
    "form_factor": "wide",
-   "label": "Plato Catalog"
+   "label": "PlatoDex"
   },
   {
    "src": "assets/screenshot-mobile.png",
    "sizes": "390x844",
    "type": "image/png",
    "form_factor": "narrow",
-   "label": "Plato Catalog on mobile"
+   "label": "PlatoDex on mobile"
   }
  ]
 }

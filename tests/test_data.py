@@ -376,9 +376,9 @@ class SeoTests(unittest.TestCase):
             self.assertIn('property="og:image:width" content="1280"', page)
             self.assertIn('property="og:image:height" content="640"', page)
             self.assertIn('property="og:image:alt" '
-                          'content="Plato Catalog: Badge items"', page)
+                          'content="PlatoDex: Badge items"', page)
             self.assertIn('name="twitter:image:alt" '
-                          'content="Plato Catalog: Badge items"', page)
+                          'content="PlatoDex: Badge items"', page)
             self.assertIn("application/ld+json", page)
             ld = page.split("application/ld+json\">")[1].split("</script>")[0]
             graph = json.loads(ld.replace("<\\/", "</"))["@graph"]
