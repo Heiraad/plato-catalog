@@ -1,5 +1,6 @@
 # Changelog
 
+- v411: app icons optimized at the same size and appearance (owner approved the preview): 512px icon about 104KB to 24KB, 192px about 25KB to 8KB, maskable 512px about 106KB to 24KB.
 - v410: exhaustive audit fixes with no design change: Your set remove buttons work from keyboard, confirm and avatar editor are complete modals, language menu has keyboard support and current state, hidden profile banner no longer starts its expensive animation, redo avatar blobs survive pruning, editor bitmap released on close, toast action stays reachable, set-value pill contrast and announcements fixed, focus rings and touch targets strengthened, Events semantics, 404 keeps query, health profile and source fingerprint backfilled.
 - v409: expensive animated banners apply to the profile preview poster-first (static frame instantly, multi-MB animation preloads behind it and swaps in decoded), lower animated banners no longer blank grey while the light-animation cap holds them on their poster, and windowed scroll compensation no longer double-jumps with native scroll anchoring.
 - v408: closed compact toolbar matches the dark black Liquid Glass of the search bar, so colourful banner cards no longer bleed through it as a ghost while scrolling.
