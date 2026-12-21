@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=433">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=434">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,320 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=433">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=434">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=433"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=434"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=433">
-<link rel="stylesheet" href="assets/styles-views.css?v=433">
+<link rel="stylesheet" href="styles.css?v=434">
+<link rel="stylesheet" href="assets/styles-views.css?v=434">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -252,12 +252,12 @@
 <div id="reportCenter" class="report-center" hidden role="dialog" aria-modal="true" aria-labelledby="reportTitle" aria-describedby="reportHint">
   <section class="report-card">
     <div class="report-head"><h2 id="reportTitle" data-i18n="reportTitle">Report a bug</h2><button type="button" id="reportClose" class="ghost close report-close" aria-label="Close" data-i18n-aria="close">✕</button></div>
-    <p id="reportHint" class="report-hint" data-i18n="reportHint">Tell us what happened. Version, browser, page and recent errors are added automatically. Nothing is sent until you copy the report or open GitHub.</p>
+    <p id="reportHint" class="report-hint" data-i18n="reportHint">No GitHub account needed. Share or copy the report and send it to Heiraad on Discord. Version, browser, page and recent errors are added automatically. Nothing is sent until you share, copy or open GitHub.</p>
     <label class="report-label" for="reportText" data-i18n="reportWhat">What happened?</label>
     <textarea id="reportText" rows="5" maxlength="2000" data-i18n-ph="reportPlaceholder" placeholder="Example: On Opera, Hide filters does not close the filter column."></textarea>
     <div class="report-meta"><span><span data-i18n="reportId">Report ID</span>: <code id="reportId" dir="ltr"></code></span><span id="reportAutoSummary"></span></div>
     <details class="report-details"><summary data-i18n="reportAuto">Automatic debug details</summary><pre id="reportPreview" dir="ltr"></pre></details>
-    <div class="report-actions"><button type="button" id="reportCopy" class="primary" data-i18n="reportCopy">Copy report</button><a id="reportGithub" class="ghost" target="_blank" rel="noopener" data-i18n="reportGithub">Open GitHub issue</a><button type="button" id="reportClear" class="ghost" data-i18n="reportClear">Clear debug data</button></div>
+    <div class="report-actions" id="reportActions"><button type="button" id="reportShare" class="primary" data-i18n="reportShare">Share report</button><button type="button" id="reportCopy" class="ghost" data-i18n="reportCopy">Copy report</button><a id="reportGithub" class="ghost" target="_blank" rel="noopener"><span data-i18n="reportGithub">Open GitHub issue</span><small data-i18n="reportGithubNote">needs a GitHub account</small></a><button type="button" id="reportClear" class="report-clear" data-i18n="reportClear">Clear debug data</button></div>
   </section>
 </div>
 <section id="installPrompt" class="install-prompt" hidden role="dialog" aria-labelledby="installPromptTitle" aria-describedby="installPromptText">
@@ -268,8 +268,8 @@
   <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
 </section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=433"></script>
-<script defer src="assets/app-views.js?v=433"></script>
+<script defer src="app.js?v=434"></script>
+<script defer src="assets/app-views.js?v=434"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e7b8bef5a232473592138f79833aca75"}'></script>
 </body>
 </html>

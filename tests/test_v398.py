@@ -14,6 +14,6 @@ class V398(unittest.TestCase):
   self.assertIn("localStorage.removeItem('plato-light-anim')",app)
   self.assertIn("localStorage.removeItem('plato-semantic-badges')",app)
  def test_version(self):
-  self.assertIn('?v=433',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v433'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=434',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v434'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

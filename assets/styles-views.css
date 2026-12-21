@@ -3488,3 +3488,24 @@ body:has(#installPrompt.show) #backTop{bottom:calc(112px + env(safe-area-inset-b
 @keyframes reportIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 .report-card{animation:reportIn .28s cubic-bezier(.22,1,.36,1) both}
 body:has(#reportCenter:not([hidden])) #toast{z-index:220!important}
+
+/* v434 report buttons: share/copy first (no GitHub account),
+   GitHub secondary with its account note, clear is a quiet text
+   action. Sticky head keeps the close button visible while the
+   card scrolls on a phone. */
+.report-card{padding:0 20px 20px}
+.report-head{position:sticky;top:0;z-index:3;background:#14141b;padding:18px 0 10px}
+.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-actions .primary,.report-actions .ghost{min-height:52px}
+#reportShare[hidden]{display:none!important}
+.report-actions.no-share #reportCopy{grid-column:1/-1}
+#reportGithub{grid-column:1/-1;flex-direction:column;gap:1px;color:#f2f0e6;padding-top:8px;padding-bottom:8px}
+#reportGithub small{color:#a9a698;font-size:12px;font-weight:600}
+.report-clear{grid-column:1/-1;justify-self:center;background:none;border:0;color:#a9a698;font:inherit;font-weight:700;min-height:44px;padding:6px 14px;cursor:pointer;border-radius:999px}
+.report-clear:hover{color:#fff}
+.report-clear:focus-visible,#reportGithub:focus-visible{outline:2px solid rgba(232,197,106,.85);outline-offset:2px}
+.report-details summary{justify-content:space-between;gap:10px}
+.report-details summary::after{content:"›";font-size:22px;line-height:1;color:#a9a698;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.report-details[open] summary::after{transform:rotate(90deg)}
+@media(max-width:520px){.report-card{padding:0 16px 16px}.report-head{padding-top:16px}.report-actions .primary,.report-actions .ghost{flex:none}}
+@media(prefers-reduced-motion:reduce){.report-details summary::after{transition:none!important}}

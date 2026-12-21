@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v433';
+const SITE_VERSION='v434';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -250,6 +250,12 @@ Object.assign(I18N.fa,{reportBug:'گزارش باگ',reportTitle:'گزارش ب�
 Object.assign(I18N.es,{reportBug:'Informar un error',reportTitle:'Informar un error',reportHint:'Cuéntanos qué pasó. La versión, el navegador, la página y los errores recientes se añaden automáticamente. No se envía nada hasta que copies el informe o abras GitHub.',reportWhat:'¿Qué pasó?',reportPlaceholder:'Ejemplo: En Opera, Hide filters no cierra la columna de filtros.',reportId:'ID del informe',reportAuto:'Detalles automáticos de depuración',reportCopy:'Copiar informe',reportGithub:'Abrir issue en GitHub',reportClear:'Borrar datos de depuración',reportCopied:'Informe copiado',reportCleared:'Datos de depuración borrados',reportNeedText:'Escribe primero qué pasó o conserva los errores automáticos.',reportAutoSummary:'{errors} errores recientes · {actions} acciones recientes'});
 Object.assign(I18N.fr,{reportBug:'Signaler un bug',reportTitle:'Signaler un bug',reportHint:'Dis-nous ce qui s’est passé. La version, le navigateur, la page et les erreurs récentes sont ajoutés automatiquement. Rien n’est envoyé avant la copie du rapport ou l’ouverture de GitHub.',reportWhat:'Que s’est-il passé ?',reportPlaceholder:'Exemple : sur Opera, Hide filters ne ferme pas la colonne des filtres.',reportId:'ID du rapport',reportAuto:'Détails de débogage automatiques',reportCopy:'Copier le rapport',reportGithub:'Ouvrir une issue GitHub',reportClear:'Effacer les données de débogage',reportCopied:'Rapport copié',reportCleared:'Données de débogage effacées',reportNeedText:'Écris d’abord ce qui s’est passé ou garde les erreurs automatiques.',reportAutoSummary:'{errors} erreurs récentes · {actions} actions récentes'});
 Object.assign(I18N.ar,{reportBug:'الإبلاغ عن خطأ',reportTitle:'الإبلاغ عن خطأ',reportHint:'أخبرنا بما حدث. تتم إضافة الإصدار والمتصفح والصفحة والأخطاء الأخيرة تلقائيًا. لا يتم إرسال أي شيء حتى تنسخ التقرير أو تفتح GitHub.',reportWhat:'ماذا حدث؟',reportPlaceholder:'مثال: في Opera لا يغلق Hide filters عمود الفلاتر.',reportId:'معرف التقرير',reportAuto:'تفاصيل التصحيح التلقائية',reportCopy:'نسخ التقرير',reportGithub:'فتح مشكلة في GitHub',reportClear:'مسح بيانات التصحيح',reportCopied:'تم نسخ التقرير',reportCleared:'تم مسح بيانات التصحيح',reportNeedText:'اكتب ما حدث أولًا أو احتفظ بالأخطاء التلقائية.',reportAutoSummary:'{errors} أخطاء حديثة · {actions} إجراءات حديثة'});
+/* v434: no GitHub account needed, share/copy is the main path. */
+Object.assign(I18N.en,{reportHint:'No GitHub account needed. Share or copy the report and send it to Heiraad on Discord. Version, browser, page and recent errors are added automatically. Nothing is sent until you share, copy or open GitHub.',reportShare:'Share report',reportGithubNote:'needs a GitHub account',reportErrorOne:'{n} recent error',reportErrors:'{n} recent errors',reportActionOne:'{n} recent action',reportActions:'{n} recent actions'});
+Object.assign(I18N.fa,{reportHint:'اکانت گیت‌هاب لازم نیست. گزارش را اشتراک بگذار یا کپی کن و در دیسکورد برای Heiraad بفرست. نسخه، مرورگر، صفحه و خطاهای اخیر خودکار اضافه می‌شوند. تا وقتی اشتراک نگذاری، کپی نکنی یا گیت‌هاب را باز نکنی، چیزی ارسال نمی‌شود.',reportShare:'اشتراک گزارش',reportGithubNote:'اکانت گیت‌هاب لازم دارد',reportErrorOne:'{n} خطای اخیر',reportErrors:'{n} خطای اخیر',reportActionOne:'{n} اقدام اخیر',reportActions:'{n} اقدام اخیر'});
+Object.assign(I18N.es,{reportHint:'No necesitas cuenta de GitHub. Comparte o copia el informe y envíaselo a Heiraad en Discord. La versión, el navegador, la página y los errores recientes se añaden automáticamente. No se envía nada hasta que compartas, copies o abras GitHub.',reportShare:'Compartir informe',reportGithubNote:'necesita cuenta de GitHub',reportErrorOne:'{n} error reciente',reportErrors:'{n} errores recientes',reportActionOne:'{n} acción reciente',reportActions:'{n} acciones recientes'});
+Object.assign(I18N.fr,{reportHint:'Aucun compte GitHub nécessaire. Partage ou copie le rapport et envoie-le à Heiraad sur Discord. La version, le navigateur, la page et les erreurs récentes sont ajoutés automatiquement. Rien n’est envoyé avant le partage, la copie ou l’ouverture de GitHub.',reportShare:'Partager le rapport',reportGithubNote:'compte GitHub nécessaire',reportErrorOne:'{n} erreur récente',reportErrors:'{n} erreurs récentes',reportActionOne:'{n} action récente',reportActions:'{n} actions récentes'});
+Object.assign(I18N.ar,{reportHint:'لا تحتاج إلى حساب GitHub. شارك التقرير أو انسخه وأرسله إلى Heiraad على Discord. تتم إضافة الإصدار والمتصفح والصفحة والأخطاء الأخيرة تلقائيًا. لا يتم إرسال أي شيء حتى تشارك أو تنسخ أو تفتح GitHub.',reportShare:'مشاركة التقرير',reportGithubNote:'يحتاج إلى حساب GitHub',reportErrorOne:'{n} خطأ أخير',reportErrors:'{n} أخطاء أخيرة',reportActionOne:'{n} إجراء أخير',reportActions:'{n} إجراءات أخيرة'});
 Object.assign(I18N.en,{catBanners:'Banners',catFrames:'Frames',catChats:'Chat Bubbles',catBadges:'Badges',video:'VIDEO',removeCart:'Remove from cart',nwLayout:'New this week layout: {mode}. Switch to {target}',updateReady:'A new version is ready. Refresh to update.'});
 Object.assign(I18N.fa,{catBanners:'بنرها',catFrames:'قابها',catChats:'تم چتها',catBadges:'نشانها',video:'ویدیو',removeCart:'حذف از سبد',nwLayout:'چیدمان جدیدهای این هفته: {mode}. تغییر به {target}',updateReady:'نسخه تازه آماده است. برای آپدیت صفحه رو تازه کن.'});
 Object.assign(I18N.es,{catBanners:'Banners',catFrames:'Marcos',catChats:'Burbujas de chat',catBadges:'Insignias',video:'VIDEO',removeCart:'Quitar del carrito',nwLayout:'Diseño de novedades: {mode}. Cambiar a {target}',updateReady:'Hay una versión nueva. Actualiza la página.'});
@@ -451,7 +457,9 @@ function reportFullText(){
 function reportRefresh(){
   const idEl=$('#reportId');if(idEl)idEl.textContent=reportId;
   const sum=$('#reportAutoSummary');
-  if(sum)sum.textContent=t('reportAutoSummary',{errors:fmt(debugLog.errors.length),actions:fmt(debugLog.actions.length)});
+  if(sum){const ne=debugLog.errors.length,na=debugLog.actions.length;sum.textContent=t(ne===1?'reportErrorOne':'reportErrors',{n:fmt(ne)})+' · '+t(na===1?'reportActionOne':'reportActions',{n:fmt(na)})}
+  const shareBtn=$('#reportShare'),copyBtn=$('#reportCopy'),actionsBox=$('#reportActions');
+  if(shareBtn&&copyBtn&&actionsBox){const canShare=typeof navigator.share==='function';shareBtn.hidden=!canShare;actionsBox.classList.toggle('no-share',!canShare);copyBtn.className=canShare?'ghost':'primary'}
   const prev=$('#reportPreview');if(prev)prev.textContent=reportAutoText();
   const gh=$('#reportGithub');
   if(gh){
@@ -469,7 +477,10 @@ function openReportCenter(){
   reportId='PDX-'+stamp+'-'+rand;
   debugAction('open:reportCenter');
   box.hidden=false;document.body.style.overflow='hidden';syncDialogInert();reportRefresh();
-  $('#reportText')?.focus({preventScroll:true});
+  /* v434: on touch the keyboard would cover the buttons on open,
+     so focus the close button and let the user tap the field. */
+  if(matchMedia('(pointer:fine)').matches)$('#reportText')?.focus({preventScroll:true});
+  else $('#reportClose')?.focus({preventScroll:true});
 }
 function closeReportCenter(){
   const box=$('#reportCenter');if(!box||box.hidden)return;
@@ -486,6 +497,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='reportText')reportRefresh()});
 document.addEventListener('click',async e=>{
+  if(e.target.id==='reportShare'){
+    const text=($('#reportText')?.value||'').trim();
+    if(!text&&!debugLog.errors.length){toast(t('reportNeedText'));$('#reportText')?.focus();return}
+    reportRefresh();
+    try{await navigator.share({title:'PlatoDex bug report '+reportId,text:reportFullText()})}
+    catch(err){if(err&&err.name==='AbortError')return;const ok=typeof copy==='function'?await copy(reportFullText()):false;toast(ok?t('reportCopied'):t('copyFailed'))}
+    return;
+  }
   if(e.target.id==='reportCopy'){
     const text=($('#reportText')?.value||'').trim();
     if(!text&&!debugLog.errors.length){toast(t('reportNeedText'));$('#reportText')?.focus();return}
