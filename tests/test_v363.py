@@ -12,6 +12,6 @@ class V365(unittest.TestCase):
  def test_version(self):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('Roboto,"Roboto Light",Arial,sans-serif!important;font-weight:400!important',css)
-  self.assertIn('?v=406',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v406'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=407',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v407'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

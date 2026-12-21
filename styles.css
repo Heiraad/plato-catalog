@@ -933,7 +933,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #0a0a0c inset!important;-
 .pb2-identity-tools{display:flex!important}
 .pb2-identity-tools>*{flex:1 1 0!important;width:auto!important}
 .pb2-summary-row{grid-template-columns:76px 1fr auto 28px!important}
-.pb2-clear-slot{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9c9d1;cursor:pointer;display:grid;place-items:center;padding:0}
+.pb2-clear-slot,.pb2-clear-skin{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9c9d1;cursor:pointer;display:grid;place-items:center;padding:0}
 .pb2-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 .pb2-actions>*{width:100%}
 .pb2-skin-pop{max-height:min(58dvh,460px);overflow-y:auto;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
@@ -1007,9 +1007,11 @@ aside .side-head{position:sticky;top:-16px;z-index:7;margin:-16px -16px 8px!impo
 [dir="rtl"] #view-profile .pb2-editor .pb2-tabs{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%)}
 #view-profile .pb2-editor .pb2-tabs.tabs-end{-webkit-mask-image:none;mask-image:none}
 
-/* v133: perfect-circle clear-slot, breathing room under tabs */
+/* v133: perfect-circle clear-slot, breathing room under tabs.
+   v407: Star Skin clear button shares the exact same circle;
+   it previously had no rule and rendered as a grey rectangle. */
 .pb2-summary-row{grid-template-columns:76px 1fr auto 34px!important}
-.pb2-summary-row .pb2-clear-slot{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.pb2-summary-row .pb2-clear-slot,.pb2-summary-row .pb2-clear-skin{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;align-self:center;justify-self:end;flex:none}
 .pb2-summary-card{margin-top:10px}
 
 /* v134: compact 3x2 profile tabs, all six visible, sticky under preview on mobile */
