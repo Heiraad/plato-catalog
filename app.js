@@ -1395,7 +1395,7 @@ function renderDrawerAudio(it){
   const pickedIndex=0;
   const label=i=>list[i][0]||(t('audioSample')+' '+(i+1));
   const opts=list.map((x,i)=>`<button type="button" role="option" class="audio-hybrid-option" data-index="${i}" aria-selected="${i===pickedIndex}"><span>${esc(label(i))}</span>${i===pickedIndex?'<span class="audio-hybrid-check" aria-hidden="true">✓</span>':''}</button>`).join('');
-  const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}">▶</button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
+  const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}">▶</button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00 / 0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
   box.classList.add('audio-hybrid-mode');
   /* v398 custom in-site sound selector: no native Android picker */
   box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true">⌄</span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
@@ -1409,7 +1409,7 @@ function renderDrawerAudio(it){
     selBtn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu()}};
     menu.onclick=e=>{const opt=e.target.closest('.audio-hybrid-option');if(!opt)return;
       const picked=list[Number(opt.dataset.index)];if(!picked)return;
-      stopDrawerAudio();a.src=DATA.meta.audio_base+picked[1];seek.value='0';seek.style.setProperty('--p','0%');time.textContent='0:00';
+      stopDrawerAudio();a.src=DATA.meta.audio_base+picked[1];seek.value='0';seek.style.setProperty('--p','0%');time.textContent='0:00 / 0:00';
       selBtn.querySelector('.audio-hybrid-sel-label').textContent=label(Number(opt.dataset.index));
       menu.querySelectorAll('.audio-hybrid-option').forEach(o=>{const on=o===opt;o.setAttribute('aria-selected',String(on));
         o.querySelector('.audio-hybrid-check')?.remove();
@@ -1424,10 +1424,15 @@ function renderDrawerAudio(it){
       else if(e.key==='End'){e.preventDefault();opts2[opts2.length-1]?.focus()}};
     box.onfocusout=e=>{if(!box.contains(e.relatedTarget))closeMenu()};
   }
- const fmtT=v=>{v=Math.max(0,Math.floor(v||0));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
+ const fmtT=v=>{v=Number.isFinite(v)?Math.max(0,Math.floor(v)):0;return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
+ /* v426: current / total is one label for the whole life of the player.
+    timeupdate used to write only the current time, so the total flashed
+    in on metadata and then vanished (the ghost the owner filmed). The
+    placeholder reserves the full width from the first paint too. */
+ const syncTime=()=>{time.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration)};
  if(play)play.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause()};
- if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}time.textContent=fmtT(a.currentTime)};a.onloadedmetadata=()=>{time.textContent='0:00 / '+fmtT(a.duration)}}
- if(seek)seek.oninput=()=>{seek.style.setProperty('--p',seek.value+'%');if(a.duration)a.currentTime=seek.value/100*a.duration};
+ if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}syncTime()};a.onloadedmetadata=syncTime;a.ondurationchange=syncTime;a.onended=syncTime}
+ if(seek)seek.oninput=()=>{seek.style.setProperty('--p',seek.value+'%');if(a.duration){a.currentTime=seek.value/100*a.duration;syncTime()}};
 }
 /* Item info is untrusted text: escape everything, then re-allow only
    platoapp.com anchors (65 Monsterpedia links) as real links with
