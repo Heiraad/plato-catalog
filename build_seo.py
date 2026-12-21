@@ -251,7 +251,26 @@ def category_csp(image_base, script_hash=None):
         "base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
-def render_category(type_name, items, all_types, image_base, total_count):
+def site_version(out_dir=None):
+    """Current site version from index.html ?v= (fallback sw.js).
+
+    v425: the category OG image cache-buster derives from the real
+    site version instead of a hardcoded number that went stale.
+    """
+    root = out_dir or HERE
+    for name, pattern in (("index.html", r"styles\.css\?v=(\d+)"),
+                          ("sw.js", r"VERSION='v(\d+)'")):
+        path = os.path.join(root, name)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                match = re.search(pattern, f.read())
+            if match:
+                return match.group(1)
+    raise ValueError("site version not found in index.html/sw.js")
+
+
+def render_category(type_name, items, all_types, image_base, total_count,
+                    version=None):
     slug = slugify(type_name)
     disp = display_type(type_name)
     url = f"{BASE_URL}categories/{slug}.html"
@@ -274,7 +293,8 @@ def render_category(type_name, items, all_types, image_base, total_count):
     # Social cards use the committed preview image, whose type and
     # 1280x640 size are known. Remote item images have varying sizes,
     # so claiming width/height for them would be a guess.
-    og_image = BASE_URL + "assets/social-preview.png?v=424"
+    og_image = (BASE_URL + "assets/social-preview.png?v="
+                + str(version if version is not None else site_version()))
     og_image_alt = f"PlatoDex: {disp} items"
     item_list = {
         "@context": "https://schema.org",
@@ -366,8 +386,8 @@ def render_category(type_name, items, all_types, image_base, total_count):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description, quote=True)}">
 <link rel="canonical" href="{url}">
-<link rel="preconnect" href="https://images.weserv.nl">
-<link rel="preconnect" href="{_image_origin(image_base)}">
+<link rel="preconnect" href="https://images.weserv.nl" crossorigin>
+<link rel="preconnect" href="{_image_origin(image_base)}" crossorigin>
 <link rel="icon" href="../assets/logo-icon-192.png" type="image/png" sizes="192x192">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
@@ -460,7 +480,7 @@ def sync_hardcoded_counts(out_dir, count):
     return writes
 
 
-def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
+def build_seo(items_path, out_dir, health_path=HEALTH_PATH, today=None):
     with open(items_path, encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, dict) \
@@ -500,10 +520,13 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
     if set(by_type) != set(types):
         raise ValueError("types list and items disagree")
 
+    version = site_version(out_dir if os.path.isfile(
+        os.path.join(out_dir, "index.html")) else None)
     pages = {}
     for type_name in types:
         page = render_category(type_name, by_type[type_name], types,
-                               meta["image_base"], meta["count"])
+                               meta["image_base"], meta["count"],
+                               version=version)
         slug = slugify(type_name)
         canonical = f'<link rel="canonical" href="{BASE_URL}categories/{slug}.html">'
         if canonical not in page or "application/ld+json" not in page:
@@ -514,13 +537,38 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH):
     lastmod = match.group(1) if match else iso_now()[:10]
     # Never move lastmod backwards: the committed sitemap can be newer
     # than the catalog timestamp (pages changed after the data drop).
+    # v425: when the generated category pages actually differ from the
+    # committed ones, lastmod advances to today (deterministic via the
+    # `today` parameter) instead of staying at the data-drop date.
     existing_sitemap = os.path.join(out_dir, "sitemap.xml")
+    previous = []
     if os.path.isfile(existing_sitemap):
         with open(existing_sitemap, encoding="utf-8") as f:
             previous = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>",
                                   f.read())
         if previous:
             lastmod = max(lastmod, max(previous))
+    categories_dir0 = os.path.join(out_dir, "categories")
+    pages_changed = False
+    if os.path.isdir(categories_dir0):
+        existing_names = {n for n in os.listdir(categories_dir0)
+                          if n.endswith(".html")}
+        if existing_names != set(pages):
+            pages_changed = True
+        else:
+            for name, page in pages.items():
+                with open(os.path.join(categories_dir0, name),
+                          encoding="utf-8") as f:
+                    if f.read() != page:
+                        pages_changed = True
+                        break
+    elif pages:
+        pages_changed = True
+    if pages_changed:
+        stamp = today or iso_now()[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(stamp)):
+            raise ValueError(f"bad today stamp: {stamp!r}")
+        lastmod = max(lastmod, str(stamp))
     sitemap = render_sitemap(slugs, lastmod)
     if sitemap.count("<url>") != len(types) + 1:
         raise ValueError("sitemap URL count mismatch")

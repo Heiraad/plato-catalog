@@ -16,11 +16,11 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v424';
+const VERSION='v425';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
-const IMG_CAP=300;
+const IMG_CAP=200; /* v425: 200 entries / 40MiB runtime image cache (was 300/60MiB) */
 /* logo-icon 512 (52 KB, install/apple-touch only); the 192 favicon is precached and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
 const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo-icon-192.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* Small files the app needs soon: warmed at activation.
@@ -90,13 +90,13 @@ async function trimInner(cacheName,cap){
          every new image is momentarily over cap, so the full scan
          ran on every scroll put in steady state. */
       if((++trim.puts%25)!==0)return;
-      /* byte cap too: 300 animated images can be far heavier than
-         300 badges. A missing content-length is measured from the
+      /* byte cap too: 200 animated images can be far heavier than
+         200 badges. A missing content-length is measured from the
          stored body instead of guessed: counting every headerless
          entry as 250KB evicted small thumbs far below the real cap.
          Legacy opaque entries (never stored now) keep the guess,
          since their body size is not readable. */
-      const CAP=60*1024*1024; let total=0; const sized=[];
+      const CAP=40*1024*1024; let total=0; const sized=[];
       for(const k of await cache.keys()){
         const r=await cache.match(k);
         let len=0;

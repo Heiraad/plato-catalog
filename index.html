@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <script>try{var S=['en','fa','es','fr','ar'],l=JSON.parse(localStorage.getItem('plato-lang'));if(!S.includes(l)){l='en';var ns=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ns.length;i++){var c=String(ns[i]||'').toLowerCase().split('-')[0];if(S.includes(c)){l=c;break}}}document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr';localStorage.removeItem('plato-adaptive-exp');document.documentElement.dataset.bootView=location.hash==='#events'?'events':(location.hash==='#profile'||location.hash.startsWith('#profile?'))?'profile':'catalog';localStorage.removeItem('plato-liquid-glass-exp');document.documentElement.dataset.liquidGlass='on';localStorage.removeItem('plato-filter-sheet-exp');localStorage.removeItem('plato-filter-glass-exp');var dmUpdate=function(){var vv=window.visualViewport,fit=screen.width?screen.width/innerWidth:1,on=matchMedia('(pointer:coarse)').matches&&innerWidth>=861&&fit<0.9;document.documentElement.classList.toggle('dm-touch',on);if(on){document.documentElement.style.setProperty('--dm-vvh',(vv?vv.height:innerHeight)+'px')}else{document.documentElement.style.removeProperty('--dm-vvh')}};dmUpdate();var dmTick=0,dmQueue=function(){if(!dmTick)dmTick=requestAnimationFrame(function(){dmTick=0;dmUpdate()})};addEventListener('resize',dmQueue,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',dmQueue,{passive:true});document.documentElement.dataset.nwlayout=localStorage.getItem('plato-new-week-layout')==='classic'?'classic':'compact';var saverFont=(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-data: reduce)').matches;if(!saverFont){var f=document.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='anonymous';f.href='assets/fonts/'+(l==='fa'?'vazirmatn-arabic':l==='ar'?'notosansarabic-arabic':'inter-latin')+'.woff2';document.head.appendChild(f);if(l==='fa'||l==='ar'){var f2=document.createElement('link');f2.rel='preload';f2.as='font';f2.type='font/woff2';f2.crossOrigin='anonymous';f2.href='assets/fonts/'+(l==='fa'?'vazirmatn-latin':'notosansarabic-latin')+'.woff2';document.head.appendChild(f2)}}}catch(e){}</script>
 <style>html[data-boot-view="profile"] #view-catalog,html[data-boot-view="profile"] #view-events,html[data-boot-view="events"] #view-catalog,html[data-boot-view="events"] #view-profile{display:none!important}html[data-boot-view="profile"] #view-profile,html[data-boot-view="events"] #view-events{display:block!important}</style>
-<link rel="preconnect" href="https://profile.platocdn.com">
-<link rel="preconnect" href="https://images.weserv.nl">
+<link rel="preconnect" href="https://profile.platocdn.com" crossorigin>
+<link rel="preconnect" href="https://images.weserv.nl" crossorigin>
 <link rel="icon" href="assets/logo-icon-192.png" type="image/png" sizes="192x192">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=424">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=425">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,320 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=424">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=425">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=424"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=425"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=424">
-<link rel="stylesheet" href="assets/styles-views.css?v=424">
+<link rel="stylesheet" href="styles.css?v=425">
+<link rel="stylesheet" href="assets/styles-views.css?v=425">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
@@ -52,7 +52,7 @@
   <nav class="tabs" role="tablist" aria-label="Primary" data-i18n-aria="primaryNav">
     <button type="button" id="tab-catalog" data-view="catalog" class="tab active" role="tab" aria-selected="true" aria-controls="view-catalog" tabindex="0" data-i18n="tabCatalog">Catalog</button><button type="button" id="tab-profile" data-view="profile" class="tab" role="tab" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-i18n="tabProfile">Profile</button><button type="button" id="tab-events" data-view="events" class="tab" role="tab" aria-selected="false" aria-controls="view-events" tabindex="-1" data-i18n="tabEvents">Events</button>
   </nav>
-  <button type="button" id="langBtn" class="langSel lang-btn" aria-haspopup="menu" aria-expanded="false"><span class="lang-code">EN</span><svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="langMenu" class="lang-menu" role="menu" hidden></div><select id="langSel" class="langSel lang-native" aria-hidden="true" tabindex="-1" aria-label="Language / زبان / Idioma / Langue / اللغة">
+  <button type="button" id="langBtn" class="langSel lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><span class="lang-code">EN</span><svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="langMenu" class="lang-menu" role="menu" hidden></div><select id="langSel" class="langSel lang-native" aria-hidden="true" tabindex="-1" aria-label="Language / زبان / Idioma / Langue / اللغة">
     <option value="fa">FA</option><option value="en" selected>EN</option><option value="ar">AR</option><option value="es">ES</option><option value="fr">FR</option>
   </select>
   <button id="cartBtn" class="topbar-cart" type="button" aria-haspopup="dialog" aria-controls="cartDrawer" aria-expanded="false" aria-label="Cart" data-i18n-aria="cart">
@@ -137,8 +137,8 @@
             
             <div class="pb2-id-section">
               <h3 class="pb2-username-label" data-i18n="username">Username</h3>
-              <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" maxlength="12" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label><span class="char-count" id="pbUsernameCount">0/12</span>
-              <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" maxlength="150" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label><span class="char-count" id="pbBioCount">0/150</span>
+              <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label><span class="char-count" id="pbUsernameCount">0/12</span>
+              <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label><span class="char-count" id="pbBioCount">0/150</span>
               <div class="pb2-identity-tools"><label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
                 <button type="button" id="pbAvatarEdit" hidden class="ghost small" data-i18n="editAvatar">Edit avatar</button><button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
               </div>
@@ -257,7 +257,7 @@
   <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
 </section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=424"></script>
-<script defer src="assets/app-views.js?v=424"></script>
+<script defer src="app.js?v=425"></script>
+<script defer src="assets/app-views.js?v=425"></script>
 </body>
 </html>

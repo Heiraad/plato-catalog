@@ -3450,3 +3450,11 @@ body:has(#installPrompt.show) #backTop{bottom:calc(112px + env(safe-area-inset-b
 /* v421 header: PlatoDex wordmark slightly bigger (26px). */
 
 /* v423 header: PlatoDex wordmark bigger again (29px, 20px at 861-1100). */
+
+/* v425 a11y only, no visual redesign: stronger keyboard focus on
+   sort/search, 44px language hit area without changing its box,
+   install close stays 44px on narrow phones. */
+#sort:focus-visible,.pb2-sort:focus-visible,#search:focus-visible{outline:2px solid var(--gold2)!important;outline-offset:2px!important}
+.topbar #langBtn{position:relative}
+.topbar #langBtn::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;min-height:44px;transform:translateY(-50%)}
+@media(max-width:380px){.install-prompt{grid-template-columns:44px minmax(0,1fr) auto 44px}.install-prompt-close{width:44px;height:44px;min-width:44px;min-height:44px}}

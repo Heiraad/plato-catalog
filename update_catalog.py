@@ -99,7 +99,7 @@ FLAG_BITS = [("new", 1), ("discounted", 2), ("rare", 4),
 # so the site countdown targets that usual release time and converts to local.
 EVENTS_RELEASE_HOUR_UTC = 17
 MAX_MISSING_IMAGE_FRACTION = 0.005
-DEFAULT_CDN_LIMIT = 50
+DEFAULT_CDN_LIMIT = 500  # v425: parallel HEAD, was 50 with silent skips
 DETAIL_SHARDS = 32  # data/details/NN.json, shard = int(id) % 32 (build_data)
 MAX_EVENT_TITLE = 300  # one cap for parser AND stored-payload validation
 MAX_EVENTS = 200
@@ -544,13 +544,23 @@ def diff_catalog(old_rows, rows):
             else:
                 visual_dropped += 1  # image changed: colors/animated stale
     new_rows = [r for r in rows if r["id"] not in old_by_id]
+    # v425: an existing item whose image uri changed needs the same
+    # CDN proof as a new item; before, only new rows were checked.
+    def _first_image(row):
+        images = row.get("images")
+        return images[0] if isinstance(images, list) and images else ""
+    changed_image_rows = [
+        r for r in rows if r["id"] in old_by_id
+        and _first_image(r) and _first_image(r) != _first_image(
+            old_by_id[r["id"]])]
     new_id_set = {r["id"] for r in rows}
     gone_ids = [i for i in old_by_id if i not in new_id_set]
     changed = sum(1 for r in rows if r["id"] in old_by_id and
-                  any(r[k] != old_by_id[r["id"]].get(k) for k in
+                  any(r.get(k) != old_by_id[r["id"]].get(k) for k in
                       ("name", "type", "price", "price_pips", "currency",
                        "flags", "images", "info", "audios")))
     return {"new_rows": new_rows, "gone_ids": gone_ids, "changed": changed,
+            "changed_image_rows": changed_image_rows,
             "visual_preserved": visual_preserved,
             "visual_dropped": visual_dropped}
 
@@ -851,7 +861,7 @@ def _head_ok(uri):
     try:
         req = urllib.request.Request(IMAGE_BASE + uri, headers=UA,
                                      method="HEAD")
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             final = urllib.parse.urlsplit(resp.geturl())
             return (resp.status == 200 and final.scheme == "https"
                     and final.hostname == "profile.platocdn.com")
@@ -859,21 +869,34 @@ def _head_ok(uri):
         return False
 
 
-def check_cdn(new_rows, limit=DEFAULT_CDN_LIMIT, head=None):
-    """HEAD-check new items' images, with explicit checked/skipped counts.
+def check_cdn(new_rows, limit=DEFAULT_CDN_LIMIT, head=None,
+              changed_rows=None):
+    """HEAD-check new + image-changed items' images (v425).
 
-    checked: new rows actually HEAD-requested (first `limit` new rows
-    that have an image uri). skipped: every other new row (beyond the
-    limit, or no image uri to check). Nothing is silently capped.
+    checked: rows actually HEAD-requested (first `limit` rows that
+    have an image uri, new first then image-changed, deduped).
+    unchecked: rows WITH an image that the limit left unproven; the
+    caller fails on those instead of silently skipping past the cap.
+    skipped: every row not checked (unchecked + imageless).
     """
     head = head or _head_ok
     if limit is None or limit < 0:
         raise ValueError(f"cdn limit must be >= 0, got {limit!r}")
-    with_image = [r for r in new_rows if (r.get("images") or [""])[0]]
+    changed_rows = changed_rows or []
+    seen = set()
+    combined = []
+    for row in list(new_rows) + list(changed_rows):
+        uri = (row.get("images") or [""])[0]
+        key = (row.get("id"), uri)
+        if key in seen:
+            continue
+        seen.add(key)
+        combined.append(row)
+    with_image = [r for r in combined if (r.get("images") or [""])[0]]
     rows = with_image[:limit]
     uris = [(r.get("images") or [""])[0] for r in rows]
     if uris:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=16) as pool:
             results = list(pool.map(head, uris))
     else:
         results = []
@@ -881,8 +904,12 @@ def check_cdn(new_rows, limit=DEFAULT_CDN_LIMIT, head=None):
     misses = [{"id": row["id"], "uri": uri}
               for row, uri, ok in zip(rows, uris, results) if not ok]
     failed = len(misses)
-    return {"total_new": len(new_rows), "limit": limit, "checked": checked,
-            "skipped": len(new_rows) - checked, "failed": failed,
+    unchecked = len(with_image) - checked
+    return {"total_new": len(new_rows),
+            "total_changed_images": len(changed_rows),
+            "limit": limit, "checked": checked,
+            "skipped": len(combined) - checked,
+            "unchecked": unchecked, "failed": failed,
             "misses": misses}
 
 
@@ -915,6 +942,21 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
         with open(path, "rb") as f:
             return sha256_hex(f.read())
 
+    # v425: verify_live also proves the SEO surface (every category
+    # page, sitemap, manifest, 404, robots) and the health seo
+    # section, not only data + app shell files.
+    health = read_json(health_path, default={}) \
+        if health_path else {}
+    seo = health.get("seo") if isinstance(health, dict) else None
+    if not isinstance(seo, dict):
+        seo = {}
+    categories_dir = os.path.join(HERE, "categories")
+    category_shas = {}
+    if os.path.isdir(categories_dir):
+        for name in sorted(os.listdir(categories_dir)):
+            if name.endswith(".html"):
+                category_shas["categories/" + name] = file_sha(
+                    os.path.join("categories", name))
     return {
         "catalog_fingerprint": meta.get("catalog_fingerprint"),
         "source_fingerprint": meta.get("source_fingerprint"),
@@ -927,6 +969,15 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
         "app_views_js_sha256": file_sha("assets/app-views.js"),
         "styles_views_css_sha256": file_sha("assets/styles-views.css"),
         "sw_js_sha256": file_sha("sw.js"),
+        "sitemap_xml_sha256": file_sha("sitemap.xml"),
+        "manifest_sha256": file_sha("manifest.webmanifest"),
+        "not_found_sha256": file_sha("404.html"),
+        "robots_sha256": file_sha("robots.txt"),
+        "category_shas": category_shas,
+        "seo_categories": seo.get("categories"),
+        "seo_sitemap_urls": seo.get("sitemap_urls"),
+        "seo_items": seo.get("items"),
+        "seo_catalog_fingerprint": seo.get("catalog_fingerprint"),
     }
 
 
@@ -985,15 +1036,28 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
         mismatches = []
         bust = f"?verify={attempt}-{int(time.time())}"
         live = {}
-        names = ("data/items.json", "data/details.json",
+        names = ["data/items.json", "data/details.json",
                  "data/health.json", "data/events.json",
                  "app.js", "styles.css", "index.html",
                  "assets/app-views.js", "assets/styles-views.css",
-                 "sw.js")
+                 "sw.js"]
+        # v425 extra surface, only when the expectation carries it
+        # (the CLI always builds it from the local checkout).
+        extra_names = []
+        for name, key in (("sitemap.xml", "sitemap_xml_sha256"),
+                          ("manifest.webmanifest", "manifest_sha256"),
+                          ("404.html", "not_found_sha256"),
+                          ("robots.txt", "robots_sha256")):
+            if expected.get(key):
+                extra_names.append(name)
+        category_shas = expected.get("category_shas") or {}
+        if isinstance(category_shas, dict):
+            extra_names.extend(sorted(category_shas))
+        names.extend(extra_names)
         def _fetch_one(name):
             raw = fetcher(base + name + bust)
-            return name, raw if name.endswith((".js", ".css", ".html")) \
-                else json.loads(raw)
+            return name, raw if name in extra_names or name.endswith(
+                (".js", ".css", ".html")) else json.loads(raw)
         with ThreadPoolExecutor(max_workers=8) as pool:
             futures = {pool.submit(_fetch_one, n): n for n in names}
             for fut, name in futures.items():
@@ -1014,7 +1078,8 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 meta = {}
                 mismatches.append("items.meta: not an object")
             health = live["data/health.json"]
-            for section in ("build", "catalog", "events", "profile"):
+            for section in ("build", "catalog", "events", "profile",
+                            "seo"):
                 if not isinstance(health.get(section, {}), dict):
                     health[section] = {}
                     mismatches.append(f"health.{section}: not an object")
@@ -1040,6 +1105,19 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                  live["data/events.json"].get("fingerprint"),
                  expected.get("events_fingerprint")),
             ]
+            seo_health = health.get("seo") or {}
+            checks.extend([
+                ("health.seo.categories", seo_health.get("categories"),
+                 expected.get("seo_categories")),
+                ("health.seo.sitemap_urls",
+                 seo_health.get("sitemap_urls"),
+                 expected.get("seo_sitemap_urls")),
+                ("health.seo.items", seo_health.get("items"),
+                 expected.get("seo_items")),
+                ("health.seo.catalog_fingerprint",
+                 seo_health.get("catalog_fingerprint"),
+                 expected.get("seo_catalog_fingerprint")),
+            ])
             for label, got, want in checks:
                 if want is not None and got != want:
                     mismatches.append(f"{label}: live={got!r} "
@@ -1118,6 +1196,25 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                     if got != want:
                         mismatches.append(
                             f"{name} sha256: live={got} expected={want}")
+            for name, key in (("sitemap.xml", "sitemap_xml_sha256"),
+                              ("manifest.webmanifest", "manifest_sha256"),
+                              ("404.html", "not_found_sha256"),
+                              ("robots.txt", "robots_sha256")):
+                want = expected.get(key)
+                if want is not None and name in live:
+                    got = sha256_hex(live[name])
+                    if got != want:
+                        mismatches.append(
+                            f"{name} sha256: live={got} expected={want}")
+            if isinstance(category_shas, dict):
+                for name, want in sorted(category_shas.items()):
+                    if want is not None and name in live:
+                        got = sha256_hex(live[name])
+                        if got != want:
+                            mismatches.append(
+                                f"{name} sha256: live={got} "
+                                f"expected={want}")
+                            break
             if check_shards and not mismatches:
                 # Shards must partition the LIVE details monolith
                 # (whose content the catalog fingerprint above already
@@ -1442,6 +1539,7 @@ def main(argv=None):
     diff = diff_catalog(old.get("rows", []), rows)
     new_rows, gone_ids, changed = (diff["new_rows"], diff["gone_ids"],
                                    diff["changed"])
+    changed_image_rows = diff.get("changed_image_rows") or []
     visual_preserved, visual_dropped = (diff["visual_preserved"],
                                         diff["visual_dropped"])
     new_id_set = {r["id"] for r in rows}
@@ -1473,12 +1571,23 @@ def main(argv=None):
 
     cdn = None
     if args.check_cdn:
-        cdn = check_cdn(new_rows, limit=args.cdn_limit)
+        cdn = check_cdn(new_rows, limit=args.cdn_limit,
+                        changed_rows=changed_image_rows)
         for miss in cdn["misses"]:
             print(f"  CDN miss: {miss['id']} {miss['uri']}")
         print(f"CDN check: checked={cdn['checked']} skipped={cdn['skipped']} "
+              f"unchecked={cdn['unchecked']} "
               f"failed={cdn['failed']} total_new={cdn['total_new']} "
+              f"changed_images={cdn['total_changed_images']} "
               f"limit={cdn['limit']}")
+        if cdn["unchecked"]:
+            _fail_health(args, f"CDN check incomplete: "
+                               f"{cdn['unchecked']} images unchecked "
+                               f"(limit {cdn['limit']})")
+            print("ERROR: CDN images left unchecked past the limit; "
+                  "nothing written. Raise --cdn-limit to prove them.",
+                  file=sys.stderr)
+            return 1
         if cdn["failed"]:
             _fail_health(args, f"CDN check failed: {cdn['failed']} misses")
             print("ERROR: CDN image check failed; nothing written",
@@ -1548,8 +1657,10 @@ def main(argv=None):
         "visual_dropped_image_changed": visual_dropped,
         "visual_missing": no_visual,
         "cdn": ({k: cdn[k] for k in
-                 ("total_new", "limit", "checked", "skipped", "failed")}
+                 ("total_new", "total_changed_images", "limit", "checked",
+                  "skipped", "unchecked", "failed")}
                 if cdn else {"checked": 0, "skipped": len(new_rows),
+                             "unchecked": 0,
                              "failed": 0, "total_new": len(new_rows),
                              "note": "not run"}),
     }, path=args.health)

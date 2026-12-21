@@ -72,7 +72,7 @@ class UiContractTests(unittest.TestCase):
         self.assertIn("if(!pbSharedView)try{store.set('plato-pb-preview-art'",
                       self.views)
         self.assertIn("if(!pbSharedView)pbOwnBackup=pbSnapshot()", self.views)
-        self.assertIn("cart=latestCart().filter", self.views)
+        self.assertIn("cart=beforeRemove.filter", self.views)
         self.assertIn("const deb={};", self.views)
         self.assertIn("snapProfile", self.views)
         self.assertIn("['en','fa','es','fr','ar'].includes(v)", self.views)

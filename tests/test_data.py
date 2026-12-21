@@ -362,7 +362,8 @@ class SeoTests(unittest.TestCase):
                 f.write("stale")
             with open(os.path.join(tmp, "sitemap.xml"), "w", encoding="utf-8") as f:
                 f.write("<lastmod>2026-12-18</lastmod>")
-            result = build_seo.build_seo(items_path, tmp, health_path=None)
+            result = build_seo.build_seo(items_path, tmp, health_path=None,
+                                         today="2026-12-18")
             self.assertEqual(result["categories"], 2)
             pages = sorted(os.listdir(os.path.join(tmp, "categories")))
             self.assertEqual(pages, ["badge.html", "game-pool-cue.html"])

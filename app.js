@@ -99,9 +99,9 @@ function dataUrlToBlob(u){
   }catch{return null}
 }
 async function saveAvatar(){
-  if(!pbAvatar){store.set('plato-pb-avatar','');idbDel('avatar');idbDel('avatar-source');return true}
-  if(pbAvatarSourceBlob){try{await idbSet('avatar-source',pbAvatarSourceBlob)}catch{}}else idbDel('avatar-source'); /* v410: await source too, closing the tab right after Apply must not lose re-edit original */
-  if(!pbAvatarBlob&&pbAvatar.length<3000000&&store.set('plato-pb-avatar',pbAvatar)){idbDel('avatar');return true}
+  if(!pbAvatar){store.set('plato-pb-avatar','');await Promise.all([idbDel('avatar'),idbDel('avatar-source')]);return true} /* v425: removal is not done until IDB delete lands, else a fast reload resurrects it */
+  if(pbAvatarSourceBlob){try{await idbSet('avatar-source',pbAvatarSourceBlob)}catch{}}else await idbDel('avatar-source'); /* v410: await source too, closing the tab right after Apply must not lose re-edit original */
+  if(!pbAvatarBlob&&pbAvatar.length<3000000&&store.set('plato-pb-avatar',pbAvatar)){await idbDel('avatar');return true}
   try{await idbSet('avatar',pbAvatarBlob||pbAvatar);return store.set('plato-pb-avatar',PB_AVATAR_IDB)}
   catch{return false} /* stays in memory for this session */
 }
@@ -374,7 +374,7 @@ function renderMetaLine(){const el=$('#metaLine');if(!el||!DATA)return;
     metaCounts={coins,pips,nfs};
   }
   const {coins,pips,nfs}=metaCounts;
-  el.innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(coins)} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(pips)} · ${fmt(nfs)} ${t('notForSale')}`;}
+  el.innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(coins)}<span class="sr-only"> ${t('coins')}</span> · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(pips)}<span class="sr-only"> ${t('pips')}</span> · ${fmt(nfs)} ${t('notForSale')}`;}
 function syncSortNote(){const n=$('#sortNote');if(!n)return;const show=state.currency===''&&((state.sort==='price-asc'||state.sort==='price-desc')||state.min||state.max);n.hidden=!show;n.textContent=show?t('priceEach'):''}
 /* v222 sliding currency pill: one thumb glides under All/Coins/Pips.
    Measured from the active button so RTL and every language land exact. */
@@ -463,7 +463,7 @@ function aliasEntries(map){
     return out;
   }));
 }
-const FA_ALIASES={'4 in a Row':['دوز'],Chat:['چت','تم'],'Cup Pong':['کاپ پونگ'],Frame:['قاب'],Banner:['بنر'],Badge:['نشان'],Game:['بازی'],Star:['ستاره'],Skin:['اسکین']};
+const FA_ALIASES={'4 in a Row':['دوز'],Chat:['چت'] /* v425: تم alone is Theme (TYPE_FA wins first), a Chat alias here was dead */,'Cup Pong':['کاپ پونگ'],Frame:['قاب'],Banner:['بنر'],Badge:['نشان'],Game:['بازی'],Star:['ستاره'],Skin:['اسکین']};
 /* Words that only frame the query ('red color', 'couleur rouge', 'رنگ قرمز',
    'marcos de ...'): dropped instead of failing every item. */
 const SEARCH_STOPWORDS={'':['color','colour','couleur','colores','couleurs','type','tipo','types','category','categoría','catégorie','categorias','categories','item','items','objeto','objetos','objet','objets','de','del','la','el','los','las','le','les','du','des','un','una','une','au','aux','et','pour','avec','dans','con','para','por','رنگ','نوع','دسته','آیتم','لون','نوع','فئة','عنصر','عناصر']};
@@ -598,7 +598,8 @@ function applyFilters(keepScroll,fromCurrency){
   if(!fromCurrency&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid(); /* a filter change during the currency fade wins; the pending fade must not restore the old scroll */
   if(state.sort==='relevance')state.sort='new'; /* v175: Recommended removed, migrate */
   if(!DATA)return;
-  const q=norm(faQueryToEn(state.q)), minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
+  let q=norm(faQueryToEn(state.q)); if(/^\d+$/.test(q))q=q.replace(/^0+(?=\d)/,''); /* v425: 0450 finds item 450 */
+  const minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
   syncPriceValidity(min,max);
   /* Each dimension judged once per item; facet counts reuse the same
      parts instead of re-running every check 9 times per item. */
@@ -634,8 +635,8 @@ function applyFilters(keepScroll,fromCurrency){
   const exactId=/^\d+$/.test(q)?byId.get(q):null;
   let out;
   if(exactId)out=matches(exactId)?[[1000,exactId]]:[]; /* exact ID: no 12k scan */
-  else{out=(state.q.trim()&&!q)?[]:run(false);if(q&&out.length<10){allowSub=true;out=run(true)}}
-  facetCtx={q,allowSub,parts,emptyQuery:!!(state.q.trim()&&!q)};
+  else{out=run(false);if(q&&out.length<10){allowSub=true;out=run(true)}} /* v425: stopword-only query (color/de/رنگ) normalises to empty = no query, never zero results */
+  facetCtx={q,allowSub,parts,emptyQuery:false,exactId:exactId||null};
   const stripWasHidden=$('#newWeek')?.hidden;
   const railIds=renderNewWeek();
   /* v274 return path: strip reappears in its final layout space and
@@ -660,7 +661,7 @@ function applyFilters(keepScroll,fromCurrency){
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||nameCmp(a[1],b[1])};
-  if(state.sort==='name'||state.sort==='name-desc'||state.sort==='new')ensureNameRank();
+  if(state.sort==='name'||state.sort==='name-desc')ensureNameRank(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   out.sort(by[state.sort]||by.new);
   if(state.sortRev)out.reverse();
   filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
@@ -744,7 +745,8 @@ function updateFacetCounts(){
   for(const it of ITEMS){
     if(ctx){
       if(ctx.emptyQuery)continue;
-      if(scoreCached(it,ctx.q,ctx.allowSub)<0)continue;
+      if(ctx.exactId){if(it!==ctx.exactId)continue} /* v425: facet counts match the exact-ID result, not fuzzy digit hits */
+      else if(scoreCached(it,ctx.q,ctx.allowSub)<0)continue;
       const p=ctx.parts(it), all=p.type&&p.rest&&p.flags;
       if(p.rest&&p.flags)typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);
       /* predictive: unchecked flag count = results after adding it */
@@ -867,8 +869,8 @@ function applyAnimState(img){
       im.onerror=()=>done(true); /* proxy/original hiccup: let the real img + fallback handler decide, never pin the poster forever */
       im.src=target;
     }
-  }else if(animNear.has(img))animPoster(img);
-  else{delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
+  }else if(animNear.has(img)){const st=weservStatic(img.dataset.animSrc);if(!(img.dataset.poster&&st&&img.getAttribute('src')===st))animPoster(img)} /* v425: skip unchanged poster writes */
+  else{delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');if(!img.classList.contains('anim-paused'))img.classList.add('anim-paused')}
 }
 function scheduleAnim(){
   if(animSchedTick)return; animSchedTick=true;
@@ -880,17 +882,25 @@ function scheduleAnim(){
        detached and moved through a fragment; a bounded DOM scan
        (windowed grid, ~100 nodes) on the same rAF keeps the cap
        honest even then. */
+    /* v425: batch every rect read before any state write, so applying
+       one thumb cannot force reflow for the next measurement. */
+    const candidates=[];
     for(const img of document.querySelectorAll('img[data-anim-src]')){
       if(img.dataset.frozen||animNear.has(img))continue;
-      const r=img.getBoundingClientRect();
+      candidates.push([img,img.getBoundingClientRect()]);
+    }
+    const nearRects=new Map();
+    for(const img of animNear)if(img.isConnected)nearRects.set(img,img.getBoundingClientRect());
+    for(const [img,r] of candidates){
       if(r.height>0&&r.bottom>-200&&r.top<vh+200&&r.right>0&&r.left<innerWidth){
         animNear.add(img); if(animIO)animIO.observe(img); applyAnimState(img);
+        if(!nearRects.has(img))nearRects.set(img,r);
       }
     }
     for(const img of animNear){
       if(!img.isConnected){animGranted.delete(img);const t0=animDetachedAt.get(img)||Date.now();animDetachedAt.set(img,t0);if(Date.now()-t0>1000){animNear.delete(img);animDetachedAt.delete(img);if(animIO)animIO.unobserve(img)}continue} /* brief detach during rebuild is kept, permanent detach is freed */
       animDetachedAt.delete(img);
-      const r=img.getBoundingClientRect();
+      const r=nearRects.get(img); if(!r)continue;
       const visH=Math.min(r.bottom,vh)-Math.max(r.top,0);
       if(r.height>0&&visH>=Math.min(r.height*0.4,r.height))scored.push([img,Math.abs((r.top+r.bottom)/2-vh/2)]);
     }
@@ -1518,10 +1528,12 @@ function renderCart(restore){
   $('#cartEmpty').hidden=items.length>0||!!pendingCartImport;$('#cartList').hidden=!!pendingCartImport;document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0;
   unwatchImgs(list); list.innerHTML='';
   const restoreIds=restore&&restore.ids?new Set(restore.ids):null;let restoreIndex=0;
+  let cartRowIndex=0;
   for(const it of items){
+    const rowLoading=cartRowIndex++<20?'eager':'lazy'; /* v425: a 200-item cart must not eager-load every thumb */
     const row=document.createElement('div');row.className='cart-row'+(restoreIds&&restoreIds.has(it[0])&&!reduceMotion.matches?' cart-row-restoring':'');if(row.classList.contains('cart-row-restoring'))row.style.animationDelay=Math.min(restoreIndex++*45,180)+'ms';
     row.dataset.id=it[0];
-    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb type-${esc(TYPE_SLUG[it[2]]||'')}"><img crossorigin="anonymous" loading="eager" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
+    row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb type-${esc(TYPE_SLUG[it[2]]||'')}"><img crossorigin="anonymous" loading="${rowLoading}" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     list.appendChild(row); if(it[8])watchAnim(row);
   }
   /* v265 cart blank thumbs root: thumbs stay opacity 0 until the

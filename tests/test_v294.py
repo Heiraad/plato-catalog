@@ -23,7 +23,7 @@ class AutofillBarTests(unittest.TestCase):
     def test_username_search_type(self):
         self.assertIn(
             '<textarea rows="1" enterkeyhint="done" id="pbUsername" '
-            'name="plato-display-name" maxlength="12" '
+            'name="plato-display-name" '
             'autocomplete="plato-display-name" autocapitalize="off" '
             'autocorrect="off" spellcheck="false" data-1p-ignore '
             'data-lpignore="true" data-form-type="other" '
@@ -32,7 +32,7 @@ class AutofillBarTests(unittest.TestCase):
     def test_bio_search_type_no_forced_capitalize(self):
         self.assertIn(
             '<textarea rows="1" enterkeyhint="done" id="pbBio" '
-            'name="plato-profile-bio" maxlength="150" '
+            'name="plato-profile-bio" '
             'autocomplete="plato-profile-bio" autocorrect="off" '
             'spellcheck="false" data-1p-ignore data-lpignore="true" '
             'data-form-type="other"', self.index)

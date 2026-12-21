@@ -20,7 +20,7 @@ class V307(unittest.TestCase):
  def test_head_https_and_parallel(self):
   s=self.read('update_catalog.py')
   self.assertIn('final.scheme == "https"',s)
-  self.assertGreaterEqual(s.count('ThreadPoolExecutor(max_workers=8)'),3)
+  self.assertGreaterEqual(s.count('ThreadPoolExecutor(max_workers=8)'),2);self.assertIn('ThreadPoolExecutor(max_workers=16)',s)  # v425 CDN HEAD pool
  def test_parse_once(self):
   live={"rows":[["1","Banner","X",{"display":'<i class="c">',"@data-order":"5"},"info",0,0,0,0,0,0]],"media":{}}
   rows,_=update_catalog.convert_live(live,min_rows=0)
