@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v429: refresh ghost fixed: the desktop Hide/Show filters button no longer paints alone on the blank loading page, and the remembered hidden state is applied by the boot script before first paint with no layout/sidebar transition before data is ready, so nothing flashes, slides, or jumps on refresh.
 - v428: desktop Hide/Show filters active-count badge no longer stretches into a full-width red bar over the button (the .ghost.small hit-area ::after in styles-views.css overrode the pseudo badge at equal specificity); the count is now a real element, a small red pill at the button corner with its number visible, and the count is in the button accessible name.
 - v427: experimental desktop filter hide/show toggle in the catalog result bar (the same button reverts it, filter state is kept, choice remembered on the device, mobile bottom sheet unchanged).
 - v426: audio player time no longer ghosts: the label is current / total for the whole life of the player (it used to flash the total in on metadata, then timeupdate dropped it back to current only), with the full-width placeholder from first paint so nothing jumps.

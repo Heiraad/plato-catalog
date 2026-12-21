@@ -1480,6 +1480,17 @@ html{scrollbar-gutter:stable}
  .desktop-filter-count[hidden]{display:none}
  body[data-view="catalog"] .layout{transition:grid-template-columns .3s cubic-bezier(.22,1,.36,1),gap .3s cubic-bezier(.22,1,.36,1)}
  body[data-view="catalog"] #sidebar{width:272px;transition:opacity .22s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s,border-color .22s ease}
+ /* v429 refresh ghost: the toggle is static HTML, so it used to
+    paint alone on the blank loading page (count and cards not in
+    yet) and the remembered hidden state only landed with the
+    deferred scripts, sliding the sidebar away after first paint.
+    The boot script now applies the remembered state before the
+    header parses, the toggle stays invisible (space reserved, so
+    nothing jumps) until data is ready, and no layout/sidebar
+    transition can run before then. */
+ body:not(.data-ready) .desktop-filter-toggle{visibility:hidden}
+ body:not(.data-ready):has(#loadError:not([hidden])) .desktop-filter-toggle{visibility:visible}
+ body:not(.data-ready)[data-view="catalog"] .layout,body:not(.data-ready)[data-view="catalog"] #sidebar{transition:none}
  body[data-view="catalog"].desktop-filters-hidden .layout{grid-template-columns:0 minmax(0,1fr);gap:0}
  body[data-view="catalog"].desktop-filters-hidden #sidebar{opacity:0;transform:translateX(-14px);visibility:hidden;pointer-events:none;border-color:transparent;transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s,border-color .2s ease}
  [dir="rtl"] body[data-view="catalog"].desktop-filters-hidden #sidebar{transform:translateX(14px)}
