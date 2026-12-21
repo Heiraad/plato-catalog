@@ -1,5 +1,6 @@
 # Changelog
 
+- v418: phone app icon optically centered and balanced; the dice-and-cards artwork sat left and low, now centered with a slight optical lift for the heavy white dice.
 - v417: header wordmark now reads PlatoDex in exact mixed case, with Plato in white and Dex in gold.
 - v416: header icon uses a tighter crop, removing the black padding so the dice and catalog cards appear larger in the same header space.
 - v415: improved PlatoDex social banner applied and header DEX set in gold; install prompt can be swiped down to dismiss and never reappears in the same browser session.
