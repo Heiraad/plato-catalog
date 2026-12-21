@@ -15,3 +15,10 @@ paths = [
   '''data/details/[0-9]{2}\.json''',
   '''data/profile-assets\.json''',
 ]
+
+[[allowlists]]
+description = "Public Cloudflare Web Analytics beacon token in page HTML (not a secret)"
+targetRules = ["generic-api-key"]
+regexes = [
+  '''e7b8bef5a232473592138f79833aca75''',
+]
