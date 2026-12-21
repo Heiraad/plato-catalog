@@ -1,5 +1,6 @@
 # Changelog
 
+- v415: improved PlatoDex social banner applied and header DEX set in gold; install prompt can be swiped down to dismiss and never reappears in the same browser session.
 - v414: project rebranded to PlatoDex across the site header, page titles, manifest, category pages, offline page, PNG credit, and docs. The repository and site URL are unchanged.
 - v413: installed app name and short name set to PlatoDex.
 - v412: owner-selected Q app icon (white Plato dice holding black-and-gold catalog cards) applied to the 512px, 192px, and maskable icons, distinct from the official Plato app.

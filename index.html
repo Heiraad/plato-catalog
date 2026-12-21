@@ -40,15 +40,15 @@
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=414">
-<link rel="stylesheet" href="assets/styles-views.css?v=414">
+<link rel="stylesheet" href="styles.css?v=415">
+<link rel="stylesheet" href="assets/styles-views.css?v=415">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog'</script>
 <a class="skip-link" href="#mainContent" data-i18n="skipResults">Skip to results</a>
 <noscript><div class="noscript-msg" role="alert">PlatoDex needs JavaScript to load items, the profile builder and events. Please enable JavaScript, or browse the data on <a href="https://platopedia.com" target="_blank" rel="noopener">Platopedia</a>.</div></noscript>
 <header class="topbar">
-  <div class="brand"><img class="brandLogo" src="assets/logo-icon-192.png" alt="PlatoDex" width="44" height="44"><div><h1>PLATODEX</h1><p id="metaLine">Loading…</p></div></div>
+  <div class="brand"><img class="brandLogo" src="assets/logo-icon-192.png" alt="PlatoDex" width="44" height="44"><div><h1>PLATO<span class="brand-dex">DEX</span></h1><p id="metaLine">Loading…</p></div></div>
   <nav class="tabs" role="tablist" aria-label="Primary" data-i18n-aria="primaryNav">
     <button type="button" id="tab-catalog" data-view="catalog" class="tab active" role="tab" aria-selected="true" aria-controls="view-catalog" tabindex="0" data-i18n="tabCatalog">Catalog</button><button type="button" id="tab-profile" data-view="profile" class="tab" role="tab" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-i18n="tabProfile">Profile</button><button type="button" id="tab-events" data-view="events" class="tab" role="tab" aria-selected="false" aria-controls="view-events" tabindex="-1" data-i18n="tabEvents">Events</button>
   </nav>
@@ -249,8 +249,15 @@
     <div class="avatar-editor-actions"><button type="button" id="avatarCancel" class="ghost avatar-action-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span data-i18n="cancel">Cancel</span></button><button type="button" id="avatarApply" class="primary avatar-action-btn"><svg class="avatar-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-i18n="apply">Apply</span></button></div>
   </section>
 </div>
+<section id="installPrompt" class="install-prompt" hidden role="dialog" aria-labelledby="installPromptTitle" aria-describedby="installPromptText">
+  <span class="install-prompt-handle" aria-hidden="true"></span>
+  <img class="install-prompt-icon" src="assets/logo-icon-192.png" alt="" width="48" height="48">
+  <div class="install-prompt-copy"><strong id="installPromptTitle">PlatoDex</strong><span id="installPromptText" data-i18n="installText">Install PlatoDex for faster access.</span></div>
+  <button type="button" id="installPromptAction" class="install-prompt-action" data-i18n="installAction">Install</button>
+  <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
+</section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=414"></script>
-<script defer src="assets/app-views.js?v=414"></script>
+<script defer src="app.js?v=415"></script>
+<script defer src="assets/app-views.js?v=415"></script>
 </body>
 </html>

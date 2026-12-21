@@ -205,6 +205,12 @@ Object.assign(I18N.fa,{catBanners:'بنرها',catFrames:'قابها',catChats:'
 Object.assign(I18N.es,{catBanners:'Banners',catFrames:'Marcos',catChats:'Burbujas de chat',catBadges:'Insignias',video:'VIDEO',removeCart:'Quitar del carrito',nwLayout:'Diseño de novedades: {mode}. Cambiar a {target}',updateReady:'Hay una versión nueva. Actualiza la página.'});
 Object.assign(I18N.fr,{catBanners:'Bannières',catFrames:'Cadres',catChats:'Bulles de chat',catBadges:'Badges',video:'VIDÉO',removeCart:'Retirer du panier',nwLayout:'Affichage des nouveautés : {mode}. Passer à {target}',updateReady:'Une nouvelle version est prête. Actualisez la page.'});
 Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات',catChats:'فقاعات الدردشة',catBadges:'الشارات',video:'فيديو',removeCart:'إزالة من السلة',nwLayout:'تخطيط جديد هذا الأسبوع: {mode}. التبديل إلى {target}',updateReady:'إصدار جديد جاهز. حدّث الصفحة.'});
+/* v415 install prompt strings, all 5 languages */
+Object.assign(I18N.en,{installText:'Install PlatoDex for faster access.',installAction:'Install',installDismiss:'Dismiss install prompt'});
+Object.assign(I18N.fa,{installText:'PlatoDex رو نصب کن تا سریعتر بهش برسی.',installAction:'نصب',installDismiss:'بستن پیام نصب'});
+Object.assign(I18N.es,{installText:'Instala PlatoDex para acceder más rápido.',installAction:'Instalar',installDismiss:'Cerrar aviso de instalación'});
+Object.assign(I18N.fr,{installText:'Installez PlatoDex pour y accéder plus vite.',installAction:'Installer',installDismiss:'Fermer l’invite d’installation'});
+Object.assign(I18N.ar,{installText:'ثبّت PlatoDex للوصول إليه بسرعة أكبر.',installAction:'تثبيت',installDismiss:'إغلاق رسالة التثبيت'});
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
@@ -292,6 +298,66 @@ let toastTimer=0,toastClearTimer=0,toastGen=0,toastAnim=null;
 function hideToast(){const el=$('#toast');const gen=++toastGen;if(!el)return;clearTimeout(toastTimer);clearTimeout(toastClearTimer);if(toastAnim){toastAnim.cancel();toastAnim=null}if(!el.classList.contains('show')||reduceMotion.matches){el.classList.remove('show','has-action','toast-leaving');el.textContent='';return}el.classList.add('toast-leaving');el.classList.remove('show');toastClearTimer=setTimeout(()=>{if(gen===toastGen){el.classList.remove('has-action','toast-leaving');el.textContent=''}},240)}
 function toast(msg,actionLabel,actionFn){const el=$('#toast');if(!el)return;const gen=++toastGen;clearTimeout(toastTimer);clearTimeout(toastClearTimer);if(toastAnim){toastAnim.cancel();toastAnim=null}const wasShown=el.classList.contains('show');el.classList.remove('toast-leaving','toast-instant');el.classList.toggle('has-action',!!(actionLabel&&actionFn));el.innerHTML='';const span=document.createElement('span');span.textContent=msg;el.appendChild(span);if(actionLabel&&actionFn){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=actionLabel;b.onclick=()=>{if(gen!==toastGen)return;hideToast();actionFn()};el.appendChild(b)}el.classList.add('show');if(!reduceMotion.matches&&el.animate){toastAnim=el.animate(wasShown?[{transform:'translate(-50%,7px) scale(.985)',opacity:.35},{transform:'translate(-50%,0) scale(1)',opacity:1}]:[{transform:'translate(-50%,18px) scale(.97)',opacity:0},{transform:'translate(-50%,0) scale(1)',opacity:1}],{duration:wasShown?220:280,easing:'cubic-bezier(.22,1,.36,1)'});toastAnim.onfinish=()=>{if(gen===toastGen)toastAnim=null}}const toastMs=(actionLabel&&actionFn)?Math.min(14000,Math.max(10000,1800+String(msg).length*35)):Math.min(8000,Math.max(2200,1800+String(msg).length*35));const armToast=ms=>{clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(gen===toastGen)hideToast()},ms)};armToast(toastMs);el.onmouseenter=()=>clearTimeout(toastTimer);el.onfocusin=()=>clearTimeout(toastTimer);el.onmouseleave=()=>{if(gen===toastGen)armToast(3000)};el.onfocusout=()=>{if(gen===toastGen)armToast(3000)}} /* v410: action toast readable/reachable, pauses on hover/focus */
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.toast-action'))return;const el=e.target.closest&&e.target.closest('#toast.show');if(!el)return;const x0=e.clientX;const move=ev=>{if(Math.abs(ev.clientX-x0)>70){hideToast();cleanup()}};const cleanup=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',cleanup)};addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',cleanup,{once:true})});
+
+/* v415 install prompt: capture the browser install offer and show the
+   PlatoDex card instead of the browser mini-infobar. Swiping the card
+   down (or its close button / Escape) dismisses it for the whole
+   browser session: the flag lives in sessionStorage, so reloads in
+   this session never bring it back, while a later session may. */
+const INSTALL_DISMISS_KEY='platodex-install-dismissed-session';
+let deferredInstallPrompt=null,installPromptTimer=0;
+const installDismissed=()=>{try{return sessionStorage.getItem(INSTALL_DISMISS_KEY)==='1'}catch{return false}};
+const rememberInstallDismissal=()=>{try{sessionStorage.setItem(INSTALL_DISMISS_KEY,'1')}catch{}};
+function hideInstallPrompt(remember){
+  const el=$('#installPrompt');clearTimeout(installPromptTimer);
+  if(remember)rememberInstallDismissal();
+  if(!el||el.hidden)return;
+  el.classList.remove('show','dragging');el.classList.add('leaving');
+  el.style.transform='';el.style.opacity='';
+  setTimeout(()=>{el.hidden=true;el.classList.remove('leaving')},reduceMotion.matches?0:260);
+}
+function showInstallPrompt(){
+  const el=$('#installPrompt');
+  if(!el||!deferredInstallPrompt||installDismissed())return;
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+  el.hidden=false;el.classList.remove('leaving');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(deferredInstallPrompt&&!installDismissed())el.classList.add('show')}));
+}
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstallPrompt=e;
+  clearTimeout(installPromptTimer);
+  if(!installDismissed())installPromptTimer=setTimeout(showInstallPrompt,700);
+});
+addEventListener('appinstalled',()=>{deferredInstallPrompt=null;hideInstallPrompt(true)});
+$('#installPromptClose')?.addEventListener('click',()=>hideInstallPrompt(true));
+$('#installPromptAction')?.addEventListener('click',async()=>{
+  const promptEvent=deferredInstallPrompt;if(!promptEvent)return;
+  deferredInstallPrompt=null;hideInstallPrompt(false);
+  try{await promptEvent.prompt();await promptEvent.userChoice}catch{}
+  rememberInstallDismissal(); /* accepted or refused: no repeat this session */
+});
+(()=>{const el=$('#installPrompt');if(!el)return;let drag=null;
+  el.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,dy:0};
+    el.setPointerCapture?.(e.pointerId);el.classList.add('dragging');
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    drag.dy=Math.max(0,e.clientY-drag.y);
+    el.style.transform=`translate(-50%,${drag.dy}px)`;
+    el.style.opacity=String(Math.max(.25,1-drag.dy/180));
+  });
+  const end=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dy=drag.dy,dx=Math.abs(e.clientX-drag.x);drag=null;
+    el.classList.remove('dragging');
+    if(dy>=56&&dy>dx*1.2)hideInstallPrompt(true);
+    else{el.style.transform='';el.style.opacity=''}
+  };
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hideInstallPrompt(true)}});
+})();
 function darkConfirm(msg){return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="darkConfirmMsg"><p id="darkConfirmMsg"></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');const prevFocus=document.activeElement;const inerted=[...document.querySelectorAll('.topbar,.layout,#drawer,#cartDrawer,#avatarEditor')].filter(el=>!el.hasAttribute('inert'));inerted.forEach(el=>el.setAttribute('inert',''));d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;d.onkeydown=null;inerted.forEach(el=>el.removeAttribute('inert'));if(prevFocus&&document.contains(prevFocus))prevFocus.focus({preventScroll:true});resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){const f=[d.querySelector('[data-no]'),d.querySelector('[data-yes]')];const idx=f.indexOf(document.activeElement);e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};d.querySelector('[data-no]').focus()})} /* v410: complete modal, label/Escape/trap/inert/focus restore */
 
 let metaCounts=null,metaCountsKey='';
