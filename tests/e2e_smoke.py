@@ -426,17 +426,28 @@ def animation_checks(chrome, base):
          const btn=document.querySelector('#desktopFilterToggle');
          const side=document.querySelector('#sidebar');
          const main=document.querySelector('#mainContent');
-         const snap=()=>({label:btn.textContent.trim(),
+         const snap=()=>{const br=btn.getBoundingClientRect();
+          const badge=btn.querySelector('.desktop-filter-count');
+          const cr=badge?badge.getBoundingClientRect():null;
+          return {label:btn.querySelector('.desktop-filter-label').textContent.trim(),
+          aria:btn.getAttribute('aria-label'),
           expanded:btn.getAttribute('aria-expanded'),
           btnDisplay:getComputedStyle(btn).display,
           sideVisibility:getComputedStyle(side).visibility,
           sideOpacity:getComputedStyle(side).opacity,
           mainW:Math.round(main.getBoundingClientRect().width),
-          stored:localStorage.getItem('plato-desktop-filters-hidden')});
-         const before=snap(); btn.click(); await sleep(500);
+          stored:localStorage.getItem('plato-desktop-filters-hidden'),
+          badge:badge?{text:badge.textContent,hidden:badge.hidden,
+           w:Math.round(cr.width),h:Math.round(cr.height),
+           dxRight:Math.round(cr.right-(br.right+6)),
+           dyTop:Math.round(cr.top-(br.top-6))}:null}};
+         const before=snap();
+         document.querySelector('#typeList input[type=checkbox]').click();
+         await sleep(500); const filtered=snap();
+         btn.click(); await sleep(500);
          const hidden=snap(); btn.click(); await sleep(500);
          const shown=snap();
-         return {before,hidden,shown};
+         return {before,filtered,hidden,shown};
         })()"""
         dres = ws.call('Runtime.evaluate',
                        {'expression': dexpr, 'awaitPromise': True,
@@ -460,6 +471,16 @@ def animation_checks(chrome, base):
                     abs(d['shown']['mainW'] - d['before']['mainW']) > 2 or \
                     d['shown']['stored'] != 'false':
                 failures.append(f"desktop filters did not revert: {d}")
+            # v428: count badge is a small corner pill, never the
+            # full-width red bar the hit-area ::after used to stretch.
+            fb = d['filtered']['badge']
+            if not fb or fb['hidden'] or fb['text'] != '1' or \
+                    fb['w'] > 30 or fb['h'] != 18 or \
+                    abs(fb['dxRight']) > 1 or abs(fb['dyTop']) > 1 or \
+                    '(1)' not in (d['filtered']['aria'] or ''):
+                failures.append(f"desktop filter count badge wrong: {d}")
+            if d['before']['badge'] and not d['before']['badge']['hidden']:
+                failures.append(f"desktop filter badge shown with no filters: {d}")
     except Exception as e:  # browser proof must fail loudly in CI
         failures.append(f'animation check error: {e}')
     finally:

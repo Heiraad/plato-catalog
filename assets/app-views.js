@@ -2424,7 +2424,7 @@ function bind(){initUx316();
   window.syncDesktopFilterToggle=()=>{
     document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);
     const btn=$('#desktopFilterToggle');
-    if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('span');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters')}
+    if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('.desktop-filter-label');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters');const n=+btn.dataset.active||0;btn.setAttribute('aria-label',t(desktopFiltersHidden?'showFilters':'hideFilters')+(n?' ('+fmt(n)+')':''))}
     const hideNow=desktopFiltersHidden&&innerWidth>860;
     if(hideNow){side.setAttribute('inert','');side.setAttribute('aria-hidden','true')}
     else{side.removeAttribute('inert');side.removeAttribute('aria-hidden')}

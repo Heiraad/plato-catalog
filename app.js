@@ -691,7 +691,7 @@ function applyFilters(keepScroll,fromCurrency){
     if(next)next.focus({preventScroll:true});else $('#resultCount')?.focus({preventScroll:true});
   });
   const fb=$('#filterBtn'); if(fb){fb.dataset.active=bits.length||'';fb.classList.toggle('has-filters',bits.length>0);fb.setAttribute('aria-label',t('filtersBtn')+(bits.length?' ('+fmt(bits.length)+')':''))} /* v410: count in accessible name, not CSS only */
-  const dt=$('#desktopFilterToggle'); if(dt){dt.dataset.active=bits.length||'';dt.classList.toggle('has-filters',bits.length>0)} const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
+  const dt=$('#desktopFilterToggle'); if(dt){dt.dataset.active=bits.length||'';dt.classList.toggle('has-filters',bits.length>0);const dc=dt.querySelector('.desktop-filter-count');if(dc){dc.textContent=bits.length?fmt(bits.length):'';dc.hidden=!bits.length}dt.setAttribute('aria-label',t(document.body.classList.contains('desktop-filters-hidden')?'showFilters':'hideFilters')+(bits.length?' ('+fmt(bits.length)+')':''))} const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();

@@ -10,6 +10,6 @@ class V377(unittest.TestCase):
   self.assertIn("seg.classList.add('seg-ready')",app)
   self.assertIn('if(open)requestAnimationFrame(()=>syncCurrencyThumb(true))',views)
  def test_version(self):
-  self.assertIn('?v=427',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v427'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=428',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v428'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

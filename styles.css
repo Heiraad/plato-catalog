@@ -1472,7 +1472,12 @@ html{scrollbar-gutter:stable}
 @media(min-width:861px){
  .desktop-filter-toggle{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:36px;padding:6px 12px;position:relative}
  .desktop-filter-toggle svg{flex:none}
- .desktop-filter-toggle.has-filters::after{content:attr(data-active);position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red,#c8102e);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+ /* v428: real count element, not ::after. .ghost.small::after is the
+    48px hit area (inset:-6px 0, styles-views.css loads later at equal
+    specificity) and it stretched the old pseudo badge into a full-width
+    red bar over the button with the number erased. */
+ .desktop-filter-count{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red,#c8102e);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;pointer-events:none}
+ .desktop-filter-count[hidden]{display:none}
  body[data-view="catalog"] .layout{transition:grid-template-columns .3s cubic-bezier(.22,1,.36,1),gap .3s cubic-bezier(.22,1,.36,1)}
  body[data-view="catalog"] #sidebar{width:272px;transition:opacity .22s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s,border-color .22s ease}
  body[data-view="catalog"].desktop-filters-hidden .layout{grid-template-columns:0 minmax(0,1fr);gap:0}
