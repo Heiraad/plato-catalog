@@ -1463,3 +1463,22 @@ html{scrollbar-gutter:stable}
 @keyframes busySpin{to{transform:rotate(360deg)}}
 
 .d-info-line{display:block}
+
+/* v427 experiment: hide the desktop filter column. The toggle in the
+   result bar is also the revert (Show filters); filter state and the
+   mobile bottom sheet are untouched. Transform/opacity/visibility
+   only on the sidebar, grid track animates so cards take the space. */
+.desktop-filter-toggle{display:none}
+@media(min-width:861px){
+ .desktop-filter-toggle{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:36px;padding:6px 12px;position:relative}
+ .desktop-filter-toggle svg{flex:none}
+ .desktop-filter-toggle.has-filters::after{content:attr(data-active);position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red,#c8102e);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+ body[data-view="catalog"] .layout{transition:grid-template-columns .3s cubic-bezier(.22,1,.36,1),gap .3s cubic-bezier(.22,1,.36,1)}
+ body[data-view="catalog"] #sidebar{width:272px;transition:opacity .22s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s,border-color .22s ease}
+ body[data-view="catalog"].desktop-filters-hidden .layout{grid-template-columns:0 minmax(0,1fr);gap:0}
+ body[data-view="catalog"].desktop-filters-hidden #sidebar{opacity:0;transform:translateX(-14px);visibility:hidden;pointer-events:none;border-color:transparent;transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s,border-color .2s ease}
+ [dir="rtl"] body[data-view="catalog"].desktop-filters-hidden #sidebar{transform:translateX(14px)}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-view="catalog"] .layout,body[data-view="catalog"] #sidebar{transition:none!important}
+}

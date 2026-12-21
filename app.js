@@ -258,6 +258,7 @@ Object.assign(I18N.es,{cartImportMore:'+{n} más',itemsShowingOne:'{total} objet
 Object.assign(I18N.fr,{cartImportMore:'+{n} de plus',itemsShowingOne:'{total} objet',resultsOne:'{n} résultat',cartLoadedOne:'Panier chargé : {n} objet',cartImportTextOne:'{n} objet dans ce lien ({new} nouveau, {already} déjà dans votre panier{dup}{invalid}). Votre panier n’a pas encore changé.',cartMergedOne:'{added} objet ajouté{skipped}',cartReplacedOne:'Panier remplacé par {added} objet{skipped}'});
 Object.assign(I18N.ar,{cartImportMore:'+{n} أخرى',itemsShowingOne:'{total} عنصر',resultsOne:'{n} نتيجة',cartLoadedOne:'تم تحميل السلة: {n} عنصر',cartImportTextOne:'{n} عنصر في هذا الرابط ({new} جديد، {already} في سلتك أصلًا{dup}{invalid}). لم تتغير سلتك بعد.',cartMergedOne:'تمت إضافة {added} عنصر{skipped}',cartReplacedOne:'تم استبدال السلة بـ {added} عنصر{skipped}'});
 
+Object.assign(I18N.en,{hideFilters:'Hide filters',showFilters:'Show filters'});Object.assign(I18N.fa,{hideFilters:'مخفی کردن فیلترها',showFilters:'نمایش فیلترها'});Object.assign(I18N.es,{hideFilters:'Ocultar filtros',showFilters:'Mostrar filtros'});Object.assign(I18N.fr,{hideFilters:'Masquer les filtres',showFilters:'Afficher les filtres'});Object.assign(I18N.ar,{hideFilters:'إخفاء الفلاتر',showFilters:'إظهار الفلاتر'});
 Object.assign(I18N.en,{soundPreview:'Sound preview'});Object.assign(I18N.fa,{soundPreview:'پیش‌نمایش صدا'});Object.assign(I18N.es,{soundPreview:'Vista previa de sonido'});Object.assign(I18N.fr,{soundPreview:'Aperçu sonore'});Object.assign(I18N.ar,{soundPreview:'معاينة الصوت'});
 Object.assign(I18N.en,{redo:'Redo',addSetCart:'Add whole set to cart',setAddedCart:'Set added to cart',confirm:'Confirm',cancel:'Cancel',play:'Play',pause:'Pause',backTop:'Back to top',defaultWhite:'Default White',selectedColors:'Selected colors'});
 Object.assign(I18N.fa,{redo:'جلو',addSetCart:'افزودن کل ست به سبد',setAddedCart:'ست به سبد اضافه شد',confirm:'تایید',cancel:'لغو',play:'پخش',pause:'مکث',backTop:'برگشت به بالا',defaultWhite:'سفید پیشفرض',selectedColors:'رنگهای انتخاب شده'});
@@ -284,7 +285,7 @@ function applyLang(saveChoice){
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
-  syncOfflineBar(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
+  syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
   if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
@@ -690,7 +691,7 @@ function applyFilters(keepScroll,fromCurrency){
     if(next)next.focus({preventScroll:true});else $('#resultCount')?.focus({preventScroll:true});
   });
   const fb=$('#filterBtn'); if(fb){fb.dataset.active=bits.length||'';fb.classList.toggle('has-filters',bits.length>0);fb.setAttribute('aria-label',t('filtersBtn')+(bits.length?' ('+fmt(bits.length)+')':''))} /* v410: count in accessible name, not CSS only */
-  const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
+  const dt=$('#desktopFilterToggle'); if(dt){dt.dataset.active=bits.length||'';dt.classList.toggle('has-filters',bits.length>0)} const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();

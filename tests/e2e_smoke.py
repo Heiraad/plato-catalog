@@ -415,6 +415,51 @@ def animation_checks(chrome, base):
             if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
                     or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
                 failures.append(f"tab dot not inline/centred: {t}")
+        # v427: desktop filter hide/show toggle (same button reverts).
+        ws.call('Emulation.setDeviceMetricsOverride',
+                {'width': 1366, 'height': 900, 'deviceScaleFactor': 1,
+                 'mobile': False}, session=sid)
+        ws.call('Page.navigate', {'url': base}, session=sid)
+        time.sleep(3.5)
+        dexpr = r"""(async()=>{
+         const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+         const btn=document.querySelector('#desktopFilterToggle');
+         const side=document.querySelector('#sidebar');
+         const main=document.querySelector('#mainContent');
+         const snap=()=>({label:btn.textContent.trim(),
+          expanded:btn.getAttribute('aria-expanded'),
+          btnDisplay:getComputedStyle(btn).display,
+          sideVisibility:getComputedStyle(side).visibility,
+          sideOpacity:getComputedStyle(side).opacity,
+          mainW:Math.round(main.getBoundingClientRect().width),
+          stored:localStorage.getItem('plato-desktop-filters-hidden')});
+         const before=snap(); btn.click(); await sleep(500);
+         const hidden=snap(); btn.click(); await sleep(500);
+         const shown=snap();
+         return {before,hidden,shown};
+        })()"""
+        dres = ws.call('Runtime.evaluate',
+                       {'expression': dexpr, 'awaitPromise': True,
+                        'returnByValue': True}, session=sid)
+        if 'exceptionDetails' in dres:
+            failures.append('desktop filter toggle script failed: ' +
+                            json.dumps(dres['exceptionDetails'])[:400])
+        else:
+            d = dres['result']['value']
+            print('E2E desktop filter toggle:', json.dumps(d))
+            if d['before']['btnDisplay'] == 'none' or \
+                    d['before']['expanded'] != 'true':
+                failures.append(f"desktop filter toggle not shown/open: {d}")
+            if d['hidden']['expanded'] != 'false' or \
+                    d['hidden']['sideVisibility'] != 'hidden' or \
+                    d['hidden']['mainW'] - d['before']['mainW'] < 200 or \
+                    d['hidden']['stored'] != 'true':
+                failures.append(f"desktop filters did not hide: {d}")
+            if d['shown']['expanded'] != 'true' or \
+                    d['shown']['sideVisibility'] != 'visible' or \
+                    abs(d['shown']['mainW'] - d['before']['mainW']) > 2 or \
+                    d['shown']['stored'] != 'false':
+                failures.append(f"desktop filters did not revert: {d}")
     except Exception as e:  # browser proof must fail loudly in CI
         failures.append(f'animation check error: {e}')
     finally:

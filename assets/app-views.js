@@ -2417,6 +2417,25 @@ function bind(){initUx316();
     });
   });
   const side=$('#sidebar'), scrim=$('#scrim');
+  /* v427 experiment: desktop filter hide/show. The same button is
+     the revert: hiding never loses filter state, and the choice is
+     remembered on this device. Mobile keeps the bottom sheet. */
+  let desktopFiltersHidden=store.get('plato-desktop-filters-hidden',false)===true;
+  window.syncDesktopFilterToggle=()=>{
+    document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);
+    const btn=$('#desktopFilterToggle');
+    if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('span');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters')}
+    const hideNow=desktopFiltersHidden&&innerWidth>860;
+    if(hideNow){side.setAttribute('inert','');side.setAttribute('aria-hidden','true')}
+    else{side.removeAttribute('inert');side.removeAttribute('aria-hidden')}
+  };
+  $('#desktopFilterToggle')?.addEventListener('click',()=>{
+    desktopFiltersHidden=!desktopFiltersHidden;
+    store.set('plato-desktop-filters-hidden',desktopFiltersHidden);
+    syncDesktopFilterToggle();
+    if(!desktopFiltersHidden&&DATA&&!filtersBuilt)buildFilters();
+  });
+  syncDesktopFilterToggle();
   let sheetMoveTimer=0;
   const setSide=(open,fromHistory)=>{
     const was=side.classList.contains('open');
@@ -2453,7 +2472,7 @@ function bind(){initUx316();
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
-  addEventListener('resize',()=>{if(innerWidth>860){side.removeAttribute('role');side.removeAttribute('aria-modal');if(side.classList.contains('open')){setSide(false,true);if(history.state&&history.state.filter)history.replaceState({view:state.view},'',location.pathname+location.search+location.hash)}syncDialogInert()}else if(side.classList.contains('open')){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true');document.body.style.overflow='hidden';syncDialogInert()}},{passive:true});
+  addEventListener('resize',()=>{syncDesktopFilterToggle();if(innerWidth>860){side.removeAttribute('role');side.removeAttribute('aria-modal');if(side.classList.contains('open')){setSide(false,true);if(history.state&&history.state.filter)history.replaceState({view:state.view},'',location.pathname+location.search+location.hash)}syncDialogInert()}else if(side.classList.contains('open')){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true');document.body.style.overflow='hidden';syncDialogInert()}},{passive:true});
   document.addEventListener('keydown',e=>{
     const btn=e.target.closest&&e.target.closest('[role="radiogroup"] [role="radio"]');
     if(!btn||btn.disabled)return;

@@ -1,0 +1,51 @@
+import pathlib, unittest
+
+R = pathlib.Path(__file__).resolve().parent.parent
+
+
+def read(rel):
+    return (R / rel).read_text(encoding="utf-8")
+
+
+class V427DesktopFilterToggleTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=427", read("index.html"))
+        self.assertIn("VERSION='v427'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=427", read("README.md"))
+        for p in (R / "categories").glob("*.html"):
+            self.assertIn("assets/social-preview.png?v=427",
+                          p.read_text(encoding="utf-8"))
+
+    def test_toggle_button_and_revert(self):
+        html = read("index.html")
+        self.assertIn('id="desktopFilterToggle"', html)
+        self.assertIn('aria-controls="sidebar"', html)
+        self.assertIn('aria-expanded="true"', html)
+        views = read("assets/app-views.js")
+        # Same button hides and shows (the revert), choice remembered.
+        self.assertIn("desktopFiltersHidden=!desktopFiltersHidden", views)
+        self.assertIn("plato-desktop-filters-hidden", views)
+        self.assertIn("showFilters", views)
+        self.assertIn("hideFilters", views)
+
+    def test_desktop_only_and_mobile_sheet_untouched(self):
+        css = read("styles.css")
+        self.assertIn("@media(min-width:861px){\n .desktop-filter-toggle{display:inline-flex", css)
+        self.assertIn("body[data-view=\"catalog\"].desktop-filters-hidden .layout{grid-template-columns:0 minmax(0,1fr);gap:0}", css)
+        self.assertIn(".desktop-filter-toggle{display:none}", css)
+        views = read("assets/app-views.js")
+        # Inert only while hidden on desktop, never on the mobile sheet.
+        self.assertIn("const hideNow=desktopFiltersHidden&&innerWidth>860", views)
+
+    def test_labels_all_languages(self):
+        app = read("app.js")
+        for label in ("Hide filters", "Show filters",
+                      "مخفی کردن فیلترها", "نمایش فیلترها",
+                      "Ocultar filtros", "Mostrar filtros",
+                      "Masquer les filtres", "Afficher les filtres",
+                      "إخفاء الفلاتر", "إظهار الفلاتر"):
+            self.assertIn(label, app)
+
+
+if __name__ == "__main__":
+    unittest.main()
