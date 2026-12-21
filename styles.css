@@ -1504,7 +1504,7 @@ html{scrollbar-gutter:stable}
  body:not(.data-ready) .desktop-filter-toggle{visibility:hidden}
  body:not(.data-ready):has(#loadError:not([hidden])) .desktop-filter-toggle{visibility:visible}
  body:not(.data-ready)[data-view="catalog"] .layout,body:not(.data-ready)[data-view="catalog"] #sidebar{transition:none}
- body[data-view="catalog"].desktop-filters-hidden .layout{grid-template-columns:0 minmax(0,1fr);gap:0}
+ body[data-view="catalog"].desktop-filters-hidden .layout{grid-template-columns:0px minmax(0,1fr);gap:0px}
  body[data-view="catalog"].desktop-filters-hidden #sidebar{opacity:0;transform:translateX(-14px);visibility:hidden;pointer-events:none;border-color:transparent;transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s,border-color .2s ease}
  [dir="rtl"] body[data-view="catalog"].desktop-filters-hidden #sidebar{transform:translateX(14px)}
 }

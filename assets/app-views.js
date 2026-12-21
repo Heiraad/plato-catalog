@@ -1941,6 +1941,7 @@ function switchView(v,fromHistory){
   if(v==='profile'&&pbSharedView&&pbSharedLeft)pbRestoreOwnProfile(); /* shared link was left behind: own saved set, not the shared lock */
   if(prevView==='profile'&&v!=='profile'){const bc=$('#pbBubbleCanvas');if(bc){bc.width=0;bc.height=0}pbBubblePaintedSrc='';if(pbBubbleCanvas){pbBubbleCanvas.width=0;pbBubbleCanvas.height=0;pbBubbleCanvas=null;pbBubbleCanvasSrc=''}}
   state.view=v;document.body.dataset.view=v;document.documentElement.dataset.bootView=v;
+  if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); /* v431: inline desktop-hide geometry is catalog-only */
   /* v259 ghost root: while the switch runs, glass stops sampling
      the backdrop (stale outgoing-view snapshot on Android Chrome). */
   if(viewBooted&&prevView!==v){document.body.classList.add('view-switching');clearTimeout(switchGuardTimer);switchGuardTimer=setTimeout(()=>document.body.classList.remove('view-switching'),400)}
@@ -2429,9 +2430,26 @@ function bind(){initUx316();
     document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);
     const btn=$('#desktopFilterToggle');
     if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('.desktop-filter-label');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters');const n=+btn.dataset.active||0;btn.setAttribute('aria-label',t(desktopFiltersHidden?'showFilters':'hideFilters')+(n?' ('+fmt(n)+')':''))}
-    const hideNow=desktopFiltersHidden&&innerWidth>860;
-    if(hideNow){side.setAttribute('inert','');side.setAttribute('aria-hidden','true')}
-    else{side.removeAttribute('inert');side.removeAttribute('aria-hidden')}
+    const hideNow=desktopFiltersHidden&&innerWidth>860&&state.view==='catalog';
+    /* v431 Opera: do not leave closing to the grid-track/visibility
+       transition alone. Opera could keep the column painted after
+       Hide filters even though the class and label had flipped.
+       Inline final geometry collapses it in every engine; the CSS
+       transition still animates opacity/transform/grid, and every
+       inline value is cleared on Show and at mobile widths so the
+       bottom sheet is untouched. */
+    const layout=side.parentElement;
+    if(hideNow){
+      side.setAttribute('inert','');side.setAttribute('aria-hidden','true');
+      side.style.opacity='0';side.style.pointerEvents='none';
+      side.style.transform=document.documentElement.dir==='rtl'?'translateX(14px)':'translateX(-14px)';
+      if(layout){layout.style.gridTemplateColumns='0px minmax(0,1fr)';layout.style.gap='0px'}
+    }else{
+      side.removeAttribute('inert');side.removeAttribute('aria-hidden');
+      side.style.removeProperty('opacity');side.style.removeProperty('pointer-events');
+      side.style.removeProperty('transform');
+      if(layout){layout.style.removeProperty('grid-template-columns');layout.style.removeProperty('gap')}
+    }
   };
   $('#desktopFilterToggle')?.addEventListener('click',()=>{
     desktopFiltersHidden=!desktopFiltersHidden;
@@ -2441,6 +2459,12 @@ function bind(){initUx316();
   });
   syncDesktopFilterToggle();
   let sheetMoveTimer=0;
+  /* v431 Opera: closing the mobile sheet used to wait for
+     history.back() + popstate before touching the DOM. If Opera
+     delayed or dropped that traversal, X/Apply/scrim looked dead.
+     Close the UI immediately, then traverse; the flags below keep
+     a fast reopen from being closed again by the late popstate. */
+  let filterBackPending=false,filterReopened=false;
   const setSide=(open,fromHistory)=>{
     const was=side.classList.contains('open');
     /* v284: lighter backdrop blur only while the phone sheet
@@ -2450,8 +2474,15 @@ function bind(){initUx316();
       clearTimeout(sheetMoveTimer);
       sheetMoveTimer=setTimeout(()=>side.classList.remove('sheet-moving'),420);
     }
-    if(open&&!was&&innerWidth<=860&&!fromHistory)history.pushState({filter:1},'',location.pathname+location.search+location.hash);
-    if(!open&&was&&!fromHistory&&history.state&&history.state.filter){history.back();return} /* popstate closes the sheet */
+    let traverseBack=false;
+    if(open&&innerWidth<=860&&!fromHistory){
+      if(filterBackPending)filterReopened=true; /* popstate re-pushes below */
+      else if(!was)history.pushState({filter:1},'',location.pathname+location.search+location.hash);
+    }
+    if(!open&&!fromHistory){
+      if(filterBackPending)filterReopened=false; /* closed again before popstate */
+      else if(was&&history.state&&history.state.filter){filterBackPending=true;traverseBack=true}
+    }
     if(!open){const sc=side.querySelector('.side-scroll');if(sc){sc.style.removeProperty('padding-bottom');side.style.removeProperty('height')}}
     side.classList.toggle('open',open);scrim.hidden=!open;$('#filterBtn')?.setAttribute('aria-expanded',String(open));
     if(open)requestAnimationFrame(()=>syncCurrencyThumb(true)); /* v377: sheet was hidden, thumb had width 0 */
@@ -2464,6 +2495,7 @@ function bind(){initUx316();
     if(sheet){const focusClose=()=>{if(side.classList.contains('open'))$('#closeSidebar')?.focus({preventScroll:true})};
       if(reduceMotion.matches)requestAnimationFrame(focusClose);else setTimeout(focusClose,520)}
     if(was&&!open&&innerWidth<=860&&side.contains(document.activeElement))$('#filterBtn')?.focus({preventScroll:true});
+    if(traverseBack)history.back(); /* UI already closed above */
   };
   $('#filterBtn').addEventListener('click',()=>{
     const opening=!side.classList.contains('open');
@@ -2507,6 +2539,13 @@ function bind(){initUx316();
   $('#dBack')?.addEventListener('click',closeDrawer);
   addEventListener('popstate',e=>{
     const st=e.state||{},id=st.drawer;
+    if(filterBackPending&&!st.filter){
+      filterBackPending=false;
+      if(filterReopened){filterReopened=false;
+        if(side.classList.contains('open')){history.pushState({filter:1},'',location.pathname+location.search+location.hash);return}
+      }
+      /* fall through: sheet is already closed, normal state sync */
+    }
     if(id&&byId.has(id)){
       const idx=drawerStack.lastIndexOf(id); if(idx>=0)drawerStack.length=idx+1;
       cartDeep=false;closeCartUI();openDrawer(byId.get(id),true,true);

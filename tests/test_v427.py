@@ -9,11 +9,11 @@ def read(rel):
 
 class V427DesktopFilterToggleTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=430", read("index.html"))
-        self.assertIn("VERSION='v430'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=430", read("README.md"))
+        self.assertIn("?v=431", read("index.html"))
+        self.assertIn("VERSION='v431'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=431", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=430",
+            self.assertIn("assets/social-preview.png?v=431",
                           p.read_text(encoding="utf-8"))
 
     def test_toggle_button_and_revert(self):
@@ -31,11 +31,11 @@ class V427DesktopFilterToggleTests(unittest.TestCase):
     def test_desktop_only_and_mobile_sheet_untouched(self):
         css = read("styles.css")
         self.assertIn("@media(min-width:861px){\n .desktop-filter-toggle{display:inline-flex", css)
-        self.assertIn("body[data-view=\"catalog\"].desktop-filters-hidden .layout{grid-template-columns:0 minmax(0,1fr);gap:0}", css)
+        self.assertIn("body[data-view=\"catalog\"].desktop-filters-hidden .layout{grid-template-columns:0px minmax(0,1fr);gap:0px}", css)
         self.assertIn(".desktop-filter-toggle{display:none}", css)
         views = read("assets/app-views.js")
         # Inert only while hidden on desktop, never on the mobile sheet.
-        self.assertIn("const hideNow=desktopFiltersHidden&&innerWidth>860", views)
+        self.assertIn("const hideNow=desktopFiltersHidden&&innerWidth>860&&state.view==='catalog'", views)
 
     def test_labels_all_languages(self):
         app = read("app.js")
