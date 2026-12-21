@@ -12,6 +12,6 @@ class V382(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important',css)
  def test_version(self):
-  self.assertIn('?v=429',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v429'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=430',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v430'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

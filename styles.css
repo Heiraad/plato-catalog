@@ -1488,6 +1488,19 @@ html{scrollbar-gutter:stable}
     header parses, the toggle stays invisible (space reserved, so
     nothing jumps) until data is ready, and no layout/sidebar
     transition can run before then. */
+ /* v430 refresh ghost: the static shell (half-built sidebar,
+    skeleton cards, empty counts) painted as a second page on
+    refresh, then the real page replaced it. The catalog layout
+    now stays invisible (space reserved, header + Loading stay)
+    until the first complete render adds .data-ready; a load
+    failure reveals it with the error and Retry. Gated on the
+    boot script having run, so no-JS still shows the shell. */
+ html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .layout{visibility:hidden}
+ html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .layout{visibility:visible}
+ /* v430 audit P0: scroll anchoring on elements below the grid
+    dragged the viewport down with every appended batch, so one
+    big wheel/jump recursively built all 12,320 cards. */
+ #loadMore,#empty,.footer-categories,.site-footer{overflow-anchor:none}
  body:not(.data-ready) .desktop-filter-toggle{visibility:hidden}
  body:not(.data-ready):has(#loadError:not([hidden])) .desktop-filter-toggle{visibility:visible}
  body:not(.data-ready)[data-view="catalog"] .layout,body:not(.data-ready)[data-view="catalog"] #sidebar{transition:none}

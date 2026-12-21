@@ -13,7 +13,7 @@ class V329(unittest.TestCase):
   for fn in ('function openDrawer','function closeCartUI','function closeCart'):
    seg=js[js.index(fn):js.index(fn)+220]
    self.assertIn('hideToast()',seg,fn)
-  seg=views[views.index('function switchView'):views.index('function switchView')+320]
+  seg=views[views.index('function switchView'):views.index('function switchView')+700]
   self.assertIn('hideToast()',seg)
  def test_coin_then_pips_everywhere(self):
   for f in ('app.js','assets/app-views.js'):
@@ -25,6 +25,6 @@ class V329(unittest.TestCase):
   views=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn("""assets/coin.png" alt=""> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)} ${t('pips')}""",views)
  def test_version(self):
-  self.assertIn('?v=429',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v429'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=430',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v430'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

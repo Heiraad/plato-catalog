@@ -1,0 +1,82 @@
+import pathlib, unittest
+
+R = pathlib.Path(__file__).resolve().parent.parent
+
+
+def read(rel):
+    return (R / rel).read_text(encoding="utf-8")
+
+
+class V430RefreshGhostAndAuditTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=430", read("index.html"))
+        self.assertIn("VERSION='v430'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=430", read("README.md"))
+        for p in (R / "categories").glob("*.html"):
+            self.assertIn("assets/social-preview.png?v=430",
+                          p.read_text(encoding="utf-8"))
+
+    def test_refresh_paints_catalog_once(self):
+        html, css, views = read("index.html"), read("styles.css"), read("assets/app-views.js")
+        # No skeleton second page in the static shell.
+        self.assertNotIn('class="skeleton"', html)
+        # Layout invisible (space reserved) until first complete render,
+        # revealed with the error on load failure, no-JS unaffected.
+        self.assertIn('html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .layout{visibility:hidden}', css)
+        self.assertIn(':has(#loadError:not([hidden])) .layout{visibility:visible}', css)
+        # data-ready is added after the render branch, not on data load.
+        init = views[views.index("async function init()"):]
+        self.assertLess(init.index("document.body.classList.add('data-ready')"),
+                        init.index("}catch(err){"))
+        self.assertNotIn("document.body.classList.add('data-ready'); dbg('data loaded'", views)
+        # Filters complete before first paint.
+        self.assertIn("else{buildFilters();scheduleFilters();applyFilters(true)}", read("app.js"))
+
+    def test_scroll_lock_p0(self):
+        css, app = read("styles.css"), read("app.js")
+        self.assertIn("#loadMore,#empty,.footer-categories,.site-footer{overflow-anchor:none}", css)
+        self.assertIn("function renderMore(fillDepth=0)", app)
+        self.assertIn("if(fillDepth<4)renderMore(fillDepth+1)", app)
+        self.assertNotIn("innerHeight+300)renderMore();", app)
+
+    def test_search_and_type_hash(self):
+        views, app = read("assets/app-views.js"), read("app.js")
+        self.assertIn("const qv=$('#search')?.value??''; if(qv!==state.q){state.q=qv;catalogStale=true}", views)
+        self.assertIn("location.hash.startsWith('#type=')", app)
+        self.assertIn("history.replaceState(history.state,'',location.pathname+location.search)", app)
+
+    def test_gif_and_avatar_blob(self):
+        views, app = read("assets/app-views.js"), read("app.js")
+        self.assertEqual(views.count("3*(1<<((packed&0x07)+1))"), 1)
+        self.assertEqual(views.count("3*(1<<((ip&0x07)+1))"), 1)
+        self.assertNotIn("2<<((packed&0x07)+1)", views)
+        self.assertIn("pbAvatarRegistry.values()].some(e=>e.url===pbAvatar)", app)
+
+    def test_editor_shortcut_and_assets_retry(self):
+        views = read("assets/app-views.js")
+        self.assertIn("||!$('#avatarEditor')?.hidden; /* v430 audit: 1/2/3", views)
+        self.assertIn("if(!PB_ASSETS)pbAssetsPromise=null", views)
+        self.assertIn("detailFallbackPromise", views)
+        self.assertIn("if(im.dataset.animSrc)im.dataset.animSrc=im.dataset.orig", views)
+
+    def test_cart_import_dom_and_save_failure(self):
+        app = read("app.js")
+        self.assertIn("preview built both 200-row lists", app)
+        self.assertIn("cart=before; pendingCartImport=pending;", app)
+        self.assertIn("cancel/close frees preview DOM", app)
+
+    def test_events_independent_of_catalog(self):
+        views = read("assets/app-views.js")
+        self.assertIn("if(state.view==='events')renderEvents(); /* v430 audit:", views)
+        self.assertIn("AbortSignal.timeout(20000)", views)
+
+    def test_accessible_names(self):
+        views, html = read("assets/app-views.js"), read("index.html")
+        self.assertIn("lang.toUpperCase()+' · Language", views)
+        self.assertIn('aria-hidden="true"', views)
+        self.assertIn('<button type="button" class="ghost filelabel">', html)
+        self.assertNotIn("setAttribute('role','button')", views)
+
+
+if __name__ == "__main__":
+    unittest.main()

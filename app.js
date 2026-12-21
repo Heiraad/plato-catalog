@@ -74,7 +74,7 @@ const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
 let pbAvatar=store.get('plato-pb-avatar',''); if(typeof pbAvatar!=='string'||(pbAvatar&&pbAvatar!==PB_AVATAR_IDB&&!/^data:image\//.test(pbAvatar)))pbAvatar='';
 const pbAvatarInIdb=pbAvatar===PB_AVATAR_IDB; if(pbAvatarInIdb)pbAvatar='';
 let pbAvatarVer=0, pbAvatarReq=0, pbAvatarBlob=null, pbAvatarSourceBlob=null; /* original upload retained for re-edit, separate from cropped avatar */ /* async avatar race guard; big animated avatar is a Blob + object URL, never a multi-MB base64 string in heap/IDB */
-function setPbAvatar(v,blob,source){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';if(pbAvatar&&pbAvatar.startsWith('blob:')&&pbAvatar!==v)URL.revokeObjectURL(pbAvatar);pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(arguments.length>=3)pbAvatarSourceBlob=(v&&source instanceof Blob)?source:null;if(!v)pbAvatarSourceBlob=null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
+function setPbAvatar(v,blob,source){if(typeof v!=='string'||(v&&!/^(data:image\/|blob:)/.test(v)))v='';if(pbAvatar&&pbAvatar.startsWith('blob:')&&pbAvatar!==v&&!(typeof pbAvatarRegistry!=='undefined'&&[...pbAvatarRegistry.values()].some(e=>e.url===pbAvatar)))URL.revokeObjectURL(pbAvatar); /* v430 audit: undo history still references the old blob URL */pbAvatarBlob=(v&&blob instanceof Blob)?blob:null;if(arguments.length>=3)pbAvatarSourceBlob=(v&&source instanceof Blob)?source:null;if(!v)pbAvatarSourceBlob=null;if(v!==pbAvatar){pbAvatar=v;pbAvatarVer++}}
 function setPbAvatarBlob(blob){setPbAvatar(URL.createObjectURL(blob),blob)} /* version, not the huge string, goes in render signatures */
 function idbKv(mode,fn){return new Promise((res,rej)=>{try{
   const rq=indexedDB.open('plato-catalog',1);
@@ -288,7 +288,7 @@ function applyLang(saveChoice){
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{if(filtersBuilt)buildFilters();else scheduleFilters();applyFilters(true)}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0,toastGen=0,toastAnim=null;
@@ -599,6 +599,10 @@ function applyFilters(keepScroll,fromCurrency){
   if(!fromCurrency&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid(); /* a filter change during the currency fade wins; the pending fade must not restore the old scroll */
   if(state.sort==='relevance')state.sort='new'; /* v175: Recommended removed, migrate */
   if(!DATA)return;
+  /* v430 audit: removing the #type= filter left the hash behind,
+     so refresh resurrected it. The hash only survives while the
+     state is exactly that one type. */
+  if(location.hash.startsWith('#type=')){const slug=location.hash.slice(6,70).toLowerCase();const idx=(typeof TYPE_SLUG!=='undefined'?TYPE_SLUG:[]).indexOf(slug);if(!(state.types.size===1&&state.types.has(idx)))history.replaceState(history.state,'',location.pathname+location.search)}
   let q=norm(faQueryToEn(state.q)); if(/^\d+$/.test(q))q=q.replace(/^0+(?=\d)/,''); /* v425: 0450 finds item 450 */
   const minRaw=parsePrice(state.min), maxRaw=parsePrice(state.max), min=minRaw===''?null:+minRaw, max=maxRaw===''?null:+maxRaw;
   syncPriceValidity(min,max);
@@ -1272,7 +1276,7 @@ function prependGrid(batches=1){
 }
 let renderCap=0; /* v204 See all only: first paint small, rest chunked */
 let reusePool=null; /* v272 See all: live card nodes moved, images stay painted */
-function renderMore(){
+function renderMore(fillDepth=0){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
   const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],shown===0&&i<prioN))} /* first viewport: LCP priority */
@@ -1282,7 +1286,14 @@ function renderMore(){
   /* Tall viewport / no scroll yet: keep filling until past the fold.
      This replaces the old sentinel observer, which duplicated this
      append path and could stall when it stayed intersecting. */
-  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+300)renderMore();
+  /* v430 audit P0: unbounded recursion + scroll anchoring below
+     the grid built the whole 12,320 list in one long task on a
+     big wheel/jump. Fill a few batches per task, then yield a
+     frame; anchoring below the grid is off in CSS. */
+  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+300){
+    if(fillDepth<4)renderMore(fillDepth+1);
+    else requestAnimationFrame(()=>{if(state.view==='catalog'&&shown<filtered.length&&grid.getBoundingClientRect().bottom<innerHeight+300)renderMore()});
+  }
 }
 let gridRaf=0;
 addEventListener('scroll',()=>{
@@ -1533,6 +1544,10 @@ function renderCart(restore){
   if($('#cartDrawer').hidden&&!pendingCartImport){if(list.childElementCount){unwatchImgs(list);list.innerHTML=''}const ttEl=$('#cartTotals');if(ttEl&&ttEl.innerHTML)ttEl.innerHTML='';return}
   $('#cartEmpty').hidden=items.length>0||!!pendingCartImport;$('#cartList').hidden=!!pendingCartImport;document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0;
   unwatchImgs(list); list.innerHTML='';
+  if(pendingCartImport){ /* v430 audit: preview built both 200-row lists; only the preview renders now */
+    const ttEl=$('#cartTotals');if(ttEl){ttEl.hidden=true;ttEl.innerHTML=''}
+    renderCartImport();$('#cartShare').disabled=items.length===0;$('#cartClear').disabled=items.length===0;return;
+  }
   const restoreIds=restore&&restore.ids?new Set(restore.ids):null;let restoreIndex=0;
   let cartRowIndex=0;
   for(const it of items){
@@ -1579,7 +1594,7 @@ function closeCart(){
 let pendingCartImport=null; /* preview only: recipient cart untouched until merge/replace */
 function renderCartImport(){
   const box=$('#cartImport'); if(!box)return;
-  if(!pendingCartImport){box.hidden=true;return}
+  if(!pendingCartImport){box.hidden=true;const il=$('#cartImportList');if(il&&il.childElementCount){unwatchImgs(il);il.innerHTML=''}const itot=$('#cartImportTotals');if(itot)itot.innerHTML='';return} /* v430: cancel/close frees preview DOM */
   const {ids,dup,invalid}=pendingCartImport;
   refreshCartSet();
   const already=ids.filter(id=>cartSet.has(id)).length;
@@ -1597,19 +1612,26 @@ function renderCartImport(){
 }
 function finishCartImport(mode){
   if(!pendingCartImport)return;
-  const {ids}=pendingCartImport; pendingCartImport=null;
-  let added=0,skipped=0;
+  const pending=pendingCartImport, {ids}=pending;
+  if(mode==='cancel'){pendingCartImport=null;renderCart();return}
+  const before=latestCart(); let next,added=0,skipped=0;
   if(mode==='merge'){
-    cart=latestCart();
-    const have=new Set(cart);
-    for(const id of ids){if(have.has(id))continue;if(cart.length>=CART_MAX){skipped++;continue}cart.push(id);have.add(id);added++}
-    toast(tp('cartMerged',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
-  }else if(mode==='replace'){
-    added=Math.min(ids.length,CART_MAX); skipped=ids.length-added; cart=ids.slice(0,CART_MAX);
-    toast(tp('cartReplaced',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
+    next=[...before]; const have=new Set(next);
+    for(const id of ids){if(have.has(id))continue;if(next.length>=CART_MAX){skipped++;continue}next.push(id);have.add(id);added++}
+  }else{ /* replace */
+    added=Math.min(ids.length,CART_MAX); skipped=ids.length-added; next=ids.slice(0,CART_MAX);
   }
-  if(mode!=='cancel'){if(!saveCart())toast(t('saveFailed'));syncCartBtn();syncQuickAdd()}
-  renderCart();
+  cart=next;
+  if(!saveCart()){ /* v430 audit: quota failure lost the merge and
+      Share then read the stored empty cart over it. Roll back,
+      keep the preview open for retry. */
+    cart=before; pendingCartImport=pending; refreshCartSet();
+    renderCart(); toast(t('saveFailed')); return;
+  }
+  pendingCartImport=null;
+  toast(mode==='merge'?tp('cartMerged',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''})
+    :tp('cartReplaced',added,{added:fmt(added),skipped:skipped?t('cartSkipped',{n:fmt(skipped)}):''}));
+  syncCartBtn();syncQuickAdd();renderCart();
 }
 function loadCartFromHash(){
   if(!location.hash.startsWith('#cart='))return false;

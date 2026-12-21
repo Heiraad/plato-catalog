@@ -18,7 +18,7 @@ function loadPbAssets(){
   if(!pbAssetsPromise)pbAssetsPromise=fetch('data/profile-assets.json')
     .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
     .then(d=>{PB_ASSETS=d&&typeof d==='object'&&!Array.isArray(d)
-      &&['banner','frame','bubble','badge'].every(k=>!d[k]||(typeof d[k]==='object'&&!Array.isArray(d[k])))?d:null;return PB_ASSETS})
+      &&['banner','frame','bubble','badge'].every(k=>!d[k]||(typeof d[k]==='object'&&!Array.isArray(d[k])))?d:null;if(!PB_ASSETS)pbAssetsPromise=null;return PB_ASSETS}) /* v430 audit: invalid JSON shape cached a resolved null, Retry did nothing */
     .catch(e=>{pbAssetsPromise=null;dbg('profile assets fail '+(e&&e.message));return null});
   return pbAssetsPromise;
 }
@@ -128,7 +128,7 @@ function syncSharedReadonly(){
       '#pbStarPicker button','#pbStarSkinPicker button','#pbColors button'])
     $$(sel).forEach(el=>{el.disabled=shared;if(shared)el.title=hint;else el.removeAttribute('title')});
   const label=document.querySelector('.filelabel');
-  if(label){label.setAttribute('aria-disabled',String(shared));label.tabIndex=shared?-1:0;
+  if(label){label.disabled=shared;label.setAttribute('aria-disabled',String(shared));
     if(shared)label.title=hint;else label.removeAttribute('title')}
   if(shared)for(const [popId,toggleId] of [['pbColorPop','pbColorToggle'],['pbStarSkinPop','pbStarSkinToggle']]){
     const pop=document.getElementById(popId); if(pop)pop.hidden=true;
@@ -404,7 +404,7 @@ async function avatarFileAnimated(file){
     const tag=(i,n)=>String.fromCharCode(...b.subarray(i,i+n));
     if(b.length>13&&tag(0,3)==='GIF'){
       let i=13; const packed=b[10];
-      if(packed&0x80)i+=3*(2<<((packed&0x07)+1));
+      if(packed&0x80)i+=3*(1<<((packed&0x07)+1)); /* v430 audit: table is 3*2^(N+1), old shift skipped double */
       const skipSub=()=>{while(i<b.length){const n=b[i++];if(!n)break;i+=n}};
       let frames=0;
       while(i<b.length){
@@ -414,7 +414,7 @@ async function avatarFileAnimated(file){
         else if(marker===0x2C){
           frames++; if(frames>1)return true;
           const ip=b[i+8]; i+=9;
-          if(ip&0x80)i+=3*(2<<((ip&0x07)+1));
+          if(ip&0x80)i+=3*(1<<((ip&0x07)+1));
           i++; skipSub(); /* LZW minimum code size, then data sub-blocks */
         }else break;
       }
@@ -1391,7 +1391,7 @@ function renderPbIdentity(){
        stagger instead of rebuilding innerHTML, which made removed
        stars vanish instantly and snapped the centered name row. */
     if(starsEl0.children.length!==5){
-      starsEl0.innerHTML=Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img" style="--i:${i}" alt="">`).join('');
+      starsEl0.innerHTML=Array.from({length:5},(_,i)=>`<img class="pb2-starskin-img" style="--i:${i}" alt="" aria-hidden="true">`).join(''); /* v430 audit: container announces the count */
       starsEl0.dataset.count=String(stars);
       starsEl0.classList.add('pb2-stars-init');
       requestAnimationFrame(()=>requestAnimationFrame(()=>starsEl0.classList.remove('pb2-stars-init')));
@@ -1920,7 +1920,11 @@ let searchDeb=0; /* v425: a pending search debounce must not yank the user back 
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
-  if(prevView!==v)clearTimeout(searchDeb);
+  if(prevView!==v&&searchDeb){clearTimeout(searchDeb);searchDeb=0;
+    /* v430 audit: typed query sat in the box while the grid kept
+       all 12,320 on return. Flush it into state and rebuild on
+       return instead of dropping the debounce. */
+    const qv=$('#search')?.value??''; if(qv!==state.q){state.q=qv;catalogStale=true}}
   if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
   /* v250 rapid-switch ghost root: a morph still in flight left the
@@ -2055,9 +2059,9 @@ function switchView(v,fromHistory){
    below, so closing Games while scrolled cannot shrink or jump
    the sheet, and opening a section glides just enough to reveal
    its first options. */
-let filtersBuilt=false, filtersTimer=0;
+let filtersBuilt=false, filtersTimer=0, warmScheduled=false;
 function scheduleFilters(){
-  if(filtersBuilt||filtersTimer)return;
+  if(filtersTimer||warmScheduled)return; warmScheduled=true; /* v430: filters may already be built sync; warm still runs once */
   const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters();
     /* Warm Profile/Events in idle time so the first tab switch does
        not block frames and make the white pill look lagging. */
@@ -2208,7 +2212,7 @@ function initUx316(){
  document.body.classList.add('semantic-badges'); /* v398 finalized always on, no toggle */
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
  const LANG_NAMES={fa:'فارسی',en:'English',ar:'العربية',es:'Español',fr:'Français'};
- const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(btn)btn.setAttribute('aria-label','Language / زبان / Idioma / Langue / اللغة: '+LANG_NAMES[lang]);if(menu)menu.querySelectorAll('button').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})};
+ const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(btn)btn.setAttribute('aria-label',lang.toUpperCase()+' · Language / زبان / Idioma / Langue / اللغة: '+LANG_NAMES[lang]) /* v430 audit: visible code in accessible name */;if(menu)menu.querySelectorAll('button').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})};
  if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="${l}" lang="${l}" aria-label="${LANG_NAMES[l]}">${l.toUpperCase()}</button>`).join('');
   const closeMenu=focusBtn=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focusBtn)btn.focus({preventScroll:true})};
   btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));syncLang()};
@@ -2237,7 +2241,7 @@ function bind(){initUx316();
     if(im.src&&im.src.includes('images.weserv.nl'))weservFail(); /* timed breaker: future thumbs skip the dead proxy for 60s */
     if(im.dataset.saverStatic||im.dataset.poster){ /* saver/poster: never fall back to the full animated original, that bypassed the light-animation cap for every card when the proxy hiccuped */
       if(im.dataset.poster){im.removeAttribute('src');im.classList.add('anim-paused')} return}
-    if(im.dataset.orig&&im.src!==im.dataset.orig){im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return}
+    if(im.dataset.orig&&im.src!==im.dataset.orig){if(im.dataset.animSrc)im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return} /* v430 audit: static fallback gained data-anim-src and joined the animation queue */
     if(im.dataset.imgFallback==='dim')im.style.opacity=.15;
   },true);
   document.addEventListener('click',e=>{
@@ -2348,7 +2352,7 @@ function bind(){initUx316();
     const step=()=>{if(filtered!==genFiltered||shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
     setTimeout(()=>requestAnimationFrame(step),360);
   });
-  $('#search').addEventListener('input',e=>{clearTimeout(searchDeb); /* detail shard only on drawer open */searchDeb=setTimeout(()=>{state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
+  $('#search').addEventListener('input',e=>{clearTimeout(searchDeb); /* detail shard only on drawer open */searchDeb=setTimeout(()=>{searchDeb=0;state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
   $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
   requestAnimationFrame(()=>syncCurrencyThumb(true));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
@@ -2491,7 +2495,7 @@ function bind(){initUx316();
     next.focus({preventScroll:true});next.click();
   });
   const avatarLabel=document.querySelector('.filelabel');
-  if(avatarLabel){avatarLabel.tabIndex=0;avatarLabel.setAttribute('role','button');avatarLabel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(pbSharedView){pbGuardShared();return}$('#pbAvatar')?.click()}})}
+  if(avatarLabel)avatarLabel.addEventListener('click',()=>{if(pbSharedView){pbGuardShared();return}$('#pbAvatar')?.click()}); /* v430 audit: real button, no role=button on a label */
   addEventListener('storage',e=>{
     if(e.key==='plato-cart'){cart=latestCart();renderCart();syncCartBtn();syncQuickAdd()}
     if((e.key==='plato-profile'||e.key==='plato-pb-user')&&!pbSharedView){pbRestoreOwnProfile();if(state.view==='profile'&&DATA)renderProfile()}
@@ -2523,13 +2527,13 @@ function bind(){initUx316();
     }
   });
   document.addEventListener('keydown',e=>{
-    const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open');
+    const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')||!$('#avatarEditor')?.hidden; /* v430 audit */
     if(!modalOpen&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&(document.activeElement.tagName!=='INPUT'||['pbUsername','pbBio'].includes(document.activeElement.id))){e.preventDefault();if(e.shiftKey)pbRedo();else pbUndo()} /* v425: Ctrl+Shift+Z is redo, not undo */
     if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){pbCloseIdentityPop('pbStarSkinPop','pbStarSkinToggle');$('#pbStarSkinToggle')?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pbCloseIdentityPop('pbColorPop','pbColorToggle');$('#pbColorToggle')?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
     if(e.key==='Tab'){const dlg=!$('#avatarEditor')?.hidden?$('#avatarEditor'):(!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null)));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
     const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')
-      ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden;
+      ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden||!$('#avatarEditor')?.hidden; /* v430 audit: 1/2/3 must not switch view behind the editor */
     if(dialogOpen)return; /* global shortcuts never act on the background */
     if(e.key==='/'&&!typing){e.preventDefault();if(state.view!=='catalog')switchView('catalog');$('#search').focus()}
     if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='1')switchView('catalog');if(e.key==='2')switchView('profile');if(e.key==='3')switchView('events');if(e.key==='?')toast(t('keysHint'))}
@@ -2719,6 +2723,7 @@ function paintDetail(it){
     renderDrawerAudio(it);
   }
 }
+let detailFallbackPromise=null; /* v430 audit: concurrent shard failures shared one monolith fetch */
 function ensureDetails(it){
   if(!it||detailCache.has(it[0]))return Promise.resolve();
   const numId=parseInt(it[0],10);
@@ -2734,12 +2739,17 @@ function ensureDetails(it){
       try{const r=await fetch('data/details/'+shard+'.json');
         if(r.ok){const j=await r.json();
           if(j&&typeof j==='object'&&!Array.isArray(j)){det=j;fromShard=true}}}catch(e){}
-      if(!det){ /* deploy-transition fallback: whole file, but every
-                   waiting item extracts its own id below and nothing
-                   of the monolith is retained after they settle */
-        try{const r=await fetch('data/details.json');
-          if(r.ok){const j=await r.json();
-            if(j&&typeof j==='object'&&!Array.isArray(j))det=j}}catch(e){}
+      if(!det){ /* deploy-transition fallback: whole file, shared
+                   across concurrent shard failures; every waiting
+                   item extracts its own id and nothing of the
+                   monolith is retained after they settle */
+        if(!detailFallbackPromise)detailFallbackPromise=(async()=>{
+          try{const r=await fetch('data/details.json');
+            if(r.ok){const j=await r.json();
+              if(j&&typeof j==='object'&&!Array.isArray(j))return j}}catch(e){}
+          return null;
+        })().finally(()=>{detailFallbackPromise=null});
+        det=await detailFallbackPromise;
       }
       if(det&&fromShard){detailShardCache.delete(shard);detailShardCache.set(shard,det);
         while(detailShardCache.size>4)
@@ -2880,17 +2890,19 @@ let bindDone=false, initRunning=false;
 async function init(){
   if(initRunning)return; initRunning=true;
   dbg('init start');
-  if(!bindDone){bindDone=true;try{if(!localStorage.getItem('plato-migrations-v306')){for(const k of ['plato-owned','plato-assistant-favs','plato-warn-exp','plato-adaptive-exp','plato-setglass-exp','plato-liquid-exp'])localStorage.removeItem(k);localStorage.setItem('plato-migrations-v306','1')}}catch(e){}bind();applyLang();addEventListener('hashchange',()=>{if(DATA)applyHash()})}
+  if(!bindDone){bindDone=true;try{if(!localStorage.getItem('plato-migrations-v306')){for(const k of ['plato-owned','plato-assistant-favs','plato-warn-exp','plato-adaptive-exp','plato-setglass-exp','plato-liquid-exp'])localStorage.removeItem(k);localStorage.setItem('plato-migrations-v306','1')}}catch(e){}bind();applyLang();addEventListener('hashchange',()=>{if(DATA)applyHash();else if(location.hash==='#events')switchView('events',true)})} /* v430 audit: events do not depend on catalog data */
   const retry=$('#loadRetry'); if(retry)retry.hidden=true; const le=$('#loadError'); if(le)le.hidden=true;
+  if(location.hash==='#events'&&state.view!=='events'){state.view='events';document.body.dataset.view='events'}
+  if(state.view==='events')renderEvents(); /* v430 audit: 682B calendar must not wait on / die with items.json */
   try{
-    let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json');if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status);
+    let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:undefined);if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status); /* v430: a hung fetch must not blank the page forever */
     DATA=await res.json();
     if(!DATA||typeof DATA!=='object'||!DATA.meta||typeof DATA.meta!=='object'
       ||!Array.isArray(DATA.types)||!Array.isArray(DATA.hues)||!Array.isArray(DATA.items)
       ||typeof DATA.meta.image_base!=='string'||!DATA.meta.image_base.startsWith('https://')
       ||typeof DATA.meta.audio_base!=='string'||!DATA.meta.audio_base.startsWith('https://'))
       throw new Error('bad items data shape');
-    document.body.classList.add('data-ready'); dbg('data loaded '+DATA.items.length); ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
+    dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
     /* Direct #events/#profile entry: preset the view so applyLang does not
@@ -2908,11 +2920,13 @@ async function init(){
     renderCart();
     if(initialHash&&location.hash!==initialHash)history.replaceState(null,'',initialHash);
     if(location.hash&&!bootHandled)applyHash(); else if(state.view==='profile')switchView('profile',true); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
+    document.body.classList.add('data-ready'); $('#mainContent')?.setAttribute('aria-busy','false');
   }catch(err){
+    $('#mainContent')?.setAttribute('aria-busy','false');
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');
     const grid=$('#grid'); if(grid)grid.innerHTML='';
-    const retry2=$('#loadRetry'); if(retry2){retry2.hidden=false;retry2.textContent=t('retry');retry2.focus({preventScroll:true})} const le2=$('#loadError'); if(le2){le2.hidden=false;le2.textContent=t('loadFailed')}
+    if(state.view!=='events'){const retry2=$('#loadRetry'); if(retry2){retry2.hidden=false;retry2.textContent=t('retry');retry2.focus({preventScroll:true})} const le2=$('#loadError'); if(le2){le2.hidden=false;le2.textContent=t('loadFailed')}} /* events keep their own retry */
     console.error(err); dbg('INIT FAIL '+(err&&err.stack||err));
   }finally{initRunning=false;viewBooted=true;setTimeout(()=>scheduleAnim(),120)}
 }

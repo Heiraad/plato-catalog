@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=429">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=430">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,320 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=429">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=430">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=429"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=430"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=429">
-<link rel="stylesheet" href="assets/styles-views.css?v=429">
+<link rel="stylesheet" href="styles.css?v=430">
+<link rel="stylesheet" href="assets/styles-views.css?v=430">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -93,7 +93,7 @@
   <div class="apply-footer"><button type="button" id="applyBtn" class="primary mobile-only" data-i18n="apply">Apply</button></div></aside>
   <div id="scrim" hidden aria-hidden="true"></div>
 
-  <main id="mainContent" tabindex="-1">
+  <main id="mainContent" tabindex="-1" aria-busy="true">
     <p id="loadError" class="warn load-error" role="alert" hidden>Could not load the catalog. Check your connection and try again.</p>
     <button id="loadRetry" class="primary load-retry" type="button" hidden>Retry</button>
     <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
@@ -102,7 +102,7 @@
         <div id="newWeekRow" class="new-week-row"></div>
       </section>
       <div class="resultbar"><button type="button" id="desktopFilterToggle" class="ghost small desktop-filter-toggle" aria-controls="sidebar" aria-expanded="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="desktop-filter-label">Hide filters</span><span class="desktop-filter-count" aria-hidden="true" hidden></span></button><strong id="resultCount" aria-live="polite" tabindex="-1"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span></div>
-      <div id="priceWarn" class="warn" role="alert" hidden></div><div id="grid" class="grid" ><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <div id="priceWarn" class="warn" role="alert" hidden></div><div id="grid" class="grid"></div>
       <div id="empty" class="empty" hidden><span data-i18n="empty">No items match. Try clearing a filter.</span> <button type="button" id="emptyClear" class="ghost small" data-i18n="clear">Clear all</button></div>
       <button id="loadMore" class="primary" type="button" hidden>Load more</button>
     </section>
@@ -139,7 +139,7 @@
               <h3 class="pb2-username-label" data-i18n="username">Username</h3>
               <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label><span class="char-count" id="pbUsernameCount">0/12</span>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label><span class="char-count" id="pbBioCount">0/150</span>
-              <div class="pb2-identity-tools"><label class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+              <div class="pb2-identity-tools"><button type="button" class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span></button><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
                 <button type="button" id="pbAvatarEdit" hidden class="ghost small" data-i18n="editAvatar">Edit avatar</button><button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
               </div>
             </div>
@@ -257,7 +257,7 @@
   <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
 </section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=429"></script>
-<script defer src="assets/app-views.js?v=429"></script>
+<script defer src="app.js?v=430"></script>
+<script defer src="assets/app-views.js?v=430"></script>
 </body>
 </html>
