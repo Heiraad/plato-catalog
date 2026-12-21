@@ -1,5 +1,6 @@
 # Changelog
 
+- v423: PlatoDex header wordmark bigger (26px to 29px; 17px to 20px in the 861-1100px desktop-mode range), Dex stays gold.
 - v422: original owner-selected PlatoDex social banner (without the FAN-MADE CATALOG top line) now used by the site, category pages, and README, matching the GitHub social preview; preview URLs cache-busted so shares fetch the original banner.
 - v421: PlatoDex header wordmark slightly bigger (24px to 26px).
 - v420: header icon black square finally gone on phones still holding the old cached image: the transparent dice-and-cards artwork ships under a new filename so no stale black-square copy can be served.
