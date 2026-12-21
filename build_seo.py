@@ -274,7 +274,7 @@ def render_category(type_name, items, all_types, image_base, total_count):
     # Social cards use the committed preview image, whose type and
     # 1280x640 size are known. Remote item images have varying sizes,
     # so claiming width/height for them would be a guess.
-    og_image = BASE_URL + "assets/social-preview.png"
+    og_image = BASE_URL + "assets/social-preview.png?v=422"
     og_image_alt = f"PlatoDex: {disp} items"
     item_list = {
         "@context": "https://schema.org",

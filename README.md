@@ -18,7 +18,7 @@ Built with vanilla JavaScript. No backend or build step required.
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
 [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![PlatoDex preview](assets/social-preview.png)
+![PlatoDex preview](assets/social-preview.png?v=422)
 
 ## Features
 
