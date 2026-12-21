@@ -3344,3 +3344,25 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{
   scroll-margin-top:calc(8px + env(safe-area-inset-top))!important;scroll-margin-bottom:18px!important}
 }
+
+/* v408 Banner scroll ghost (owner video: sort Price high, scroll
+   to Avarice): the closed compact bar still used the v403 tint
+   (alpha .62-.78, saturate 165%), so colourful/animated cards
+   bled through it as a teal/gold ghost double while scrolling,
+   unlike the v405 search bar. Closed bar now matches the search
+   bar black glass (alpha .80-.88) with gentler saturation, so
+   cards behind stay dimmed and unreadable; geometry, hide/show
+   animation and search-open surface are untouched. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(18,15,9,.84))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(115%)!important;
+  backdrop-filter:blur(18px) saturate(115%)!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-sort{
+  background-color:rgba(0,0,0,.38)!important}
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-hide #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-instant #view-profile .pb-bar{
+  background:#07080c!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
