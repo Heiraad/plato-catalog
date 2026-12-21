@@ -1,5 +1,6 @@
 # Changelog
 
+- v420: header icon black square finally gone on phones still holding the old cached image: the transparent dice-and-cards artwork ships under a new filename so no stale black-square copy can be served.
 - v419: header icon black padding removed (transparent background, dice and cards float on the header) and the PlatoDex wordmark slightly bigger; also fixes the v418 CI test dependency so the centered app icon deploys.
 - v418: phone app icon optically centered and balanced; the dice-and-cards artwork sat left and low, now centered with a slight optical lift for the heavy white dice.
 - v417: header wordmark now reads PlatoDex in exact mixed case, with Plato in white and Dex in gold.

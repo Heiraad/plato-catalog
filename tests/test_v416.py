@@ -3,10 +3,10 @@ R=pathlib.Path(__file__).resolve().parent.parent
 class V416HeaderIconTests(unittest.TestCase):
  def test_header_icon_tight_crop(self):
   html=(R/'index.html').read_text(encoding='utf-8')
-  self.assertIn('class="brandLogo" src="assets/logo-header.png"',html)
-  self.assertIn('?v=419',html)
-  self.assertIn("VERSION='v419'",(R/'sw.js').read_text(encoding='utf-8'))
-  data=(R/'assets/logo-header.png').read_bytes()
+  self.assertIn('class="brandLogo" src="assets/logo-header-v420.png"',html)
+  self.assertIn('?v=420',html)
+  self.assertIn("VERSION='v420'",(R/'sw.js').read_text(encoding='utf-8'))
+  data=(R/'assets/logo-header-v420.png').read_bytes()
   self.assertEqual(data[:8],b'\x89PNG\r\n\x1a\n')
   self.assertEqual(struct.unpack('>II',data[16:24]),(192,192))
   self.assertLess(len(data),30000)
