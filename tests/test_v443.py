@@ -1,0 +1,73 @@
+import pathlib
+import unittest
+
+R = pathlib.Path(__file__).resolve().parent.parent
+
+
+def read(rel):
+    return (R / rel).read_text(encoding="utf-8")
+
+
+class V443V435BaselineTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=443", read("index.html"))
+        self.assertIn("VERSION='v443'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v443'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=443", read("README.md"))
+        for page in (R / "categories").glob("*.html"):
+            self.assertIn("assets/social-preview.png?v=443",
+                          page.read_text(encoding="utf-8"))
+
+    def test_v435_scroll_window_restored(self):
+        app = read("app.js")
+        # v436/v438/v442 REJECTED on owner Brave phone (black fast
+        # scroll); v435 did not black. Exact v435 thresholds back.
+        self.assertIn("grid.getBoundingClientRect().bottom<innerHeight+900)renderMore()", app)
+        self.assertIn("first.getBoundingClientRect().top>innerHeight+600", app)
+        self.assertIn("grid.children[0].getBoundingClientRect().top>-500", app)
+        self.assertIn("grid.style.paddingTop=(parseFloat(grid.style.paddingTop||0)+delta)+'px'", app)
+        for gone in ("jumpGridWindow", "syncGridSpacer", "fillGridToScroll",
+                     "recycleGridSpacer", "enforceGridCap", "innerHeight+6000",
+                     "innerHeight+3000", "top>-2400"):
+            self.assertNotIn(gone, app)
+        html = read("index.html")
+        self.assertNotIn("gridSpacerTop", html)
+        self.assertNotIn("gridSpacerBottom", html)
+
+    def test_v435_image_loading_restored(self):
+        app = read("app.js")
+        self.assertIn(
+            "const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w);",
+            app)
+        self.assertNotIn("WESERV_TYPES", app)
+        self.assertNotIn("prefetchGridImages", app)
+        self.assertNotIn('fetchpriority="low"', app)
+        self.assertIn("rootMargin:'200px 0px'", app)
+        self.assertNotIn("rootMargin:'900px 0px'", app)
+        # Only first-viewport prio cards are eager; rest lazy (v435).
+        self.assertIn("card(filtered[i],shown===0&&i<prioN)", app)
+        self.assertIn("card(filtered[i]));", app)
+        css = read("assets/styles-views.css")
+        self.assertNotIn("#grid .card .thumb img{opacity:1!important", css)
+
+    def test_footer_hidden_until_true_end(self):
+        app = read("app.js")
+        self.assertIn("document.body.classList.toggle('catalog-not-end',shown<filtered.length)", app)
+        css = read("assets/styles-views.css")
+        self.assertIn('body[data-view="catalog"].catalog-not-end #loadMore', css)
+        self.assertIn(".catalog-not-end .site-footer{display:none!important}", css)
+
+    def test_kept_safe_ghost_geometry(self):
+        css = read("assets/styles-views.css")
+        self.assertIn(".card .badges{height:24px;min-height:24px;flex-wrap:nowrap;overflow:hidden}", css)
+        self.assertIn(".card .price{height:36px;min-height:36px;overflow:hidden;white-space:nowrap}", css)
+        self.assertIn("#sidebar.sheet-moving{background:linear-gradient(180deg,rgba(5,5,8,.98)", css)
+        # Fling churn deferral kept (delays work, adds none).
+        self.assertIn("performance.now()<gridFastUntil", read("app.js"))
+
+    def test_changelog(self):
+        self.assertIn("v443: v435 phone-safe baseline restored", read("CHANGELOG.md"))
+
+
+if __name__ == "__main__":
+    unittest.main()

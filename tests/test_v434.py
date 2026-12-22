@@ -10,12 +10,12 @@ def read(rel):
 
 class V434ReportNoAccountTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=442", read("index.html"))
-        self.assertIn("VERSION='v442'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v442'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=442", read("README.md"))
+        self.assertIn("?v=443", read("index.html"))
+        self.assertIn("VERSION='v443'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v443'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=443", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=442",
+            self.assertIn("assets/social-preview.png?v=443",
                           page.read_text(encoding="utf-8"))
 
     def test_share_is_main_path_github_labelled(self):

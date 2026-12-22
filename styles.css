@@ -907,7 +907,6 @@ aside{background:#101014!important}
 .cart-count{display:grid!important;place-items:center!important;aspect-ratio:1;line-height:1}
 body{padding-bottom:env(safe-area-inset-bottom)}
 .grid{padding-bottom:76px}
-.grid-spacer{height:0;overflow-anchor:none;contain:layout paint} /* v438: spacers live outside the grid so the grid layer stays window-sized on Brave/Android */
 .topbar .langSel{text-align:center!important;text-align-last:center!important;padding-inline:26px!important}
 .topbar .langSel:focus:not(:focus-visible),#sort:focus:not(:focus-visible),.pb2-sort:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
 .filter-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;margin:0 4px 4px 0;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:#1b1f29;color:#f2f0e6;font-size:12px;cursor:pointer}

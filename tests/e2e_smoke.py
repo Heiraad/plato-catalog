@@ -415,10 +415,10 @@ def animation_checks(chrome, base):
             if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
                     or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
                 failures.append(f"tab dot not inline/centred: {t}")
-        # v439 bounded-height window (v435 baseline restored):
-        # document height must stay bounded (no 1.86Mpx spacer),
-        # repeated fast flings always land on rendered cards, DOM
-        # stays capped, footer stays far below during flings.
+        # v443 v435 baseline restored exactly (v436/v438/v442
+        # black on owner Brave phone): repeated fast flings always
+        # land on rendered cards, DOM capped, footer/Load more
+        # hidden until true end, no eager/prefetch image load.
         ws.call('Page.navigate', {'url': base}, session=sid)
         time.sleep(3.5)
         cexpr = r"""(async()=>{
@@ -430,10 +430,10 @@ def animation_checks(chrome, base):
           const foot=document.querySelector('#siteFooter').getBoundingClientRect();
           const more=document.querySelector('#loadMore').getBoundingClientRect();
           return {children:cards.length,visible:vis.length,
-           padBottom:parseFloat(document.querySelector('#gridSpacerBottom').style.height||0),
-           padTop:parseFloat(document.querySelector('#gridSpacerTop').style.height||0),
+           padBottom:parseFloat(grid.style.paddingBottom||0),
+           padTop:parseFloat(grid.style.paddingTop||0),
            gridH:Math.round(grid.getBoundingClientRect().height),
-           footerTop:Math.round(foot.top),moreTop:Math.round(more.top),
+           footerTop:Math.round(foot.top),moreTop:Math.round(more.top),footerDisplay:getComputedStyle(document.querySelector('#siteFooter')).display,moreDisplay:getComputedStyle(document.querySelector('#loadMore')).display,
            moreHidden:document.querySelector('#loadMore').hidden,
            scrollY:Math.round(scrollY),docH:document.documentElement.scrollHeight,
            firstVisible:vis[0]?vis[0].querySelector('.name').textContent.trim():null,
@@ -479,24 +479,24 @@ def animation_checks(chrome, base):
             print('E2E catalog scroll:', json.dumps(c))
             if c['initial']['children'] > 72 or \
                     c['initial']['padBottom'] != 0 or \
-                    c['initial']['docH'] > 60000 or \
-                    c['initial']['footerTop'] < 3000:
+                    c['initial']['footerDisplay'] != 'none' or \
+                    c['initial']['moreDisplay'] != 'none' or \
+                    c['initial']['eager'] > 6:
                 failures.append(f"catalog bounded window wrong: {c['initial']}")
             for i, fl in enumerate(c['flings']):
-                if fl['visible'] < 2 or fl['children'] > 72 or \
-                        fl['docH'] > 60000 or fl['padBottom'] != 0 or \
-                        fl['footerTop'] < 1000:
+                if fl['visible'] < 2 or fl['children'] > 96 or \
+                        fl['padBottom'] != 0 or \
+                        fl['footerDisplay'] != 'none' or \
+                        fl['eager'] > 6:
                     failures.append(f"catalog fling {i} black/unbounded: {fl}")
             if c['deep']['visible'] < 2 or \
                     c['deep']['firstVisible'] == c['initial']['firstVisible']:
                 failures.append(f"catalog deep fling did not advance: {c['deep']}")
-            if c['back']['visible'] < 2 or c['back']['children'] > 72 or \
-                    c['back']['docH'] > 60000:
+            if c['back']['visible'] < 2 or c['back']['children'] > 96:
                 failures.append(f"catalog return-to-top wrong: {c['back']}")
             f = c['filtered']
             if f['result'] != '104 items' or f['sidebarOpen'] or \
-                    f['visible'] < 2 or f['docH'] > 60000 or \
-                    not f['drawerOpen']:
+                    f['visible'] < 2 or not f['drawerOpen']:
                 failures.append(f"catalog filter apply wrong: {f}")
         # v427: desktop filter hide/show toggle (same button reverts).
         ws.call('Emulation.setDeviceMetricsOverride',

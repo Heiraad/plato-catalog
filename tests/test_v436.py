@@ -10,50 +10,42 @@ def read(rel):
 
 class V436FastScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=442", read("index.html"))
-        self.assertIn("VERSION='v442'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v442'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=442", read("README.md"))
+        self.assertIn("?v=443", read("index.html"))
+        self.assertIn("VERSION='v443'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v443'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=443", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=442",
+            self.assertIn("assets/social-preview.png?v=443",
                           page.read_text(encoding="utf-8"))
 
     def test_bottom_spacer_and_jump_window(self):
+        # v443 superseded v436: exact spacers/jump/long runway are
+        # REJECTED on owner Brave phone (black fast scroll, v435
+        # did not). v435 incremental window restored.
         app = read("app.js")
-        # Unrendered rows are represented below the window, so the
-        # footer/Load more sit after the real catalog end.
-        self.assertIn("function syncGridSpacer()", app)
-        self.assertNotIn("remainingRows*m.pitch", app)  # v439 removed exact spacer
-        self.assertIn("function fillGridToScroll()", app)
-        self.assertIn("innerHeight+6000", app)
-        # Append runway is judged by the last rendered card.
-        self.assertIn("last.getBoundingClientRect().bottom<innerHeight+6000", app)
-        # Row-sized trimming keeps the DOM cap during a fling.
-        self.assertIn("rowsAbove*cols", app)
-        self.assertIn("rowsBelow*cols", app)
+        self.assertNotIn("function syncGridSpacer()", app)
+        self.assertNotIn("function jumpGridWindow()", app)
+        self.assertNotIn("innerHeight+6000", app)
+        self.assertIn("grid.getBoundingClientRect().bottom<innerHeight+900)renderMore()", app)
 
     def test_image_loading(self):
         app = read("app.js")
-        # Small 350x250 previews skip the proxy hop; large art keeps it.
-        self.assertIn("const WESERV_TYPES=new Set([1,8,10,20,21,23,24,26])", app)
-        self.assertIn("if(w>=360&&!WESERV_TYPES.has(it[2]))return imgUrl(it);", app)
-        # Bounded catalog window loads eagerly at low priority.
-        self.assertIn("eager?'loading=\"eager\" fetchpriority=\"low\"'", app)
-        # Animated posters preload ahead; grant cap unchanged.
-        self.assertIn("rootMargin:'900px 0px'", app)
+        # v443 reverted image suspects to v435: weserv thumbs,
+        # lazy catalog cards, 200px poster preload, no warm-up.
+        self.assertIn("const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w);", app)
+        self.assertNotIn("WESERV_TYPES", app)
+        self.assertNotIn("fetchpriority=\"low\"", app)
+        self.assertIn("rootMargin:'200px 0px'", app)
         self.assertIn("const cap=innerWidth<=700?6:12;", app)
-        # Bounded next-page warm-up, cancelled on filter change.
-        self.assertIn("function prefetchGridImages()", app)
-        self.assertIn("shown+24", app)
-        self.assertIn("prefetchGen++;", app)
+        self.assertNotIn("function prefetchGridImages()", app)
 
     def test_ghost_overlap_geometry(self):
         css = read("assets/styles-views.css")
-        self.assertIn("#grid .card .thumb img{opacity:1!important", css)
+        self.assertNotIn("#grid .card .thumb img{opacity:1!important", css)  # v443 fade restored
         self.assertIn(".card .badges{height:24px;min-height:24px;flex-wrap:nowrap;overflow:hidden}", css)
         self.assertIn(".card .price{height:36px;min-height:36px;overflow:hidden;white-space:nowrap}", css)
         self.assertIn("#sidebar.sheet-moving{background:linear-gradient(180deg,rgba(5,5,8,.98)", css)
-        self.assertIn("if(badges.length<2)return;", read("app.js"))
+        self.assertIn("if(badges.length<3)return;", read("app.js"))
 
     def test_changelog(self):
         self.assertIn("v436: fast-scroll catalog root fix", read("CHANGELOG.md"))

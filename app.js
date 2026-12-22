@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v442';
+const SITE_VERSION='v443';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -182,19 +182,7 @@ const weserv=(url,w,q=80)=>weservDown()?url:'https://images.weserv.nl/?url='+enc
    any proxy failure falls back to it via data-orig. */
 const weservAnim=(url,w=360)=>weservDown()?url:weserv(url,w,75)+'&n=-1';
 const weservStatic=url=>weservDown()?null:(url.includes('images.weserv.nl')?url.replace(/&n=-1$/,''):weserv(url,720,75)); /* null: proxy down + saver = placeholder, not the full animation */ /* saver: one frame, never the full animation */
-/* v436 owner fast-scroll recording: most previews are already 350x250
-   on the Plato CDN, so weserv at w=360 only recompressed them and
-   added a proxy hop (measured about 0.5-1.0s extra per thumb in
-   parallel samples) while cards stayed blank. Use the original for
-   those small previews; keep weserv only where the source is
-   materially larger than the card (Banner 750px, stadium/theme
-   523px, table/mat 670px, striker 460px), where resizing wins. */
-const WESERV_TYPES=new Set([1,8,10,20,21,23,24,26]);
-const thumbUrl=(it,w=360)=>{
-  if(it[8])return weservAnim(imgUrl(it),w);
-  if(w>=360&&!WESERV_TYPES.has(it[2]))return imgUrl(it);
-  return weserv(imgUrl(it),w);
-};
+const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w); /* v443: v435 image path restored; direct-CDN bypass is a black-fling suspect */
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ‌پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره دوز چهارتایی','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی‌بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم دوز چهارتایی','Game - Skeeball (Theme)':'تم اسکی‌بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'ورولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی‌بال','4 in a Row':'دوز چهارتایی','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
 const typeLabel=name=>{if(typeof lang==='undefined')return name;
@@ -588,7 +576,6 @@ function animateCurrencyGrid(){
     applyFilters(true,true); /* keepScroll: no jump to top mid-switch */
     const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
-    fillGridToScroll(); /* v439 bounded doc: append until kept scroll is covered */
     for(const el of visible()){
       el.getAnimations().forEach(a=>a.cancel());
       el.animate([{opacity:0,transform:'scale(.985)'},{opacity:.55,transform:'scale(.993)',offset:.45},{opacity:1,transform:'scale(1)'}],
@@ -843,7 +830,7 @@ function applyFilters(keepScroll,fromCurrency){
   if(state.sort==='name'||state.sort==='name-desc')ensureNameRank(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   out.sort(by[state.sort]||by.new);
   if(state.sortRev)out.reverse();
-  filtered=out.map(x=>x[1]); shown=0; gridStart=0; prefetchGen++; resetGridSpacers()
+  filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
   $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`; updateFacetCounts();
   const bits=[]; /* [kind,label]: removal by kind, never label matching */
   if(state.q)bits.push(['q',`“${state.q}”`]);
@@ -873,7 +860,6 @@ function applyFilters(keepScroll,fromCurrency){
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
-  if(keepScroll&&state.view==='catalog')fillGridToScroll(); /* v439 kept deep scroll: incremental append, no jump rebuild */
 }
 /* New this week: this week's drop (flag New) as a horizontal rail above
    the catalog, default view only. Capped at 16 cards for RAM; See all
@@ -1074,7 +1060,7 @@ function scheduleAnim(){
     const nearRects=new Map();
     for(const img of animNear)if(img.isConnected)nearRects.set(img,img.getBoundingClientRect());
     for(const [img,r] of candidates){
-      if(r.height>0&&r.bottom>-900&&r.top<vh+900&&r.right>0&&r.left<innerWidth){ /* v436: poster preloads 900px ahead; grant cap below still only counts truly visible thumbs */
+      if(r.height>0&&r.bottom>-200&&r.top<vh+200&&r.right>0&&r.left<innerWidth){
         animNear.add(img); if(animIO)animIO.observe(img); applyAnimState(img);
         if(!nearRects.has(img))nearRects.set(img,r);
       }
@@ -1103,7 +1089,7 @@ const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
     else{animNear.delete(img);animGranted.delete(img);applyAnimState(img)}
   }
   scheduleAnim();
-},{rootMargin:'900px 0px',threshold:[0,0.4]}):null; /* v436 poster-ahead distance, animation grant cap unchanged */
+},{rootMargin:'200px 0px',threshold:[0,0.4]}):null;
 addEventListener('scroll',()=>{if(animNear.size)scheduleAnim()},{passive:true});
 function watchAnim(root){
   const roots=Array.isArray(root)?root:[root];
@@ -1335,7 +1321,7 @@ function fitPrice(el){
 }
 function fitBadges(el){
   const badges=[...el.children];
-  if(badges.length<2)return; /* v436: two-badge rows also fit one exact-height line, never wrap into price */
+  if(badges.length<3)return;
   const avail=el.clientWidth; if(avail<40)return; /* read before any write: no forced reflow */
   const compact=!!el.closest('.new-week.is-compact');
   const base=8.5,min=compact?6:6.5;
@@ -1365,15 +1351,11 @@ function syncSortWidths(){
     tools.style.setProperty('--sort-w',w+'px');
   });
 }
-function card(it,prio,eager){
+function card(it,prio){
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const b=document.createElement('button'); b.className='card type-'+(TYPE_SLUG[it[2]]||''); b.type='button';
   b.dataset.id=it[0]; b.dataset.type=it[2];
-  /* v436: catalog-window cards load eagerly at low priority (the
-     window is DOM-capped, so this is bounded). Native lazy deferred
-     thumbs until they were already on screen during a fast fling,
-     which is the blank-card video. Rail/similar cards keep lazy. */
-  b.innerHTML=`<span class="thumb"><img crossorigin="anonymous" ${prio?'loading="eager" fetchpriority="high"':eager?'loading="eager" fetchpriority="low"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"${prio?' data-prio="1"':''}`:`src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"`}></span>
+  b.innerHTML=`<span class="thumb"><img crossorigin="anonymous" ${prio?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"${prio?' data-prio="1"':''}`:`src="${esc(thumbUrl(it))}" data-orig="${esc(imgUrl(it))}"`}></span>
     <span class="body"><span class="name" dir="auto" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}"><bdi>${esc(it[1])}</bdi></span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
@@ -1397,97 +1379,30 @@ const colsOf=el=>{if(!el)return 1;const w=el.clientWidth,hit=colsCache.get(el);
   const cols=Math.max(1,getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length||1);
   colsCache.set(el,{w,cols});return cols};
 const gridCols=()=>colsOf($('#grid'));
-/* v439 bounded-height virtual list. v436/v438 represented every
-   unrendered row with exact spacers: a ~1.86Mpx document. On the
-   owner Brave/Android phone a fast fling still painted black for
-   seconds (v438 REJECTED on real phone), while the pre-v436
-   incremental window never did. So: no bottom spacer at all, the
-   top spacer is capped and recycled with scroll compensation,
-   and the window grows/shrinks incrementally ahead of the
-   viewport. Document height stays ~28k px however deep the
-   catalog is scrolled. */
-let gridSpacerTopPx=0, gridSpacerBottomPx=0;
-const GRID_TOP_SPACER_CAP=16000, GRID_TOP_SPACER_KEEP=8000;
-function recycleGridSpacer(){
-  if(gridSpacerTopPx<=GRID_TOP_SPACER_CAP)return;
-  const recycle=gridSpacerTopPx-GRID_TOP_SPACER_KEEP;
-  if(scrollY<=recycle+innerHeight)return; /* viewport must stay below the recycled region */
-  setGridSpacers(gridSpacerTopPx-recycle,null);
-  document.documentElement.scrollTop=scrollY-recycle; /* content under viewport does not move */
-}
-function setGridSpacers(top,bottom){
-  if(top!=null&&Math.abs(top-gridSpacerTopPx)>.5){gridSpacerTopPx=top;const el=$('#gridSpacerTop');if(el)el.style.height=top+'px'}
-  if(bottom!=null&&Math.abs(bottom-gridSpacerBottomPx)>.5){gridSpacerBottomPx=bottom;const el=$('#gridSpacerBottom');if(el)el.style.height=bottom+'px'}
-}
-function resetGridSpacers(){setGridSpacers(0,0)}
 function syncLoadMore(){
   const b=$('#loadMore'); if(!b)return;
   b.hidden=filtered.length<=pageSize()||shown>=filtered.length;
   if(shown<filtered.length)b.textContent=`${t('loadMore')} (${fmt(filtered.length-shown)})`;
-}
-/* v439: bottom spacer is always zero. The rendered window plus a
-   long append runway (scroll handler) keeps Load more/footer far
-   below the viewport during a fling; they only become reachable
-   at the true catalog end, when shown reaches filtered.length. */
-function gridMetrics(){
-  const grid=$('#grid'), first=grid&&grid.children[0];
-  if(!grid||!first)return null;
-  const cols=gridCols();
-  const gap=parseFloat(getComputedStyle(grid).rowGap)||0;
-  const pitch=first.offsetHeight+gap;
-  if(!(pitch>0))return null;
-  return{grid,cols,gap,pitch,cardH:first.offsetHeight};
-}
-function syncGridSpacer(){
-  setGridSpacers(null,0);
-  recycleGridSpacer();
-}
-/* Bounded next-page image warm-up: at most 24 thumbs, 4 at a time,
-   low priority, cancelled by generation when filters change. The
-   decoded bitmaps are not retained (Image objects are dropped);
-   only the HTTP cache is warmed, so RAM stays bounded. */
-let prefetchGen=0; const prefetchSeen=new Set();
-function prefetchGridImages(){
-  if(saveData()||state.view!=='catalog'||performance.now()<gridFastUntil)return; /* v438: no warm-up churn mid-fling */
-  const gen=prefetchGen;
-  const urls=[];
-  for(let i=shown;i<Math.min(filtered.length,shown+24);i++){
-    const it=filtered[i];
-    const url=it[8]?weservStatic(thumbUrl(it)):thumbUrl(it);
-    if(url&&!prefetchSeen.has(url)){prefetchSeen.add(url);urls.push(url)}
-  }
-  if(prefetchSeen.size>600)prefetchSeen.clear();
-  let next=0,active=0;
-  const pump=()=>{
-    while(active<4&&next<urls.length){
-      if(gen!==prefetchGen)return;
-      const im=new Image(); im.decoding='async';
-      if('fetchPriority' in im)im.fetchPriority='low';
-      active++;
-      im.onload=im.onerror=()=>{active--;pump()};
-      im.src=urls[next++];
-    }
-  };
-  pump();
+  /* v443: footer/Load more stay hidden until the true catalog
+     end, without spacer architecture or a long rendered runway.
+     Visibility only; no extra layout, image or DOM work. */
+  document.body.classList.toggle('catalog-not-end',shown<filtered.length);
 }
 function capGrid(){
   const grid=$('#grid'); if(!grid)return;
   const cols=gridCols(), cap=Math.max(cols,Math.floor(gridCap()/cols)*cols);
   while(grid.children.length>cap&&gridStart<shown){
-    /* Trim only whole rows that are already well above the
-       viewport, in row-sized steps. The old page-sized all-or-
-       nothing batch could not trim while its keep-row was near the
-       viewport, so DOM grew past the cap during a fast fling. */
-    const m=gridMetrics(); if(!m)break;
-    const first=grid.children[0]; if(!first)break;
-    const rowsAbove=Math.max(Math.floor((-1600-first.getBoundingClientRect().top)/m.pitch),Math.min(Math.ceil((grid.children.length-cap)/cols),Math.floor((-400-first.getBoundingClientRect().top)/m.pitch))); /* v440 keep 1600px above, but DOM cap is hard: fall back to 400px */
-    let batch=Math.min(Math.ceil((grid.children.length-cap)/cols)*cols,rowsAbove*cols,grid.children.length-cols);
+    /* whole rows only, page-sized batches, and never rows near the
+       viewport: removing those leaves a visible empty spacer above
+       the first card when the user is back at the top */
+    let batch=Math.min(Math.ceil(pageSize()/cols)*cols,Math.ceil((grid.children.length-cap)/cols)*cols,grid.children.length-cols);
     if(batch<=0)break;
-    const keep=grid.children[batch]; if(!keep)break;
+    const first=grid.children[0], keep=grid.children[batch];
+    if(!first||!keep||keep.getBoundingClientRect().top>-400)break;
     const delta=keep.offsetTop-first.offsetTop;
     for(let i=0;i<batch;i++){const n=grid.children[0];unwatchImgs(n);n.remove()}
     gridStart+=batch;
-    setGridSpacers(gridSpacerTopPx+delta,null);
+    grid.style.paddingTop=(parseFloat(grid.style.paddingTop||0)+delta)+'px';
   }
 }
 function capGridBottom(){
@@ -1497,54 +1412,22 @@ function capGridBottom(){
   const grid=$('#grid'); if(!grid)return;
   const cols=gridCols(), cap=Math.max(cols,Math.floor(gridCap()/cols)*cols);
   while(grid.children.length>cap&&shown>gridStart){
-    /* Row-sized trim, mirror of capGrid: only rows already well
-       below the viewport are removed. */
-    const m=gridMetrics(); if(!m)break;
-    const last=grid.children[grid.children.length-1]; if(!last)break;
-    const rowsBelow=Math.max(Math.floor((last.getBoundingClientRect().bottom-(innerHeight+2400))/m.pitch),Math.min(Math.ceil((grid.children.length-cap)/cols),Math.floor((last.getBoundingClientRect().bottom-(innerHeight+800))/m.pitch))); /* v440 keep 2400px below, DOM cap hard: fall back to 800px */
-    let batch=Math.min(Math.ceil((grid.children.length-cap)/cols)*cols,rowsBelow*cols,grid.children.length-cols);
+    let batch=Math.min(Math.ceil(pageSize()/cols)*cols,Math.ceil((grid.children.length-cap)/cols)*cols,grid.children.length-cols);
     if(batch<=0)break;
+    const firstRemoved=grid.children[grid.children.length-batch];
+    if(firstRemoved&&firstRemoved.getBoundingClientRect().top<innerHeight+400)break;
     for(let i=0;i<batch;i++){const n=grid.lastElementChild;unwatchImgs(n);n.remove()}
     shown-=batch;
   }
 }
-/* v442 hard DOM cap: after append/prepend, trim from whichever
-   side is farther from the viewport, keeping at least two rows
-   of runway on the trimmed side. Runway buffers alone let the
-   window grow to 78-96 children in CI fling samples. */
-function enforceGridCap(){
-  const grid=$('#grid'); if(!grid)return;
-  const cols=gridCols(), cap=Math.max(cols,Math.floor(gridCap()/cols)*cols);
-  while(grid.children.length>cap){
-    const m=gridMetrics(); if(!m)break;
-    const first=grid.children[0], last=grid.children[grid.children.length-1];
-    if(!first||!last)break;
-    const rowsAbove=Math.floor(-first.getBoundingClientRect().top/m.pitch);
-    const rowsBelow=Math.floor((last.getBoundingClientRect().bottom-innerHeight)/m.pitch);
-    const excess=grid.children.length-cap;
-    if(rowsAbove>=rowsBelow&&rowsAbove>2){
-      const batch=Math.min(excess,(rowsAbove-2)*cols,grid.children.length-cols);
-      if(batch<=0)break;
-      const keep=grid.children[batch]; if(!keep)break;
-      const delta=keep.offsetTop-first.offsetTop;
-      for(let i=0;i<batch;i++){const n=grid.children[0];unwatchImgs(n);n.remove()}
-      gridStart+=batch; setGridSpacers(gridSpacerTopPx+delta,null);
-    }else if(rowsBelow>2){
-      const batch=Math.min(excess,(rowsBelow-2)*cols,grid.children.length-cols);
-      if(batch<=0)break;
-      for(let i=0;i<batch;i++){const n=grid.lastElementChild;unwatchImgs(n);n.remove()}
-      shown-=batch;
-    }else break;
-  }
-}
-/* How many prepend batches cover the -2400px threshold, from one
+/* How many prepend batches cover the -500px threshold, from one
    measurement: the old loop inserted, forced reflow, re-measured,
    up to 20 times per scroll frame. */
 function prependBatches(container,first,cols,batchItems){
   if(!first)return 1;
   const gap=parseFloat(getComputedStyle(container).rowGap)||0;
   const batchH=Math.max(1,(batchItems/cols)*(first.offsetHeight+gap));
-  return Math.max(1,Math.min(20,Math.ceil((first.getBoundingClientRect().top+2400)/batchH))); /* v439 cover the 2400px upward runway */
+  return Math.max(1,Math.min(20,Math.ceil((first.getBoundingClientRect().top+500)/batchH)));
 }
 function prependGrid(batches=1){
   const grid=$('#grid');
@@ -1553,43 +1436,22 @@ function prependGrid(batches=1){
   const batch=Math.min(Math.ceil(pageSize()/cols)*cols*batches,gridStart);
   const anchor=grid.children[0], before=anchor?anchor.offsetTop:0;
   const frag=document.createDocumentFragment();
-  for(let i=gridStart-batch;i<gridStart;i++)frag.appendChild(card(filtered[i],false,i>=gridStart-12)); /* v438: only nearest rows eager */
+  for(let i=gridStart-batch;i<gridStart;i++)frag.appendChild(card(filtered[i]));
   const fresh=[...frag.children];grid.insertBefore(frag,grid.children[0]||null);watchAnim(fresh);scheduleAnim();
   gridStart-=batch;
-  if(anchor){
-    const grew=anchor.offsetTop-before, cut=Math.min(gridSpacerTopPx,grew);
-    setGridSpacers(gridSpacerTopPx-cut,null);
-    if(grew>cut)document.documentElement.scrollTop=scrollY+(grew-cut); /* recycled spacer ran out: compensate so content does not jump */
-  }
-  if(gridStart===0)setGridSpacers(0,null);
-  capGridBottom(); enforceGridCap(); syncGridSpacer(); syncLoadMore();
-}
-/* v439: kept/restored deep scroll after a filter rebuild. The
-   bounded document has no virtual index mapping, so append
-   incrementally until the scroll position is covered by rendered
-   cards. Only used on currency switch / view restore, never
-   during a fling. */
-function fillGridToScroll(){
-  if(state.view!=='catalog'||!filtered.length)return false;
-  let guard=0, filled=false;
-  while(shown<filtered.length&&guard++<80){
-    const grid=$('#grid'), last=grid&&grid.children[grid.children.length-1];
-    if(last&&last.getBoundingClientRect().bottom>=innerHeight+2400)break;
-    const before=shown; renderMore(); filled=true;
-    if(shown===before)break;
-  }
-  return filled;
+  if(anchor)grid.style.paddingTop=Math.max(0,parseFloat(grid.style.paddingTop||0)-(anchor.offsetTop-before))+'px';
+  if(gridStart===0)grid.style.paddingTop='0px';
+  capGridBottom(); syncLoadMore();
 }
 let renderCap=0; /* v204 See all only: first paint small, rest chunked */
 let reusePool=null; /* v272 See all: live card nodes moved, images stay painted */
 function renderMore(fillDepth=0){
   const grid=$('#grid'), frag=document.createDocumentFragment();
   const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
-  const startShown=shown;
-  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],startShown===0&&i<prioN,i-startShown<24))} /* first viewport LCP; v438 eager capped at 24 per batch */
+  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],shown===0&&i<prioN))} /* first viewport: LCP priority */
   const fresh=[...frag.children];grid.appendChild(frag); shown=end; watchAnim(fresh); scheduleAnim();
-  capGrid(); enforceGridCap();
-  syncGridSpacer(); syncLoadMore(); prefetchGridImages();
+  capGrid();
+  syncLoadMore();
   /* Tall viewport / no scroll yet: keep filling until past the fold.
      This replaces the old sentinel observer, which duplicated this
      append path and could stall when it stayed intersecting. */
@@ -1597,27 +1459,18 @@ function renderMore(fillDepth=0){
      the grid built the whole 12,320 list in one long task on a
      big wheel/jump. Fill a few batches per task, then yield a
      frame; anchoring below the grid is off in CSS. */
-  /* Fill is judged by the last rendered card. */
-  const lastCard=grid.children[grid.children.length-1];
-  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&lastCard&&lastCard.getBoundingClientRect().bottom<innerHeight+3000){
+  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+300){
     if(fillDepth<4)renderMore(fillDepth+1);
-    else requestAnimationFrame(()=>{const lc=grid.children[grid.children.length-1];if(state.view==='catalog'&&shown<filtered.length&&lc&&lc.getBoundingClientRect().bottom<innerHeight+3000)renderMore()});
+    else requestAnimationFrame(()=>{if(state.view==='catalog'&&shown<filtered.length&&grid.getBoundingClientRect().bottom<innerHeight+300)renderMore()});
   }
 }
 let gridRaf=0;
-let gridResizeT=0;
 let lastGridScrollY=scrollY,lastGridScrollT=performance.now(),gridVelocity=0;
-addEventListener('resize',()=>{clearTimeout(gridResizeT);gridResizeT=setTimeout(()=>{if(state.view==='catalog')syncGridSpacer()},160)},{passive:true}); /* cols/pitch change with width and Hide filters */
 addEventListener('scroll',()=>{
-  /* Track fling velocity so fit/animation/prefetch churn waits
-     out the fling (gridFastUntil). */
   const nowS=performance.now(), dyS=scrollY-lastGridScrollY, dtS=Math.max(1,nowS-lastGridScrollT);
   lastGridScrollY=scrollY; lastGridScrollT=nowS;
   gridVelocity=gridVelocity*.6+(dyS/dtS*1000)*.4;
-  if(Math.abs(gridVelocity)>1800)gridFastUntil=nowS+180;
-  /* v439: never rebuild the window synchronously in the scroll
-     event. The incremental rAF append/prepend below, with a long
-     rendered runway, is what kept the pre-v436 fling black-free. */
+  if(Math.abs(gridVelocity)>1800)gridFastUntil=nowS+180; /* defer fit/anim churn during fling */
   if(gridRaf||(state.view!=='catalog'&&state.view!=='profile'))return;
   gridRaf=requestAnimationFrame(()=>{gridRaf=0;
     if(state.view==='profile'){
@@ -1634,22 +1487,17 @@ addEventListener('scroll',()=>{
       return;
     }
     const grid=$('#grid'); if(!grid||!filtered.length)return;
-    /* v439 bounded window: append/prepend incrementally with a
-       long rendered runway ahead of the viewport (6000px down,
-       2400px up), so a fast fling always travels over painted
-       cards and never reaches Load more/footer or blank spacer
-       before the next batch lands. */
-    const first=grid.children[0], last=grid.children[grid.children.length-1];
-    if(gridStart>0&&first&&first.getBoundingClientRect().top>-2400&&(grid.children.length<gridCap()||first.getBoundingClientRect().top>-800)) /* v441 hard cap: no prepend while window full and upward runway enough */
-      prependGrid(prependBatches(grid,first,gridCols(),pageSize()));
-    if(shown<filtered.length&&last&&last.getBoundingClientRect().bottom<innerHeight+6000&&(grid.children.length<gridCap()||last.getBoundingClientRect().bottom<innerHeight+3000)){ /* v441 hard cap: no append while window full and runway enough */
-      let guard=0;
-      while(shown<filtered.length&&guard++<3){
-        const before=shown; renderMore();
-        const lc=grid.children[grid.children.length-1];
-        if(shown===before||!lc||lc.getBoundingClientRect().bottom>=innerHeight+6000)break;
-      }
+    /* First rendered card, not the grid: padding-top for trimmed rows
+       keeps the grid top far above the viewport, so the old grid-top
+       test never fired and scrolling up hit blank padding. */
+    const first=grid.children[0];
+    if(gridStart>0&&first&&first.getBoundingClientRect().top>innerHeight+600){
+      /* fast jump to top: one prepend per scroll event left blank padding */
+      unwatchImgs(grid);grid.innerHTML='';gridStart=0;shown=0;grid.style.paddingTop='0px';renderMore();return;
     }
+    if(gridStart>0&&grid.children[0]&&grid.children[0].getBoundingClientRect().top>-500)
+      prependGrid(prependBatches(grid,grid.children[0],gridCols(),pageSize()));
+    if(shown<filtered.length&&grid.getBoundingClientRect().bottom<innerHeight+900)renderMore();
   });
 },{passive:true});
 
