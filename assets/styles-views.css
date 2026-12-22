@@ -321,7 +321,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact #view-profile .pb2-editor .pb2-tabs{
   display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
   height:56px;padding:6px;padding-inline-end:202px;gap:6px;border-radius:18px;
-  margin-bottom:calc(var(--pb-tabs-full-h,89px) - 56px);
+  margin-bottom:0; /* v448: no compensation empty gap under compact bar, editor gap alone */
   transition:height .28s cubic-bezier(.22,1,.36,1),padding .28s cubic-bezier(.22,1,.36,1),border-radius .28s cubic-bezier(.22,1,.36,1)}
  body.pb-compact #view-profile .pb2-editor .pb2-tabs::-webkit-scrollbar{display:none}
  body.pb-compact #view-profile .pb2-editor .pb2-tabs button{
@@ -600,7 +600,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact .pb-bar{
   display:flex;align-items:center;position:sticky;top:var(--pb-preview-h,340px);z-index:35;
   height:56px;padding:4px;box-sizing:border-box;border-radius:999px;
-  margin-bottom:calc(var(--pb-tabs-full-h,89px) - 56px);
+  margin-bottom:0; /* v448: no compensation empty gap under compact bar, editor gap alone */
   background:rgba(16,16,20,.86);
   -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
   border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5)}

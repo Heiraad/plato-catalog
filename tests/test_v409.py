@@ -19,6 +19,6 @@ class V409(unittest.TestCase):
   self.assertIn('v409 poster-first',app)
   self.assertIn('img.dataset.animReady===target',app)
  def test_version(self):
-  self.assertIn('?v=447',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v447'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=448',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v448'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

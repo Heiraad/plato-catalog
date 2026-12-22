@@ -706,18 +706,13 @@ function updatePbCompact(){
   /* v325: compact and expanded are the same single bar in two
      layouts. No pb-animating state, no opacity fade, no travelling
      labels: the final opaque layout paints in one frame. */
-  if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
-    if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))}
+  /* v448: compact toggle never scrolls the page. The old anchor
+     compensation and settle scrollBy pulled the owner down/up
+     against his manual scroll in every Profile Builder tab. */
   /* Never rest with the first row or the count half under the sticky
      stack after a toggle: if it lands in the clipped band, settle it
      fully below the bar (compact) or below the tools (expanded). */
-  if(on){const bar=document.querySelector('.pb-bar'),res=anchor;
-    if(bar&&res){const bb=bar.getBoundingClientRect().bottom,rt=res.getBoundingClientRect().top;
-      if(rt<bb+10&&rt>bb-70)scrollBy(0,Math.max(Math.round(rt-(bb+10)),126-scrollY))}}
-  else{const tools=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-picker-tools`);
-    const cnt=document.querySelector(`[data-picker="${pbActiveTab}"] .pb2-count`);
-    if(tools&&cnt&&cnt.offsetParent!==null){const tb=tools.getBoundingClientRect().bottom,ct=cnt.getBoundingClientRect().top;
-      if(ct<tb+10&&ct>tb-70)scrollBy(0,Math.round(ct-(tb+10)))}}
+  /* v448: no settle scroll either; manual position is final. */
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   if(on)scrollActivePbTab(false);
   movePbPill(true);
@@ -850,6 +845,7 @@ function alignPbField(el,pinBottom){
   if(!needFix)return;
   let delta=visBot-(vh-padBot);
   if(visTop-delta<padTop)delta=visTop-padTop;
+  if(delta>0)return; /* v448: never force the page down, only fix top clipping upward */
   if(Math.abs(delta)<3)return;
   const targetY=Math.max(0,Math.round(scrollY+delta));
   if(Math.abs(targetY-scrollY)<2)return;
@@ -934,7 +930,7 @@ function setPbKeyboard(on){
      pixel, toggles compact, or pulls the page back up; the docked
      search bar and current scroll stay exactly where they are. */
   const compactSearch=!!(pbLastField&&pbLastField.classList&&pbLastField.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&pbLastField.closest('.pb-bar .pb2-picker-tools.search-open'));
-  const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;
+  const restoreY=null; /* v448: closing keyboard never pulls scroll back in any tab */
   const reveal=false;const keepScroll=compactSearch||pbUserScrolledInKb;
   pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){

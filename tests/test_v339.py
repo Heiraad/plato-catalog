@@ -19,6 +19,6 @@ class V339(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('.pb2-tabs.pb-morphing{height:auto!important}',css)
  def test_version(self):
-  self.assertIn('?v=447',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v447'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=448',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v448'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

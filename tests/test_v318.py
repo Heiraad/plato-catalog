@@ -13,8 +13,8 @@ class V318(unittest.TestCase):
   self.assertIn('cancelPbAlign()',block)
  def test_new_tap_one_align_and_restore(self):
   self.assertIn('tapping the already focused field',JS)  # v331 no re-align on tap
-  self.assertIn('const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;',JS)
+  self.assertIn('const restoreY=null; /* v448:',JS)
  def test_version(self):
-  self.assertIn('?v=447',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v447'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=448',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v448'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

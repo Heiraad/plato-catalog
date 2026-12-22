@@ -9,7 +9,7 @@ class V326(unittest.TestCase):
   self.assertIn('if(performance.now()<pbCompactLockUntil)',fn)
   self.assertIn('pbCompactLockUntil=performance.now()+360',fn)
   # lock is set before every compensating scrollBy in the toggle
-  self.assertLess(fn.index('pbCompactLockUntil=performance.now()+360'),fn.index('scrollBy(0,Math.round(shift))'))
+  self.assertNotIn('scrollBy(0,Math.round(shift))',fn)  # v448: toggle never scrolls
   m=re.search(r'pbCompact\?scrollY>(\d+):scrollY>(\d+)',fn)
   self.assertIsNotNone(m)
   exit_at,enter_at=int(m.group(1)),int(m.group(2))
@@ -42,6 +42,6 @@ class V326(unittest.TestCase):
   self.assertNotIn('pb-history-tools',css)  # v327: row removed, not hidden
   self.assertIn('opacity:1!important;animation:none!important;transition:none!important',tail)
  def test_version(self):
-  self.assertIn('?v=447',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v447'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=448',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v448'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

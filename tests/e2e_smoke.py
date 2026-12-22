@@ -253,6 +253,16 @@ def animation_checks(chrome, base):
  idBio.blur(); await sleep(500);
  idState.afterCloseHidden=idPanel.hidden;
  idState.afterCloseH=Math.round(idPanel.getBoundingClientRect().height);
+ /* v448: gap under compact bar and tab-switch scroll in every tab. */
+ const pbGaps={};
+ for(const tab of ['identity','banner','frame','bubble','badge','set']){
+   document.querySelector(`[data-pb-tab="${tab}"]`).click(); await sleep(450);
+   scrollTo(0,520); await sleep(650);
+   const barEl=document.querySelector('.pb-bar'),panelEl=document.querySelector(`[data-pb-panel="${tab}"]`);
+   const yBefore=Math.round(scrollY);
+   pbGaps[tab]={gap:Math.round(panelEl.getBoundingClientRect().top-barEl.getBoundingClientRect().bottom),
+     compact:document.body.classList.contains('pb-compact'),y:yBefore};
+ }
  document.querySelector('[data-pb-tab="banner"]').click(); await sleep(600);
  scrollTo(0,0); await sleep(700);
  const bar=document.querySelector('.pb2-tabs');
@@ -339,7 +349,7 @@ def animation_checks(chrome, base):
  backField.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));
  backField.dispatchEvent(new FocusEvent('blur',{bubbles:true}));
  if(backField.blur)backField.blur(); await sleep(700); const dockBack=dockMeas();
- return {idState,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+ return {idState,pbGaps,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
@@ -357,6 +367,10 @@ def animation_checks(chrome, base):
             failures.append(f"identity keyboard pad/panel/preview wrong: {ids}")
         if abs(ids['afterResizeY']-ids['manualY'])>2 or abs(ids['afterBioY']-ids['manualY'])>2:
             failures.append(f"identity manual scroll was forced down: {ids}")
+        gaps=out.get('pbGaps') or {}
+        bad={t:g for t,g in gaps.items() if not (0 <= g['gap'] <= 20)}
+        if len(gaps)!=6 or bad:
+            failures.append(f"profile builder empty gap under tab bar: {gaps}")
         def grew(samples):
             hs = [s['h'] for s in samples]
             return max(hs) > 80 and any(5 < h < max(hs) - 5 for h in hs)

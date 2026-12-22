@@ -25,7 +25,7 @@ class Align(unittest.TestCase):
         self.assertIn("cancelPbAlign();", touch[:200])
 
     def test_restore_and_user_scroll_kept(self):
-        self.assertIn("const restoreY=(!compactSearch&&!pbUserScrolledInKb&&pbPreKbScrollY!==null)?pbPreKbScrollY:null;", JS)
+        self.assertIn("const restoreY=null; /* v448:", JS)
         self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>8", JS)
 
     def test_desktop_filter_and_pinch_kept(self):
