@@ -448,8 +448,7 @@ def animation_checks(chrome, base):
            flings.push(snap());
          }
          const deep=snap();
-         for(let i=0;i<10;i++){scrollTo(0,0); await sleep(160);
-           if(grid.children[0]&&grid.children[0].getBoundingClientRect().top>-2400)break;}
+         for(let i=0;i<12;i++){scrollTo(0,0); await sleep(180);}
          await sleep(500);
          const back=snap();
          document.querySelector('#filterBtn').click(); await sleep(700);

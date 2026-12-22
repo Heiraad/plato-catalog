@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v439';
+const SITE_VERSION='v440';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1480,7 +1480,7 @@ function capGrid(){
        viewport, so DOM grew past the cap during a fast fling. */
     const m=gridMetrics(); if(!m)break;
     const first=grid.children[0]; if(!first)break;
-    const rowsAbove=Math.floor((-1600-first.getBoundingClientRect().top)/m.pitch); /* v439 keep 1600px rendered above viewport */
+    const rowsAbove=Math.max(Math.floor((-1600-first.getBoundingClientRect().top)/m.pitch),Math.min(Math.ceil((grid.children.length-cap)/cols),Math.floor((-400-first.getBoundingClientRect().top)/m.pitch))); /* v440 keep 1600px above, but DOM cap is hard: fall back to 400px */
     let batch=Math.min(Math.ceil((grid.children.length-cap)/cols)*cols,rowsAbove*cols,grid.children.length-cols);
     if(batch<=0)break;
     const keep=grid.children[batch]; if(!keep)break;
@@ -1501,7 +1501,7 @@ function capGridBottom(){
        below the viewport are removed. */
     const m=gridMetrics(); if(!m)break;
     const last=grid.children[grid.children.length-1]; if(!last)break;
-    const rowsBelow=Math.floor((last.getBoundingClientRect().bottom-(innerHeight+2400))/m.pitch); /* v439 keep 2400px rendered below viewport */
+    const rowsBelow=Math.max(Math.floor((last.getBoundingClientRect().bottom-(innerHeight+2400))/m.pitch),Math.min(Math.ceil((grid.children.length-cap)/cols),Math.floor((last.getBoundingClientRect().bottom-(innerHeight+800))/m.pitch))); /* v440 keep 2400px below, DOM cap hard: fall back to 800px */
     let batch=Math.min(Math.ceil((grid.children.length-cap)/cols)*cols,rowsBelow*cols,grid.children.length-cols);
     if(batch<=0)break;
     for(let i=0;i<batch;i++){const n=grid.lastElementChild;unwatchImgs(n);n.remove()}
