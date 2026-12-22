@@ -13,7 +13,7 @@ class V448ProfileGapForcedScrollTests(unittest.TestCase):
         self.assertNotIn("pb-tabs-full-h,89px) - 56px", css)
         self.assertIn("v448: no compensation empty gap", css)
         self.assertIn("if(delta>0)return; /* v448: never force the page down", views)
-        self.assertIn("v448: compact toggle never scrolls", views)
+        self.assertIn("v448: anchor compensation only", views)
         self.assertIn("const restoreY=null; /* v448:", views)
         self.assertIn("v448: Profile Builder empty gap", read("CHANGELOG.md"))
     def test_e2e_gap_all_tabs(self):
