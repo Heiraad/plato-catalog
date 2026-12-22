@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v442: hard DOM cap enforcement after append/prepend trims from the side farther from the viewport; bounded-height architecture otherwise unchanged, v439-v441 never deployed because CI caught cap overflow.
 - v441: append/prepend pause while the bounded window is full and rendered runway is enough, so the 72/96 DOM cap holds during flings; v439/v440 architecture otherwise unchanged, neither deployed because CI caught cap overflow.
 - v440: DOM cap hard limit in the bounded catalog window (trim buffers fall back when the 72/96 cap would be exceeded); v439 bounded-height architecture otherwise unchanged, never deployed because CI caught the cap overflow.
 - v439: bounded-height catalog window restored from the v435 baseline after the owner reported v438 still went black on Brave/Android fast scroll (v435 did not): the v436/v438 exact-spacer architecture (~1.86Mpx document, jump/synchronous window rebuild) is removed; no bottom spacer, top spacer capped at 16000px and recycled with scroll compensation, incremental append/prepend with 6000px/2400px rendered runway keeps Load more/footer below the fling until the true end, DOM cap and design/Hide filters/mobile sheet unchanged. Direct small-preview CDN thumbs, eager near-viewport thumbs, exact badge/price rows and near-opaque moving filter sheet from v436 are kept.

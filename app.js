@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v441';
+const SITE_VERSION='v442';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1508,6 +1508,35 @@ function capGridBottom(){
     shown-=batch;
   }
 }
+/* v442 hard DOM cap: after append/prepend, trim from whichever
+   side is farther from the viewport, keeping at least two rows
+   of runway on the trimmed side. Runway buffers alone let the
+   window grow to 78-96 children in CI fling samples. */
+function enforceGridCap(){
+  const grid=$('#grid'); if(!grid)return;
+  const cols=gridCols(), cap=Math.max(cols,Math.floor(gridCap()/cols)*cols);
+  while(grid.children.length>cap){
+    const m=gridMetrics(); if(!m)break;
+    const first=grid.children[0], last=grid.children[grid.children.length-1];
+    if(!first||!last)break;
+    const rowsAbove=Math.floor(-first.getBoundingClientRect().top/m.pitch);
+    const rowsBelow=Math.floor((last.getBoundingClientRect().bottom-innerHeight)/m.pitch);
+    const excess=grid.children.length-cap;
+    if(rowsAbove>=rowsBelow&&rowsAbove>2){
+      const batch=Math.min(excess,(rowsAbove-2)*cols,grid.children.length-cols);
+      if(batch<=0)break;
+      const keep=grid.children[batch]; if(!keep)break;
+      const delta=keep.offsetTop-first.offsetTop;
+      for(let i=0;i<batch;i++){const n=grid.children[0];unwatchImgs(n);n.remove()}
+      gridStart+=batch; setGridSpacers(gridSpacerTopPx+delta,null);
+    }else if(rowsBelow>2){
+      const batch=Math.min(excess,(rowsBelow-2)*cols,grid.children.length-cols);
+      if(batch<=0)break;
+      for(let i=0;i<batch;i++){const n=grid.lastElementChild;unwatchImgs(n);n.remove()}
+      shown-=batch;
+    }else break;
+  }
+}
 /* How many prepend batches cover the -2400px threshold, from one
    measurement: the old loop inserted, forced reflow, re-measured,
    up to 20 times per scroll frame. */
@@ -1533,7 +1562,7 @@ function prependGrid(batches=1){
     if(grew>cut)document.documentElement.scrollTop=scrollY+(grew-cut); /* recycled spacer ran out: compensate so content does not jump */
   }
   if(gridStart===0)setGridSpacers(0,null);
-  capGridBottom(); syncGridSpacer(); syncLoadMore();
+  capGridBottom(); enforceGridCap(); syncGridSpacer(); syncLoadMore();
 }
 /* v439: kept/restored deep scroll after a filter rebuild. The
    bounded document has no virtual index mapping, so append
@@ -1559,7 +1588,7 @@ function renderMore(fillDepth=0){
   const startShown=shown;
   const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],startShown===0&&i<prioN,i-startShown<24))} /* first viewport LCP; v438 eager capped at 24 per batch */
   const fresh=[...frag.children];grid.appendChild(frag); shown=end; watchAnim(fresh); scheduleAnim();
-  capGrid();
+  capGrid(); enforceGridCap();
   syncGridSpacer(); syncLoadMore(); prefetchGridImages();
   /* Tall viewport / no scroll yet: keep filling until past the fold.
      This replaces the old sentinel observer, which duplicated this
