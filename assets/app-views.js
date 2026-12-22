@@ -2422,9 +2422,10 @@ function bind(){initUx316();
     });
   });
   const side=$('#sidebar'), scrim=$('#scrim');
-  /* v427 experiment: desktop filter hide/show. The same button is
-     the revert: hiding never loses filter state, and the choice is
-     remembered on this device. Mobile keeps the bottom sheet. */
+  /* Desktop filter hide/show (added v427, finalized v435): the same
+     button shows the column again, hiding never loses filter state,
+     and the choice is remembered on this device. Mobile keeps the
+     bottom sheet. */
   let desktopFiltersHidden=store.get('plato-desktop-filters-hidden',false)===true;
   window.syncDesktopFilterToggle=()=>{
     document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);

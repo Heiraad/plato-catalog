@@ -1464,9 +1464,9 @@ html{scrollbar-gutter:stable}
 
 .d-info-line{display:block}
 
-/* v427 experiment: hide the desktop filter column. The toggle in the
-   result bar is also the revert (Show filters); filter state and the
-   mobile bottom sheet are untouched. Transform/opacity/visibility
+/* Desktop filter column hide/show (added v427, finalized v435): the
+   result-bar toggle also shows the column again; filter state and
+   the mobile bottom sheet are untouched. Transform/opacity/visibility
    only on the sidebar, grid track animates so cards take the space. */
 .desktop-filter-toggle{display:none}
 @media(min-width:861px){

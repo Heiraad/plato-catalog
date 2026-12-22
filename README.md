@@ -20,7 +20,7 @@ Built with vanilla JavaScript. No backend or build step required.
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
 [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![PlatoDex preview](assets/social-preview.png?v=434)
+![PlatoDex preview](assets/social-preview.png?v=435)
 
 ## Features
 
@@ -28,7 +28,10 @@ Built with vanilla JavaScript. No backend or build step required.
   with animated previews; every item photo is visible without clicking.
 - **Advanced Search** — Find items by name or ID (including Persian and
   Arabic digits) and filter by category, price, currency, color, and
-  more, with faceted counts and sorting by new, price, or name.
+  more, with faceted counts and sorting by new, price, or name. On
+  desktop, Hide/Show filters collapses the filter column so cards
+  take the full width; selected filters stay active and the choice
+  is remembered on the device.
 - **Profile Builder** — Customize your profile with real in-game
   banners, transparent frames, chat bubbles, badges, star skins, and
   ID colors, with a live set-value total. The avatar editor supports
