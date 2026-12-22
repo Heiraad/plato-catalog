@@ -2012,7 +2012,7 @@ function switchView(v,fromHistory){
     else if(v==='events')renderEvents();
     else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
     window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
-    if(v==='catalog')jumpGridWindow(); /* v436 deep restored scroll lands in a rendered window, not spacer */
+    if(v==='catalog')fillGridToScroll(); /* v439 restored scroll covered by rendered cards */
     /* Settle header/compact state in the same task, before paint:
        the old rAF settle painted one frame with the wrong header
        and compact state, then popped. */
@@ -2457,7 +2457,7 @@ function bind(){initUx316();
     desktopFiltersHidden=!desktopFiltersHidden;
     store.set('plato-desktop-filters-hidden',desktopFiltersHidden);
     syncDesktopFilterToggle();
-    setTimeout(()=>{if(state.view==='catalog')syncGridSpacer()},340); /* v436 column count changed: bottom spacer repriced */
+    setTimeout(()=>{if(state.view==='catalog')syncGridSpacer()},340); /* column count changed: spacer cap rechecked */
     if(!desktopFiltersHidden&&DATA&&!filtersBuilt)buildFilters();
   });
   syncDesktopFilterToggle();

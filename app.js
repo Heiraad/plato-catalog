@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v438';
+const SITE_VERSION='v439';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -588,7 +588,7 @@ function animateCurrencyGrid(){
     applyFilters(true,true); /* keepScroll: no jump to top mid-switch */
     const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
-    jumpGridWindow(); /* v436 kept scroll may sit in the bottom spacer */
+    fillGridToScroll(); /* v439 bounded doc: append until kept scroll is covered */
     for(const el of visible()){
       el.getAnimations().forEach(a=>a.cancel());
       el.animate([{opacity:0,transform:'scale(.985)'},{opacity:.55,transform:'scale(.993)',offset:.45},{opacity:1,transform:'scale(1)'}],
@@ -873,7 +873,7 @@ function applyFilters(keepScroll,fromCurrency){
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
-  if(keepScroll&&state.view==='catalog')jumpGridWindow(); /* v436 kept deep scroll renders its window, not spacer */
+  if(keepScroll&&state.view==='catalog')fillGridToScroll(); /* v439 kept deep scroll: incremental append, no jump rebuild */
 }
 /* New this week: this week's drop (flag New) as a horizontal rail above
    the catalog, default view only. Capped at 16 cards for RAM; See all
@@ -1397,12 +1397,24 @@ const colsOf=el=>{if(!el)return 1;const w=el.clientWidth,hit=colsCache.get(el);
   const cols=Math.max(1,getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length||1);
   colsCache.set(el,{w,cols});return cols};
 const gridCols=()=>colsOf($('#grid'));
-/* v438: unrendered rows are represented by spacer elements OUTSIDE
-   the grid. v436 put ~1.86Mpx of padding inside the grid itself;
-   on Brave/Android a fast fling then painted black for seconds
-   while the huge grid layer rasterised / the window rebuild waited
-   behind card+image+fit work. The grid box now stays window-sized. */
+/* v439 bounded-height virtual list. v436/v438 represented every
+   unrendered row with exact spacers: a ~1.86Mpx document. On the
+   owner Brave/Android phone a fast fling still painted black for
+   seconds (v438 REJECTED on real phone), while the pre-v436
+   incremental window never did. So: no bottom spacer at all, the
+   top spacer is capped and recycled with scroll compensation,
+   and the window grows/shrinks incrementally ahead of the
+   viewport. Document height stays ~28k px however deep the
+   catalog is scrolled. */
 let gridSpacerTopPx=0, gridSpacerBottomPx=0;
+const GRID_TOP_SPACER_CAP=16000, GRID_TOP_SPACER_KEEP=8000;
+function recycleGridSpacer(){
+  if(gridSpacerTopPx<=GRID_TOP_SPACER_CAP)return;
+  const recycle=gridSpacerTopPx-GRID_TOP_SPACER_KEEP;
+  if(scrollY<=recycle+innerHeight)return; /* viewport must stay below the recycled region */
+  setGridSpacers(gridSpacerTopPx-recycle,null);
+  document.documentElement.scrollTop=scrollY-recycle; /* content under viewport does not move */
+}
 function setGridSpacers(top,bottom){
   if(top!=null&&Math.abs(top-gridSpacerTopPx)>.5){gridSpacerTopPx=top;const el=$('#gridSpacerTop');if(el)el.style.height=top+'px'}
   if(bottom!=null&&Math.abs(bottom-gridSpacerBottomPx)>.5){gridSpacerBottomPx=bottom;const el=$('#gridSpacerBottom');if(el)el.style.height=bottom+'px'}
@@ -1413,14 +1425,10 @@ function syncLoadMore(){
   b.hidden=filtered.length<=pageSize()||shown>=filtered.length;
   if(shown<filtered.length)b.textContent=`${t('loadMore')} (${fmt(filtered.length-shown)})`;
 }
-/* v436 owner video root fix: the grid only represented rendered
-   rows, so Load more and the footer sat right after the current
-   72-card window and kept appearing mid-scroll as if the catalog
-   had ended. The grid now carries exact top AND bottom spacers
-   for unrendered rows, so total scroll height is the real catalog
-   height and the footer only exists after the last row. Card rows
-   are uniform height by design (fixed name/sub/badge/price boxes),
-   so one measured row pitch prices every unrendered row. */
+/* v439: bottom spacer is always zero. The rendered window plus a
+   long append runway (scroll handler) keeps Load more/footer far
+   below the viewport during a fling; they only become reachable
+   at the true catalog end, when shown reaches filtered.length. */
 function gridMetrics(){
   const grid=$('#grid'), first=grid&&grid.children[0];
   if(!grid||!first)return null;
@@ -1431,11 +1439,8 @@ function gridMetrics(){
   return{grid,cols,gap,pitch,cardH:first.offsetHeight};
 }
 function syncGridSpacer(){
-  const grid=$('#grid'); if(!grid)return;
-  const m=gridMetrics();
-  if(!m||!filtered.length){setGridSpacers(null,0);return}
-  const remainingRows=Math.ceil(Math.max(0,filtered.length-shown)/m.cols);
-  setGridSpacers(null,remainingRows*m.pitch); /* grid keeps its designed 76px end padding */
+  setGridSpacers(null,0);
+  recycleGridSpacer();
 }
 /* Bounded next-page image warm-up: at most 24 thumbs, 4 at a time,
    low priority, cancelled by generation when filters change. The
@@ -1469,13 +1474,13 @@ function capGrid(){
   const grid=$('#grid'); if(!grid)return;
   const cols=gridCols(), cap=Math.max(cols,Math.floor(gridCap()/cols)*cols);
   while(grid.children.length>cap&&gridStart<shown){
-    /* v436: trim only whole rows that are already 400px above the
+    /* Trim only whole rows that are already well above the
        viewport, in row-sized steps. The old page-sized all-or-
        nothing batch could not trim while its keep-row was near the
        viewport, so DOM grew past the cap during a fast fling. */
     const m=gridMetrics(); if(!m)break;
     const first=grid.children[0]; if(!first)break;
-    const rowsAbove=Math.floor((-400-first.getBoundingClientRect().top)/m.pitch);
+    const rowsAbove=Math.floor((-1600-first.getBoundingClientRect().top)/m.pitch); /* v439 keep 1600px rendered above viewport */
     let batch=Math.min(Math.ceil((grid.children.length-cap)/cols)*cols,rowsAbove*cols,grid.children.length-cols);
     if(batch<=0)break;
     const keep=grid.children[batch]; if(!keep)break;
@@ -1492,25 +1497,25 @@ function capGridBottom(){
   const grid=$('#grid'); if(!grid)return;
   const cols=gridCols(), cap=Math.max(cols,Math.floor(gridCap()/cols)*cols);
   while(grid.children.length>cap&&shown>gridStart){
-    /* v436 row-sized trim, mirror of capGrid: only rows already
-       400px below the viewport are removed. */
+    /* Row-sized trim, mirror of capGrid: only rows already well
+       below the viewport are removed. */
     const m=gridMetrics(); if(!m)break;
     const last=grid.children[grid.children.length-1]; if(!last)break;
-    const rowsBelow=Math.floor((last.getBoundingClientRect().bottom-(innerHeight+400))/m.pitch);
+    const rowsBelow=Math.floor((last.getBoundingClientRect().bottom-(innerHeight+2400))/m.pitch); /* v439 keep 2400px rendered below viewport */
     let batch=Math.min(Math.ceil((grid.children.length-cap)/cols)*cols,rowsBelow*cols,grid.children.length-cols);
     if(batch<=0)break;
     for(let i=0;i<batch;i++){const n=grid.lastElementChild;unwatchImgs(n);n.remove()}
     shown-=batch;
   }
 }
-/* How many prepend batches cover the -500px threshold, from one
+/* How many prepend batches cover the -2400px threshold, from one
    measurement: the old loop inserted, forced reflow, re-measured,
    up to 20 times per scroll frame. */
 function prependBatches(container,first,cols,batchItems){
   if(!first)return 1;
   const gap=parseFloat(getComputedStyle(container).rowGap)||0;
   const batchH=Math.max(1,(batchItems/cols)*(first.offsetHeight+gap));
-  return Math.max(1,Math.min(20,Math.ceil((first.getBoundingClientRect().top+500)/batchH)));
+  return Math.max(1,Math.min(20,Math.ceil((first.getBoundingClientRect().top+2400)/batchH))); /* v439 cover the 2400px upward runway */
 }
 function prependGrid(batches=1){
   const grid=$('#grid');
@@ -1522,42 +1527,29 @@ function prependGrid(batches=1){
   for(let i=gridStart-batch;i<gridStart;i++)frag.appendChild(card(filtered[i],false,i>=gridStart-12)); /* v438: only nearest rows eager */
   const fresh=[...frag.children];grid.insertBefore(frag,grid.children[0]||null);watchAnim(fresh);scheduleAnim();
   gridStart-=batch;
-  if(anchor)setGridSpacers(Math.max(0,gridSpacerTopPx-(anchor.offsetTop-before)),null);
+  if(anchor){
+    const grew=anchor.offsetTop-before, cut=Math.min(gridSpacerTopPx,grew);
+    setGridSpacers(gridSpacerTopPx-cut,null);
+    if(grew>cut)document.documentElement.scrollTop=scrollY+(grew-cut); /* recycled spacer ran out: compensate so content does not jump */
+  }
   if(gridStart===0)setGridSpacers(0,null);
   capGridBottom(); syncGridSpacer(); syncLoadMore();
 }
-/* v436: with real top/bottom spacers a fast fling (or scrollbar
-   drag) can land far outside the rendered window. Rebuild the
-   window around the scroll position in one bounded pass instead
-   of appending page after page through blank spacer. Scroll
-   position is never touched; spacers keep total height identical. */
-function jumpGridWindow(forceDir=0){
-  const m=gridMetrics(); if(!m||!filtered.length)return false;
-  const{grid,cols,pitch}=m;
-  const totalRows=Math.ceil(filtered.length/cols);
-  const gridTopDoc=grid.getBoundingClientRect().top+scrollY;
-  const virtualTop=gridTopDoc-(gridStart/cols)*pitch; /* grid box starts at the rendered window; top spacer sits above it */
-  const targetRow=Math.max(0,Math.min(totalRows-1,Math.floor((scrollY-virtualTop)/pitch)));
-  const startRowRendered=gridStart/cols, endRowRendered=Math.ceil(shown/cols);
-  const capRows=Math.max(1,Math.floor(gridCap()/cols));
-  const bufferRows=Math.min(8,Math.floor(capRows/4));
-  const visibleRows=Math.ceil(innerHeight/pitch)+1;
-  const rendered=targetRow>=startRowRendered&&targetRow<endRowRendered;
-  if(rendered&&!forceDir)return false; /* already rendered */
-  if(rendered&&forceDir>0&&endRowRendered-targetRow>bufferRows+visibleRows)return false; /* fast, but runway still covers the fling */
-  if(rendered&&forceDir<0&&targetRow-startRowRendered>bufferRows+visibleRows)return false;
-  const startRow=Math.max(0,Math.min(totalRows-capRows,targetRow-bufferRows));
-  if(rendered&&startRow===startRowRendered)return false;
-  const start=startRow*cols, end=Math.min(filtered.length,start+capRows*cols);
-  unwatchImgs(grid); grid.innerHTML='';
-  gridStart=start; shown=end;
-  setGridSpacers(startRow*pitch,Math.max(0,totalRows-Math.ceil(end/cols))*pitch);
-  const frag=document.createDocumentFragment();
-  const visibleStart=targetRow*cols;
-  for(let i=start;i<end;i++)frag.appendChild(card(filtered[i],i>=visibleStart&&i<visibleStart+cols*3,i>=visibleStart-cols*2&&i<visibleStart+cols*8)); /* v438: eager only around the viewport, rest lazy */
-  const fresh=[...frag.children]; grid.appendChild(frag);
-  watchAnim(fresh); scheduleAnim(); syncGridSpacer(); syncLoadMore(); prefetchGridImages();
-  return true;
+/* v439: kept/restored deep scroll after a filter rebuild. The
+   bounded document has no virtual index mapping, so append
+   incrementally until the scroll position is covered by rendered
+   cards. Only used on currency switch / view restore, never
+   during a fling. */
+function fillGridToScroll(){
+  if(state.view!=='catalog'||!filtered.length)return false;
+  let guard=0, filled=false;
+  while(shown<filtered.length&&guard++<80){
+    const grid=$('#grid'), last=grid&&grid.children[grid.children.length-1];
+    if(last&&last.getBoundingClientRect().bottom>=innerHeight+2400)break;
+    const before=shown; renderMore(); filled=true;
+    if(shown===before)break;
+  }
+  return filled;
 }
 let renderCap=0; /* v204 See all only: first paint small, rest chunked */
 let reusePool=null; /* v272 See all: live card nodes moved, images stay painted */
@@ -1576,30 +1568,27 @@ function renderMore(fillDepth=0){
      the grid built the whole 12,320 list in one long task on a
      big wheel/jump. Fill a few batches per task, then yield a
      frame; anchoring below the grid is off in CSS. */
-  /* v436: fill is judged by the last rendered card, not the grid
-     box, whose bottom spacer now sits at the real catalog end. */
+  /* Fill is judged by the last rendered card. */
   const lastCard=grid.children[grid.children.length-1];
-  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&lastCard&&lastCard.getBoundingClientRect().bottom<innerHeight+300){
+  if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&lastCard&&lastCard.getBoundingClientRect().bottom<innerHeight+3000){
     if(fillDepth<4)renderMore(fillDepth+1);
-    else requestAnimationFrame(()=>{const lc=grid.children[grid.children.length-1];if(state.view==='catalog'&&shown<filtered.length&&lc&&lc.getBoundingClientRect().bottom<innerHeight+300)renderMore()});
+    else requestAnimationFrame(()=>{const lc=grid.children[grid.children.length-1];if(state.view==='catalog'&&shown<filtered.length&&lc&&lc.getBoundingClientRect().bottom<innerHeight+3000)renderMore()});
   }
 }
 let gridRaf=0;
 let gridResizeT=0;
 let lastGridScrollY=scrollY,lastGridScrollT=performance.now(),gridVelocity=0;
-addEventListener('resize',()=>{clearTimeout(gridResizeT);gridResizeT=setTimeout(()=>{if(state.view==='catalog')syncGridSpacer()},160)},{passive:true}); /* v436 cols/pitch change with width and Hide filters */
+addEventListener('resize',()=>{clearTimeout(gridResizeT);gridResizeT=setTimeout(()=>{if(state.view==='catalog')syncGridSpacer()},160)},{passive:true}); /* cols/pitch change with width and Hide filters */
 addEventListener('scroll',()=>{
-  /* v438: track fling velocity synchronously. A fast fling must
-     rebuild the window in the scroll event itself, before paint,
-     not in a rAF queued behind card/image/fit work: that queue is
-     the black viewport in the owner Brave video. */
+  /* Track fling velocity so fit/animation/prefetch churn waits
+     out the fling (gridFastUntil). */
   const nowS=performance.now(), dyS=scrollY-lastGridScrollY, dtS=Math.max(1,nowS-lastGridScrollT);
   lastGridScrollY=scrollY; lastGridScrollT=nowS;
   gridVelocity=gridVelocity*.6+(dyS/dtS*1000)*.4;
   if(Math.abs(gridVelocity)>1800)gridFastUntil=nowS+180;
-  if(state.view==='catalog'&&filtered.length&&(Math.abs(gridVelocity)>1800||Math.abs(dyS)>innerHeight*.75)){
-    if(jumpGridWindow(gridVelocity>=0?1:-1)){if(gridRaf){cancelAnimationFrame(gridRaf);gridRaf=0}return}
-  }
+  /* v439: never rebuild the window synchronously in the scroll
+     event. The incremental rAF append/prepend below, with a long
+     rendered runway, is what kept the pre-v436 fling black-free. */
   if(gridRaf||(state.view!=='catalog'&&state.view!=='profile'))return;
   gridRaf=requestAnimationFrame(()=>{gridRaf=0;
     if(state.view==='profile'){
@@ -1616,21 +1605,20 @@ addEventListener('scroll',()=>{
       return;
     }
     const grid=$('#grid'); if(!grid||!filtered.length)return;
-    /* v436: a fling that lands outside the rendered window (in
-       either spacer) rebuilds the window at the scroll position.
-       Near the window edges, append/prepend keeps a 1600px runway
-       of rendered, eagerly-loading cards ahead of the viewport so
-       images are painted before they arrive on screen. */
-    if(jumpGridWindow())return;
+    /* v439 bounded window: append/prepend incrementally with a
+       long rendered runway ahead of the viewport (6000px down,
+       2400px up), so a fast fling always travels over painted
+       cards and never reaches Load more/footer or blank spacer
+       before the next batch lands. */
     const first=grid.children[0], last=grid.children[grid.children.length-1];
-    if(gridStart>0&&first&&first.getBoundingClientRect().top>-500)
+    if(gridStart>0&&first&&first.getBoundingClientRect().top>-2400)
       prependGrid(prependBatches(grid,first,gridCols(),pageSize()));
-    if(shown<filtered.length&&last&&last.getBoundingClientRect().bottom<innerHeight+1600){
+    if(shown<filtered.length&&last&&last.getBoundingClientRect().bottom<innerHeight+6000){
       let guard=0;
       while(shown<filtered.length&&guard++<3){
         const before=shown; renderMore();
         const lc=grid.children[grid.children.length-1];
-        if(shown===before||!lc||lc.getBoundingClientRect().bottom>=innerHeight+1600)break;
+        if(shown===before||!lc||lc.getBoundingClientRect().bottom>=innerHeight+6000)break;
       }
     }
   });

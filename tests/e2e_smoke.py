@@ -415,10 +415,10 @@ def animation_checks(chrome, base):
             if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
                     or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
                 failures.append(f"tab dot not inline/centred: {t}")
-        # v436: fast-scroll window geometry at phone width. The
-        # footer/Load more must sit after the real catalog end
-        # (bottom spacer), a deep jump must land in a rendered
-        # window, and DOM stays capped.
+        # v439 bounded-height window (v435 baseline restored):
+        # document height must stay bounded (no 1.86Mpx spacer),
+        # repeated fast flings always land on rendered cards, DOM
+        # stays capped, footer stays far below during flings.
         ws.call('Page.navigate', {'url': base}, session=sid)
         time.sleep(3.5)
         cexpr = r"""(async()=>{
@@ -440,20 +440,17 @@ def animation_checks(chrome, base):
            eager:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='eager').length,
            lazy:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='lazy').length}};
          const initial=snap();
-         /* v438: repeated fast flings must never leave a black
-            spacer viewport: sample after two frames at each landing. */
          const flings=[];
-         for(const y of [20000,90000,25000,160000,0,60000]){
-           scrollTo(0,y);
+         for(let i=0;i<14;i++){
+           scrollTo(0,scrollY+4200);
            await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-           await sleep(60);
+           await sleep(70);
            flings.push(snap());
          }
-         scrollTo(0,60000); await sleep(900);
          const deep=snap();
-         scrollTo(0,document.documentElement.scrollHeight); await sleep(900);
-         const end=snap();
-         scrollTo(0,0); await sleep(700);
+         for(let i=0;i<10;i++){scrollTo(0,0); await sleep(160);
+           if(grid.children[0]&&grid.children[0].getBoundingClientRect().top>-2400)break;}
+         await sleep(500);
          const back=snap();
          document.querySelector('#filterBtn').click(); await sleep(700);
          for(const idx of [12,28]){
@@ -470,7 +467,7 @@ def animation_checks(chrome, base):
          const firstCard=grid.querySelector('.card');
          if(firstCard){firstCard.click(); await sleep(700)}
          filtered.drawerOpen=!document.querySelector('#drawer').hidden;
-         return {initial,flings,deep,end,back,filtered};
+         return {initial,flings,deep,back,filtered};
         })()"""
         cres = ws.call('Runtime.evaluate',
                        {'expression': cexpr, 'awaitPromise': True,
@@ -482,24 +479,24 @@ def animation_checks(chrome, base):
             c = cres['result']['value']
             print('E2E catalog scroll:', json.dumps(c))
             if c['initial']['children'] > 72 or \
-                    c['initial']['padBottom'] < 100000 or \
-                    c['initial']['footerTop'] < 100000 or \
-                    c['initial']['eager'] > 24:
-                failures.append(f"catalog spacer/eager wrong: {c['initial']}")
-            if c['deep']['visible'] < 2 or c['deep']['children'] > 72 or \
-                    c['deep']['footerTop'] < 10000:
-                failures.append(f"catalog deep jump wrong: {c['deep']}")
+                    c['initial']['padBottom'] != 0 or \
+                    c['initial']['docH'] > 60000 or \
+                    c['initial']['footerTop'] < 3000:
+                failures.append(f"catalog bounded window wrong: {c['initial']}")
             for i, fl in enumerate(c['flings']):
                 if fl['visible'] < 2 or fl['children'] > 72 or \
-                        fl['gridH'] > 30000 or fl['footerTop'] < 10000:
+                        fl['docH'] > 60000 or fl['padBottom'] != 0 or \
+                        fl['footerTop'] < 1000:
                     failures.append(f"catalog fling {i} black/unbounded: {fl}")
-            if not c['end']['moreHidden'] or c['end']['visible'] < 1:
-                failures.append(f"catalog end wrong: {c['end']}")
-            if c['back']['visible'] < 2 or c['back']['children'] > 72:
+            if c['deep']['visible'] < 2 or \
+                    c['deep']['firstVisible'] == c['initial']['firstVisible']:
+                failures.append(f"catalog deep fling did not advance: {c['deep']}")
+            if c['back']['visible'] < 2 or c['back']['children'] > 72 or \
+                    c['back']['docH'] > 60000:
                 failures.append(f"catalog return-to-top wrong: {c['back']}")
             f = c['filtered']
             if f['result'] != '104 items' or f['sidebarOpen'] or \
-                    f['visible'] < 2 or f['footerTop'] < 3000 or \
+                    f['visible'] < 2 or f['docH'] > 60000 or \
                     not f['drawerOpen']:
                 failures.append(f"catalog filter apply wrong: {f}")
         # v427: desktop filter hide/show toggle (same button reverts).

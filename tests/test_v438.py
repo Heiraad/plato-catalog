@@ -10,12 +10,12 @@ def read(rel):
 
 class V438BlackFlingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=438", read("index.html"))
-        self.assertIn("VERSION='v438'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v438'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=438", read("README.md"))
+        self.assertIn("?v=439", read("index.html"))
+        self.assertIn("VERSION='v439'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v439'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=439", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=438",
+            self.assertIn("assets/social-preview.png?v=439",
                           page.read_text(encoding="utf-8"))
 
     def test_spacers_outside_grid(self):
@@ -35,8 +35,8 @@ class V438BlackFlingTests(unittest.TestCase):
         app = read("app.js")
         self.assertIn("gridVelocity", app)
         self.assertIn("Math.abs(gridVelocity)>1800", app)
-        self.assertIn("jumpGridWindow(gridVelocity>=0?1:-1)", app)
-        self.assertIn("function jumpGridWindow(forceDir=0)", app)
+        self.assertNotIn("jumpGridWindow", app)
+        self.assertIn("function recycleGridSpacer()", app)
         # Churn guards during the fling.
         self.assertIn("performance.now()<gridFastUntil", app)
         self.assertIn("i-startShown<24", app)

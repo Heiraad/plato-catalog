@@ -10,12 +10,12 @@ def read(rel):
 
 class V436FastScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=438", read("index.html"))
-        self.assertIn("VERSION='v438'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v438'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=438", read("README.md"))
+        self.assertIn("?v=439", read("index.html"))
+        self.assertIn("VERSION='v439'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v439'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=439", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=438",
+            self.assertIn("assets/social-preview.png?v=439",
                           page.read_text(encoding="utf-8"))
 
     def test_bottom_spacer_and_jump_window(self):
@@ -23,11 +23,11 @@ class V436FastScrollTests(unittest.TestCase):
         # Unrendered rows are represented below the window, so the
         # footer/Load more sit after the real catalog end.
         self.assertIn("function syncGridSpacer()", app)
-        self.assertIn("remainingRows*m.pitch", app)
-        self.assertIn("function jumpGridWindow(forceDir=0)", app)
-        self.assertIn("if(jumpGridWindow())return;", app)
+        self.assertNotIn("remainingRows*m.pitch", app)  # v439 removed exact spacer
+        self.assertIn("function fillGridToScroll()", app)
+        self.assertIn("innerHeight+6000", app)
         # Append runway is judged by the last rendered card.
-        self.assertIn("last.getBoundingClientRect().bottom<innerHeight+1600", app)
+        self.assertIn("last.getBoundingClientRect().bottom<innerHeight+6000", app)
         # Row-sized trimming keeps the DOM cap during a fling.
         self.assertIn("rowsAbove*cols", app)
         self.assertIn("rowsBelow*cols", app)
