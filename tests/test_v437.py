@@ -1,0 +1,49 @@
+import pathlib
+import unittest
+
+R = pathlib.Path(__file__).resolve().parent.parent
+
+
+def read(rel):
+    return (R / rel).read_text(encoding="utf-8")
+
+
+class V437PersianLabelsTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=437", read("index.html"))
+        self.assertIn("VERSION='v437'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v437'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=437", read("README.md"))
+        for page in (R / "categories").glob("*.html"):
+            self.assertIn("assets/social-preview.png?v=437",
+                          page.read_text(encoding="utf-8"))
+
+    def test_footer_category_labels_use_zwnj(self):
+        app = read("app.js")
+        for label in ("بنر‌ها", "قاب‌ها", "تم‌چت‌ها", "نشان‌ها", "رویداد‌ها"):
+            self.assertIn(label, app)
+        for joined in ("catBanners:'بنرها'", "catFrames:'قابها'",
+                       "catChats:'تم چتها'", "catBadges:'نشانها'",
+                       "events:'رویدادها'", "tabEvents:'رویدادها'"):
+            self.assertNotIn(joined, app)
+        # Owner-approved labels stay as they were.
+        self.assertIn("profile:'ساخت پروفایل'", app)
+        self.assertIn("reportBug:'گزارش باگ'", app)
+
+    def test_same_joined_ha_fix_on_visible_labels(self):
+        app = read("app.js")
+        for label in ("فیلتر‌ها", "جستجوی بنر‌ها", "جستجوی قاب‌ها",
+                      "جستجوی نشان‌ها", "جدید‌ها", "کلید‌ها"):
+            self.assertIn(label, app)
+
+    def test_gemini_scope_note(self):
+        self.assertIn("Scope note:", read("GEMINI.md"))
+        self.assertIn("not an instruction set for other agents",
+                      read("GEMINI.md"))
+
+    def test_changelog(self):
+        self.assertIn("v437: Persian label orthography", read("CHANGELOG.md"))
+
+
+if __name__ == "__main__":
+    unittest.main()

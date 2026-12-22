@@ -9,11 +9,11 @@ def read(rel):
 
 class V427DesktopFilterToggleTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=436", read("index.html"))
-        self.assertIn("VERSION='v436'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=436", read("README.md"))
+        self.assertIn("?v=437", read("index.html"))
+        self.assertIn("VERSION='v437'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=437", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=436",
+            self.assertIn("assets/social-preview.png?v=437",
                           p.read_text(encoding="utf-8"))
 
     def test_toggle_button_and_revert(self):
@@ -40,7 +40,7 @@ class V427DesktopFilterToggleTests(unittest.TestCase):
     def test_labels_all_languages(self):
         app = read("app.js")
         for label in ("Hide filters", "Show filters",
-                      "مخفی کردن فیلترها", "نمایش فیلترها",
+                      "مخفی کردن فیلتر‌ها", "نمایش فیلتر‌ها",
                       "Ocultar filtros", "Mostrar filtros",
                       "Masquer les filtres", "Afficher les filtres",
                       "إخفاء الفلاتر", "إظهار الفلاتر"):
