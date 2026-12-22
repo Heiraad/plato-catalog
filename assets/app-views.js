@@ -2336,7 +2336,7 @@ function bind(){initUx316();
       const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
       facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
       if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
-      const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';g.style.paddingBottom='';prefetchGen++;$('#empty').hidden=filtered.length>0;catalogStale=false;
+      const g=$('#grid');unwatchImgs(g);g.innerHTML='';resetGridSpacers();prefetchGen++;$('#empty').hidden=filtered.length>0;catalogStale=false;
       renderCap=12;renderMore();renderCap=0;
     }else{renderCap=12;applyFilters();renderCap=0}
     for(const w of reusePool.values())unwatchImgs(w);

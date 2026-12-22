@@ -430,8 +430,9 @@ def animation_checks(chrome, base):
           const foot=document.querySelector('#siteFooter').getBoundingClientRect();
           const more=document.querySelector('#loadMore').getBoundingClientRect();
           return {children:cards.length,visible:vis.length,
-           padBottom:parseFloat(grid.style.paddingBottom||0),
-           padTop:parseFloat(grid.style.paddingTop||0),
+           padBottom:parseFloat(document.querySelector('#gridSpacerBottom').style.height||0),
+           padTop:parseFloat(document.querySelector('#gridSpacerTop').style.height||0),
+           gridH:Math.round(grid.getBoundingClientRect().height),
            footerTop:Math.round(foot.top),moreTop:Math.round(more.top),
            moreHidden:document.querySelector('#loadMore').hidden,
            scrollY:Math.round(scrollY),docH:document.documentElement.scrollHeight,
@@ -439,6 +440,15 @@ def animation_checks(chrome, base):
            eager:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='eager').length,
            lazy:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='lazy').length}};
          const initial=snap();
+         /* v438: repeated fast flings must never leave a black
+            spacer viewport: sample after two frames at each landing. */
+         const flings=[];
+         for(const y of [20000,90000,25000,160000,0,60000]){
+           scrollTo(0,y);
+           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+           await sleep(60);
+           flings.push(snap());
+         }
          scrollTo(0,60000); await sleep(900);
          const deep=snap();
          scrollTo(0,document.documentElement.scrollHeight); await sleep(900);
@@ -460,7 +470,7 @@ def animation_checks(chrome, base):
          const firstCard=grid.querySelector('.card');
          if(firstCard){firstCard.click(); await sleep(700)}
          filtered.drawerOpen=!document.querySelector('#drawer').hidden;
-         return {initial,deep,end,back,filtered};
+         return {initial,flings,deep,end,back,filtered};
         })()"""
         cres = ws.call('Runtime.evaluate',
                        {'expression': cexpr, 'awaitPromise': True,
@@ -474,11 +484,15 @@ def animation_checks(chrome, base):
             if c['initial']['children'] > 72 or \
                     c['initial']['padBottom'] < 100000 or \
                     c['initial']['footerTop'] < 100000 or \
-                    c['initial']['lazy'] != 0:
+                    c['initial']['eager'] > 24:
                 failures.append(f"catalog spacer/eager wrong: {c['initial']}")
             if c['deep']['visible'] < 2 or c['deep']['children'] > 72 or \
                     c['deep']['footerTop'] < 10000:
                 failures.append(f"catalog deep jump wrong: {c['deep']}")
+            for i, fl in enumerate(c['flings']):
+                if fl['visible'] < 2 or fl['children'] > 72 or \
+                        fl['gridH'] > 30000 or fl['footerTop'] < 10000:
+                    failures.append(f"catalog fling {i} black/unbounded: {fl}")
             if not c['end']['moreHidden'] or c['end']['visible'] < 1:
                 failures.append(f"catalog end wrong: {c['end']}")
             if c['back']['visible'] < 2 or c['back']['children'] > 72:
