@@ -253,16 +253,6 @@ def animation_checks(chrome, base):
  idBio.blur(); await sleep(500);
  idState.afterCloseHidden=idPanel.hidden;
  idState.afterCloseH=Math.round(idPanel.getBoundingClientRect().height);
- /* v448: gap under compact bar and tab-switch scroll in every tab. */
- const pbGaps={};
- for(const tab of ['identity','banner','frame','bubble','badge','set']){
-   document.querySelector(`[data-pb-tab="${tab}"]`).click(); await sleep(450);
-   scrollTo(0,520); await sleep(650);
-   const barEl=document.querySelector('.pb-bar'),panelEl=document.querySelector(`[data-pb-panel="${tab}"]`);
-   const yBefore=Math.round(scrollY);
-   pbGaps[tab]={gap:Math.round(panelEl.getBoundingClientRect().top-barEl.getBoundingClientRect().bottom),
-     compact:document.body.classList.contains('pb-compact'),y:yBefore};
- }
  document.querySelector('[data-pb-tab="banner"]').click(); await sleep(600);
  scrollTo(0,0); await sleep(700);
  const bar=document.querySelector('.pb2-tabs');
@@ -349,6 +339,16 @@ def animation_checks(chrome, base):
  backField.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));
  backField.dispatchEvent(new FocusEvent('blur',{bubbles:true}));
  if(backField.blur)backField.blur(); await sleep(700); const dockBack=dockMeas();
+ /* v448: flow gap under compact bar in every tab (offsetTop, sticky-proof). */
+ const pbGaps={};
+ for(const tab of ['identity','banner','frame','bubble','badge','set']){
+   document.querySelector(`[data-pb-tab="${tab}"]`).click(); await sleep(450);
+   scrollTo(0,520); await sleep(650);
+   const barEl=document.querySelector('.pb-bar'),panelEl=document.querySelector(`[data-pb-panel="${tab}"]`);
+   pbGaps[tab]={gap:Math.round(panelEl.offsetTop-barEl.offsetTop-barEl.offsetHeight),
+     compact:document.body.classList.contains('pb-compact'),y:Math.round(scrollY)};
+ }
+ scrollTo(0,0); await sleep(500);
  return {idState,pbGaps,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
