@@ -54,6 +54,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      actions: write # delete duplicate Pages artifacts from re-runs
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -90,6 +91,34 @@ jobs:
         if: steps.guard.outputs.proceed == 'true'
         with:
           path: _site
+      # upload-pages-artifact can succeed before the artifact is
+      # visible to the API (deploy-pages then fails with 0 artifacts),
+      # and re-running this job uploads a second artifact with the
+      # same name (deploy-pages then fails with 2 artifacts). Wait
+      # for visibility and keep only the newest artifact in this run.
+      - name: Wait for Pages artifact, drop duplicates from re-runs
+        if: steps.guard.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 24); do
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages&per_page=100" \
+              --jq '[.artifacts[] | select(.expired == false)] | sort_by(.id) | reverse | .[].id' || true)
+            count=$(printf '%s\n' "$ids" | grep -c . || true)
+            if [ "$count" -ge 1 ]; then
+              echo "Pages artifacts in this run: $count"
+              printf '%s\n' "$ids" | tail -n +2 | while read -r old_id; do
+                [ -n "$old_id" ] || continue
+                echo "Deleting duplicate Pages artifact $old_id from an earlier attempt"
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$old_id"
+              done
+              exit 0
+            fi
+            echo "Pages artifact not visible yet (attempt $attempt/24); waiting 5s"
+            sleep 5
+          done
+          echo "::error::Pages artifact never became visible in this run"
+          exit 1
       - id: deployment
         if: steps.guard.outputs.proceed == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
