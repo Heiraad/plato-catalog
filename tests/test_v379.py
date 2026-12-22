@@ -14,6 +14,6 @@ class V379(unittest.TestCase):
   for s in ['.exp-compare-grid','.exp-switch','.sim-tools','.sim-reason']:
    self.assertNotIn(s,css)
  def test_version(self):
-  self.assertIn('?v=435',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v435'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=436',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v436'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

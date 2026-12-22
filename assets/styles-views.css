@@ -3509,3 +3509,27 @@ body:has(#reportCenter:not([hidden])) #toast{z-index:220!important}
 .report-details[open] summary::after{transform:rotate(90deg)}
 @media(max-width:520px){.report-card{padding:0 16px 16px}.report-head{padding-top:16px}.report-actions .primary,.report-actions .ghost{flex:none}}
 @media(prefers-reduced-motion:reduce){.report-details summary::after{transition:none!important}}
+
+/* v436 owner fast-scroll video: three paint roots, design unchanged.
+   1. Catalog thumbs painted only after a .28s opacity fade on top
+      of network+decode, so fast scroll read as blank cards. Grid
+      thumbs now paint in the frame they decode; the placeholder
+      surface behind them is unchanged.
+   2. Badge/price rows had min-height only: before the async text
+      fit ran, a wrapping badge row or long price could grow into
+      the next row. Both rows are now exact-height, single-line and
+      clipped, which also makes every catalog row the same height
+      the bottom spacer prices unrendered rows with.
+   3. The moving filter sheet was .86-.92 alpha with translucent
+      head/Apply layers, so the changing grid ghosted through it
+      during Apply/close. While moving it is near-opaque; the
+      finalized liquid surface at rest is untouched. */
+#grid .card .thumb img{opacity:1!important;transition:transform .22s var(--ease)!important}
+.card .badges{height:24px;min-height:24px;flex-wrap:nowrap;overflow:hidden}
+.card .price{height:36px;min-height:36px;overflow:hidden;white-space:nowrap}
+.new-week.is-compact .card .badges{height:18px;min-height:18px}
+.new-week.is-compact .card .price{height:24px;min-height:24px}
+@media(max-width:860px){
+ #sidebar.sheet-moving{background:linear-gradient(180deg,rgba(5,5,8,.98),rgba(5,5,8,.99))!important}
+ #sidebar.sheet-moving .side-head,#sidebar.sheet-moving .apply-footer{background:#050508!important}
+}

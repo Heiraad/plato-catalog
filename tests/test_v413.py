@@ -7,5 +7,5 @@ class V413AppNameTests(unittest.TestCase):
   html=(R/'index.html').read_text(encoding='utf-8')
   self.assertIn('apple-mobile-web-app-title" content="PlatoDex"',html)
   self.assertIn('application-name" content="PlatoDex"',html)
-  self.assertIn('?v=435',html);self.assertIn("VERSION='v435'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=436',html);self.assertIn("VERSION='v436'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()

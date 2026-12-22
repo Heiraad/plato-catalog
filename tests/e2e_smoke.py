@@ -415,6 +415,79 @@ def animation_checks(chrome, base):
             if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
                     or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
                 failures.append(f"tab dot not inline/centred: {t}")
+        # v436: fast-scroll window geometry at phone width. The
+        # footer/Load more must sit after the real catalog end
+        # (bottom spacer), a deep jump must land in a rendered
+        # window, and DOM stays capped.
+        ws.call('Page.navigate', {'url': base}, session=sid)
+        time.sleep(3.5)
+        cexpr = r"""(async()=>{
+         const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+         const grid=document.querySelector('#grid');
+         const snap=()=>{const cards=[...grid.children];
+          const vis=cards.filter(c=>{const r=c.getBoundingClientRect();
+           return r.bottom>0&&r.top<innerHeight});
+          const foot=document.querySelector('#siteFooter').getBoundingClientRect();
+          const more=document.querySelector('#loadMore').getBoundingClientRect();
+          return {children:cards.length,visible:vis.length,
+           padBottom:parseFloat(grid.style.paddingBottom||0),
+           padTop:parseFloat(grid.style.paddingTop||0),
+           footerTop:Math.round(foot.top),moreTop:Math.round(more.top),
+           moreHidden:document.querySelector('#loadMore').hidden,
+           scrollY:Math.round(scrollY),docH:document.documentElement.scrollHeight,
+           firstVisible:vis[0]?vis[0].querySelector('.name').textContent.trim():null,
+           eager:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='eager').length,
+           lazy:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='lazy').length}};
+         const initial=snap();
+         scrollTo(0,60000); await sleep(900);
+         const deep=snap();
+         scrollTo(0,document.documentElement.scrollHeight); await sleep(900);
+         const end=snap();
+         scrollTo(0,0); await sleep(700);
+         const back=snap();
+         document.querySelector('#filterBtn').click(); await sleep(700);
+         for(const idx of [12,28]){
+           const inp=document.querySelector('#typeList input[data-type="'+idx+'"]');
+           if(inp&&!inp.checked)inp.click();
+           await sleep(250);
+         }
+         const applyText=document.querySelector('#applyBtn').textContent.trim();
+         document.querySelector('#applyBtn').click(); await sleep(900);
+         const filtered=snap();
+         filtered.result=document.querySelector('#resultCount').textContent.trim();
+         filtered.applyText=applyText;
+         filtered.sidebarOpen=document.querySelector('#sidebar').classList.contains('open');
+         const firstCard=grid.querySelector('.card');
+         if(firstCard){firstCard.click(); await sleep(700)}
+         filtered.drawerOpen=!document.querySelector('#drawer').hidden;
+         return {initial,deep,end,back,filtered};
+        })()"""
+        cres = ws.call('Runtime.evaluate',
+                       {'expression': cexpr, 'awaitPromise': True,
+                        'returnByValue': True}, session=sid)
+        if 'exceptionDetails' in cres:
+            failures.append('catalog scroll script failed: ' +
+                            json.dumps(cres['exceptionDetails'])[:400])
+        else:
+            c = cres['result']['value']
+            print('E2E catalog scroll:', json.dumps(c))
+            if c['initial']['children'] > 72 or \
+                    c['initial']['padBottom'] < 100000 or \
+                    c['initial']['footerTop'] < 100000 or \
+                    c['initial']['lazy'] != 0:
+                failures.append(f"catalog spacer/eager wrong: {c['initial']}")
+            if c['deep']['visible'] < 2 or c['deep']['children'] > 72 or \
+                    c['deep']['footerTop'] < 10000:
+                failures.append(f"catalog deep jump wrong: {c['deep']}")
+            if not c['end']['moreHidden'] or c['end']['visible'] < 1:
+                failures.append(f"catalog end wrong: {c['end']}")
+            if c['back']['visible'] < 2 or c['back']['children'] > 72:
+                failures.append(f"catalog return-to-top wrong: {c['back']}")
+            f = c['filtered']
+            if f['result'] != '104 items' or f['sidebarOpen'] or \
+                    f['visible'] < 2 or f['footerTop'] < 3000 or \
+                    not f['drawerOpen']:
+                failures.append(f"catalog filter apply wrong: {f}")
         # v427: desktop filter hide/show toggle (same button reverts).
         ws.call('Emulation.setDeviceMetricsOverride',
                 {'width': 1366, 'height': 900, 'deviceScaleFactor': 1,

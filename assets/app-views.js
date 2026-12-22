@@ -2012,6 +2012,7 @@ function switchView(v,fromHistory){
     else if(v==='events')renderEvents();
     else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
     window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
+    if(v==='catalog')jumpGridWindow(); /* v436 deep restored scroll lands in a rendered window, not spacer */
     /* Settle header/compact state in the same task, before paint:
        the old rAF settle painted one frame with the wrong header
        and compact state, then popped. */
@@ -2335,7 +2336,7 @@ function bind(){initUx316();
       const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
       facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
       if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
-      const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
+      const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';g.style.paddingBottom='';prefetchGen++;$('#empty').hidden=filtered.length>0;catalogStale=false;
       renderCap=12;renderMore();renderCap=0;
     }else{renderCap=12;applyFilters();renderCap=0}
     for(const w of reusePool.values())unwatchImgs(w);
@@ -2456,6 +2457,7 @@ function bind(){initUx316();
     desktopFiltersHidden=!desktopFiltersHidden;
     store.set('plato-desktop-filters-hidden',desktopFiltersHidden);
     syncDesktopFilterToggle();
+    setTimeout(()=>{if(state.view==='catalog')syncGridSpacer()},340); /* v436 column count changed: bottom spacer repriced */
     if(!desktopFiltersHidden&&DATA&&!filtersBuilt)buildFilters();
   });
   syncDesktopFilterToggle();
