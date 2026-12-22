@@ -563,6 +563,7 @@ function pbCloseIdentityPop(popId,toggleId){
 }
 function setPbTab(tab){
   if(tab===pbActiveTab)return; /* spam on the active tab is a no-op */
+  if(typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v445 experiment: picker tab change cancels preload */
   const now=performance.now();
   pbTabJustChanged=true;
   pbTabRapid=now-pbTabSwitchAt<650;
@@ -1160,6 +1161,58 @@ function syncPbTabs(){
     }
   }
 }
+/* v445 EXPERIMENT: same conservative preload for Profile Builder
+   picker tiles (Banner/Frame/Chat Bubble/Badge). Prices are local
+   text and need no network. Only static thumbs for the next few
+   unrendered rows, max 2 concurrent low priority, paused/cancelled
+   during a fast fling, cancelled on picker tab/search/sort/view
+   change, skipped under Data Saver/reduced data. Tiles stay lazy,
+   weserv path and animated behavior unchanged, DOM cap/document
+   height/design/compact bar unchanged. Rollback = remove this
+   block and its call sites to return to exact v444 behavior. */
+const PB_PRELOAD_ROWS=3,PB_PRELOAD_MAX=12,PB_PRELOAD_CONCURRENCY=2;
+let pbPreloadGen=0,pbPreloadQueue=[],pbPreloadActive=0,pbPreloadTimer=0,pbPreloadSlot='';
+const pbPreloadSeen=new Set(),pbPreloadImages=new Set();
+function cancelPickerPreload(){
+  pbPreloadGen++;pbPreloadQueue=[];pbPreloadSlot='';
+  if(pbPreloadTimer){clearTimeout(pbPreloadTimer);pbPreloadTimer=0}
+  for(const im of pbPreloadImages){im.onload=im.onerror=null;im.removeAttribute('src')}
+  pbPreloadImages.clear();pbPreloadActive=0;
+}
+function schedulePickerPreload(slot,delay=350){
+  if(!slot)return;
+  if(pbPreloadSlot&&pbPreloadSlot!==slot)cancelPickerPreload();
+  pbPreloadSlot=slot;
+  if(pbPreloadTimer)clearTimeout(pbPreloadTimer);
+  const gen=pbPreloadGen;
+  pbPreloadTimer=setTimeout(()=>{pbPreloadTimer=0;if(gen===pbPreloadGen)pumpPickerPreload(slot,gen)},delay);
+}
+function pumpPickerPreload(slot,gen){
+  const list=pbLists[slot],box=$('#results-'+slot);
+  if(gen!==pbPreloadGen||state.view!=='profile'||document.hidden||saveData()||pbActiveTab!==slot||pbOpenSlot!==slot||!list||!box)return;
+  if(performance.now()<gridFastUntil){schedulePickerPreload(slot,240);return} /* pause during fast fling */
+  if(!pbPreloadQueue.length){
+    const cols=Math.max(1,colsOf(box)),count=Math.min(PB_PRELOAD_MAX,cols*PB_PRELOAD_ROWS);
+    for(let i=pbShown[slot];i<Math.min(list.length,pbShown[slot]+count);i++){
+      const it=list[i]; if(!it)continue;
+      const thumb=pbThumb(slot,it);
+      if(it[8]||thumb.includes('_anim'))continue; /* static thumbs only; animated path unchanged */
+      const url=weserv(thumb,360); if(!pbPreloadSeen.has(url))pbPreloadQueue.push(url);
+    }
+  }
+  while(pbPreloadActive<PB_PRELOAD_CONCURRENCY&&pbPreloadQueue.length){
+    if(performance.now()<gridFastUntil){schedulePickerPreload(slot,240);return}
+    const url=pbPreloadQueue.shift();
+    if(pbPreloadSeen.has(url))continue;
+    if(pbPreloadSeen.size>600)pbPreloadSeen.clear();
+    pbPreloadSeen.add(url);
+    const im=new Image(); im.decoding='async'; im.fetchPriority='low'; im.crossOrigin='anonymous';
+    pbPreloadImages.add(im); pbPreloadActive++;
+    const done=()=>{if(!pbPreloadImages.delete(im))return;pbPreloadActive=Math.max(0,pbPreloadActive-1);
+      if(gen===pbPreloadGen&&(pbPreloadQueue.length||pbShown[slot]<(pbLists[slot]||[]).length))schedulePickerPreload(slot,60)};
+    im.onload=done; im.onerror=done; im.src=url;
+  }
+}
 /* --- pickers (only the open slot renders; windowed DOM, cap ~160) --- */
 let pbLoadMoreIO=null;
 function buildPbPickers(){
@@ -1192,9 +1245,9 @@ function buildPbPickers(){
   const deb={};
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('input',()=>{
     const slot=inp.dataset.slot;clearTimeout(deb[slot]);
-    deb[slot]=setTimeout(()=>{pbQuery[slot]=inp.value;pbShown[slot]=PB_PAGE;pbStart[slot]=0;const r=$('#results-'+slot);if(r){r.scrollTop=0;r.style.paddingTop='0px'}renderPicker(slot)},130);
+    deb[slot]=setTimeout(()=>{cancelPickerPreload(); /* v445 experiment: picker search cancels preload */pbQuery[slot]=inp.value;pbShown[slot]=PB_PAGE;pbStart[slot]=0;const r=$('#results-'+slot);if(r){r.scrollTop=0;r.style.paddingTop='0px'}renderPicker(slot)},130);
   }));
-  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);syncSortWidths()}));
+  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{cancelPickerPreload(); /* v445 experiment: picker sort cancels preload */pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);syncSortWidths()}));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
@@ -1356,14 +1409,14 @@ function renderPicker(slot){
       const on=profile[slot]===b.dataset.id;
       b.classList.toggle('selected',on); b.setAttribute('aria-pressed',String(on));
     });
-    pbUpdateCount(slot); return;
+    pbUpdateCount(slot); schedulePickerPreload(slot); return;
   }
   const list=pbPickerList(slot); pbLists[slot]=list;
   box.dataset.sig=sig;
   const show=list.slice(pbStart[slot],pbShown[slot]);
   unwatchImgs(box);
   box.innerHTML=show.length?show.map(it=>pbTile(slot,it)).join(''):`<div class="pb2-no-results">${t('noResults')}</div>`;
-  pbBindTiles(box); watchAnim(box); sweepLoadedImgs(box); pbUpdateCount(slot);
+  pbBindTiles(box); watchAnim(box); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v445 experiment: next picker rows */
 }
 function appendPicker(slot){
   const box=$('#results-'+slot), list=pbLists[slot];
@@ -1372,7 +1425,7 @@ function appendPicker(slot){
   box.insertAdjacentHTML('beforeend',list.slice(from,pbShown[slot]).map(it=>pbTile(slot,it)).join(''));
   capPickerTop(slot); /* DOM cap: top rows become padding, prepend rebuilds them */
   box.dataset.sig=pbPickerSig(slot);
-  pbBindTiles(box); watchAnim([...box.children].slice(-(pbShown[slot]-from))); sweepLoadedImgs(box); pbUpdateCount(slot);
+  pbBindTiles(box); watchAnim([...box.children].slice(-(pbShown[slot]-from))); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v445 experiment: next picker rows */
 }
 function renderPbIdentity(){
   const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar||pbSharedView; const ae=$('#pbAvatarEdit'); if(ae)ae.hidden=!pbAvatar||pbSharedView;
@@ -1928,6 +1981,7 @@ function switchView(v,fromHistory){
   if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
   if(prevView!==v&&typeof cancelCatalogPreload==='function')cancelCatalogPreload(); /* v444 experiment: tab change cancels preload */
+  if(prevView!==v&&typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v445 experiment: view change cancels picker preload */
   /* v250 rapid-switch ghost root: a morph still in flight left the
      header at the old height with the search row forced visible, so
      the next switch measured a fake height and the search ghosted

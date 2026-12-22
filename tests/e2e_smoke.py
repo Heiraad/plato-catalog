@@ -505,6 +505,68 @@ def animation_checks(chrome, base):
             if f['result'] != '104 items' or f['sidebarOpen'] or \
                     f['visible'] < 2 or not f['drawerOpen']:
                 failures.append(f"catalog filter apply wrong: {f}")
+
+        # v445 EXPERIMENTAL picker preload: Profile Builder pickers
+        # keep lazy tiles/prices, DOM capped, fast flings land on
+        # rendered tiles for every priced slot.
+        ws.call('Page.navigate', {'url': base + '#profile'}, session=sid)
+        time.sleep(3.5)
+        pexpr = r"""(async()=>{
+         const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+         const out={};
+         for(const slot of ['banner','frame','bubble','badge']){
+           document.querySelector('[data-pb-tab="'+slot+'"]').click();
+           await sleep(900); scrollTo(0,0); await sleep(250);
+           const box=document.querySelector('#results-'+slot);
+           const snap=()=>{const tiles=[...box.querySelectorAll('.pb2-item')];
+            const vis=tiles.filter(c=>{const r=c.getBoundingClientRect();
+             return r.bottom>0&&r.top<innerHeight});
+            return {children:box.children.length,visible:vis.length,
+             prices:vis.filter(c=>c.querySelector('.pb2-item-price')?.textContent.trim()).length,
+             lazy:[...box.querySelectorAll('img')].filter(i=>i.loading==='lazy').length,
+             eager:[...box.querySelectorAll('img')].filter(i=>i.loading==='eager').length,
+             blankVisible:vis.filter(c=>{const i=c.querySelector('img');
+              return !i||!i.complete||!i.naturalWidth}).length,
+             docH:document.documentElement.scrollHeight,
+             weservResources:performance.getEntriesByType('resource')
+              .filter(r=>r.name.includes('images.weserv.nl')).length}};
+           const initial=snap(); const flings=[];
+           for(let i=0;i<8;i++){scrollTo(0,scrollY+3600);
+             await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+             await sleep(70); flings.push(snap());}
+           await sleep(900);
+           const inp=document.querySelector('.pb2-search[data-slot="'+slot+'"]');
+           const firstName=box.querySelector('.pb2-item-name')?.textContent.trim()||'';
+           if(inp){inp.value=firstName.split(/\s+/)[0]||'a';
+             inp.dispatchEvent(new Event('input',{bubbles:true})); await sleep(500);}
+           const searched=snap();
+           if(inp){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));await sleep(500);}
+           out[slot]={initial,flings,searched,afterClear:snap()};
+         }
+         return out;
+        })()"""
+        pres = ws.call('Runtime.evaluate',
+                       {'expression': pexpr, 'awaitPromise': True,
+                        'returnByValue': True}, session=sid)
+        if 'exceptionDetails' in pres:
+            failures.append('picker preload script failed: ' +
+                            json.dumps(pres['exceptionDetails'])[:400])
+        else:
+            p = pres['result']['value']
+            print('E2E picker preload:', json.dumps(p))
+            for slot, data in p.items():
+                if data['initial']['children'] > 96 or \
+                        data['initial']['visible'] < 1 or \
+                        data['initial']['prices'] < 1 or \
+                        data['initial']['eager'] != 0:
+                    failures.append(f"picker {slot} initial wrong: {data['initial']}")
+                for i, fl in enumerate(data['flings']):
+                    if fl['visible'] < 1 or fl['children'] > 96 or \
+                            fl['prices'] < 1 or fl['eager'] != 0:
+                        failures.append(f"picker {slot} fling {i} blank/unbounded: {fl}")
+                if data['searched']['visible'] < 1 or \
+                        data['afterClear']['visible'] < 1:
+                    failures.append(f"picker {slot} search wrong: {data}")
         # v427: desktop filter hide/show toggle (same button reverts).
         ws.call('Emulation.setDeviceMetricsOverride',
                 {'width': 1366, 'height': 900, 'deviceScaleFactor': 1,

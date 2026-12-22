@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v444';
+const SITE_VERSION='v445';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1519,8 +1519,9 @@ addEventListener('scroll',()=>{
   const nowS=performance.now(), dyS=scrollY-lastGridScrollY, dtS=Math.max(1,nowS-lastGridScrollT);
   lastGridScrollY=scrollY; lastGridScrollT=nowS;
   gridVelocity=gridVelocity*.6+(dyS/dtS*1000)*.4;
-  if(Math.abs(gridVelocity)>1800){gridFastUntil=nowS+180;cancelCatalogPreload()} /* defer fit/anim churn + stop preload during fling */
+  if(Math.abs(gridVelocity)>1800){gridFastUntil=nowS+180;cancelCatalogPreload();if(typeof cancelPickerPreload==='function')cancelPickerPreload()} /* defer fit/anim churn + stop preload during fling */
   if(state.view==='catalog')scheduleCatalogPreload(300); /* resume only after velocity settles */
+  if(state.view==='profile'&&typeof schedulePickerPreload==='function')schedulePickerPreload(pbOpenSlot,300); /* v445 experiment: resume picker preload after velocity settles */
   if(gridRaf||(state.view!=='catalog'&&state.view!=='profile'))return;
   gridRaf=requestAnimationFrame(()=>{gridRaf=0;
     if(state.view==='profile'){
