@@ -415,10 +415,11 @@ def animation_checks(chrome, base):
             if t['labelH'] > 20 or t['centre'] > 1.5 or t['dotW'] != '6px' \
                     or t['whiteSpace'] != 'nowrap' or 'flex' not in t['display']:
                 failures.append(f"tab dot not inline/centred: {t}")
-        # v443 v435 baseline restored exactly (v436/v438/v442
+        # v444 EXPERIMENTAL preload on v443 baseline (v436/v438/v442
         # black on owner Brave phone): repeated fast flings always
         # land on rendered cards, DOM capped, footer/Load more
-        # hidden until true end, no eager/prefetch image load.
+        # hidden until true end, catalog thumbs stay lazy. Blank
+        # visible thumbs and weserv resource count are measured.
         ws.call('Page.navigate', {'url': base}, session=sid)
         time.sleep(3.5)
         cexpr = r"""(async()=>{
@@ -438,7 +439,11 @@ def animation_checks(chrome, base):
            scrollY:Math.round(scrollY),docH:document.documentElement.scrollHeight,
            firstVisible:vis[0]?vis[0].querySelector('.name').textContent.trim():null,
            eager:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='eager').length,
-           lazy:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='lazy').length}};
+           lazy:[...grid.querySelectorAll('.thumb img')].filter(i=>i.loading==='lazy').length,
+           blankVisible:vis.filter(c=>{const i=c.querySelector('.thumb img');
+            return !i||!i.complete||!i.naturalWidth}).length,
+           weservResources:performance.getEntriesByType('resource')
+            .filter(r=>r.name.includes('images.weserv.nl')).length}};
          const initial=snap();
          const flings=[];
          for(let i=0;i<14;i++){
@@ -448,6 +453,8 @@ def animation_checks(chrome, base):
            flings.push(snap());
          }
          const deep=snap();
+         await sleep(1200);
+         const settled=snap();
          for(let i=0;i<12;i++){scrollTo(0,0); await sleep(180);}
          await sleep(500);
          const back=snap();
@@ -466,7 +473,7 @@ def animation_checks(chrome, base):
          const firstCard=grid.querySelector('.card');
          if(firstCard){firstCard.click(); await sleep(700)}
          filtered.drawerOpen=!document.querySelector('#drawer').hidden;
-         return {initial,flings,deep,back,filtered};
+         return {initial,flings,deep,settled,back,filtered};
         })()"""
         cres = ws.call('Runtime.evaluate',
                        {'expression': cexpr, 'awaitPromise': True,

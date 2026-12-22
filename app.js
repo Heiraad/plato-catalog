@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v443';
+const SITE_VERSION='v444';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -756,7 +756,55 @@ function syncPriceValidity(min,max){
     if(bad)el.setAttribute('aria-describedby','priceWarn');else el.removeAttribute('aria-describedby');}
   return bad;
 }
+/* v444 EXPERIMENT: conservative catalog image preload ahead.
+   v443 is the phone-verified stable baseline (no black fast
+   scroll on owner Brave/Android). This is the ONLY change on top:
+   preload static thumbs for the next few unrendered rows at low
+   priority, max 2 concurrent, paused during a fast fling and
+   cancelled on filter/search/tab change. Catalog thumbs stay
+   lazy, weserv path unchanged, animated poster preload stays
+   200px, DOM cap/document height unchanged. Rollback = remove
+   this block and its three call sites (applyFilters, renderMore,
+   grid scroll handler) to return to exact v443 behavior. */
+const PDX_PRELOAD_ROWS=3,PDX_PRELOAD_MAX=12,PDX_PRELOAD_CONCURRENCY=2;
+let pdxPreloadGen=0,pdxPreloadQueue=[],pdxPreloadActive=0,pdxPreloadTimer=0;
+const pdxPreloadSeen=new Set(),pdxPreloadImages=new Set();
+function cancelCatalogPreload(){
+  pdxPreloadGen++;pdxPreloadQueue=[];
+  if(pdxPreloadTimer){clearTimeout(pdxPreloadTimer);pdxPreloadTimer=0}
+  for(const im of pdxPreloadImages){im.onload=im.onerror=null;im.removeAttribute('src')}
+  pdxPreloadImages.clear();pdxPreloadActive=0;
+}
+function scheduleCatalogPreload(delay=350){
+  if(pdxPreloadTimer)clearTimeout(pdxPreloadTimer);
+  const gen=pdxPreloadGen;
+  pdxPreloadTimer=setTimeout(()=>{pdxPreloadTimer=0;if(gen===pdxPreloadGen)pumpCatalogPreload(gen)},delay);
+}
+function pumpCatalogPreload(gen){
+  if(gen!==pdxPreloadGen||state.view!=='catalog'||document.hidden||saveData())return;
+  if(performance.now()<gridFastUntil){scheduleCatalogPreload(240);return} /* pause during fast fling, resume after it settles */
+  if(!pdxPreloadQueue.length){
+    const cols=Math.max(1,gridCols()),count=Math.min(PDX_PRELOAD_MAX,cols*PDX_PRELOAD_ROWS);
+    for(let i=shown;i<Math.min(filtered.length,shown+count);i++){
+      const it=filtered[i]; if(!it||it[8])continue; /* static thumbs only; animated posters keep v435 200px path */
+      const url=thumbUrl(it); if(!pdxPreloadSeen.has(url))pdxPreloadQueue.push(url);
+    }
+  }
+  while(pdxPreloadActive<PDX_PRELOAD_CONCURRENCY&&pdxPreloadQueue.length){
+    if(performance.now()<gridFastUntil){scheduleCatalogPreload(240);return}
+    const url=pdxPreloadQueue.shift();
+    if(pdxPreloadSeen.has(url))continue;
+    if(pdxPreloadSeen.size>600)pdxPreloadSeen.clear();
+    pdxPreloadSeen.add(url);
+    const im=new Image(); im.decoding='async'; im.fetchPriority='low'; im.crossOrigin='anonymous';
+    pdxPreloadImages.add(im); pdxPreloadActive++;
+    const done=()=>{if(!pdxPreloadImages.delete(im))return;pdxPreloadActive=Math.max(0,pdxPreloadActive-1);
+      if(gen===pdxPreloadGen&&(pdxPreloadQueue.length||shown<filtered.length))scheduleCatalogPreload(60)};
+    im.onload=done; im.onerror=done; im.src=url;
+  }
+}
 function applyFilters(keepScroll,fromCurrency){
+  cancelCatalogPreload(); /* filter/search change cancels stale preload */
   if(!fromCurrency&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid(); /* a filter change during the currency fade wins; the pending fade must not restore the old scroll */
   if(state.sort==='relevance')state.sort='new'; /* v175: Recommended removed, migrate */
   if(!DATA)return;
@@ -1452,6 +1500,7 @@ function renderMore(fillDepth=0){
   const fresh=[...frag.children];grid.appendChild(frag); shown=end; watchAnim(fresh); scheduleAnim();
   capGrid();
   syncLoadMore();
+  scheduleCatalogPreload(); /* v444 experiment: next rows, low priority, fling-paused */
   /* Tall viewport / no scroll yet: keep filling until past the fold.
      This replaces the old sentinel observer, which duplicated this
      append path and could stall when it stayed intersecting. */
@@ -1470,7 +1519,8 @@ addEventListener('scroll',()=>{
   const nowS=performance.now(), dyS=scrollY-lastGridScrollY, dtS=Math.max(1,nowS-lastGridScrollT);
   lastGridScrollY=scrollY; lastGridScrollT=nowS;
   gridVelocity=gridVelocity*.6+(dyS/dtS*1000)*.4;
-  if(Math.abs(gridVelocity)>1800)gridFastUntil=nowS+180; /* defer fit/anim churn during fling */
+  if(Math.abs(gridVelocity)>1800){gridFastUntil=nowS+180;cancelCatalogPreload()} /* defer fit/anim churn + stop preload during fling */
+  if(state.view==='catalog')scheduleCatalogPreload(300); /* resume only after velocity settles */
   if(gridRaf||(state.view!=='catalog'&&state.view!=='profile'))return;
   gridRaf=requestAnimationFrame(()=>{gridRaf=0;
     if(state.view==='profile'){

@@ -1927,6 +1927,7 @@ function switchView(v,fromHistory){
     const qv=$('#search')?.value??''; if(qv!==state.q){state.q=qv;catalogStale=true}}
   if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
+  if(prevView!==v&&typeof cancelCatalogPreload==='function')cancelCatalogPreload(); /* v444 experiment: tab change cancels preload */
   /* v250 rapid-switch ghost root: a morph still in flight left the
      header at the old height with the search row forced visible, so
      the next switch measured a fake height and the search ghosted
