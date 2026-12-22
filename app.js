@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v440';
+const SITE_VERSION='v441';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1611,9 +1611,9 @@ addEventListener('scroll',()=>{
        cards and never reaches Load more/footer or blank spacer
        before the next batch lands. */
     const first=grid.children[0], last=grid.children[grid.children.length-1];
-    if(gridStart>0&&first&&first.getBoundingClientRect().top>-2400)
+    if(gridStart>0&&first&&first.getBoundingClientRect().top>-2400&&(grid.children.length<gridCap()||first.getBoundingClientRect().top>-800)) /* v441 hard cap: no prepend while window full and upward runway enough */
       prependGrid(prependBatches(grid,first,gridCols(),pageSize()));
-    if(shown<filtered.length&&last&&last.getBoundingClientRect().bottom<innerHeight+6000){
+    if(shown<filtered.length&&last&&last.getBoundingClientRect().bottom<innerHeight+6000&&(grid.children.length<gridCap()||last.getBoundingClientRect().bottom<innerHeight+3000)){ /* v441 hard cap: no append while window full and runway enough */
       let guard=0;
       while(shown<filtered.length&&guard++<3){
         const before=shown; renderMore();

@@ -10,6 +10,6 @@ class V343(unittest.TestCase):
   self.assertIn('border:1px solid rgba(255,232,170,.75)!important',tail)
   self.assertIn('font-size:15px!important',tail)
  def test_version(self):
-  self.assertIn('?v=440',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v440'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=441',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v441'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

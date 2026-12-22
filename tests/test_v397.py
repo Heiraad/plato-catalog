@@ -16,6 +16,6 @@ class V397(unittest.TestCase):
   self.assertIn('manual scroll to the card wins',views)
   self.assertIn('if(pbUserScrolledInKb)pbKbManualField=e.target',views)
  def test_version(self):
-  self.assertIn('?v=440',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v440'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=441',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v441'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
