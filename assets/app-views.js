@@ -177,6 +177,7 @@ function pbRestoreOwnProfile(){
 }
 function pbSetSlot(slot,id,announce=true){
   if(pbGuardShared())return;
+  if(typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v446: preview apply wins, preload never blocks selection */
   if(!reduceMotion.matches){const c=$('#pbCard');if(c){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}
   if(profile[slot]===id)return;
   pbPushHistory();

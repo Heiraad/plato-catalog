@@ -530,7 +530,44 @@ def animation_checks(chrome, base):
              docH:document.documentElement.scrollHeight,
              weservResources:performance.getEntriesByType('resource')
               .filter(r=>r.name.includes('images.weserv.nl')).length}};
-           const initial=snap(); const flings=[];
+           const initial=snap();
+           const previewEl={banner:'#pbBanner',frame:'#pbFrame',bubble:'#pbBubble',badge:'#pbBadgeArt'}[slot];
+           const tiles=[...box.querySelectorAll('.pb2-item')].slice(0,5);
+           const applies=[];
+           for(const tile of tiles){
+             const t0=performance.now(); tile.click();
+             await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+             const summary=document.querySelector('[data-summary-slot="'+slot+'"] strong')?.textContent.trim();
+             applies.push({ms:Math.round(performance.now()-t0),
+               name:tile.querySelector('.pb2-item-name')?.textContent.trim(),
+               summary,selected:tile.classList.contains('selected'),
+               setValue:document.querySelector('#pbSetValuePill')?.textContent.trim(),
+               previewArt:!!document.querySelector(previewEl+' img, '+previewEl+' canvas')});
+           }
+           const rapidTiles=[...box.querySelectorAll('.pb2-item')].slice(5,10);
+           const rapidT0=performance.now();
+           for(const tile of rapidTiles){tile.click();
+             await new Promise(r=>requestAnimationFrame(r));}
+           await sleep(900);
+           const rapid={ms:Math.round(performance.now()-rapidT0),
+             lastName:rapidTiles.at(-1)?.querySelector('.pb2-item-name')?.textContent.trim(),
+             summary:document.querySelector('[data-summary-slot="'+slot+'"] strong')?.textContent.trim(),
+             setValue:document.querySelector('#pbSetValuePill')?.textContent.trim(),
+             previewArt:!!document.querySelector(previewEl+' img, '+previewEl+' canvas')};
+           let animatedBanner=null;
+           if(slot==='banner'){
+             const animTile=[...box.querySelectorAll('.pb2-item')]
+               .find(c=>c.querySelector('.pb2-video'));
+             if(animTile){const t0=performance.now();animTile.click();
+               await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+               const img=document.querySelector('#pbBanner img');
+               animatedBanner={ms:Math.round(performance.now()-t0),
+                 poster:img?.dataset.poster||'',prio:img?.getAttribute('fetchpriority')||'',
+                 hasSrc:!!img?.getAttribute('src'),
+                 summary:document.querySelector('[data-summary-slot="banner"] strong')?.textContent.trim(),
+                 name:animTile.querySelector('.pb2-item-name')?.textContent.trim()};}
+           }
+           const flings=[];
            for(let i=0;i<8;i++){scrollTo(0,scrollY+3600);
              await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
              await sleep(70); flings.push(snap());}
@@ -541,7 +578,7 @@ def animation_checks(chrome, base):
              inp.dispatchEvent(new Event('input',{bubbles:true})); await sleep(500);}
            const searched=snap();
            if(inp){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));await sleep(500);}
-           out[slot]={initial,flings,searched,afterClear:snap()};
+           out[slot]={initial,applies,rapid,animatedBanner,flings,searched,afterClear:snap()};
          }
          return out;
         })()"""
@@ -567,6 +604,19 @@ def animation_checks(chrome, base):
                 if data['searched']['visible'] < 1 or \
                         data['afterClear']['visible'] < 1:
                     failures.append(f"picker {slot} search wrong: {data}")
+                for a in data['applies']:
+                    if a['ms'] > 1000 or a['summary'] != a['name'] or \
+                            not a['selected'] or not a['setValue'] or \
+                            not a['previewArt']:
+                        failures.append(f"picker {slot} preview apply wrong: {a}")
+                r = data['rapid']
+                if r['summary'] != r['lastName'] or not r['previewArt']:
+                    failures.append(f"picker {slot} rapid preview wrong: {r}")
+                if slot == 'banner' and data['animatedBanner']:
+                    ab = data['animatedBanner']
+                    if ab['poster'] != '1' or ab['prio'] != 'high' or \
+                            not ab['hasSrc'] or ab['summary'] != ab['name']:
+                        failures.append(f"animated banner poster-first wrong: {ab}")
         # v427: desktop filter hide/show toggle (same button reverts).
         ws.call('Emulation.setDeviceMetricsOverride',
                 {'width': 1366, 'height': 900, 'deviceScaleFactor': 1,
