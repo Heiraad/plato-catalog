@@ -225,6 +225,34 @@ def animation_checks(chrome, base):
  const total={h:Math.round(tr.height),padTop:tcs.paddingTop,padBottom:tcs.paddingBottom,
   parts,dotCentre:Math.round(((dot.top+dot.bottom)/2-tr.top)*10)/10,
   rowCentre:Math.round(tr.height/2*10)/10};
+ /* v447 Identity keyboard: no pad, no forced pull down, panel stays. */
+ document.querySelector('[data-pb-tab="identity"]').click(); await sleep(500);
+ const idUser=document.querySelector('#pbUsername'),idBio=document.querySelector('#pbBio');
+ idUser.scrollIntoView({block:'center'}); await sleep(300); idUser.focus(); await sleep(250);
+ document.documentElement.style.setProperty('--pb-kb-pad','360px');
+ try{Object.defineProperty(window.visualViewport,'height',{configurable:true,get:()=>500})}catch(e){}
+ visualViewport.dispatchEvent(new Event('resize')); await sleep(250);
+ const idPad=getComputedStyle(document.querySelector('#view-profile')).paddingBottom;
+ idUser.value='Heiraad'; idUser.dispatchEvent(new Event('input',{bubbles:true})); await sleep(120);
+ const idPreview=document.querySelector('#pbName').textContent;
+ scrollBy(0,-260); await sleep(120);
+ idUser.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[new Touch({identifier:1,target:idUser,clientY:500})]}));
+ idUser.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[new Touch({identifier:1,target:idUser,clientY:380})]}));
+ const idManualY=Math.round(scrollY);
+ visualViewport.dispatchEvent(new Event('resize')); await sleep(350);
+ const idAfterResizeY=Math.round(scrollY);
+ idBio.focus(); await sleep(350);
+ const idAfterBioY=Math.round(scrollY);
+ const idPanel=document.querySelector('[data-pb-panel="identity"]');
+ const idState={pad:idPad,preview:idPreview,manualY:idManualY,afterResizeY:idAfterResizeY,
+  afterBioY:idAfterBioY,panelHidden:idPanel.hidden,panelH:Math.round(idPanel.getBoundingClientRect().height),
+  footerTop:Math.round(document.querySelector('footer').getBoundingClientRect().top),
+  panelBottom:Math.round(idPanel.getBoundingClientRect().bottom)};
+ try{Object.defineProperty(window.visualViewport,'height',{configurable:true,get:()=>844})}catch(e){}
+ visualViewport.dispatchEvent(new Event('resize')); await sleep(200);
+ idBio.blur(); await sleep(500);
+ idState.afterCloseHidden=idPanel.hidden;
+ idState.afterCloseH=Math.round(idPanel.getBoundingClientRect().height);
  document.querySelector('[data-pb-tab="banner"]').click(); await sleep(600);
  scrollTo(0,0); await sleep(700);
  const bar=document.querySelector('.pb2-tabs');
@@ -311,7 +339,7 @@ def animation_checks(chrome, base):
  backField.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));
  backField.dispatchEvent(new FocusEvent('blur',{bubbles:true}));
  if(backField.blur)backField.blur(); await sleep(700); const dockBack=dockMeas();
- return {starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+ return {idState,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
@@ -324,6 +352,11 @@ def animation_checks(chrome, base):
                     json.dumps(res['exceptionDetails'])[:400]]
         out = res['result']['value']
         print('E2E animation samples:', json.dumps(out)[:1200])
+        ids=out['idState']
+        if ids['pad'] not in ('0px','') or ids['preview']!='Heiraad' or ids['panelHidden'] or ids['panelH']<500 or ids['afterCloseHidden'] or ids['afterCloseH']<500 or ids['footerTop']<ids['panelBottom']-2:
+            failures.append(f"identity keyboard pad/panel/preview wrong: {ids}")
+        if abs(ids['afterResizeY']-ids['manualY'])>2 or abs(ids['afterBioY']-ids['manualY'])>2:
+            failures.append(f"identity manual scroll was forced down: {ids}")
         def grew(samples):
             hs = [s['h'] for s in samples]
             return max(hs) > 80 and any(5 < h < max(hs) - 5 for h in hs)

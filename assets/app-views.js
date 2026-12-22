@@ -788,6 +788,7 @@ addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimati
    the page scrolls in flow with no layer over another, and keeps
    the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
+const pbIdentityField=el=>!!(el&&el.matches&&el.matches('#pbUsername,#pbBio')); /* v447: Identity typing never gets keyboard pad or pin-to-bottom */
 /* v300: interactive-widget=resizes-visual. Layout height stays
    full behind the keyboard, so closing it paints the real page
    (Bio, Undo, Upload, Stars) instead of the black hole that
@@ -827,6 +828,7 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    touch cancels pending align so manual scroll is never fought.
    Coordinates subtract visualViewport.offsetTop. */
 function alignPbField(el,pinBottom){
+  if(pbIdentityField(el))pinBottom=false; /* v447: only fix real clipping, never force Identity down */
   if(innerWidth>1100)return; /* desktop: no keyboard align */
   if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el))return; /* v397: manual scroll to the card wins, typing never pulls back down */
   const vv=window.visualViewport;
@@ -891,6 +893,10 @@ function finishPbKeyboardClose(reveal,keepScroll){
   clearTimeout(pbKbSettleClassTimer);
   pbKbSettleClassTimer=setTimeout(()=>document.body.classList.remove('pb-kb-settle'),450);
   document.documentElement.style.removeProperty('--pb-kb-pad');
+  /* v447: keyboard close always restores the active Identity panel
+     in flow (no collapsed panel/footer pulled under the tabs). */
+  if(pbActiveTab==='identity'){const panel=document.querySelector('[data-pb-panel="identity"]');
+    if(panel){panel.hidden=false;panel.style.removeProperty('height');panel.style.removeProperty('min-height')}}
   pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
   /* v331: a manual scroll up while typing is final. Closing the
      keyboard must not toggle compact (its anchor scrollBy pulled
@@ -978,7 +984,7 @@ addEventListener('wheel',e=>{
 },{passive:true});
 document.addEventListener('focusin',e=>{
   if(!pbTextField(e.target)||document.activeElement!==e.target)return; /* v383: stale focusin after Back cannot reopen keyboard state */
-  pbKbManualField=null;
+  if(pbKeyboard&&pbKbSeenOpen&&pbUserScrolledInKb)pbKbManualField=e.target;else pbKbManualField=null; /* v447: manual scroll survives Username/Bio switch */
   pbLastField=e.target;pbFocusAt=performance.now();
   if(e.target.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&e.target.closest('.pb-bar .pb2-picker-tools.search-open')&&!(pbSearchHoldY!==null&&performance.now()<=pbSearchHoldUntil))pbArmSearchHold();
   const alreadyOpen=pbKeyboard&&pbKbSeenOpen;
@@ -986,7 +992,7 @@ document.addEventListener('focusin',e=>{
   /* First tap: defer to visualViewport resize so the IME is not
      cancelled. Direct Username to Bio switch with keyboard
      already open: glide the new field into place. */
-  if(alreadyOpen)schedulePbAlign(e.target,true,70);
+  if(alreadyOpen)schedulePbAlign(e.target,!pbIdentityField(e.target),70);
 });
 document.addEventListener('input',e=>{
   /* v331: typing never re-aligns and cancels any pending align,
@@ -1020,6 +1026,9 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      ignores the resize burst right after first focus. */
   if(vh<fullH-120){pbKbSeenOpen=true;
     pbHoldCompactSearch(); /* v405: keyboard slide never drops the search bar */
+    if(pbIdentityField(ae)){document.documentElement.style.removeProperty('--pb-kb-pad'); /* v447: no giant empty pad under Identity/Default White */
+      if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return}
+      schedulePbAlign(ae,false,90);return}
     if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
     document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
     schedulePbAlign(ae,true,90)}

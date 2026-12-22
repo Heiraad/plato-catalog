@@ -35,7 +35,7 @@ class SmoothGlide(unittest.TestCase):
 
     def test_first_tap_defers_to_resize(self):
         self.assertIn("const alreadyOpen=pbKeyboard&&pbKbSeenOpen;", JS)
-        self.assertIn("if(alreadyOpen)schedulePbAlign(e.target,true,70);", JS)
+        self.assertIn("if(alreadyOpen)schedulePbAlign(e.target,!pbIdentityField(e.target),70);", JS)
         # setPbKeyboard(true) itself must not scroll
         on_block = JS[JS.index("if(on){\n    pbBaseVH=pbFullVH();"):JS.index("pbKeyboard=false;pbKbSeenOpen=false;")]
         self.assertNotIn("alignPbField", on_block)

@@ -26,7 +26,7 @@ class KeyboardUnstick(unittest.TestCase):
 
     def test_frame_field_and_direct_switch(self):
         self.assertIn("function alignPbField", JS)
-        self.assertIn("schedulePbAlign(e.target,true,70)", JS)
+        self.assertIn("schedulePbAlign(e.target,!pbIdentityField(e.target),70)", JS)
 
 class IdentityPops(unittest.TestCase):
     def test_anchor_scope_profile_only(self):

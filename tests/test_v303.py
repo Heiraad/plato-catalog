@@ -19,7 +19,7 @@ class Align(unittest.TestCase):
 
     def test_debounce_and_touch_cancel(self):
         self.assertIn("schedulePbAlign(ae,true,90)", JS)
-        self.assertIn("schedulePbAlign(e.target,true,70);", JS)
+        self.assertIn("schedulePbAlign(e.target,!pbIdentityField(e.target),70);", JS)
         self.assertIn("function cancelPbAlign()", JS)
         touch = JS[JS.index("addEventListener('touchstart'"):]
         self.assertIn("cancelPbAlign();", touch[:200])

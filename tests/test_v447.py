@@ -1,0 +1,25 @@
+import pathlib, unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(rel): return (R/rel).read_text(encoding="utf-8")
+class V447IdentityKeyboardTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=447", read("index.html"))
+        self.assertIn("VERSION='v447'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v447'", read("app.js"))
+        for page in (R/"categories").glob("*.html"):
+            self.assertIn("assets/social-preview.png?v=447", page.read_text(encoding="utf-8"))
+    def test_identity_no_pad_no_pin_manual_wins(self):
+        views=read("assets/app-views.js")
+        self.assertIn("const pbIdentityField=", views)
+        self.assertIn("if(pbIdentityField(el))pinBottom=false", views)
+        self.assertIn("if(pbIdentityField(ae)){document.documentElement.style.removeProperty('--pb-kb-pad')", views)
+        self.assertIn("schedulePbAlign(ae,false,90)", views)
+        self.assertIn("manual scroll survives Username/Bio switch", views)
+        self.assertIn("panel.hidden=false", views)
+        self.assertIn('<textarea rows="1" enterkeyhint="done" id="pbUsername"', read("index.html"))
+        self.assertIn("v447: Identity keyboard", read("CHANGELOG.md"))
+    def test_e2e_identity_keyboard_checks(self):
+        e2e=read("tests/e2e_smoke.py")
+        self.assertIn("idState", e2e)
+        self.assertIn("identity manual scroll was forced down", e2e)
+if __name__=="__main__": unittest.main()
