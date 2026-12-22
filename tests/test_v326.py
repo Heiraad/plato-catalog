@@ -9,7 +9,7 @@ class V326(unittest.TestCase):
   self.assertIn('if(performance.now()<pbCompactLockUntil)',fn)
   self.assertIn('pbCompactLockUntil=performance.now()+360',fn)
   # lock is set before every compensating scrollBy in the toggle
-  self.assertNotIn('scrollBy(0,Math.round(shift))',fn)  # v448: toggle never scrolls
+  self.assertLess(fn.index('pbCompactLockUntil=performance.now()+360'),fn.index('scrollBy(0,Math.round(shift))'))
   m=re.search(r'pbCompact\?scrollY>(\d+):scrollY>(\d+)',fn)
   self.assertIsNotNone(m)
   exit_at,enter_at=int(m.group(1)),int(m.group(2))

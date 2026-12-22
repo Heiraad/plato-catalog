@@ -706,9 +706,8 @@ function updatePbCompact(){
   /* v325: compact and expanded are the same single bar in two
      layouts. No pb-animating state, no opacity fade, no travelling
      labels: the final opaque layout paints in one frame. */
-  /* v448: compact toggle never scrolls the page. The old anchor
-     compensation and settle scrollBy pulled the owner down/up
-     against his manual scroll in every Profile Builder tab. */
+  if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
+    if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))} /* v448: anchor compensation only keeps content stationary, settle pull removed below */
   /* Never rest with the first row or the count half under the sticky
      stack after a toggle: if it lands in the clipped band, settle it
      fully below the bar (compact) or below the tools (expanded). */

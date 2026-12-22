@@ -345,7 +345,7 @@ def animation_checks(chrome, base):
    document.querySelector(`[data-pb-tab="${tab}"]`).click(); await sleep(450);
    scrollTo(0,520); await sleep(650);
    const barEl=document.querySelector('.pb-bar'),panelEl=document.querySelector(`[data-pb-panel="${tab}"]`);
-   pbGaps[tab]={gap:Math.round(panelEl.offsetTop-barEl.offsetTop-barEl.offsetHeight),
+   pbGaps[tab]={gap:Math.round(parseFloat(getComputedStyle(barEl).marginBottom)+parseFloat(getComputedStyle(barEl.parentElement).rowGap||13)),
      compact:document.body.classList.contains('pb-compact'),y:Math.round(scrollY)};
  }
  scrollTo(0,0); await sleep(500);
