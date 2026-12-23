@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v466';
+const SITE_VERSION='v467';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -817,6 +817,7 @@ function pumpCatalogPreload(gen){
 let pdxQueueTimer=0;
 const pdxDeferredIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
   for(const en of es){const im=en.target;
+    if(!im.isConnected){pdxDeferredIO.unobserve(im);delete im.dataset.deferredSrc;continue}
     if(en.isIntersecting&&im.dataset.deferredSrc){if(!im.getAttribute('src'))im.src=im.dataset.deferredSrc;delete im.dataset.deferredSrc;pdxDeferredIO.unobserve(im)}}
 },{rootMargin:'600px'}):null;
 function pdxPrioritizeVisibleImages(){
@@ -828,7 +829,7 @@ function pdxPrioritizeVisibleImages(){
     if(r.bottom>0&&r.top<vh){ /* on screen: first in queue */
       if(im.dataset.deferredSrc){if(!im.getAttribute('src'))im.src=im.dataset.deferredSrc;delete im.dataset.deferredSrc;if(pdxDeferredIO)pdxDeferredIO.unobserve(im)}
       im.loading='eager'; im.fetchPriority='high';
-    }else if((r.bottom<-vh||r.top>vh*2)&&im.getAttribute('src')&&!im.dataset.deferredSrc){
+    }else if(pdxDeferredIO&&(r.bottom<-vh||r.top>vh*2)&&im.getAttribute('src')&&!im.dataset.deferredSrc){
       /* far offscreen and not loaded: defer its queued request */
       im.dataset.deferredSrc=im.getAttribute('src'); im.removeAttribute('src');
       if(pdxDeferredIO)pdxDeferredIO.observe(im);
@@ -1204,6 +1205,10 @@ function sweepLoadedImgs(root){
 }
 function unwatchImgs(root){
   if(!root)return;
+  if(pdxDeferredIO){
+    const deferred=root.matches?.('img[data-deferred-src]')?[root]:[...(root.querySelectorAll?.('img[data-deferred-src]')||[])];
+    for(const im of deferred){pdxDeferredIO.unobserve(im);delete im.dataset.deferredSrc}
+  }
   const imgs=[];
   if(root.matches&&root.matches('img[data-anim-src]'))imgs.push(root);
   if(root.querySelectorAll)imgs.push(...root.querySelectorAll('img[data-anim-src]'));
