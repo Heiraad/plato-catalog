@@ -26,7 +26,7 @@ class V445PickerPreloadExperimentTests(unittest.TestCase):
         self.assertIn("Math.min(PB_PRELOAD_MAX,cols*PB_PRELOAD_ROWS)", views)
         self.assertIn("pbPreloadActive<PB_PRELOAD_CONCURRENCY", views)
         self.assertIn("im.fetchPriority='low'", views)
-        self.assertIn("if(it[8]||thumb.includes('_anim'))continue;", views)
+        self.assertIn("if(it[8]||pbThumbAnimated(thumb))continue;", views)
         self.assertIn("const url=weserv(thumb,360);", views)
         self.assertIn('loading="lazy"', views)
 
