@@ -3533,3 +3533,24 @@ body:has(#reportCenter:not([hidden])) #toast{z-index:220!important}
 
 /* v443: no footer/Load more mid-catalog, visibility only. */
 body[data-view="catalog"].catalog-not-end #loadMore,body[data-view="catalog"].catalog-not-end .footer-categories,body[data-view="catalog"].catalog-not-end .site-footer{display:none!important}
+
+/* v451 final guards: MUST stay last. Topbar owns the one blur; child
+   controls keep gradient/border/shadow (painted result near-identical,
+   one backdrop sample instead of four while scrolling). Reduced
+   transparency/data/motion + data-saver guards re-asserted after the
+   later glass blocks that silently outranked them. No geometry change. */
+html[data-liquid-glass="on"] .topbar #langBtn,
+html[data-liquid-glass="on"] .topbar .topbar-cart,
+html[data-liquid-glass="on"] .topbar #filterBtn{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-transparency:reduce),(prefers-reduced-data:reduce){
+ .topbar,html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] .topbar,
+html[data-saver="on"] body.pb-compact #view-profile .pb-bar,
+html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+ background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){
+ body.pb-compact #view-profile .pb-bar,body.pb-compact #view-profile .pb-bar *,
+ .quick-add{transition-duration:.01ms!important;animation-duration:.01ms!important}}
