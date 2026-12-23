@@ -75,6 +75,13 @@ function pbAsset(slot,id){
   const raw=PB_ASSETS&&PB_ASSETS[slot]&&PB_ASSETS[slot][id];
   if(!raw){
     if(slot==='badge'){const it=byId.get(id);if(it&&it[6]&&it[6].includes('_preview.'))return [it[6].replace('_preview.','.'),'','']}
+    /* v476: a frame missing from a stale profile-assets copy (weekly
+       refresh reached items.json first) must never fall back to the
+       catalog _preview marketing image, which paints a sample photo
+       and name plate over the user's avatar in picker, preview and
+       PNG. Derive the transparent 350x350 asset name instead; the
+       service worker also fetches profile-assets network-first. */
+    if(slot==='frame'){const it=byId.get(id);if(it&&it[6]&&/_preview(_\d+)?\./.test(it[6]))return [it[6].replace(/_preview(_\d+)?\./,'_350x350$1.'),'','over']}
     return null;
   }
   if(typeof raw==='string')return [raw,'',slot==='frame'?'over':''];

@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v475';
+const VERSION='v476';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -337,6 +337,12 @@ async function data(e){
   const key=new URL(e.request.url); key.search='';
   const cached=await cache.match(key.href);
   const hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
+  /* v476: profile-assets must never pair stale with fresh items.json.
+     SWR let a weekly refresh update items first, then the first
+     Profile Builder open served the old asset map, so new frames
+     fell back to their _preview marketing image over the avatar.
+     Network-first here (143 KB, profile-open only), cache offline. */
+  const networkFirst=key.pathname.endsWith('/data/profile-assets.json');
   /* v250 weekly data delay root: large data was served blind for 6h
      with no network check, so a weekly refresh could reach a user
      6 hours late. Now every load serves cache instantly and
@@ -353,9 +359,10 @@ async function data(e){
     }
     return r;
   });
-  if(hit){e.waitUntil(net.catch(()=>{}));return hit;}
-  try{return await net;}
+  if(hit&&!networkFirst){e.waitUntil(net.catch(()=>{}));return hit;}
+  try{const r=await net;if(networkFirst&&!(r.ok&&isJson(r))&&hit)return hit;return r;}
   catch(err){
+    if(hit)return hit;
     return new Response(JSON.stringify({error:'offline'}),
       {status:503,headers:{'Content-Type':'application/json'}});
   }
