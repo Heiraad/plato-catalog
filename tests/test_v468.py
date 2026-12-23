@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V468EventsHeroTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=482", read("index.html"))
-        self.assertIn("VERSION='v482'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v482'", read("app.js"))
+        self.assertIn("?v=483", read("index.html"))
+        self.assertIn("VERSION='v483'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v483'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=482", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=483", page.read_text(encoding="utf-8"))
     def test_three_ideas_only(self):
         views=read("assets/app-views.js"); css=read("styles.css")
         # status pill markup on every event card (upcoming + past)

@@ -300,7 +300,8 @@ def resolve_visual(row, sidecar):
 
 # ------------------------------------------------------------------ build
 def build(rows, source_meta, sidecar, min_items=10000,
-          allow_unknown_visual=False, allow_missing_images=False):
+          allow_unknown_visual=False, allow_missing_images=False,
+          previous_payload=None):
     """Validate rows and build (items_payload, details, stats) in memory."""
     errors = []
     if not isinstance(rows, list) or len(rows) < min_items:
@@ -419,7 +420,35 @@ def build(rows, source_meta, sidecar, min_items=10000,
         elif info:
             details[r["id"]] = info
 
+    # Previous prices: Platopedia sends only current price + discounted
+    # flag, never the old price. Capture it from our own previous
+    # payload at the transition into discounted, then preserve it
+    # while the flag stays; drop it when the discount ends. Seeded
+    # Dec 2026 entries came from this repo's git history (Dec 21
+    # snapshot), never invented.
+    prev_items = {}
+    prev_discounts = {}
+    if isinstance(previous_payload, dict):
+        for i in previous_payload.get("items") or []:
+            if isinstance(i, list) and len(i) in (9, 10):
+                prev_items[i[0]] = i
+        pd = (previous_payload.get("meta") or {}).get("discounts")
+        if isinstance(pd, dict):
+            prev_discounts = pd
+    discounts = {}
+    for i in items:
+        if not (i[5] & 2):
+            continue
+        old = prev_discounts.get(i[0])
+        if not (isinstance(old, list) and len(old) == 2
+                and _is_int(old[0]) and old[0] > i[3] and old[1] == i[4]):
+            prev = prev_items.get(i[0])
+            old = [prev[3], prev[4]] if prev and prev[4] == i[4] \
+                and _is_int(prev[3]) and prev[3] > i[3] else None
+        if old:
+            discounts[i[0]] = old
     meta = {
+        "discounts": discounts,
         "count": len(items),
         "coins": sum(1 for i in items
                      if (i[4] == 0 and i[3] not in (99999, 999999))),
@@ -441,7 +470,7 @@ def build(rows, source_meta, sidecar, min_items=10000,
         "source_fetched": source_meta.get("fetched"),
         "source_fingerprint": source_meta.get("source_fingerprint"),
         "catalog_fingerprint": fingerprint_of(
-            {"items": items, "details": details,
+            {"items": items, "details": details, "discounts": discounts,
              "types": types, "hues": hues}),
         "image_base": IMAGE_BASE,
         "audio_base": AUDIO_BASE,
@@ -504,6 +533,14 @@ def validate_payload(payload, details):
             dual += 1
             check(i[4] == 0 and _is_int(i[9]) and 0 <= i[9] <= 100_000_000, \
                 f"index9 must be Pips amount with primary Coins: {i[0]}")
+    discounts = meta.get("discounts", {})
+    check(isinstance(discounts, dict), "meta.discounts must be object")
+    by_id = {i[0]: i for i in items}
+    for did, old in discounts.items():
+        i = by_id.get(did)
+        check(i is not None and (i[5] & 2) and isinstance(old, list)
+              and len(old) == 2 and _is_int(old[0]) and old[0] > i[3]
+              and old[1] == i[4], f"bad discount entry {did}: {old!r}")
     check(meta.get("dual") == dual, "meta.dual mismatch")
     check(meta.get("animated") == sum(i[8] for i in items), \
         "meta.animated mismatch")
@@ -574,14 +611,15 @@ def run_build(src=SRC, out_dir=DATA_DIR, visual_path=VISUAL_PATH,
         writes.append((visual_path, serialize_sidecar(sidecar),
                        lambda t: validate_sidecar(json.loads(t))))
 
-    payload, details, stats = build(
-        rows, source_meta, sidecar, min_items=min_items,
-        allow_unknown_visual=allow_unknown_visual,
-        allow_missing_images=allow_missing_images)
-
     items_path = os.path.join(out_dir, "items.json")
     details_path = os.path.join(out_dir, "details.json")
     existing = read_json(items_path, default=None)
+    payload, details, stats = build(
+        rows, source_meta, sidecar, min_items=min_items,
+        allow_unknown_visual=allow_unknown_visual,
+        allow_missing_images=allow_missing_images,
+        previous_payload=existing if isinstance(existing, dict) else None)
+
     if existing is not None and not (
             isinstance(existing, dict)
             and isinstance(existing.get("items"), list)

@@ -1,0 +1,33 @@
+import json,pathlib,unittest
+import build_data
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p): return (R/p).read_text(encoding='utf-8')
+class V483Tests(unittest.TestCase):
+ def test_version(self):
+  self.assertIn('?v=483',read('index.html'));self.assertIn("VERSION='v483'",read('sw.js'));self.assertIn("SITE_VERSION='v483'",read('app.js'))
+ def test_seeded_previous_prices_from_history(self):
+  d=json.loads(read('data/items.json'))
+  self.assertEqual(d['meta']['discounts'],{'2044':[2500,0],'4259':[500,0],'8108':[2000,0],'19197':[2500,0],'20318':[1000,0],'29327':[1500,0]})
+  by={r[0]:r for r in d['items']}
+  for i,(old,cur) in d['meta']['discounts'].items():
+   self.assertTrue(by[i][5]&2);self.assertGreater(old,by[i][3]);self.assertEqual(cur,by[i][4])
+   self.assertEqual(round((old-by[i][3])*100/old),40)
+ def test_build_captures_and_preserves_discount_transition(self):
+  rows=[{'id':'1','name':'A','type':'Banner','price':600,'currency':'Coins','flags':{'discounted':1},'images':['a.webp'],'info':'','audios':[]}]
+  prev={'items':[['1','A',0,1000,0,0,'a.webp',0,0]],'meta':{}}
+  payload,_,_=build_data.build(rows,{},None,min_items=1,allow_unknown_visual=True,previous_payload=prev)
+  self.assertEqual(payload['meta']['discounts'],{'1':[1000,0]})
+  payload2,_,_=build_data.build(rows,{},None,min_items=1,allow_unknown_visual=True,previous_payload=payload)
+  self.assertEqual(payload2['meta']['discounts'],{'1':[1000,0]})
+  rows[0]['flags']={};rows[0]['price']=1000
+  payload3,_,_=build_data.build(rows,{},None,min_items=1,allow_unknown_visual=True,previous_payload=payload2)
+  self.assertEqual(payload3['meta']['discounts'],{})
+ def test_ui_card_and_drawer_old_price(self):
+  app=read('app.js');css=read('assets/styles-views.css')
+  self.assertIn('priceLabel(it,true,true)',app)
+  self.assertIn('priceLabel(it,false,true)',app)
+  self.assertIn('old-price',app);self.assertIn('discount-pct',app)
+  self.assertIn('.old-price',css);self.assertIn('line-through',css)
+  for s in ['Previous price','قیمت قبلی','Precio anterior','Prix précédent','السعر السابق']:
+   self.assertIn(s,app)
+if __name__=='__main__':unittest.main()

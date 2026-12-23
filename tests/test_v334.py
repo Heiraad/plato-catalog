@@ -12,6 +12,6 @@ class V334(unittest.TestCase):
   self.assertIn('inset 0 1px 0 rgba(255,255,255,.30)',tail)
   self.assertIn('prefers-reduced-transparency',tail)
  def test_version(self):
-  self.assertIn('?v=482',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v482'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=483',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v483'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

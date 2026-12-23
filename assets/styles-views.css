@@ -3615,3 +3615,8 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    padding insets the whole art, centered, catalog + New this week. */
 .card.type-game-match-monsters .thumb img{padding:14px;object-fit:contain}
 .new-week.is-compact .card.type-game-match-monsters .thumb img{padding:8px}
+
+/* v483 previous price for discounted items */
+.old-price{color:var(--muted,#a3a3ad);text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:600;font-size:.86em;white-space:nowrap}
+.discount-pct{color:#4ade80;font-weight:800;font-size:.86em;white-space:nowrap}
+.card .price{gap:5px}
