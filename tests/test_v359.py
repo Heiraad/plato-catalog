@@ -7,6 +7,6 @@ class V359(unittest.TestCase):
   self.assertIn('#pbUndo:not(:disabled),#pbRedo:not(:disabled){color:#fff!important;border-color:rgba(216,198,144,.72)!important',css)
   self.assertIn('#pbUndo:disabled,#pbRedo:disabled{color:#777984!important',css)
  def test_version(self):
-  self.assertIn('?v=455',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v455'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=456',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v456'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

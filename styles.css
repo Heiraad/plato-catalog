@@ -155,6 +155,8 @@ body[data-view="profile"] .topbar{justify-content:space-between}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .card .thumb{aspect-ratio:4/3}
 .card .thumb img{width:100%;height:100%;object-fit:contain}
+/* Keep intrinsic image size from expanding the grid track beyond the thumbnail. */
+#grid .card .thumb img{min-width:0;min-height:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .skeleton{aspect-ratio:4/5;border-radius:14px;background:linear-gradient(100deg,#16161a 40%,#22222a 50%,#16161a 60%);background-size:200% 100%;animation:skeletonPulse 1.1s ease-in-out infinite alternate}
 
