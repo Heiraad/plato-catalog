@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v488: card discount line indented under current price text (28px, compact 21px) with breathing gap, fixed card heights unchanged. Rollback: revert this commit.
 - v487: drawer price row baseline alignment (type, coin icon, current, old, percent, id one baseline, breathing gaps, prior clean alignment, no design change). Rollback: revert this commit.
 - v486: Fawnling New this week rail clip root fix (owner/Gemini/ChatGPT phone check: main grid + discount cards fixed, rail bottom still clipped). Bowshi min-width/min-height guard existed only for #grid, so rail img could not shrink below intrinsic height; same guard for .new-week, monster padding proportional (classic 18px, compact 8px), card heights/design unchanged. Rollback: revert this commit.
 - v485: card discount price two lines (owner screenshot: -40% overlapped quick-add cart): current price line 1, old price + percent small line 2, fixed 52px price height (38px compact New this week) so discounted and plain cards stay equal; drawer unchanged inline. Match Monster contain padding 14px to 22px catalog, 8px to 14px compact, centered, so Fawnling art no longer clips thumb top/bottom. Rollback: revert this commit.

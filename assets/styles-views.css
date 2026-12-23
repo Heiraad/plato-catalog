@@ -3630,8 +3630,8 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 
 .price-now{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .discount-line{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12.5px;line-height:1.15}
-.card .price{flex-direction:column;align-items:flex-start;justify-content:center;height:52px;min-height:52px;gap:1px;line-height:1.15}
-.new-week.is-compact .card .price{height:38px;min-height:38px}
+.card .price{flex-direction:column;align-items:flex-start;justify-content:center;height:52px;min-height:52px;gap:4px;line-height:1.15}
+.new-week.is-compact .card .price{height:38px;min-height:38px;gap:3px}
 .new-week.is-compact .discount-line{font-size:11px}
 
 /* v487 drawer price row: one baseline for type/icon/current/old/percent/id,
@@ -3645,3 +3645,9 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .dmeta img.curIcon{width:18px!important;height:18px!important;max-width:18px!important;margin-inline-end:0!important;vertical-align:baseline;transform:translateY(3px)}
 .dmeta img.curIcon[src$="pip.png"]{transform:translateY(3px) scale(1.08)}
 .dmeta img.curIcon[src$="coin.png"]{transform:translateY(3px) scale(.97)}
+
+/* v488 card discount: old+percent indented under current price text
+   (icon 21 + margin 3 + gap 4 = 28; compact 14+3+4=21), breathing
+   gap 4px/3px inside unchanged fixed price heights */
+.card .discount-line{margin-inline-start:28px}
+.new-week.is-compact .discount-line{margin-inline-start:21px}

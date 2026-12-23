@@ -9,6 +9,6 @@ class V402(unittest.TestCase):
   self.assertIn('pbBarAcc>18&&y>300',app)
   self.assertIn('pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant()',app)
  def test_version(self):
-  self.assertIn('?v=487',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v487'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=488',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v488'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
