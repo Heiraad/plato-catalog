@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v476';
+const SITE_VERSION='v477';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1687,9 +1687,13 @@ function renderDrawerAudio(it){
   list=(Array.isArray(list)?list:[]).filter(x=>Array.isArray(x)&&x[1]);
   if(!list.length){box.classList.remove('audio-hybrid-mode');box.innerHTML='';return}
   const pickedIndex=0;
-  const label=i=>list[i][0]||(t('audioSample')+' '+(i+1));
+  /* v477: raw sample names like start1/shoot1 display as Start 1 /
+     Shoot 1 (capitalized, space before trailing number). Display
+     only; the underlying name/file is untouched. */
+  const fmtAudioLabel=n=>String(n).replace(/([A-Za-z])(\d+)$/,'$1 $2').replace(/^([a-z])/,c=>c.toUpperCase());
+  const label=i=>list[i][0]?fmtAudioLabel(list[i][0]):(t('audioSample')+' '+(i+1));
   const opts=list.map((x,i)=>`<button type="button" role="option" class="audio-hybrid-option" data-index="${i}" aria-selected="${i===pickedIndex}"><span>${esc(label(i))}</span>${i===pickedIndex?'<span class="audio-hybrid-check" aria-hidden="true">✓</span>':''}</button>`).join('');
-  const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}">▶</button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00 / 0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
+  const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5 19 12 7.5 19.5Z" fill="currentColor"/></svg></button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00 / 0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
   box.classList.add('audio-hybrid-mode');
   /* v398 custom in-site sound selector: no native Android picker */
   box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true">⌄</span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
@@ -1725,7 +1729,7 @@ function renderDrawerAudio(it){
     placeholder reserves the full width from the first paint too. */
  const syncTime=()=>{time.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration)};
  if(play)play.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause()};
- if(a){a.onplay=()=>{play.textContent='❚❚';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}syncTime()};a.onloadedmetadata=syncTime;a.ondurationchange=syncTime;a.onended=syncTime}
+ if(a){a.onplay=()=>{play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"/><rect x="14" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"/></svg>';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5 19 12 7.5 19.5Z" fill="currentColor"/></svg>';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}syncTime()};a.onloadedmetadata=syncTime;a.ondurationchange=syncTime;a.onended=syncTime}
  if(seek)seek.oninput=()=>{seek.style.setProperty('--p',seek.value+'%');if(a.duration){a.currentTime=seek.value/100*a.duration;syncTime()}};
 }
 /* Item info is untrusted text: escape everything, then re-allow only

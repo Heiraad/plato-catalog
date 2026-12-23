@@ -10,12 +10,12 @@ def read(rel):
 
 class V439BoundedWindowTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=476", read("index.html"))
-        self.assertIn("VERSION='v476'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v476'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=476", read("README.md"))
+        self.assertIn("?v=477", read("index.html"))
+        self.assertIn("VERSION='v477'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v477'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=477", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=476",
+            self.assertIn("assets/social-preview.png?v=477",
                           page.read_text(encoding="utf-8"))
 
     def test_no_huge_spacer_architecture(self):

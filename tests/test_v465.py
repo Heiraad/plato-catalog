@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V465PickerKeyboardEmptySpaceTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=476", read("index.html"))
-        self.assertIn("VERSION='v476'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v476'", read("app.js"))
+        self.assertIn("?v=477", read("index.html"))
+        self.assertIn("VERSION='v477'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v477'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=476", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=477", page.read_text(encoding="utf-8"))
     def test_no_keyboard_pad_any_field(self):
         views=read("assets/app-views.js"); css=read("assets/styles-views.css")
         # owner v465: Banner search "Gold", two cards, then giant empty

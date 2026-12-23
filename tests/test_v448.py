@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V448ProfileGapForcedScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=476", read("index.html"))
-        self.assertIn("VERSION='v476'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v476'", read("app.js"))
+        self.assertIn("?v=477", read("index.html"))
+        self.assertIn("VERSION='v477'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v477'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=476", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=477", page.read_text(encoding="utf-8"))
     def test_no_empty_gap_no_forced_scroll(self):
         css=read("assets/styles-views.css"); views=read("assets/app-views.js")
         self.assertNotIn("pb-tabs-full-h,89px) - 56px", css)

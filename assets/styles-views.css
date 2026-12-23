@@ -3592,3 +3592,11 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .ev-unit{padding:12px 6px}
 .ev-unit span{margin-top:5px}
 @media(max-width:560px){.ev-hero{padding:18px}.ev-hero-top{gap:12px}.ev-count{gap:8px}.ev-unit{padding:11px 4px}}
+
+/* v477 audio play/pause optical centering (owner crop: triangle sat
+   off-center in the gold circle). Font glyphs vary by device font, so
+   the icon is now an inline SVG: 20px in the unchanged 40px circle,
+   triangle bbox center 13.25/24 = +1px optical right (a play triangle
+   reads centered slightly right of geometric center), vertically
+   exact; pause bars symmetric about the center. */
+.audio-play svg{width:20px;height:20px;display:block}

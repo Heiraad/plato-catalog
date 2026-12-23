@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v476';
+const VERSION='v477';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -337,7 +337,7 @@ async function data(e){
   const key=new URL(e.request.url); key.search='';
   const cached=await cache.match(key.href);
   const hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
-  /* v476: profile-assets must never pair stale with fresh items.json.
+  /* v477: profile-assets must never pair stale with fresh items.json.
      SWR let a weekly refresh update items first, then the first
      Profile Builder open served the old asset map, so new frames
      fell back to their _preview marketing image over the avatar.
