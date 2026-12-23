@@ -15,6 +15,6 @@ class V393(unittest.TestCase):
   self.assertIn('background-position:right 15px center!important',css)
   self.assertIn('width:88px!important',css)
  def test_version(self):
-  self.assertIn('?v=459',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v459'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=460',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v460'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -1211,7 +1211,7 @@ function pumpPickerPreload(slot,gen){
     for(let i=pbShown[slot];i<Math.min(list.length,pbShown[slot]+count);i++){
       const it=list[i]; if(!it)continue;
       const thumb=pbThumb(slot,it);
-      if(it[8]||thumb.includes('_anim'))continue; /* static thumbs only; animated path unchanged */
+      if(it[8]||pbThumbAnimated(thumb))continue; /* static thumbs only; animated path unchanged */
       const url=weserv(thumb,360); if(!pbPreloadSeen.has(url))pbPreloadQueue.push(url);
     }
   }
@@ -1321,8 +1321,11 @@ function syncPbPickers(){
   });
   if(pbActiveTab===pbOpenSlot)renderPicker(pbOpenSlot);
 }
+/* v460: '_anim' alone false-positives animal/anime/animemo names;
+   real animated art is _anim, _anim2, _anim3 before _ or . */
+function pbThumbAnimated(thumb){return /_anim\d*(?:_|\.)/.test(thumb)}
 function pbTile(slot,it){
-  const thumb=pbThumb(slot,it), animated=it[8]||thumb.includes('_anim');
+  const thumb=pbThumb(slot,it), animated=it[8]||pbThumbAnimated(thumb);
   return `<button type="button" class="pb2-item ${profile[slot]===it[0]?'selected':''}" data-slot="${slot}" data-id="${esc(it[0])}" title="${esc(it[1])}" aria-pressed="${profile[slot]===it[0]}">
     <span class="pb2-thumb pb2-thumb-${slot}"><img crossorigin="anonymous" loading="lazy" decoding="async" ${animated?`class="anim anim-paused" data-anim-src="${esc(weservAnim(thumb,360))}" data-orig="${esc(thumb)}"`:`src="${esc(weserv(thumb,360))}" data-orig="${esc(thumb)}"`} alt="">${animated?'<em class="pb2-video">'+esc(t('video'))+'</em>':''}</span>
     <span class="pb2-item-name" dir="auto" style="--fit:${titleTier(it[1])}px"><bdi>${esc(it[1])}</bdi></span>${it[5]&1?'<em class="pb2-new">'+t('flagNew')+'</em>':''}
@@ -1748,7 +1751,7 @@ async function downloadProfilePng(){
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])}catch{}
   const W=900,H=880,cv=document.createElement('canvas');cv.width=W;cv.height=H; /* fixed Plato bubble, fixed PNG */
   const x=cv.getContext('2d');
-  const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});clearTimeout(timer);if(!res.ok)return null;const url=URL.createObjectURL(await res.blob());im=await once(url);URL.revokeObjectURL(url);return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
+  const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   x.fillStyle='#000';x.fillRect(0,0,W,H);
   let missing=''; const need=async(slot,id)=>{const im=await load(assetUrl(slot,id));if(id&&!im&&!missing)missing=t(slot==='bubble'?'chatBubble':slot);return im};
