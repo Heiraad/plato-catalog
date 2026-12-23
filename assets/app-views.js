@@ -1916,18 +1916,33 @@ function evCard(ev,hourUtc,past){
  const ts=evStart(ev,hourUtc);
  return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> <time datetime="${new Date(ts).toISOString()}">${esc(evWhen(ts))}</time></span></div><span class="ev-rel ev-pill">${esc(evRel(ts))}</span></article>`;
 }
-/* v473: hero title on one line in every language. Reset to the CSS size,
-   then scale down proportionally until it fits its column; floor 15px,
-   past which the CSS ellipsis takes over (extreme titles only). The date
-   stays under the title in normal block flow. */
+/* v474: hero title fully on one line, no ellipsis for realistic titles
+   (owner v473 phone 384px: "New Winter Match Mons..." truncated; the
+   scrollWidth-only fit never shrank it). Measure the real text width on
+   canvas with the computed font/weight/letter-spacing instead of trusting
+   scrollWidth of the ellipsized box (and pre-font-swap layout), scale
+   down proportionally, floor 12px, ellipsis only past that floor. Refit
+   after document.fonts.ready in renderEvents: the Inter/Vazirmatn/Noto
+   swap can widen the title after the first fit. Same rule all languages;
+   the date stays under the title in normal block flow. */
 function fitEvHeroTitle(root){
  const el=(root||document).querySelector('.ev-hero-title'); if(!el)return;
  el.style.fontSize='';
- if(!el.clientWidth||el.scrollWidth<=el.clientWidth)return;
- const base=parseFloat(getComputedStyle(el).fontSize)||24;
- let size=Math.max(15,Math.floor(base*el.clientWidth/el.scrollWidth*10)/10);
+ const avail=el.clientWidth; if(!avail)return;
+ const cs=getComputedStyle(el), base=parseFloat(cs.fontSize)||24;
+ let need=el.scrollWidth;
+ try{
+  const ctx=fitEvHeroTitle._ctx||(fitEvHeroTitle._ctx=document.createElement('canvas').getContext('2d'));
+  if(ctx){
+   ctx.font=cs.fontStyle+' '+cs.fontWeight+' '+base+'px '+cs.fontFamily;
+   const text=el.textContent||'', ls=parseFloat(cs.letterSpacing)||0;
+   need=Math.max(need,ctx.measureText(text).width+ls*Math.max(0,text.length-1));
+  }
+ }catch(e){}
+ if(need<=avail)return;
+ let size=Math.max(12,Math.floor(base*(avail-1)/need*10)/10);
  el.style.fontSize=size+'px';
- while(el.scrollWidth>el.clientWidth&&size>15){size=Math.max(15,size-0.5);el.style.fontSize=size+'px'}
+ while(el.scrollWidth>avail&&size>12){size=Math.max(12,Math.round((size-0.5)*10)/10);el.style.fontSize=size+'px'}
 }
 let evFitResizeT=0;
 addEventListener('resize',()=>{clearTimeout(evFitResizeT);evFitResizeT=setTimeout(()=>{if(state.view==='events')fitEvHeroTitle($('#eventsRoot'))},120)},{passive:true});
@@ -1976,6 +1991,7 @@ async function renderEvents(){
   +`<p class="ev-note">${lang==='fa'?esc(t('eventsNote')):esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>`
   +(data.updated?`<p class="ev-sync">${esc(t('eventsSync',{date:fmtSyncDate(data.updated)}))}</p>`:'');
  fitEvHeroTitle(root);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='events')fitEvHeroTitle(root)});
  const dayFmt=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:lang==='fa'?'Asia/Tehran':undefined,year:'numeric',month:'2-digit',day:'2-digit'})}catch{return null}})();
  const dayKey=()=>dayFmt?dayFmt.format(Date.now()):new Date().toDateString();
  const tickEls={};root.querySelectorAll('[data-ev]').forEach(el=>tickEls[el.dataset.ev]=el);

@@ -3,9 +3,9 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V473HeroTitleUpTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=473", read("index.html"))
-        self.assertIn("VERSION='v473'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v473'", read("app.js"))
+        self.assertIn("?v=474", read("index.html"))
+        self.assertIn("VERSION='v474'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v474'", read("app.js"))
     def test_title_and_date_move_up_pill_stays_all_languages(self):
         # Final cascade in styles-views.css (loads last) wins everywhere.
         views=read("assets/styles-views.css")
@@ -45,10 +45,10 @@ class V473HeroTitleUpTests(unittest.TestCase):
         # Date sits under the one-line title (block flow) with balanced gap.
         self.assertIn("margin-bottom:6px", final)
         js=read("assets/app-views.js")
-        # Font scales down to fit the column, floor 15px, ellipsis only
-        # past that floor; refit on resize; full title kept as tooltip.
+        # Font scales down to fit the column (floor lowered to 12px in v474,
+        # canvas-measured), ellipsis only past that floor; refit on resize.
         self.assertIn("function fitEvHeroTitle", js)
-        self.assertIn("Math.max(15", js)
+        self.assertIn("Math.max(12", js)
         self.assertIn("fitEvHeroTitle(root)", js)
-        self.assertIn("addEventListener('resize'", js[js.index("function fitEvHeroTitle"):js.index("function fitEvHeroTitle")+900])
+        self.assertIn("addEventListener('resize'", js[js.index("function fitEvHeroTitle"):js.index("function fitEvHeroTitle")+1600])
 if __name__=="__main__": unittest.main()
