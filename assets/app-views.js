@@ -119,8 +119,7 @@ function pbPruneAvatarRegistry(){
 }
 function pbSnapshot(){return{profile:JSON.parse(JSON.stringify(profile)),pbUser,pbAvatarToken:pbAvatarToken(pbAvatar)}}
 function syncUndoBtn(){const u=$('#pbUndo');if(u)u.disabled=!pbHistory.length||pbSharedView;const r=$('#pbRedo');if(r)r.disabled=!pbRedoStack.length||pbSharedView} /* v327: Undo/Redo live only in Your set */
-const pbDisplayAvatar=()=>pbSharedView?'':(pbSampleAvatar||pbAvatar); /* v479: sample wins until upload/clear; shared view stays default */
-const pbEffectiveAvatar=pbDisplayAvatar; /* shared link: default avatar, never the visitor's photo */
+const pbEffectiveAvatar=()=>pbSharedView?'':pbAvatar; /* shared link: default avatar, never the visitor's photo */
 function pbGuardShared(){if(!pbSharedView)return false;toast(t('sharedCopyFirst'));return true}
 function renderSharedBar(){
   const bar=$('#pbSharedBar'); if(!bar)return;
@@ -517,12 +516,12 @@ async function applyAvatarEditor(){
   const req=++pbAvatarReq;
   pbPushHistory();
   if(e.animated&&$('#avatarKeepGif').checked){
-    setPbAvatarBlob(e.file);pbAvatarSourceBlob=e.file;pbSampleAvatar='';store.set('plato-pb-sample-avatar','');
+    setPbAvatarBlob(e.file);pbAvatarSourceBlob=e.file;
   }else{
     const cv=avatarEditorCanvas(512);
     let data=cv.toDataURL('image/webp',0.92);
     if(!data.startsWith('data:image/webp'))data=cv.toDataURL('image/png');cv.width=0;cv.height=0;
-    setPbAvatar(data,null,e.file);pbSampleAvatar='';store.set('plato-pb-sample-avatar',''); /* retain original for re-edit */
+    setPbAvatar(data,null,e.file); /* retain original for re-edit */
   }
   pbTrimHistory();
   const saved=await saveAvatar();
@@ -1462,7 +1461,7 @@ function appendPicker(slot){
   pbBindTiles(box); watchAnim([...box.children].slice(-(pbShown[slot]-from))); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v446 preload: next picker rows */
 }
 function renderPbIdentity(){
-  const ac=$('#pbAvatarClear'); if(ac)ac.hidden=(!pbAvatar&&!pbSampleAvatar)||pbSharedView; $$('#pbSampleAvatars [data-sample]').forEach(b=>{const on=b.dataset.sample===pbSampleAvatar;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))}); const ae=$('#pbAvatarEdit'); if(ae)ae.hidden=!pbAvatar||pbSharedView;
+  const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar||pbSharedView; const ae=$('#pbAvatarEdit'); if(ae)ae.hidden=!pbAvatar||pbSharedView;
   const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,Math.round(+profile.stars))):5; profile.stars=stars;
   if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
@@ -1682,7 +1681,7 @@ function renderProfile(){
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
-  const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer+'|'+pbSampleAvatar);
+  const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer);
   if(frameSig!==lastFrameSig){
     lastFrameSig=frameSig;
     const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
@@ -2655,7 +2654,6 @@ function bind(){initUx316();
   if(inApp){const d=+store.get('plato-inapp-dismissed',0)||0;if(Date.now()-d>30*864e5)showInAppNotice()}
   $('#pbInAppDismiss')?.addEventListener('click',()=>{store.set('plato-inapp-dismissed',Date.now());const n=$('#pbInAppNotice');if(n)n.hidden=true});
   $('#pbInAppCopy')?.addEventListener('click',async()=>{const url=location.origin+location.pathname+'#profile';try{await navigator.clipboard.writeText(url);toast(t('inAppCopied'))}catch{toast(url)}});
-  $$('#pbSampleAvatars [data-sample]').forEach(b=>b.addEventListener('click',()=>{if(pbGuardShared())return;pbSampleAvatar=pbSampleAvatar===b.dataset.sample?'':b.dataset.sample;store.set('plato-pb-sample-avatar',pbSampleAvatar);renderProfile()}));
   const avatarLabel=document.querySelector('.filelabel');
   if(avatarLabel)avatarLabel.addEventListener('click',()=>{if(pbSharedView){pbGuardShared();return}showInAppNotice();$('#pbAvatar')?.click()}); /* v430 audit: real button, no role=button on a label */
   addEventListener('storage',e=>{
@@ -2808,7 +2806,7 @@ function bind(){initUx316();
     const type=file.type||'image/png';
     openAvatarEditor(new File([file],'avatar.'+(type.split('/')[1]||'png'),{type}),e.currentTarget);
   });
-  $('#pbAvatarClear').addEventListener('click',async()=>{if(pbGuardShared())return;pbAvatarReq++;pbPushHistory();setPbAvatar('');pbSampleAvatar='';store.set('plato-pb-sample-avatar','');renderProfile();await saveAvatar();toast(t('avatarRemoved'))}); /* v425: toast after the IDB delete lands */
+  $('#pbAvatarClear').addEventListener('click',async()=>{if(pbGuardShared())return;pbAvatarReq++;pbPushHistory();setPbAvatar('');renderProfile();await saveAvatar();toast(t('avatarRemoved'))}); /* v425: toast after the IDB delete lands */
   /* v296: Identity dropdowns jumped behind the sticky preview/bar.
      Footer scroll anchoring hijacked the open (overflow-anchor was
      none only inside #view-profile, footer outside it), pop height

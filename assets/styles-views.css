@@ -3601,18 +3601,10 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    exact; pause bars symmetric about the center. */
 .audio-play svg{width:20px;height:20px;display:block}
 
-/* v479 in-app notice + sample avatars. Notice only renders in real
-   in-app webviews; samples are 48px circles, equal gaps, gold ring
-   only on the selected one (swatch rule: ring on button, not art). */
+/* v479 in-app notice. Only renders in real in-app webviews. */
 .pb-inapp{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border:1px solid rgba(242,193,78,.45);border-radius:16px;background:rgba(242,193,78,.08)}
 .pb-inapp[hidden]{display:none}
 .pb-inapp-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .pb-inapp-text strong{font-size:14px;line-height:1.3}
 .pb-inapp-text span{font-size:12.5px;line-height:1.45;opacity:.85}
 .pb-inapp-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:15px;cursor:pointer}
-.pb-samples{margin-top:12px}
-.pb-samples-label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;opacity:.9}
-.pb-samples-row{display:flex;gap:10px}
-.pb-sample{flex:none;width:48px;height:48px;padding:0;border:2px solid transparent;border-radius:50%;overflow:hidden;background:#1b1b20;cursor:pointer}
-.pb-sample img{width:100%;height:100%;display:block;object-fit:cover}
-.pb-sample.selected{border-color:#f2c14e}
