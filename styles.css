@@ -78,6 +78,10 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
  .tabs{order:3;width:100%;overflow:auto}.tab{flex:1}
  .brand p{display:none}
 }
+/* v449: scroll anchoring below the grid off at ALL widths (was desktop-only
+   inside min-width:861px, so one huge mobile scroll recursively appended
+   thousands of items; retested on v448 footer). */
+#loadMore,#empty,.footer-categories,.site-footer{overflow-anchor:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 [dir="rtl"] body{font-family:Vazirmatn,Inter,system-ui,sans-serif}
@@ -1497,10 +1501,6 @@ html{scrollbar-gutter:stable}
     boot script having run, so no-JS still shows the shell. */
  html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .layout{visibility:hidden}
  html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .layout{visibility:visible}
- /* v430 audit P0: scroll anchoring on elements below the grid
-    dragged the viewport down with every appended batch, so one
-    big wheel/jump recursively built all 12,320 cards. */
- #loadMore,#empty,.footer-categories,.site-footer{overflow-anchor:none}
  body:not(.data-ready) .desktop-filter-toggle{visibility:hidden}
  body:not(.data-ready):has(#loadError:not([hidden])) .desktop-filter-toggle{visibility:visible}
  body:not(.data-ready)[data-view="catalog"] .layout,body:not(.data-ready)[data-view="catalog"] #sidebar{transition:none}

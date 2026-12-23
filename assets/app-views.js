@@ -1181,7 +1181,7 @@ const pbPreloadSeen=new Set(),pbPreloadImages=new Set();
 function cancelPickerPreload(){
   pbPreloadGen++;pbPreloadQueue=[];pbPreloadSlot='';
   if(pbPreloadTimer){clearTimeout(pbPreloadTimer);pbPreloadTimer=0}
-  for(const im of pbPreloadImages){im.onload=im.onerror=null;im.removeAttribute('src')}
+  for(const im of pbPreloadImages){pbPreloadSeen.delete(im.getAttribute('src'));im.onload=im.onerror=null;im.removeAttribute('src')} /* v449: cancelled preload may retry */
   pbPreloadImages.clear();pbPreloadActive=0;
 }
 function schedulePickerPreload(slot,delay=350){

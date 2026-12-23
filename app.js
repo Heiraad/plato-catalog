@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v448';
+const SITE_VERSION='v449';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -772,7 +772,7 @@ const pdxPreloadSeen=new Set(),pdxPreloadImages=new Set();
 function cancelCatalogPreload(){
   pdxPreloadGen++;pdxPreloadQueue=[];
   if(pdxPreloadTimer){clearTimeout(pdxPreloadTimer);pdxPreloadTimer=0}
-  for(const im of pdxPreloadImages){im.onload=im.onerror=null;im.removeAttribute('src')}
+  for(const im of pdxPreloadImages){pdxPreloadSeen.delete(im.getAttribute('src'));im.onload=im.onerror=null;im.removeAttribute('src')} /* v449: cancelled preload may retry */
   pdxPreloadImages.clear();pdxPreloadActive=0;
 }
 function scheduleCatalogPreload(delay=350){
