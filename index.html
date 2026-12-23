@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=452">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=453">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,320 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=452">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=453">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=452"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=453"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=452">
-<link rel="stylesheet" href="assets/styles-views.css?v=452">
+<link rel="stylesheet" href="styles.css?v=453">
+<link rel="stylesheet" href="assets/styles-views.css?v=453">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -98,7 +98,7 @@
     <button id="loadRetry" class="primary load-retry" type="button" hidden>Retry</button>
     <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
       <section id="newWeek" class="new-week" hidden aria-labelledby="newWeekTitle">
-        <div class="new-week-head"><h2 id="newWeekTitle" data-i18n="newWeek">New this week</h2><span id="newWeekCount" class="new-week-count"></span><button type="button" id="newWeekLayout" class="ghost small nw-layout"></button><button type="button" id="newWeekAll" class="ghost small" data-i18n="seeAll">See all</button></div>
+        <div class="new-week-head"><h2 id="newWeekTitle" data-i18n="newWeek">New this week</h2><span id="newWeekCount" class="new-week-count"></span><button type="button" id="newWeekLayout" class="ghost small nw-layout" aria-label="Toggle layout"></button><button type="button" id="newWeekAll" class="ghost small" data-i18n="seeAll">See all</button></div>
         <div id="newWeekRow" class="new-week-row"></div>
       </section>
       <div class="resultbar"><button type="button" id="desktopFilterToggle" class="ghost small desktop-filter-toggle" aria-controls="sidebar" aria-expanded="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="desktop-filter-label">Hide filters</span><span class="desktop-filter-count" aria-hidden="true" hidden></span></button><strong id="resultCount" aria-live="polite" tabindex="-1"></strong><span id="activeFilters"></span><span id="dataSync" class="data-sync"></span></div>
@@ -126,14 +126,14 @@
 <script>try{var pa=(document.documentElement.dataset.bootView==='profile'&&!/(^|[#?&])share=1(&|$)/.test(location.hash))?JSON.parse(localStorage.getItem('plato-pb-preview-art')||'null'):null;if(pa){var bn=document.getElementById('pbBanner');if(pa.banner&&bn&&/^https:\/\/(profile|game-assets-prod)\.platocdn\.com\//.test(pa.banner)){bn.innerHTML='<img data-boot-art="" alt="" fetchpriority="high">';var bi=bn.firstChild;bi.dataset.bootArt=pa.banner;bi.dataset.orig=pa.banner;var saver=(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-data: reduce)').matches||(pa.bannerAnim&&matchMedia('(prefers-reduced-motion: reduce)').matches);bi.onerror=function(){bi.onerror=null;if(bi.src!==pa.banner)bi.src=pa.banner};bi.src=saver?'https://images.weserv.nl/?url='+encodeURIComponent(pa.banner.replace(/^https:\/\//,''))+'&w=720&we&output=webp&q=80':pa.banner}var nm=document.getElementById('pbName');if(nm&&pa.user){nm.textContent=String(pa.user).slice(0,12);if(pa.color)nm.style.color=pa.color}var st=document.getElementById('pbStars');if(st&&pa.stars!=null)st.dataset.count=String(Math.max(0,Math.min(5,pa.stars|0)));var ba=document.getElementById('pbBadgeArt');if(ba&&pa.badgeOn)ba.classList.add('pb-reserve');var mb=document.getElementById('pbMiniBubble');if(mb&&pa.bubbleOn)mb.classList.add('pb-reserve');var bt=document.getElementById('pbBioText');if(bt&&pa.bio)bt.textContent=String(pa.bio).slice(0,150)}}catch(e){}</script>
         <div class="pb2-editor">
           <div class="pb-bar"><nav class="pb2-tabs" role="tablist" aria-label="Profile builder sections" data-i18n-aria="profileSections">
-            <button type="button" role="tab" data-pb-tab="identity" aria-selected="true" class="active"><span class="pb-tab-label" data-i18n="identity">Identity</span></button>
-            <button type="button" role="tab" data-pb-tab="banner" aria-selected="false"><span class="pb-tab-label" data-i18n="banner">Banner</span></button>
-            <button type="button" role="tab" data-pb-tab="frame" aria-selected="false"><span class="pb-tab-label" data-i18n="frame">Frame</span></button>
-            <button type="button" role="tab" data-pb-tab="bubble" aria-selected="false"><span class="pb-tab-label" data-i18n="chatBubble">Chat Bubble</span></button>
-            <button type="button" role="tab" data-pb-tab="badge" aria-selected="false"><span class="pb-tab-label" data-i18n="badge">Badge</span></button>
-            <button type="button" role="tab" data-pb-tab="set" aria-selected="false"><span class="pb-tab-label" data-i18n="yourSet">Your set</span></button>
+            <button type="button" role="tab" id="pb-tab-identity" aria-controls="pb-panel-identity" data-pb-tab="identity" aria-selected="true" class="active"><span class="pb-tab-label" data-i18n="identity">Identity</span></button>
+            <button type="button" role="tab" id="pb-tab-banner" aria-controls="pb-panel-banner" data-pb-tab="banner" aria-selected="false"><span class="pb-tab-label" data-i18n="banner">Banner</span></button>
+            <button type="button" role="tab" id="pb-tab-frame" aria-controls="pb-panel-frame" data-pb-tab="frame" aria-selected="false"><span class="pb-tab-label" data-i18n="frame">Frame</span></button>
+            <button type="button" role="tab" id="pb-tab-bubble" aria-controls="pb-panel-bubble" data-pb-tab="bubble" aria-selected="false"><span class="pb-tab-label" data-i18n="chatBubble">Chat Bubble</span></button>
+            <button type="button" role="tab" id="pb-tab-badge" aria-controls="pb-panel-badge" data-pb-tab="badge" aria-selected="false"><span class="pb-tab-label" data-i18n="badge">Badge</span></button>
+            <button type="button" role="tab" id="pb-tab-set" aria-controls="pb-panel-set" data-pb-tab="set" aria-selected="false"><span class="pb-tab-label" data-i18n="yourSet">Your set</span></button>
           </nav></div>
-          <section class="pb2-picker pb2-panel" data-pb-panel="identity">
+          <section class="pb2-picker pb2-panel" id="pb-panel-identity" role="tabpanel" aria-labelledby="pb-tab-identity" data-pb-panel="identity">
             
             <div class="pb2-id-section">
               <h3 class="pb2-username-label" data-i18n="username">Username</h3>
@@ -147,7 +147,7 @@
               <h3 data-i18n="stars">Stars</h3>
               <div class="pb2-star-picker" id="pbStarPicker" role="radiogroup" aria-label="Stars" data-i18n-aria="stars"></div>
               <div class="pb2-label"><span data-i18n="starSkin">Star Skin</span>
-                <button type="button" id="pbStarSkinToggle" class="pb2-color-toggle pb2-skin-toggle" aria-expanded="false" aria-haspopup="true">
+                <button type="button" id="pbStarSkinToggle" class="pb2-color-toggle pb2-skin-toggle" aria-expanded="false" aria-haspopup="dialog">
                   <img id="pbStarSkinIcon" alt=""><span id="pbStarSkinName">Default</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <div id="pbStarSkinPop" class="pb2-color-pop pb2-skin-pop" hidden>
@@ -157,7 +157,7 @@
             </div>
             <div class="pb2-id-section">
               <h3 data-i18n="idColor">ID color</h3>
-              <button type="button" id="pbColorToggle" class="pb2-color-toggle" aria-expanded="false" aria-haspopup="true">
+              <button type="button" id="pbColorToggle" class="pb2-color-toggle" aria-expanded="false" aria-haspopup="dialog">
                 <span id="pbColorSwatch"></span><span id="pbColorName">Default White</span><span id="pbColorHex" class="pb2-color-hex">#ffffff</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div id="pbColorPop" class="pb2-color-pop" hidden>
@@ -167,7 +167,7 @@
             </div>
           </section>
           <div id="pbPickers"></div>
-          <section class="pb2-summary-card pb2-panel" data-pb-panel="set" hidden><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
+          <section class="pb2-summary-card pb2-panel" id="pb-panel-set" role="tabpanel" aria-labelledby="pb-tab-set" data-pb-panel="set" hidden><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
             <div class="pb2-actions">
               <button type="button" id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
               <button id="downloadProfile" class="ghost" type="button" aria-busy="false" data-i18n="downloadPng">Download PNG</button>
@@ -200,7 +200,7 @@
       <button type="button" id="dCart" class="primary" data-i18n="addCart">Add to cart</button>
       <button type="button" id="dTry" class="ghost" data-i18n="tryProfile" hidden>Try on profile</button>
       <button type="button" id="dCopy" class="ghost" data-i18n="copyLink">Copy link</button>
-      <a id="dPlatopedia" class="ghost linkbtn" target="_blank" rel="noopener" dir="ltr">Platopedia ↗</a>
+      <a id="dPlatopedia" class="ghost linkbtn" href="https://platopedia.com/" target="_blank" rel="noopener" dir="ltr">Platopedia ↗</a>
     </div>
     <p id="dInfo" class="dinfo" dir="auto"></p><div id="dAudio"></div>
     <h3 data-i18n="similar">Similar items</h3>
@@ -257,7 +257,7 @@
     <textarea id="reportText" rows="5" maxlength="2000" data-i18n-ph="reportPlaceholder" placeholder="Example: On Opera, Hide filters does not close the filter column."></textarea>
     <div class="report-meta"><span><span data-i18n="reportId">Report ID</span>: <code id="reportId" dir="ltr"></code></span><span id="reportAutoSummary"></span></div>
     <details class="report-details"><summary data-i18n="reportAuto">Automatic debug details</summary><pre id="reportPreview" dir="ltr"></pre></details>
-    <div class="report-actions" id="reportActions"><button type="button" id="reportShare" class="primary" data-i18n="reportShare">Share report</button><button type="button" id="reportCopy" class="ghost" data-i18n="reportCopy">Copy report</button><a id="reportGithub" class="ghost" target="_blank" rel="noopener"><span data-i18n="reportGithub">Open GitHub issue</span><small data-i18n="reportGithubNote">needs a GitHub account</small></a><button type="button" id="reportClear" class="report-clear" data-i18n="reportClear">Clear debug data</button></div>
+    <div class="report-actions" id="reportActions"><button type="button" id="reportShare" class="primary" data-i18n="reportShare">Share report</button><button type="button" id="reportCopy" class="ghost" data-i18n="reportCopy">Copy report</button><a id="reportGithub" class="ghost" href="https://github.com/Heiraad/plato-catalog/issues/new/choose" target="_blank" rel="noopener"><span data-i18n="reportGithub">Open GitHub issue</span><small data-i18n="reportGithubNote">needs a GitHub account</small></a><button type="button" id="reportClear" class="report-clear" data-i18n="reportClear">Clear debug data</button></div>
   </section>
 </div>
 <section id="installPrompt" class="install-prompt" hidden role="dialog" aria-labelledby="installPromptTitle" aria-describedby="installPromptText">
@@ -268,8 +268,8 @@
   <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
 </section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=452"></script>
-<script defer src="assets/app-views.js?v=452"></script>
+<script defer src="app.js?v=453"></script>
+<script defer src="assets/app-views.js?v=453"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e7b8bef5a232473592138f79833aca75"}'></script>
 </body>
 </html>

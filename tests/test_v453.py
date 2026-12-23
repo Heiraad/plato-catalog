@@ -1,0 +1,32 @@
+import pathlib, unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(rel): return (R/rel).read_text(encoding="utf-8")
+class V453DocsA11yTests(unittest.TestCase):
+    def test_version(self):
+        self.assertIn("?v=453", read("index.html")); self.assertIn("VERSION='v453'", read("sw.js"))
+    def test_readme_architecture_current(self):
+        md=read("README.md")
+        self.assertNotIn("exact top/bottom spacers", md)
+        self.assertNotIn("Catalog-window thumbs load eagerly", md)
+        self.assertIn("v443", md); self.assertIn("preload", md.lower())
+    def test_no_v445_drift(self):
+        self.assertNotIn("v445 experiment", read("assets/app-views.js"))
+        self.assertNotIn("v445 EXPERIMENT", read("assets/app-views.js"))
+    def test_profile_tabs_semantics(self):
+        html=read("index.html")
+        for tab in ("identity","banner","frame","bubble","badge","set"):
+            self.assertIn(f'id="pb-tab-{tab}"', html)
+            self.assertIn(f'aria-controls="pb-panel-{tab}"', html)
+        self.assertIn('id="pb-panel-identity" role="tabpanel" aria-labelledby="pb-tab-identity"', html)
+        self.assertIn('id="pb-panel-set" role="tabpanel" aria-labelledby="pb-tab-set"', html)
+        self.assertIn('id="pb-panel-${slot}" role="tabpanel" aria-labelledby="pb-tab-${slot}"', read("assets/app-views.js"))
+    def test_href_fallbacks_and_labels(self):
+        html=read("index.html")
+        self.assertIn('id="dPlatopedia" class="ghost linkbtn" href="https://platopedia.com/"', html)
+        self.assertIn('id="reportGithub" class="ghost" href="https://github.com/Heiraad/plato-catalog/issues/new/choose"', html)
+        self.assertIn('id="newWeekLayout" class="ghost small nw-layout" aria-label="Toggle layout"', html)
+    def test_audio_focus_touch(self):
+        css=read("assets/styles-views.css")
+        self.assertIn("v453 a11y", css)
+        self.assertIn(".audio-seek:focus-visible", css)
+if __name__=="__main__": unittest.main()

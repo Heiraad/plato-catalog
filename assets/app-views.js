@@ -572,7 +572,7 @@ function pbCloseIdentityPop(popId,toggleId){
 }
 function setPbTab(tab){
   if(tab===pbActiveTab)return; /* spam on the active tab is a no-op */
-  if(typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v445 experiment: picker tab change cancels preload */
+  if(typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v446 preload: picker tab change cancels preload */
   const now=performance.now();
   pbTabJustChanged=true;
   pbTabRapid=now-pbTabSwitchAt<650;
@@ -1174,7 +1174,7 @@ function syncPbTabs(){
     }
   }
 }
-/* v445 EXPERIMENT: same conservative preload for Profile Builder
+/* v446 preload: same conservative preload for Profile Builder
    picker tiles (Banner/Frame/Chat Bubble/Badge). Prices are local
    text and need no network. Only static thumbs for the next few
    unrendered rows, max 2 concurrent low priority, paused/cancelled
@@ -1235,7 +1235,7 @@ function buildPbPickers(){
   document.querySelectorAll('.pb-bar .pb2-picker-tools').forEach(x=>x.remove()); /* v249: tools moved into bar survive host rebuild and duplicate */
   if(pbLoadMoreIO){pbLoadMoreIO.disconnect();pbLoadMoreIO=null} /* previous build's observer leaked on language switch */
   host.innerHTML=PB_SLOTS.map(([slot])=>{const label=t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[slot]);return `
-    <section class="pb2-picker pb2-panel" data-picker="${slot}" data-pb-panel="${slot}" ${slot===pbActiveTab?'':'hidden'}>
+    <section class="pb2-picker pb2-panel" id="pb-panel-${slot}" role="tabpanel" aria-labelledby="pb-tab-${slot}" data-picker="${slot}" data-pb-panel="${slot}" ${slot===pbActiveTab?'':'hidden'}>
       <div class="pb2-picker-body" ${slot===pbOpenSlot?'':'hidden'}>
         <div class="pb2-picker-tools">
           <button type="button" class="pb2-search-toggle" data-slot="${slot}" aria-label="${esc(t({banner:'searchBanner',frame:'searchFrame',bubble:'searchBubble',badge:'searchBadge'}[slot]))}" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
@@ -1258,9 +1258,9 @@ function buildPbPickers(){
   const deb={};
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('input',()=>{
     const slot=inp.dataset.slot;clearTimeout(deb[slot]);
-    deb[slot]=setTimeout(()=>{cancelPickerPreload(); /* v445 experiment: picker search cancels preload */pbQuery[slot]=inp.value;pbShown[slot]=PB_PAGE;pbStart[slot]=0;const r=$('#results-'+slot);if(r){r.scrollTop=0;r.style.paddingTop='0px'}renderPicker(slot)},130);
+    deb[slot]=setTimeout(()=>{cancelPickerPreload(); /* v446 preload: picker search cancels preload */pbQuery[slot]=inp.value;pbShown[slot]=PB_PAGE;pbStart[slot]=0;const r=$('#results-'+slot);if(r){r.scrollTop=0;r.style.paddingTop='0px'}renderPicker(slot)},130);
   }));
-  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{cancelPickerPreload(); /* v445 experiment: picker sort cancels preload */pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);syncSortWidths()}));
+  host.querySelectorAll('.pb2-sort').forEach(sel=>sel.addEventListener('change',()=>{cancelPickerPreload(); /* v446 preload: picker sort cancels preload */pbSort[sel.dataset.slot]=sel.value;pbShown[sel.dataset.slot]=PB_PAGE;pbStart[sel.dataset.slot]=0;renderPicker(sel.dataset.slot);syncSortWidths()}));
   host.querySelectorAll('.pb2-shuffle').forEach(b=>b.addEventListener('click',()=>randomSlot(b.dataset.slot)));
   syncSortWidths();
   host.querySelectorAll('.pb2-search-toggle').forEach(b=>b.addEventListener('click',()=>{
@@ -1429,7 +1429,7 @@ function renderPicker(slot){
   const show=list.slice(pbStart[slot],pbShown[slot]);
   unwatchImgs(box);
   box.innerHTML=show.length?show.map(it=>pbTile(slot,it)).join(''):`<div class="pb2-no-results">${t('noResults')}</div>`;
-  pbBindTiles(box); watchAnim(box); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v445 experiment: next picker rows */
+  pbBindTiles(box); watchAnim(box); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v446 preload: next picker rows */
 }
 function appendPicker(slot){
   const box=$('#results-'+slot), list=pbLists[slot];
@@ -1438,7 +1438,7 @@ function appendPicker(slot){
   box.insertAdjacentHTML('beforeend',list.slice(from,pbShown[slot]).map(it=>pbTile(slot,it)).join(''));
   capPickerTop(slot); /* DOM cap: top rows become padding, prepend rebuilds them */
   box.dataset.sig=pbPickerSig(slot);
-  pbBindTiles(box); watchAnim([...box.children].slice(-(pbShown[slot]-from))); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v445 experiment: next picker rows */
+  pbBindTiles(box); watchAnim([...box.children].slice(-(pbShown[slot]-from))); sweepLoadedImgs(box); pbUpdateCount(slot); schedulePickerPreload(slot); /* v446 preload: next picker rows */
 }
 function renderPbIdentity(){
   const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar||pbSharedView; const ae=$('#pbAvatarEdit'); if(ae)ae.hidden=!pbAvatar||pbSharedView;
@@ -1994,7 +1994,7 @@ function switchView(v,fromHistory){
   if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
   if(prevView!==v&&typeof cancelCatalogPreload==='function')cancelCatalogPreload(); /* v444 experiment: tab change cancels preload */
-  if(prevView!==v&&typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v445 experiment: view change cancels picker preload */
+  if(prevView!==v&&typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v446 preload: view change cancels picker preload */
   /* v250 rapid-switch ghost root: a morph still in flight left the
      header at the old height with the search row forced visible, so
      the next switch measured a fake height and the search ghosted

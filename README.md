@@ -20,7 +20,7 @@ Built with vanilla JavaScript. No backend or build step required.
 [Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
 [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![PlatoDex preview](assets/social-preview.png?v=452)
+![PlatoDex preview](assets/social-preview.png?v=453)
 
 ## Features
 
@@ -79,9 +79,11 @@ Opening `index.html` via `file://` will not load the JSON data
   split into two parallel-loaded parts each; load order is fixed in
   `index.html` and the parts must ship together under one `?v=` version.
   Windowed rendering keeps DOM and RAM bounded while scrolling the full
-  catalog, with exact top/bottom spacers for unrendered rows so the
-  footer only appears after the last row, and animated items only
-  play near the viewport.
+  catalog (v443 phone-verified incremental window: lazy weserv thumbs,
+  footer/Load more hidden until the true end), animated items only
+  play near the viewport, and a conservative limited preload (v444
+  catalog / v446 Profile Builder: static thumbs, next 3 rows, max 12,
+  max 2 concurrent, cancelled on fast fling) warms upcoming rows.
 - `data/items.json`: compact tuple catalog
   `[id, name, typeIdx, price, currency, flagsMask, imageUri, hueIdx,
   animated]`, plus index 9 (secondary Pips amount) only on
@@ -109,14 +111,13 @@ Opening `index.html` via `file://` will not load the JSON data
   and dual-currency rows, refuses large shrink without `--force`,
   keeps backups, and writes atomically (a failed build leaves the
   previous data byte-identical). See `DATA-SOURCE.md`.
-- Item images live at `https://profile.platocdn.com/<uri>`. Small
-  350x250 previews load direct from the Plato CDN; materially larger
-  art goes through the weserv resize proxy (`images.weserv.nl`, WebP,
-  never upscaled; animated thumbs use a static first frame until
-  granted) with the original Plato CDN URL in `data-orig` as the
-  fallback if the proxy fails. Catalog-window thumbs load eagerly at
-  low priority inside the DOM cap, so fast scrolling does not outrun
-  native lazy loading.
+- Item images live at `https://profile.platocdn.com/<uri>`. Catalog
+  thumbs load lazily through the weserv resize proxy
+  (`images.weserv.nl`, WebP, never upscaled; animated thumbs use a
+  static first frame until granted) with the original Plato CDN URL
+  in `data-orig` as the fallback if the proxy fails; only first-screen
+  cards are eager. The v444/v446 limited preload above is the only
+  ahead-of-viewport warming.
 - Not-for-sale placeholder prices are labelled and excluded from
   totals. The 1 Pip ≈ 250 Coins rate is used for price sorting only;
   Coins and Pips totals are always kept separate.

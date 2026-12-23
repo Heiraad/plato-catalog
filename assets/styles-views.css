@@ -3554,3 +3554,11 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 @media(prefers-reduced-motion:reduce){
  body.pb-compact #view-profile .pb-bar,body.pb-compact #view-profile .pb-bar *,
  .quick-add{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* v453 a11y: audio focus rings + invisible 44px touch expansion.
+   Painted geometry unchanged. */
+.audio-hybrid-option:focus-visible,.audio-seek:focus-visible{
+ outline:2px solid var(--gold,#d4af37)!important;outline-offset:2px}
+.audio-play,.pb2-search-close{position:relative}
+.audio-play::after,.pb2-search-close::after{content:"";position:absolute;inset:-7px}
+.audio-seek{min-height:24px}
