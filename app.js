@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v449';
+const SITE_VERSION='v450';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1042,6 +1042,8 @@ function freezeAnim(img){
    (both together used to fall through to the animated download). */
 try{localStorage.removeItem('plato-light-anim');localStorage.removeItem('plato-semantic-badges')}catch(e){} /* v398 finalized: always on, no toggles, stored off cannot disable */
 const animNear=new Set(), animGranted=new Set();
+const animPreloads=new WeakMap(); /* v450: cancellable animated preload handles */
+function cancelAnimPreload(img){const im=animPreloads.get(img);if(!im)return;animPreloads.delete(img);im.onload=im.onerror=null;im.removeAttribute('src');if(img.dataset.animLoading)delete img.dataset.animLoading}
 let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
   const st=weservStatic(img.dataset.animSrc);
@@ -1075,16 +1077,16 @@ function applyAnimState(img){
     animPoster(img);
     if(img.dataset.animLoading!==target){
       img.dataset.animLoading=target;
-      const im=new Image(); if(img.dataset.prio)im.fetchPriority='high';
-      const done=ok=>{if(img.dataset.animLoading===target)delete img.dataset.animLoading;
+      const im=new Image(); animPreloads.set(img,im); if(img.dataset.prio)im.fetchPriority='high';
+      const done=ok=>{animPreloads.delete(img);if(img.dataset.animLoading===target)delete img.dataset.animLoading;
         if(ok)img.dataset.animReady=target;
         if(img.isConnected&&animGranted.has(img)&&img.dataset.animSrc===target)applyAnimState(img)};
       im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
       im.onerror=()=>done(true); /* proxy/original hiccup: let the real img + fallback handler decide, never pin the poster forever */
       im.src=target;
     }
-  }else if(animNear.has(img)){const st=weservStatic(img.dataset.animSrc);if(!(img.dataset.poster&&st&&img.getAttribute('src')===st))animPoster(img)} /* v425: skip unchanged poster writes */
-  else{delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');if(!img.classList.contains('anim-paused'))img.classList.add('anim-paused')}
+  }else if(animNear.has(img)){cancelAnimPreload(img);const st=weservStatic(img.dataset.animSrc);if(!(img.dataset.poster&&st&&img.getAttribute('src')===st))animPoster(img)} /* v425: skip unchanged poster writes */
+  else{cancelAnimPreload(img);delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');if(!img.classList.contains('anim-paused'))img.classList.add('anim-paused')}
 }
 function scheduleAnim(){
   if(animSchedTick)return; animSchedTick=true;
@@ -1156,12 +1158,12 @@ function unwatchImgs(root){
   const imgs=[];
   if(root.matches&&root.matches('img[data-anim-src]'))imgs.push(root);
   if(root.querySelectorAll)imgs.push(...root.querySelectorAll('img[data-anim-src]'));
-  for(const im of imgs){if(animIO)animIO.unobserve(im);animNear.delete(im);animGranted.delete(im);im.removeAttribute('src')} /* drop decoder + observer before DOM removal */
+  for(const im of imgs){cancelAnimPreload(im);if(animIO)animIO.unobserve(im);animNear.delete(im);animGranted.delete(im);im.removeAttribute('src')} /* drop decoder + observer before DOM removal */
   if(imgs.length)scheduleAnim();
 }
 document.addEventListener('visibilitychange',()=>{
   const imgs=$$('img[data-anim-src]');
-  if(document.hidden){animGranted.clear();for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');delete im.dataset.poster;im.classList.add('anim-paused')}}
+  if(document.hidden){animGranted.clear();for(const im of imgs)cancelAnimPreload(im);for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');delete im.dataset.poster;im.classList.add('anim-paused')}}
   else if(animIO){for(const im of imgs)if(!im.dataset.frozen){animIO.unobserve(im);animIO.observe(im)}scheduleAnim()} /* re-observe: IO may not re-fire for still-intersecting imgs */
   else{for(const im of imgs)if(!im.dataset.frozen){animNear.add(im);animGranted.add(im);applyAnimState(im)}}
 });
@@ -1271,7 +1273,7 @@ function queueFitTitles(root){
   }
   if(fitQueue.size&&!fitRaf)fitRaf=requestAnimationFrame(()=>{
     fitRaf=0;
-    if(performance.now()<gridFastUntil){setTimeout(()=>queueFitTitles(document.body),90);return}
+    if(performance.now()<gridFastUntil){fitQueue.clear(); /* v450: detached cards must not retain DOM/images during fling; body requeue after settle */ setTimeout(()=>queueFitTitles(document.body),90);return}
     const els=[...fitQueue]; fitQueue.clear();
     const jobs=[];
     for(const el of els){

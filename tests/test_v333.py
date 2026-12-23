@@ -24,6 +24,6 @@ class V333(unittest.TestCase):
   tail=css[css.index('/* v333 cart Undo'):]
   self.assertIn('#toast.toast-leaving{pointer-events:none!important}',tail)
  def test_version(self):
-  self.assertIn('?v=449',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v449'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=450',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v450'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
