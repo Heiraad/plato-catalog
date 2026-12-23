@@ -407,9 +407,13 @@ function closeAvatarEditor(){
    APNG must keep its motion. GIF: count image descriptors while
    skipping sub-blocks. WebP: ANIM chunk / VP8X animation flag.
    PNG: acTL chunk with more than one frame. */
-async function avatarFileAnimated(file){
+async function avatarFileAnimated(file,_full){
   try{
-    const b=new Uint8Array(await file.arrayBuffer());
+    /* v462: header chunks decide animation; read a 256KB slice first.
+       Inconclusive (chunk/frame beyond slice) falls back to full read. */
+    const SLICE=262144, sliced=!_full&&file.size>SLICE;
+    const b=new Uint8Array(await (sliced?file.slice(0,SLICE):file).arrayBuffer());
+    const inconclusive=()=>sliced?avatarFileAnimated(file,true):false;
     const tag=(i,n)=>String.fromCharCode(...b.subarray(i,i+n));
     if(b.length>13&&tag(0,3)==='GIF'){
       let i=13; const packed=b[10];
@@ -427,32 +431,32 @@ async function avatarFileAnimated(file){
           i++; skipSub(); /* LZW minimum code size, then data sub-blocks */
         }else break;
       }
-      return false;
+      return inconclusive();
     }
     if(b.length>20&&tag(0,4)==='RIFF'&&tag(8,4)==='WEBP'){
       let i=12;
       while(i+8<=b.length){
         const type=tag(i,4), size=(b[i+4]|(b[i+5]<<8)|(b[i+6]<<16)|(b[i+7]<<24))>>>0;
-        if(size+(size%2)>b.length-i-8)return false;
+        if(size+(size%2)>b.length-i-8)return sliced&&i+8+size+(size%2)<=file.size?inconclusive():false;
         if(type==='ANIM')return true;
         if(type==='VP8X'&&size>=1&&(b[i+8]&0x02))return true;
         i+=8+size+(size%2);
       }
-      return false;
+      return inconclusive();
     }
     if(b.length>8&&b[0]===0x89&&tag(1,3)==='PNG'){
       let i=8;
       while(i+8<=b.length){
         const size=((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3])>>>0, type=tag(i+4,4);
-        if(size>b.length-i-12)return false;
+        if(size>b.length-i-12)return sliced&&i+12+size<=file.size?inconclusive():false;
         if(type==='acTL'&&size>=4){
           const frames=(b[i+8]<<24)|(b[i+9]<<16)|(b[i+10]<<8)|b[i+11];
           return frames>1;
         }
-        if(type==='IDAT')break;
+        if(type==='IDAT')return false; /* acTL must precede IDAT: conclusive */
         i+=12+size;
       }
-      return false;
+      return inconclusive();
     }
   }catch(e){}
   return false;
@@ -1847,7 +1851,6 @@ async function downloadProfilePng(){
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
   try{
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;
-    cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
     const a=document.createElement('a');a.download='plato-profile.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
@@ -3102,6 +3105,8 @@ function tbOnScroll(){
     const view=document.body.dataset.view;
     const drawerEl=$('#drawer'),cartEl=$('#cartDrawer');
     const modalOpen=Boolean((drawerEl&&!drawerEl.hidden)||(cartEl&&!cartEl.hidden)||
+      $('#reportCenter')?.hidden===false||$('#avatarEditor')?.hidden===false||
+      ($('#darkConfirm')&&!$('#darkConfirm').hidden)||
       document.querySelector('#sidebar')?.classList.contains('open'));
     /* v263 header-stuck root (owner): after tapping a tab the button
        keeps focus inside the topbar forever, so the old any-focus
@@ -3137,7 +3142,8 @@ topbarEl?.addEventListener('focusin',e=>{
 document.querySelector('.skip-link')?.addEventListener('focus',()=>tbShow());
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||!topbarEl||!topbarEl.classList.contains('hide'))return;
-  const modalOpen=!$('#drawer')?.hidden||!$('#cartDrawer')?.hidden||!$('#avatarEditor')?.hidden||
+  const modalOpen=!$('#drawer')?.hidden||!$('#cartDrawer')?.hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden||
+    ($('#darkConfirm')&&!$('#darkConfirm').hidden)||
     (document.querySelector('#sidebar')?.classList.contains('open')&&innerWidth<=860);
   if(!modalOpen)tbShow();
 });

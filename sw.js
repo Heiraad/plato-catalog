@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v461';
+const VERSION='v462';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -89,6 +89,7 @@ async function trimInner(cacheName,cap){
          over the entry cap defeated that: once the cache is full,
          every new image is momentarily over cap, so the full scan
          ran on every scroll put in steady state. */
+      if(!(keys.length>=27))return; /* 26 max-size (1.5MiB) entries cannot exceed the 40MiB byte cap: no scan needed */
       if((++trim.puts%25)!==0)return;
       /* byte cap too: 200 animated images can be far heavier than
          200 badges. A missing content-length is measured from the
