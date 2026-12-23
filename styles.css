@@ -1529,3 +1529,15 @@ html{scrollbar-gutter:stable}
 /* v471: ghost icon optical center (path bounds y6-21, center 13.5 vs viewBox 12: sits ~2px low) */
 .ev-ico svg{display:block}
 .ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}
+
+/* v475: whole hero spacing balanced, all 5 languages (see styles-views) */
+.ev-hero{padding:20px}
+.ev-hero-top{align-items:flex-start;gap:14px}
+.ev-hero .ev-kicker{margin-top:-6px}
+.ev-hero .ev-hero-title{margin-top:14px}
+.ev-hero p{line-height:1.45}
+.ev-count-label{margin:18px 0 8px}
+.ev-count{gap:10px}
+.ev-unit{padding:12px 6px}
+.ev-unit span{margin-top:5px}
+@media(max-width:560px){.ev-hero{padding:18px}.ev-hero-top{gap:12px}.ev-count{gap:8px}.ev-unit{padding:11px 4px}}

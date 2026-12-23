@@ -3576,3 +3576,19 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .ev-hero .ev-hero-title{margin-top:19px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ev-ico svg{display:block}
 .ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}
+
+/* v475: whole hero spacing balanced (owner v474: title a few px higher,
+   optimize the rest). One spacing system, all 5 languages RTL/LTR,
+   mobile + desktop, identity unchanged. Pill optically aligned with
+   icon top, title 14px under pill (was 19px) lifting title+date unit,
+   date 6px under title, starts-in 18px/8px, equal countdown gaps. */
+.ev-hero{padding:20px}
+.ev-hero-top{align-items:flex-start;gap:14px}
+.ev-hero .ev-kicker{margin-top:-6px}
+.ev-hero .ev-hero-title{margin-top:14px;margin-bottom:6px}
+.ev-hero p{line-height:1.45}
+.ev-count-label{margin:18px 0 8px}
+.ev-count{gap:10px}
+.ev-unit{padding:12px 6px}
+.ev-unit span{margin-top:5px}
+@media(max-width:560px){.ev-hero{padding:18px}.ev-hero-top{gap:12px}.ev-count{gap:8px}.ev-unit{padding:11px 4px}}
