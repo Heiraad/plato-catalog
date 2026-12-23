@@ -83,7 +83,7 @@ class EventsGateTests(unittest.TestCase):
         expected = {
             "catalog_fingerprint": catalog_common.fingerprint_of({
                 "items": self.ROWS, "details": self.DETAILS,
-                "types": ["Frame"], "hues": ["black"]}),
+                "discounts": {}, "types": ["Frame"], "hues": ["black"]}),
             "count": len(self.ROWS),
             "events_fingerprint": expected_ev or fp,
         }

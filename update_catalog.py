@@ -120,9 +120,18 @@ def _is_local_http(url):
         "localhost", "127.0.0.1", "::1")
 
 
-def fetch(url):
+def fetch(url, _attempt=0):
     headers = dict(UA, **{"Cache-Control": "no-cache"})
     req = urllib.request.Request(url, headers=headers)
+    try:
+        return _fetch_once(req, url)
+    except Exception as e:
+        code=getattr(e,"code",None)
+        if _attempt<2 and (code is None or code>=500):
+            import time; time.sleep(1+_attempt); return fetch(url,_attempt+1)
+        raise
+
+def _fetch_once(req, url):
     with urllib.request.urlopen(req, timeout=60) as r:
         # A redirect must never downgrade a fixed https source to http.
         # The one exception is an explicitly local http:// URL (and a
@@ -557,7 +566,7 @@ def diff_catalog(old_rows, rows):
     new_id_set = {r["id"] for r in rows}
     gone_ids = [i for i in old_by_id if i not in new_id_set]
     changed = sum(1 for r in rows if r["id"] in old_by_id and
-                  any(r.get(k) != old_by_id[r["id"]].get(k) for k in
+                  any((r.get(k)[:1] if k=="images" and isinstance(r.get(k),list) else r.get(k)) != (old_by_id[r["id"]].get(k)[:1] if k=="images" and isinstance(old_by_id[r["id"]].get(k),list) else old_by_id[r["id"]].get(k)) for k in
                       ("name", "type", "price", "price_pips", "currency",
                        "flags", "images", "info", "audios")))
     return {"new_rows": new_rows, "gone_ids": gone_ids, "changed": changed,
@@ -1207,6 +1216,7 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                 recomputed = fingerprint_of({
                     "items": rows,
                     "details": live["data/details.json"],
+                    "discounts": (items_payload.get("meta") or {}).get("discounts", {}),
                     "types": items_payload.get("types"),
                     "hues": items_payload.get("hues")})
                 if recomputed != expected.get("catalog_fingerprint"):

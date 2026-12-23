@@ -14,17 +14,17 @@ def read(rel):
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=483", read("index.html"))
-        self.assertIn("VERSION='v483'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=483", read("README.md"))
+        self.assertIn("?v=484", read("index.html"))
+        self.assertIn("VERSION='v484'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=484", read("README.md"))
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=483", text)
+            self.assertIn("assets/social-preview.png?v=484", text)
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
         self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "483")
+        self.assertEqual(build_seo.site_version(), "484")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
             ["Badge"], "https://cdn.example/", 1, version="999")
@@ -238,7 +238,7 @@ class V425PipelineTests(unittest.TestCase):
         details = {"0": "info"}
         events = [{"date": "2027-01-06", "title": "Brawlbot"}]
         cat_fp = catalog_common.fingerprint_of(
-            {"items": rows, "details": details, "types": ["Frame"],
+            {"items": rows, "details": details, "discounts": {}, "types": ["Frame"],
              "hues": ["black"]})
         ev_fp = catalog_common.fingerprint_of(events)
         extra = {"sitemap.xml": b"<urlset/>",

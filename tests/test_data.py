@@ -729,7 +729,7 @@ class VerifyLiveTests(unittest.TestCase):
     def EXPECTED(self):
         return {"catalog_fingerprint": catalog_common.fingerprint_of({
                     "items": self.ROWS, "details": self.DETAILS,
-                    "types": self.TYPES, "hues": self.HUES}),
+                    "discounts": {"0": 1500}, "types": self.TYPES, "hues": self.HUES}),
                 "source_fingerprint": "srcfp", "count": len(self.ROWS),
                 "events_fingerprint": catalog_common.fingerprint_of(self.EVENTS),
                 "app_js_sha256": catalog_common.sha256_hex(b"app"),
@@ -753,7 +753,7 @@ class VerifyLiveTests(unittest.TestCase):
                 payload = {"meta": {
                     "catalog_fingerprint":
                         self.EXPECTED["catalog_fingerprint"],
-                    "source_fingerprint": "srcfp", "count": count},
+                    "source_fingerprint": "srcfp", "count": count, "discounts": {"0": 1500}},
                     "items": rows, "types": self.TYPES,
                     "hues": self.HUES}
             elif path.endswith("data/health.json"):
