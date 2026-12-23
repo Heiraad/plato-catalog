@@ -9,11 +9,11 @@ def read(rel):
 
 class V429RefreshGhostTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=477", read("index.html"))
-        self.assertIn("VERSION='v477'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=477", read("README.md"))
+        self.assertIn("?v=478", read("index.html"))
+        self.assertIn("VERSION='v478'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=478", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=477",
+            self.assertIn("assets/social-preview.png?v=478",
                           p.read_text(encoding="utf-8"))
 
     def test_remembered_state_applied_at_boot(self):

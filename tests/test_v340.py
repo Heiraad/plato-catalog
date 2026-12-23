@@ -9,6 +9,6 @@ class V340(unittest.TestCase):
   self.assertIn('box-shadow:inset 0 0 0 1px rgba(201,162,39,.38)!important',tail)
   self.assertNotIn('0 0 0 3px',tail)
  def test_version(self):
-  self.assertIn('?v=477',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v477'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=478',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v478'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

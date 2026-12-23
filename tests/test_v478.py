@@ -1,0 +1,33 @@
+import pathlib, subprocess, unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p): return (R/p).read_text(encoding='utf-8')
+class V478AudioCardDelayTests(unittest.TestCase):
+ def test_version(self):
+  self.assertIn('?v=478',read('index.html'));self.assertIn("VERSION='v478'",read('sw.js'));self.assertIn("SITE_VERSION='v478'",read('app.js'))
+ def test_detail_shard_served_from_previous_version_cache(self):
+  # Owner: audio card arrives late after update. Root cause: data()
+  # only matched the CURRENT version cache; detail shards cached under
+  # the previous version were ignored, so first drawer open per shard
+  # waited on network (~28KB) before the audio card could paint.
+  sw=read('sw.js')
+  data=sw[sw.index('async function data'):sw.index("self.addEventListener('fetch'")]
+  script="""
+const C='plato-catalog-v478';
+const isJson=r=>true;
+const trim=async()=>{};
+let netResolve; const netPromise=new Promise(r=>netResolve=r);
+global.fetch=()=>netPromise; // network hangs: cached copy must win instantly
+const oldHit={ok:true,headers:{get:()=>null},clone(){return this}};
+const curCache={match:async()=>undefined,put:async()=>{}};
+global.caches={open:async()=>curCache,match:async()=>oldHit};
+""" + data + """
+(async()=>{
+ const e={request:{url:'https://heiraad.github.io/plato-catalog/data/details/05.json'},waitUntil(){}};
+ const r=await Promise.race([data(e),new Promise(r=>setTimeout(()=>r('TIMEOUT'),500))]);
+ if(r!==oldHit){console.log('FAIL got',r);process.exit(1)}
+ console.log('OK previous-cache shard served without waiting network');
+})();
+"""
+  r=subprocess.run(['node','-e',script],capture_output=True,text=True)
+  self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+if __name__=='__main__':unittest.main()

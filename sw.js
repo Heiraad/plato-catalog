@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v477';
+const VERSION='v478';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -335,7 +335,14 @@ async function data(e){
      Query variants share one entry: cache-bust params cannot pile up. */
   const cache=await caches.open(C);
   const key=new URL(e.request.url); key.search='';
-  const cached=await cache.match(key.href);
+  let cached=await cache.match(key.href);
+  /* v478: detail shards cached under the PREVIOUS version were ignored
+     after every update (data() only matched the current cache), so the
+     first drawer open per shard waited on network and the audio card
+     painted late. Fall back to any cache; background revalidation
+     below still refreshes into the current cache. profile-assets
+     stays network-first: an old copy is only its offline fallback. */
+  if(!cached)cached=await caches.match(key.href).catch(()=>undefined);
   const hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
   /* v477: profile-assets must never pair stale with fresh items.json.
      SWR let a weekly refresh update items first, then the first
