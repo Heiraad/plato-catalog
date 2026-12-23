@@ -572,7 +572,11 @@ def animation_checks(chrome, base):
             if c['back']['visible'] < 2 or c['back']['children'] > 96:
                 failures.append(f"catalog return-to-top wrong: {c['back']}")
             f = c['filtered']
-            if f['result'] != '104 items' or f['sidebarOpen'] or \
+            with open(os.path.join(ROOT, 'data/items.json'),
+                      encoding='utf-8') as _fh:
+                _items = json.load(_fh)['items']
+            _want = f"{sum(1 for r in _items if r[2] in (12, 28))} items"
+            if f['result'] != _want or f['sidebarOpen'] or \
                     f['visible'] < 2 or not f['drawerOpen']:
                 failures.append(f"catalog filter apply wrong: {f}")
 
