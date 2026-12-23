@@ -1916,6 +1916,21 @@ function evCard(ev,hourUtc,past){
  const ts=evStart(ev,hourUtc);
  return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> <time datetime="${new Date(ts).toISOString()}">${esc(evWhen(ts))}</time></span></div><span class="ev-rel ev-pill">${esc(evRel(ts))}</span></article>`;
 }
+/* v473: hero title on one line in every language. Reset to the CSS size,
+   then scale down proportionally until it fits its column; floor 15px,
+   past which the CSS ellipsis takes over (extreme titles only). The date
+   stays under the title in normal block flow. */
+function fitEvHeroTitle(root){
+ const el=(root||document).querySelector('.ev-hero-title'); if(!el)return;
+ el.style.fontSize='';
+ if(!el.clientWidth||el.scrollWidth<=el.clientWidth)return;
+ const base=parseFloat(getComputedStyle(el).fontSize)||24;
+ let size=Math.max(15,Math.floor(base*el.clientWidth/el.scrollWidth*10)/10);
+ el.style.fontSize=size+'px';
+ while(el.scrollWidth>el.clientWidth&&size>15){size=Math.max(15,size-0.5);el.style.fontSize=size+'px'}
+}
+let evFitResizeT=0;
+addEventListener('resize',()=>{clearTimeout(evFitResizeT);evFitResizeT=setTimeout(()=>{if(state.view==='events')fitEvHeroTitle($('#eventsRoot'))},120)},{passive:true});
 let eventsRenderGen=0;
 async function renderEvents(){
  const root=$('#eventsRoot'); if(!root)return;
@@ -1960,6 +1975,7 @@ async function renderEvents(){
   +(past.length?`<h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div>`:'')
   +`<p class="ev-note">${lang==='fa'?esc(t('eventsNote')):esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>`
   +(data.updated?`<p class="ev-sync">${esc(t('eventsSync',{date:fmtSyncDate(data.updated)}))}</p>`:'');
+ fitEvHeroTitle(root);
  const dayFmt=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:lang==='fa'?'Asia/Tehran':undefined,year:'numeric',month:'2-digit',day:'2-digit'})}catch{return null}})();
  const dayKey=()=>dayFmt?dayFmt.format(Date.now()):new Date().toDateString();
  const tickEls={};root.querySelectorAll('[data-ev]').forEach(el=>tickEls[el.dataset.ev]=el);

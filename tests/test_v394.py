@@ -12,6 +12,6 @@ class V394(unittest.TestCase):
   self.assertIn("document.body.classList.add('semantic-badges')",views)
   self.assertIn('const cap=innerWidth<=700?6:12',app)
  def test_version(self):
-  self.assertIn('?v=472',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v472'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=473',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v473'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

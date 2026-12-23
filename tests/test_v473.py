@@ -1,0 +1,54 @@
+import pathlib, unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(rel): return (R/rel).read_text(encoding="utf-8")
+class V473HeroTitleUpTests(unittest.TestCase):
+    def test_version_everywhere(self):
+        self.assertIn("?v=473", read("index.html"))
+        self.assertIn("VERSION='v473'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v473'", read("app.js"))
+    def test_title_and_date_move_up_pill_stays_all_languages(self):
+        # Final cascade in styles-views.css (loads last) wins everywhere.
+        views=read("assets/styles-views.css")
+        final=views[views.index("/* v473"):]
+        # Pill position unchanged from v472.
+        self.assertIn(".ev-hero .ev-kicker{margin-top:-12px}", final)
+        # Title margin-top 24px -> 19px: title and the date line under it
+        # (normal flow, directly after the title) move up 5px as a unit.
+        self.assertIn(".ev-hero .ev-hero-title{margin-top:19px;", final)
+        self.assertNotIn(".ev-hero .ev-hero-title{margin-top:24px}", final)
+        # Ghost centering from v471/v472 preserved.
+        self.assertIn('.ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}', final)
+        # No direction/language-specific margin overrides: same spacing
+        # FA/AR (rtl) and EN/ES/FR (ltr).
+        for css in (read("styles.css"), views):
+            self.assertNotIn('[dir="rtl"] .ev-hero .ev-kicker{margin', css)
+            self.assertNotIn('[dir="rtl"] .ev-hero .ev-hero-title{margin', css)
+            self.assertNotIn('[dir="ltr"] .ev-hero .ev-kicker{margin', css)
+            self.assertNotIn('[dir="ltr"] .ev-hero .ev-hero-title{margin', css)
+        app=read("app.js")
+        self.assertIn("fa:{dir:'rtl'", app); self.assertIn("ar:{dir:'rtl'", app)
+        self.assertIn("en:{dir:'ltr'", app); self.assertIn("es:{dir:'ltr'", app); self.assertIn("fr:{dir:'ltr'", app)
+        # Hero markup: pill, then title, then date paragraph in one column,
+        # so reducing the title margin lifts title+date together.
+        views_js=read("assets/app-views.js")
+        hero=views_js[views_js.index('class="ev-hero"'):views_js.index('class="ev-count"')]
+        self.assertLess(hero.index('class="ev-kicker"'), hero.index('class="ev-hero-title"'))
+        self.assertLess(hero.index('class="ev-hero-title"'), hero.index("<time "))
+    def test_title_one_line_scales_to_fit(self):
+        views=read("assets/styles-views.css")
+        final=views[views.index("/* v473"):]
+        # One line, never wraps, no clipping/overflow of the card.
+        self.assertIn("white-space:nowrap", final)
+        self.assertIn("overflow:hidden", final)
+        self.assertIn("text-overflow:ellipsis", final)
+        self.assertIn(".ev-hero-top>div{min-width:0}", final)
+        # Date sits under the one-line title (block flow) with balanced gap.
+        self.assertIn("margin-bottom:6px", final)
+        js=read("assets/app-views.js")
+        # Font scales down to fit the column, floor 15px, ellipsis only
+        # past that floor; refit on resize; full title kept as tooltip.
+        self.assertIn("function fitEvHeroTitle", js)
+        self.assertIn("Math.max(15", js)
+        self.assertIn("fitEvHeroTitle(root)", js)
+        self.assertIn("addEventListener('resize'", js[js.index("function fitEvHeroTitle"):js.index("function fitEvHeroTitle")+900])
+if __name__=="__main__": unittest.main()

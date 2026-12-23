@@ -3565,3 +3565,14 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .ev-hero .ev-hero-title{margin-top:24px}
 .ev-ico svg{display:block}
 .ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}
+
+/* v473: hero title up a bit + one line, date under it, all 5 languages.
+   Pill stays at -12px; title margin-top 24px to 19px lifts title and the
+   date line under it (block flow) 5px as a unit. Title never wraps:
+   fitEvHeroTitle scales the font down to fit the column (floor 15px),
+   ellipsis only past that floor, so no clipping/overflow. */
+.ev-hero .ev-kicker{margin-top:-12px}
+.ev-hero-top>div{min-width:0}
+.ev-hero .ev-hero-title{margin-top:19px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ev-ico svg{display:block}
+.ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}
