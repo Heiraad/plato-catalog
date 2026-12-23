@@ -3619,7 +3619,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    shrink below intrinsic height and bottom clipped in New this week.
    Same guard for rail; padding proportional to thumb (classic 18px on
    ~109px thumb, compact 8px on 54px), card heights unchanged. */
-.new-week .card .thumb img{min-width:0;min-height:0}
+.new-week .card.type-game-match-monsters .thumb img{min-width:0;min-height:0}
 .new-week:not(.is-compact) .card.type-game-match-monsters .thumb img{padding:18px}
 .new-week.is-compact .card.type-game-match-monsters .thumb img{padding:8px}
 
