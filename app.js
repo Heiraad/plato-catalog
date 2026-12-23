@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v480';
+const SITE_VERSION='v481';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -70,7 +70,7 @@ const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the 
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
 const PB_DEFAULT_AVATAR='assets/default-avatar.jpg'; /* neutral portrait so frame preview reads like a real pfp */
-store.set('plato-pb-sample-avatar',''); /* v480: samples reverted, clear saved choice */
+store.set('plato-pb-sample-avatar',''); /* v481: samples reverted, clear saved choice */
 /* v479 in-app browser detection (Arcade warned statically for everyone;
    improved: only real in-app webviews get the notice). Plato app,
    Android WebView (; wv), iOS WKWebView (AppleWebKit, no Safari token,

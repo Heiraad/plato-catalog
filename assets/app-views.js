@@ -32,7 +32,7 @@ function loadPbAssets(){
 }
 const PB_SAMPLE_BIOS={en:'Hey! This is my profile, what do you think?',fa:'سلام! این پروفایل منه، نظرت چیه؟',ar:'مرحبًا! هذا ملفي الشخصي، ما رأيك؟',es:'¡Hola! Este es mi perfil, ¿qué te parece?',fr:'Salut ! Voici mon profil, tu en penses quoi ?'};
 const sampleBio=()=>PB_SAMPLE_BIOS[lang]||PB_SAMPLE_BIOS.en;
-const STAR_SKINS=[['','Default',PB_GOLD_STAR,''],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp','70007'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp','70004'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp','70001'],['og-gold','OG Gold Star','star_skins/iap_badge_oggoldstar_54x54.webp','70003'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp','70005'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp','70006']];
+const STAR_SKINS=[['','Default',PB_GOLD_STAR,''],['snowflake','Snowflake Star','star_skins/iap_star_snowflake2_54x54.webp','70008'],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp','70007'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp','70004'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp','70001'],['og-gold','OG Gold Star','star_skins/iap_badge_oggoldstar_54x54.webp','70003'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp','70005'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp','70006']];
 function skinItemId(){const skin=STAR_SKINS.find(([k])=>k===profile.starskin);return skin?skin[3]:''}
 function starSkinItem(){
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin); if(!skin||!skin[0])return null;

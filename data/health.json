@@ -1,85 +1,87 @@
 {
  "version": 1,
- "updated_at": "2026-12-21T11:53:34+03:30",
+ "updated_at": "2026-12-23T23:10:45+03:30",
  "build": {
   "status": "ok",
-  "built_at": "2026-12-20T11:51:47+03:30",
-  "count": 12320,
+  "built_at": "2026-12-23T23:09:46+03:30",
+  "count": 12322,
   "types": 33,
-  "hues": 12,
+  "hues": 13,
   "animated": 936,
   "dual": 0,
-  "visual_known": 12320,
-  "visual_unknown": 0,
+  "visual_known": 12317,
+  "visual_unknown": 5,
   "images_missing": 0,
   "audios": 4429,
   "dataset_version": "ee920c851d52",
-  "catalog_fingerprint": "68160a2f37568bb7",
-  "checked_at": "2026-12-20T11:51:47+03:30"
+  "catalog_fingerprint": "1c75ba15e5f845cc",
+  "checked_at": "2026-12-23T23:09:46+03:30"
  },
  "seo": {
   "status": "ok",
-  "built_at": "2026-12-21T11:53:34+03:30",
+  "built_at": "2026-12-23T23:10:39+03:30",
   "categories": 33,
   "sitemap_urls": 34,
-  "items": 12320,
-  "catalog_fingerprint": "68160a2f37568bb7",
-  "checked_at": "2026-12-21T11:53:34+03:30"
+  "items": 12322,
+  "catalog_fingerprint": "1c75ba15e5f845cc",
+  "checked_at": "2026-12-23T23:10:39+03:30"
  },
  "events": {
   "status": "ok",
   "source": "https://platoapp.com/en/in-app/calendar",
-  "fetched_at": "2026-12-18T12:29:20+03:30",
+  "fetched_at": "2026-12-23T23:10:45+03:30",
   "fingerprint": "5ab3c99d3a61615d",
   "count": 6,
   "next_event": {
-   "date": "2026-12-22",
-   "title": "Ranked - Season 24 Starts"
+   "date": "2027-01-06",
+   "title": "New Brawlbot"
   },
-  "checked_at": "2026-12-18T12:29:20+03:30"
+  "checked_at": "2026-12-23T23:10:45+03:30"
  },
  "catalog": {
   "status": "ok",
   "source": "https://platopedia.com/docs/assets/data/items.json",
-  "fetched_at": "2026-12-18T12:29:19+03:30",
-  "source_fingerprint": "ee920c851d52961313f71cc1963ba9b341bf9566d1ff3a8bffd50908cc677c3c",
+  "fetched_at": "2026-12-23T23:09:41+03:30",
+  "source_fingerprint": "49bee0e30e685896f1d6eabec377b8c307b29dd5163d7dd86572524594697a6a",
   "dataset_version": "ee920c851d52",
-  "rows": 12320,
-  "new": 0,
+  "rows": 12322,
+  "new": 2,
   "removed": 0,
-  "changed": 0,
+  "changed": 217,
   "dual": 0,
   "baseline": {
-   "source": "committed data/items.json",
+   "source": "~/workspace/plato-items-catalog.json",
    "rows": 12320
   },
   "source_errors": [],
-  "images_present": 12320,
+  "images_present": 12322,
   "images_missing": 0,
-  "visual_preserved": 12320,
-  "visual_dropped_image_changed": 0,
-  "visual_missing": 0,
+  "visual_preserved": 12317,
+  "visual_dropped_image_changed": 3,
+  "visual_missing": 5,
   "cdn": {
-   "total_new": 0,
-   "limit": 50,
-   "checked": 0,
+   "total_new": 2,
+   "total_changed_images": 3,
+   "limit": 500,
+   "checked": 5,
    "skipped": 0,
+   "unchecked": 0,
    "failed": 0
   },
-  "checked_at": "2026-12-18T12:29:19+03:30"
+  "checked_at": "2026-12-23T23:09:43+03:30"
  },
  "profile": {
   "status": "ok",
-  "built_at": "2026-12-20T12:02:04+03:30",
-  "source": "backfilled from committed data/profile-assets.json (v410 audit)",
+  "built_at": "2026-12-23T23:09:51+03:30",
+  "source": "https://platopedia.com/docs/assets/data/profile-options.json",
   "fingerprint": "4f555a1c938091b1",
-  "stored": 2068,
-  "checked_at": "2026-12-20T12:02:04+03:30",
   "stored_counts": {
    "banner": 1,
    "frame": 1046,
    "bubble": 966,
    "badge": 55
-  }
+  },
+  "stored": 2068,
+  "checked_at": "2026-12-23T23:09:51+03:30"
  }
 }
