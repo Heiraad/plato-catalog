@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v484';
+const SITE_VERSION='v485';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -237,7 +237,7 @@ const priceValue=it=>{
   return v;
 };
 const onePriceLabel=(x,compact)=>`<img class="curIcon" src="assets/${x.cur?'pip':'coin'}.png" alt=""> ${fmt(x.price)}${compact?`<span class="sr-only"> ${x.cur?t('pips'):t('coins')}</span>`:' '+(x.price===1?t(x.cur?'pip':'coin'):t(x.cur?'pips':'coins'))}`;
-const priceLabel=(it,compact,showOld)=>{const ps=itemPrices(it);if(!ps.length)return esc(t('notForSale'));let h=ps.map(x=>onePriceLabel(x,compact)).join(' <span class="price-or">/</span> ');const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span>`}return h};
+const priceLabel=(it,compact,showOld)=>{const ps=itemPrices(it);if(!ps.length)return esc(t('notForSale'));let h='<span class="price-now">'+ps.map(x=>onePriceLabel(x,compact)).join(' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
 
 /* ---------- i18n EN/ES/FR LTR · FA/AR RTL ---------- */
 const LANGS={en:{dir:'ltr',locale:'en-US'},fa:{dir:'rtl',locale:'fa-IR'},es:{dir:'ltr',locale:'es-ES'},fr:{dir:'ltr',locale:'fr-FR'},ar:{dir:'rtl',locale:'ar-EG'}};

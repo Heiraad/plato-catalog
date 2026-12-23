@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V476FramePromoTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=484',read('index.html'));self.assertIn("VERSION='v484'",read('sw.js'));self.assertIn("SITE_VERSION='v484'",read('app.js'))
+  self.assertIn('?v=485',read('index.html'));self.assertIn("VERSION='v485'",read('sw.js'));self.assertIn("SITE_VERSION='v485'",read('app.js'))
  def test_missing_frame_asset_never_promo(self):
   views=read('assets/app-views.js')
   start=views.index('function pbAsset'); end=views.index('const cdn=',start)

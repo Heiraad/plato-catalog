@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V482Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=484',read('index.html'));self.assertIn("VERSION='v484'",read('sw.js'));self.assertIn("SITE_VERSION='v484'",read('app.js'))
+  self.assertIn('?v=485',read('index.html'));self.assertIn("VERSION='v485'",read('sw.js'));self.assertIn("SITE_VERSION='v485'",read('app.js'))
  def test_fawnling_animated_catalog_and_drawer(self):
   d=json.loads(read('data/items.json'));by={r[0]:r for r in d['items']}
   self.assertEqual(by['9092'][8],1)  # catalog thumb weserv &n=-1 + Animated badge/filter
@@ -31,6 +31,6 @@ class V482Tests(unittest.TestCase):
   self.assertEqual((hue,animated),('unknown',1))
  def test_match_monster_card_contain_padding(self):
   css=read('assets/styles-views.css')
-  self.assertIn('.card.type-game-match-monsters .thumb img{padding:14px;object-fit:contain}',css)
-  self.assertIn('.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:8px}',css)
+  self.assertIn('.card.type-game-match-monsters .thumb img{padding:22px;object-fit:contain;object-position:center}',css)
+  self.assertIn('.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:14px}',css)
 if __name__=='__main__':unittest.main()

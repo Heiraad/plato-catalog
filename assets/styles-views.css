@@ -3613,10 +3613,16 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    (Fawnling art bbox y 0..248), so the standard 8px card padding left
    the hexagon touching/clipping at thumb top and bottom. Extra contain
    padding insets the whole art, centered, catalog + New this week. */
-.card.type-game-match-monsters .thumb img{padding:14px;object-fit:contain}
-.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:8px}
+.card.type-game-match-monsters .thumb img{padding:22px;object-fit:contain;object-position:center}
+.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:14px}
 
-/* v484 previous price for discounted items */
+/* v485 previous price: two lines, fixed height, no cart overlap */
 .old-price{color:var(--muted,#a3a3ad);text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:600;font-size:.86em;white-space:nowrap}
 .discount-pct{color:#4ade80;font-weight:800;font-size:.86em;white-space:nowrap}
 .card .price{gap:5px}
+
+.price-now{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.discount-line{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12.5px;line-height:1.15}
+.card .price{flex-direction:column;align-items:flex-start;justify-content:center;height:52px;min-height:52px;gap:1px;line-height:1.15}
+.new-week.is-compact .card .price{height:38px;min-height:38px}
+.new-week.is-compact .discount-line{font-size:11px}
