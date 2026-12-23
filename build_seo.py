@@ -356,8 +356,8 @@ def render_category(type_name, items, all_types, image_base, total_count,
             f'{tags}</a>')
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
-        f'{" aria-current=\"page\"" if t == type_name else ""}>'
-        f'{html.escape(display_type(t))}</a>' for t in all_types)
+        + (' aria-current="page"' if t == type_name else '')
+        + f'>{html.escape(display_type(t))}</a>' for t in all_types)
     stat_cells = [(f"{stats['count']:,}", "items")]
     for key, label in (("coins", "priced in Coins"),
                        ("pips", "priced in Pips"),

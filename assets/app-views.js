@@ -493,7 +493,7 @@ async function downloadAvatarEditor(){
   const e=avatarEditorState;if(!e)return;
   try{
     const cv=avatarEditorCanvas(1024);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;
     if(!blob)throw new Error('no blob');
     const a=document.createElement('a');a.download='plato-avatar.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -509,7 +509,7 @@ async function applyAvatarEditor(){
   }else{
     const cv=avatarEditorCanvas(512);
     let data=cv.toDataURL('image/webp',0.92);
-    if(!data.startsWith('data:image/webp'))data=cv.toDataURL('image/png');
+    if(!data.startsWith('data:image/webp'))data=cv.toDataURL('image/png');cv.width=0;cv.height=0;
     setPbAvatar(data,null,e.file); /* retain original for re-edit */
   }
   pbTrimHistory();
@@ -1846,7 +1846,7 @@ async function downloadProfilePng(){
   x.fillText('PlatoDex by Heiraad',W/2,Math.min(H-28,y+bh2+52));
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
   try{
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;
     cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
     const a=document.createElement('a');a.download='plato-profile.png';a.href=URL.createObjectURL(blob);a.click();
@@ -2642,7 +2642,7 @@ function bind(){initUx316();
   document.addEventListener('keydown',e=>{
     const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden; /* v433 report center */
     if(!modalOpen&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&(document.activeElement.tagName!=='INPUT'||['pbUsername','pbBio'].includes(document.activeElement.id))){e.preventDefault();if(e.shiftKey)pbRedo();else pbUndo()} /* v425: Ctrl+Shift+Z is redo, not undo */
-    if(e.key==='Escape'){const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){pbCloseIdentityPop('pbStarSkinPop','pbStarSkinToggle');$('#pbStarSkinToggle')?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pbCloseIdentityPop('pbColorPop','pbColorToggle');$('#pbColorToggle')?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
+    if(e.key==='Escape'){if($('#reportCenter')?.hidden===false||$('#avatarEditor')?.hidden===false||($('#darkConfirm')&&!$('#darkConfirm').hidden))return; /* top modal owns Escape, never close drawer/cart behind it */const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){pbCloseIdentityPop('pbStarSkinPop','pbStarSkinToggle');$('#pbStarSkinToggle')?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pbCloseIdentityPop('pbColorPop','pbColorToggle');$('#pbColorToggle')?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
     if(e.key==='Tab'){const dlg=!$('#reportCenter')?.hidden?$('#reportCenter'):(!$('#avatarEditor')?.hidden?$('#avatarEditor'):(!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null))));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,summary,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
     const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')

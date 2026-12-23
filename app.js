@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v460';
+const SITE_VERSION='v461';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -73,8 +73,10 @@ const PB_DEFAULT_AVATAR='assets/default-avatar.jpg'; /* neutral portrait so fram
 const PB_USERNAME_MAX=12,PB_BIO_MAX=150;
 /* v352: limits count user-perceived characters, so truncating an old
    saved/shared value never splits an emoji or combining sequence. */
-function pbGraphemes(v){const s=String(v??'');try{return [...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s)].map(z=>z.segment)}catch{return [...s]}}
-function pbClip(v,max){return pbGraphemes(v).slice(0,max).join('')}
+let pbSegmenter=null;try{pbSegmenter=new Intl.Segmenter(undefined,{granularity:'grapheme'})}catch{}
+function pbGraphemes(v){const s=String(v??'');try{return [...pbSegmenter.segment(s)].map(z=>z.segment)}catch{return [...s]}}
+function pbClip(v,max){const s=String(v??'');if(!pbSegmenter)return [...s].slice(0,max).join('');
+  let out='',n=0;for(const z of pbSegmenter.segment(s)){if(n++>=max)break;out+=z.segment}return out} /* v461: early break, huge paste cannot allocate every grapheme */
 function pbTextLen(v){return pbGraphemes(v).length}
 /* Stored profile is untrusted (old versions, manual edits, other tabs):
    normalise every field to its real type/range once, here, so render and
@@ -1597,7 +1599,7 @@ function similar(it){
   return out;
 }
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge','Star Skins':'starskin'}[typeName(it)]||null}
-let lastFocus=null, drawerStack=[], drawerDeep=false, drawerImgGen=0; /* v460: stale full-image swap guard */
+let lastFocus=null, drawerStack=[], drawerDeep=false, drawerImgGen=0, drawerFullImg=null; /* v460: stale full-image swap guard */
 const closeTimers=new WeakMap();
 function syncDialogInert(){const modal=!$('#drawer').hidden||!$('#cartDrawer').hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden; /* v433 report center modal */const sheet=!!document.querySelector('#sidebar.open')&&innerWidth<=860;const top=$('.topbar');if(top){if(modal||sheet||top.classList.contains('hide'))top.setAttribute('inert','');else top.removeAttribute('inert')}const layout=$('.layout');if(layout){if(modal)layout.setAttribute('inert','');else layout.removeAttribute('inert')}const main=$('#mainContent');if(main&&!modal){if(sheet)main.setAttribute('inert','');else main.removeAttribute('inert')}}
 function showDrawer(el){if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','true');const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}closeCallbacks.delete(el);el.classList.remove('closing');el.hidden=false;
@@ -1711,9 +1713,11 @@ function openDrawer(it,keepFocus,fromHistory,opener){
   delete dImg.dataset.poster;
   if(dSrc&&poster&&poster!==dSrc){
     dImg.dataset.poster='1';dImg.src=poster;dImg.classList.add('img-loaded');
-    const full=new Image();if(needFreeze)full.crossOrigin='anonymous';
+    if(drawerFullImg){drawerFullImg.onload=drawerFullImg.onerror=null;drawerFullImg.removeAttribute('src')}
+    const full=new Image();drawerFullImg=full;if(needFreeze)full.crossOrigin='anonymous';
     const gen=++drawerImgGen;
-    full.onload=()=>{const swap=()=>{if(gen===drawerImgGen&&current&&current[0]===it[0]&&dImg.dataset.poster&&!$('#drawer').hidden){delete dImg.dataset.poster;dImg.src=dSrc;dImg.classList.add('img-loaded');if(needFreeze)freezeAnim(dImg)}};if(full.decode)full.decode().then(swap).catch(swap);else swap()};
+    full.onerror=()=>{if(drawerFullImg===full)drawerFullImg=null}; /* poster stays painted, no broken swap */
+    full.onload=()=>{const swap=()=>{if(gen===drawerImgGen&&current&&current[0]===it[0]&&dImg.dataset.poster&&!$('#drawer').hidden){delete dImg.dataset.poster;dImg.src=dSrc;dImg.classList.add('img-loaded');if(needFreeze){if(dImg.decode)dImg.decode().then(()=>{if(gen===drawerImgGen)freezeAnim(dImg)}).catch(()=>{});else freezeAnim(dImg)}}};if(full.decode)full.decode().then(swap).catch(swap);else swap()};
     full.src=dSrc;
   }else{
     if(dSrc&&dImg.getAttribute('src')!==dSrc)dImg.classList.remove('img-loaded');
@@ -1745,7 +1749,7 @@ function openDrawer(it,keepFocus,fromHistory,opener){
     drawerStack.push(it[0]);history.pushState({drawer:it[0]},'','#item='+it[0]);
   }
 }
-function closeDrawerUI(){drawerImgGen++;stopDrawerAudio();hideDrawer($('#drawer'),()=>{const di=$('#dImg');if(di){di.removeAttribute('src');delete di.dataset.poster}const sim=$('#dSimilar');if(sim){unwatchImgs(sim);sim.innerHTML=''}if($('#cartDrawer').hidden)document.body.style.overflow='';restoreLastFocus('#search')})}
+function closeDrawerUI(){drawerImgGen++;if(drawerFullImg){drawerFullImg.onload=drawerFullImg.onerror=null;drawerFullImg.removeAttribute('src');drawerFullImg=null}stopDrawerAudio();hideDrawer($('#drawer'),()=>{const di=$('#dImg');if(di){di.removeAttribute('src');delete di.dataset.poster}const sim=$('#dSimilar');if(sim){unwatchImgs(sim);sim.innerHTML=''}if($('#cartDrawer').hidden)document.body.style.overflow='';restoreLastFocus('#search')})}
 function closeDrawer(){
   if($('#drawer').hidden)return;
   if(drawerStack.length>1||(drawerStack.length&&!drawerDeep)){history.back()} /* popstate closes or shows previous item */
