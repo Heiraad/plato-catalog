@@ -6,8 +6,8 @@ CENTERED_SHA='2fcdf6a702630693d30bd9658cf7d23d88ca320c01a0a8b20c66beed8d4192ef'
 class V418IconCenterTests(unittest.TestCase):
  def test_app_icon_optical_center(self):
   html=(R/'index.html').read_text(encoding='utf-8')
-  self.assertIn('?v=457',html)
-  self.assertIn("VERSION='v457'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=458',html)
+  self.assertIn("VERSION='v458'",(R/'sw.js').read_text(encoding='utf-8'))
   for name in ['assets/logo-icon.png','assets/logo-maskable-512.png']:
    data=(R/name).read_bytes()
    self.assertEqual(struct.unpack('>II',data[16:24]),(512,512),name)

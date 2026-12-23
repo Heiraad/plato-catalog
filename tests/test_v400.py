@@ -10,6 +10,6 @@ class V400(unittest.TestCase):
   self.assertIn('.search-open .pb2-search-close',tail)
   self.assertIn('pb-bar-instant #view-profile .pb-bar:has(.pb2-picker-tools.search-open)',tail)
  def test_version(self):
-  self.assertIn('?v=457',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v457'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=458',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v458'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

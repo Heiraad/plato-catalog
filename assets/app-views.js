@@ -432,7 +432,8 @@ async function avatarFileAnimated(file){
     if(b.length>20&&tag(0,4)==='RIFF'&&tag(8,4)==='WEBP'){
       let i=12;
       while(i+8<=b.length){
-        const type=tag(i,4), size=b[i+4]|(b[i+5]<<8)|(b[i+6]<<16)|(b[i+7]<<24);
+        const type=tag(i,4), size=(b[i+4]|(b[i+5]<<8)|(b[i+6]<<16)|(b[i+7]<<24))>>>0;
+        if(size+(size%2)>b.length-i-8)return false;
         if(type==='ANIM')return true;
         if(type==='VP8X'&&size>=1&&(b[i+8]&0x02))return true;
         i+=8+size+(size%2);
@@ -442,7 +443,8 @@ async function avatarFileAnimated(file){
     if(b.length>8&&b[0]===0x89&&tag(1,3)==='PNG'){
       let i=8;
       while(i+8<=b.length){
-        const size=(b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3], type=tag(i+4,4);
+        const size=((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3])>>>0, type=tag(i+4,4);
+        if(size>b.length-i-12)return false;
         if(type==='acTL'&&size>=4){
           const frames=(b[i+8]<<24)|(b[i+9]<<16)|(b[i+10]<<8)|b[i+11];
           return frames>1;
@@ -1613,13 +1615,13 @@ let lastFrameSig='', lastBannerSig='', lastBadgeSig='';
 const pbArtTokens=new WeakMap();
 function pbSwapArt(el,html,srcs){
   if(!el)return;
+  const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
   /* v250 refresh: boot script already painted the saved art; swapping
      in an identical img would restart the animation and blank it. */
   const bootImg=el.querySelector('img[data-boot-art]');
   if(bootImg&&(srcs||[]).includes(bootImg.dataset.bootArt)){
     if(html.includes('class="anim')){bootImg.classList.add('anim');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.dataset.prio='1';if(bootImg.getAttribute('src')&&bootImg.getAttribute('src')!==bootImg.dataset.bootArt)bootImg.dataset.poster='1';else if(bootImg.complete&&bootImg.naturalWidth)bootImg.dataset.animReady=bootImg.dataset.bootArt;watchAnim(el)} /* v409: never remove the boot src, that blanked the saved animated banner on refresh/scroll */
     return}
-  const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
   const apply=()=>{if(pbArtTokens.get(el)===token){el.classList.remove('pb-reserve');el.innerHTML=html;watchAnim(el)}};
   let urls=(srcs||[]).filter(Boolean);
   if(html.includes('class="anim')&&(saveData()||reduceMotion.matches))

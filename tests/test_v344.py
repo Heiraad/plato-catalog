@@ -10,6 +10,6 @@ class V344(unittest.TestCase):
   self.assertIn('inset 0 1px 0 rgba(255,255,255,.10)',tail)
   self.assertNotIn('#1b1f29',tail)
  def test_version(self):
-  self.assertIn('?v=457',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v457'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=458',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v458'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
