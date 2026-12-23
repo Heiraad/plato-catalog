@@ -1521,3 +1521,7 @@ html{scrollbar-gutter:stable}
 .ev-unit strong{font-variant-numeric:tabular-nums}
 .ev-pill{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border:1px solid rgba(216,198,144,.4);border-radius:999px;background:rgba(216,198,144,.1);color:var(--gold2)}
 .ev-card.past .ev-pill{border-color:#34343e;background:#1c1c22;color:#c9c9d4}
+
+/* v469: next-event pill breathing space (owner phone screenshot) */
+.ev-hero .ev-kicker{margin-top:-4px}
+.ev-hero .ev-hero-title{margin-top:10px}

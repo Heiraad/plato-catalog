@@ -28,6 +28,6 @@ class V328(unittest.TestCase):
   js=(R/'app.js').read_text(encoding='utf-8')
   self.assertIn("document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0",js)
  def test_version(self):
-  self.assertIn('?v=468',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v468'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=469',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v469'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
