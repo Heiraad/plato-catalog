@@ -22,7 +22,7 @@ for(let i=0;i<5;i++){api.queueFitTitles(el());
   assert.strictEqual(rafs.length,1,'one rAF per round');rafs.shift()();}
 assert.strictEqual(timers.size,1,
   'retry timers multiplied: '+timers.size+' pending after 5 fling rounds');
-// v464 deadline: timer waits until gridFastUntil, not a fixed 90ms
+// v465 deadline: timer waits until gridFastUntil, not a fixed 90ms
 const pending=[...timers.values()][0];
 assert(pending.ms>9000,'retry delay reaches deadline, got '+pending.ms);
 // firing before the deadline: exactly 0 body scans, one timer rescheduled

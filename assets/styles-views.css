@@ -2132,13 +2132,10 @@ html[data-saver="on"] #pbColorPop #pbColorSearch{
  touch-action:pan-y}
 
 /* v300: resizes-visual keeps layout height full behind the
-   keyboard (no black hole on close). Temporary bottom pad,
-   sized from the visual viewport shrink, gives scroll room so
-   fields near the page end frame above the keyboard. Removed
-   with the pb-keyboard class after the close glide settles. */
-@media(max-width:1100px){
- body.pb-keyboard #view-profile{padding-bottom:var(--pb-kb-pad,0px)}
-}
+   keyboard (no black hole on close). v465: the temporary
+   keyboard-height bottom pad is gone; since v448 nothing forces
+   the page down, it only left a giant empty black area below
+   short Profile Builder picker results while typing. */
 
 /* v301 owner order: desktop filter panel back to previous
    non-glass opaque state. Liquid Glass stays only on the

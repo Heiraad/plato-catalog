@@ -25,6 +25,6 @@ class V329(unittest.TestCase):
   views=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn("""assets/coin.png" alt=""> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)} ${t('pips')}""",views)
  def test_version(self):
-  self.assertIn('?v=464',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v464'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=465',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v465'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

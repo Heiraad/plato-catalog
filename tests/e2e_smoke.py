@@ -339,6 +339,26 @@ def animation_checks(chrome, base):
  backField.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));
  backField.dispatchEvent(new FocusEvent('blur',{bubbles:true}));
  if(backField.blur)backField.blur(); await sleep(700); const dockBack=dockMeas();
+ /* v465 owner v465: Banner search "Gold" (few cards) + keyboard
+    open left a giant empty black area below the results. The
+    keyboard-height pad under Profile Builder is gone for picker
+    search too: pad 0 and footer nav follows results closely. */
+ document.querySelector('[data-pb-tab="banner"]').click(); await sleep(600);
+ const kbInput=document.querySelector('.pb-bar .pb2-search')||document.querySelector('.pb2-search[data-slot="banner"]');
+ kbInput.focus(); kbInput.value='Gold';
+ kbInput.dispatchEvent(new Event('input',{bubbles:true})); await sleep(700);
+ kbInput.blur(); await sleep(150); kbInput.focus(); await sleep(300);
+ try{Object.defineProperty(window.visualViewport,'height',{configurable:true,get:()=>500})}catch(e){}
+ visualViewport.dispatchEvent(new Event('resize')); await sleep(500);
+ const kbResults=document.querySelector('[data-pb-panel="banner"] .pb2-results');
+ const kbNav=document.querySelector('#categoryNav');
+ const kbGap={pad:getComputedStyle(document.querySelector('#view-profile')).paddingBottom,
+  cards:kbResults?kbResults.querySelectorAll('.pb2-item').length:-1,
+  gap:kbResults&&kbNav?Math.round(kbNav.getBoundingClientRect().top-kbResults.getBoundingClientRect().bottom):-1,
+  scrollY:Math.round(scrollY)};
+ try{Object.defineProperty(window.visualViewport,'height',{configurable:true,get:()=>844})}catch(e){}
+ visualViewport.dispatchEvent(new Event('resize')); await sleep(200);
+ kbInput.blur(); await sleep(500);
  /* v448: flow gap under compact bar in every tab (offsetTop, sticky-proof). */
  const pbGaps={};
  for(const tab of ['identity','banner','frame','bubble','badge','set']){
@@ -349,7 +369,7 @@ def animation_checks(chrome, base):
      compact:document.body.classList.contains('pb-compact'),y:Math.round(scrollY)};
  }
  scrollTo(0,0); await sleep(500);
- return {idState,pbGaps,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+ return {idState,pbGaps,kbGap,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
@@ -367,6 +387,9 @@ def animation_checks(chrome, base):
             failures.append(f"identity keyboard pad/panel/preview wrong: {ids}")
         if abs(ids['afterResizeY']-ids['manualY'])>2 or abs(ids['afterBioY']-ids['manualY'])>2:
             failures.append(f"identity manual scroll was forced down: {ids}")
+        kbg=out.get('kbGap') or {}
+        if kbg.get('pad') not in ('0px','') or not (0 <= kbg.get('gap',-1) <= 80):
+            failures.append(f"picker search keyboard empty space below results: {kbg}")
         gaps=out.get('pbGaps') or {}
         bad={t:g for t,g in gaps.items() if not (0 <= g['gap'] <= 20)}
         if len(gaps)!=6 or bad:

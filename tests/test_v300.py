@@ -20,11 +20,12 @@ class Viewport(unittest.TestCase):
 
 class KeyboardPad(unittest.TestCase):
     def test_pad_css(self):
-        block = CSS[CSS.rindex("v300: resizes-visual"):]
-        self.assertIn("body.pb-keyboard #view-profile{padding-bottom:var(--pb-kb-pad,0px)}", block)
+        # v465 superseded the pad: it only painted empty space below
+        # short picker results once v448 removed forcedown.
+        self.assertNotIn("padding-bottom:var(--pb-kb-pad", CSS)
 
     def test_pad_set_from_shrink_and_removed_on_finish(self):
-        self.assertIn("setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px')", JS)
+        self.assertNotIn("setProperty('--pb-kb-pad'", JS)
         self.assertIn("removeProperty('--pb-kb-pad')", JS)
         self.assertIn("classList.remove('pb-keyboard')", JS)
 

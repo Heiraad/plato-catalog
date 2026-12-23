@@ -801,8 +801,8 @@ const pbIdentityField=el=>!!(el&&el.matches&&el.matches('#pbUsername,#pbBio')); 
    full behind the keyboard, so closing it paints the real page
    (Bio, Undo, Upload, Stars) instead of the black hole that
    resizes-content left for ~220ms. The visual viewport alone
-   shrinks; --pb-kb-pad adds temporary scroll room so fields near
-   the page end can still frame above the keyboard. */
+   shrinks. v465: no keyboard pad under Profile Builder (it only
+   painted empty space below short results; see resize handler). */
 let pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
 let pbKbSeenOpen=false,pbLastField=null;
 /* v299 exact restore kept: save scrollY on closed to open only
@@ -1035,12 +1035,16 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
      ignores the resize burst right after first focus. */
   if(vh<fullH-120){pbKbSeenOpen=true;
     pbHoldCompactSearch(); /* v405: keyboard slide never drops the search bar */
-    if(pbIdentityField(ae)){document.documentElement.style.removeProperty('--pb-kb-pad'); /* v447: no giant empty pad under Identity/Default White */
-      if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return}
-      schedulePbAlign(ae,false,90);return}
+    /* v465: no keyboard pad for any field. Since v448 align never
+       forces the page down, the full keyboard-height pad under
+       Profile Builder only painted a giant empty black area below
+       short picker results (owner v465 Banner search "Gold", two
+       cards then empty space to the keyboard, tabs floating over
+       it). v447 removed it for Identity; picker/color search now
+       match. Footer follows the results directly. */
+    document.documentElement.style.removeProperty('--pb-kb-pad');
     if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
-    document.documentElement.style.setProperty('--pb-kb-pad',Math.max(0,Math.round(fullH-vh))+'px');
-    schedulePbAlign(ae,true,90)}
+    schedulePbAlign(ae,!pbIdentityField(ae),90)}
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
