@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v458';
+const SITE_VERSION='v459';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1046,9 +1046,11 @@ const animPreloads=new WeakMap(); /* v450: cancellable animated preload handles 
 function cancelAnimPreload(img){const im=animPreloads.get(img);if(!im)return;animPreloads.delete(img);im.onload=im.onerror=null;im.removeAttribute('src');if(img.dataset.animLoading)delete img.dataset.animLoading}
 let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
+  const wasPoster=img.dataset.poster==='1';
   const st=weservStatic(img.dataset.animSrc);
   img.dataset.poster='1';
   if(st){if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused')} /* v409: poster is a real visible frame, not a paused blank. anim-paused{visibility:hidden} made every non-granted animated tile (and the preview) blank grey, then pop back when granted: the owner scroll ghost/disappear. */
+  else if(wasPoster&&img.complete&&img.naturalWidth&&img.getAttribute('src')){img.classList.remove('anim-paused')}
   else{if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
 }
 function applyAnimState(img){
@@ -1075,23 +1077,25 @@ function applyAnimState(img){
        painted, preload+decode the animation behind it, then swap
        in one frame only if still granted. */
     animPoster(img);
-    if(img.dataset.animLoading!==target){
+    if(img.dataset.animLoading!==target&&!(img.dataset.animFailedSrc===target&&Date.now()<Number(img.dataset.animRetryAt))){
       img.dataset.animLoading=target;
       const im=new Image(); animPreloads.set(img,im); if(img.dataset.prio)im.fetchPriority='high';
       const done=ok=>{if(animPreloads.get(img)!==im)return;animPreloads.delete(img);if(img.dataset.animLoading===target)delete img.dataset.animLoading;
-        if(ok)img.dataset.animReady=target;
+        if(!ok){img.dataset.animFailedSrc=target;img.dataset.animRetryAt=String(Date.now()+10000);return}
+        delete img.dataset.animFailedSrc;delete img.dataset.animRetryAt;img.dataset.animReady=target;
         if(img.isConnected&&animGranted.has(img)&&img.dataset.animSrc===target)applyAnimState(img)};
       im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
-      im.onerror=()=>done(true); /* proxy/original hiccup: let the real img + fallback handler decide, never pin the poster forever */
+      im.onerror=()=>done(false); /* failed full load: keep poster, retry after bounded cooldown */
       im.src=target;
     }
   }else if(animNear.has(img)){cancelAnimPreload(img);const st=weservStatic(img.dataset.animSrc);if(!(img.dataset.poster&&st&&img.getAttribute('src')===st))animPoster(img)} /* v425: skip unchanged poster writes */
   else{cancelAnimPreload(img);delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');if(!img.classList.contains('anim-paused'))img.classList.add('anim-paused')}
 }
 function scheduleAnim(){
-  if(animSchedTick)return; animSchedTick=true;
+  if(document.hidden||animSchedTick)return; animSchedTick=true;
   const run=()=>{
     if(!animSchedTick)return;
+    if(document.hidden){animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;return}
     if(performance.now()<gridFastUntil){clearTimeout(animSchedTimer);animSchedTimer=setTimeout(run,90);return} /* v438: cap scan waits out the fling */
     animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;
     const cap=innerWidth<=700?6:12; /* v398 light animations always on */
@@ -1137,6 +1141,7 @@ function scheduleAnim(){
   requestAnimationFrame(run); animSchedTimer=setTimeout(run,60); /* rAF can stall on an idle/background page; cap must still apply, run clears the timer */
 }
 const animIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
+  if(document.hidden)return;
   for(const e of es){
     const img=e.target;
     if(img.dataset.frozen)continue;
@@ -1169,7 +1174,7 @@ function unwatchImgs(root){
 }
 document.addEventListener('visibilitychange',()=>{
   const imgs=$$('img[data-anim-src]');
-  if(document.hidden){animGranted.clear();for(const im of imgs)cancelAnimPreload(im);for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');delete im.dataset.poster;im.classList.add('anim-paused')}}
+  if(document.hidden){animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;animGranted.clear();for(const im of imgs)cancelAnimPreload(im);for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');delete im.dataset.poster;im.classList.add('anim-paused')}}
   else if(animIO){for(const im of imgs)if(!im.dataset.frozen){animIO.unobserve(im);animIO.observe(im)}scheduleAnim()} /* re-observe: IO may not re-fire for still-intersecting imgs */
   else{for(const im of imgs)if(!im.dataset.frozen){animNear.add(im);animGranted.add(im);applyAnimState(im)}}
 });
