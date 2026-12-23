@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v462';
+const SITE_VERSION='v463';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1277,7 +1277,7 @@ function fitTitle(el){
   };
   return{write,correct};
 }
-const fitQueue=new Set(); let fitRaf=0; let gridFastUntil=0; /* v438: exact text fit waits out a fast fling; inline tier already paints */
+const fitQueue=new Set(); let fitRaf=0; let fitRetryT=0; let gridFastUntil=0; /* v438: exact text fit waits out a fast fling; inline tier already paints */
 function queueFitTitles(root){
   if(!root)return;
   if(root.nodeType===1){
@@ -1286,7 +1286,7 @@ function queueFitTitles(root){
   }
   if(fitQueue.size&&!fitRaf)fitRaf=requestAnimationFrame(()=>{
     fitRaf=0;
-    if(performance.now()<gridFastUntil){fitQueue.clear(); /* v450: detached cards must not retain DOM/images during fling; body requeue after settle */ setTimeout(()=>queueFitTitles(document.body),90);return}
+    if(performance.now()<gridFastUntil){fitQueue.clear(); /* v450: detached cards must not retain DOM/images during fling; body requeue after settle */ clearTimeout(fitRetryT); /* v463: one pending settle-retry only, repeated fling rounds must not stack timers */ fitRetryT=setTimeout(()=>{fitRetryT=0;queueFitTitles(document.body)},90);return}
     const els=[...fitQueue]; fitQueue.clear();
     const jobs=[];
     for(const el of els){
