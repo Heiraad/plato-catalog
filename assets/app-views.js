@@ -1914,7 +1914,7 @@ function loadEvents(){
 }
 function evCard(ev,hourUtc,past){
  const ts=evStart(ev,hourUtc);
- return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> <time datetime="${new Date(ts).toISOString()}">${esc(evWhen(ts))}</time></span></div><span class="ev-rel">${esc(evRel(ts))}</span></article>`;
+ return `<article class="ev-card${past?' past':''}">${evIcon(ev.title,'ev-ico')}<div class="ev-main"><strong><bdi>${esc(ev.title)}</bdi></strong><span><span class="ev-approx" title="${esc(t('approx'))}">≈</span> <time datetime="${new Date(ts).toISOString()}">${esc(evWhen(ts))}</time></span></div><span class="ev-rel ev-pill">${esc(evRel(ts))}</span></article>`;
 }
 let eventsRenderGen=0;
 async function renderEvents(){

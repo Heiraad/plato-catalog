@@ -1513,3 +1513,11 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){
  body[data-view="catalog"] .layout,body[data-view="catalog"] #sidebar{transition:none!important}
 }
+
+/* v468 experiment (owner approved): Events hero + boxed countdown + status pill, gold identity only */
+.ev-hero{border-color:rgba(216,198,144,.45);background:radial-gradient(520px 240px at 85% -40%,rgba(216,198,144,.16),transparent 70%),linear-gradient(145deg,#17171d,#101014)}
+.ev-kicker{display:inline-block;padding:3px 10px;border:1px solid rgba(216,198,144,.4);border-radius:999px;background:rgba(216,198,144,.1);color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.02em}
+.ev-unit{border-color:rgba(216,198,144,.28);background:rgba(10,10,12,.65)}
+.ev-unit strong{font-variant-numeric:tabular-nums}
+.ev-pill{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border:1px solid rgba(216,198,144,.4);border-radius:999px;background:rgba(216,198,144,.1);color:var(--gold2)}
+.ev-card.past .ev-pill{border-color:#34343e;background:#1c1c22;color:#c9c9d4}
