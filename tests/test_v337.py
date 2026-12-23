@@ -18,6 +18,6 @@ class V337(unittest.TestCase):
   self.assertIn('body #view-profile .pb2-panel #pbColorToggle .chev',css)
   self.assertIn('body #view-profile .pb2-panel #pbColorPop .pb2-color{',css)
  def test_version(self):
-  self.assertIn('?v=471',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v471'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=472',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v472'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

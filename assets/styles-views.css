@@ -3559,3 +3559,9 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .audio-play,.pb2-search-close{position:relative}
 .audio-play::after,.pb2-search-close::after{content:"";position:absolute;inset:-7px}
 .audio-seek{min-height:24px}
+
+/* v472: pill spacing + ghost centering, final cascade, all 5 languages RTL/LTR */
+.ev-hero .ev-kicker{margin-top:-12px}
+.ev-hero .ev-hero-title{margin-top:24px}
+.ev-ico svg{display:block}
+.ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}

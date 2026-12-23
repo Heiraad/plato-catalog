@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v472: pill spacing and ghost centering verified all 5 languages (FA/AR RTL, EN/ES/FR LTR). Found styles-views.css title margin shorthand overriding the 24px gap; final cascade block in styles-views.css makes 24px gap and -2px ghost shift win everywhere, no direction-specific margin overrides. Rollback: revert this commit.
 - v471: next-event pill breathing space, more again (owner v470 phone: a bit higher). Pill margin-top -8px to -12px, title margin-top 17px to 24px; spacing only, FA/EN same rule; ghost hero icon optically centered (path bounds center 13.5 vs viewBox 12, translateY -2px, svg display block). Rollback: revert this commit.
 - v470: next-event pill breathing space, more (owner v469 phone: still not enough). Pill margin-top -4px to -8px, title margin-top 10px to 17px; spacing only, FA/EN same rule, no other design change. Rollback: revert this commit.
 - v469: next-event pill breathing space (owner phone screenshot v468 FA/EN: pill sat too close to hero title). Pill moved up 4px, title margin-top 2px to 10px; spacing only, no other design change. Rollback: revert this commit.
