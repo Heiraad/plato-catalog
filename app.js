@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v486';
+const SITE_VERSION='v487';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1792,7 +1792,7 @@ function openDrawer(it,keepFocus,fromHistory,opener){
   }
   dImg.alt=it[1];
   $('#dName').textContent=it[1];
-  $('#dMeta').innerHTML=`${esc(typeNameDisplay(it))} · ${priceLabel(it,false,true)} · <bdi>#${esc(it[0])}</bdi>`;
+  $('#dMeta').innerHTML=`<span class="dmeta-type">${esc(typeNameDisplay(it))}</span><span class="dmeta-sep" aria-hidden="true">·</span><span class="dmeta-price">${priceLabel(it,false,true)}</span><span class="dmeta-sep" aria-hidden="true">·</span><bdi class="dmeta-id">#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
   $('#dInfo').innerHTML=renderInfoHtml((detailFor(it)||{}).info);
   renderDrawerAudio(it);

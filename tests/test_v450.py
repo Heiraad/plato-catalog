@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V450FitQueueAnimCancelTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=486", read("index.html")); self.assertIn("VERSION='v486'", read("sw.js"))
+        self.assertIn("?v=487", read("index.html")); self.assertIn("VERSION='v487'", read("sw.js"))
     def test_fitqueue_cleared_on_fast_fling(self):
         js=read("app.js")
         self.assertIn("fitQueue.clear(); /* v450:", js)

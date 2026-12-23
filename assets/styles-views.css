@@ -3633,3 +3633,15 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .card .price{flex-direction:column;align-items:flex-start;justify-content:center;height:52px;min-height:52px;gap:1px;line-height:1.15}
 .new-week.is-compact .card .price{height:38px;min-height:38px}
 .new-week.is-compact .discount-line{font-size:11px}
+
+/* v487 drawer price row: one baseline for type/icon/current/old/percent/id,
+   prior clean inline alignment, breathing gaps, no design change */
+.dmeta{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:2px;line-height:1.35}
+.dmeta-sep{opacity:.55}
+.dmeta-price{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.dmeta .price-now,.dmeta .discount-line{display:inline-flex;align-items:baseline;gap:5px}
+.dmeta .discount-line{font-size:.86em}
+.dmeta .old-price,.dmeta .discount-pct{font-size:1em}
+.dmeta img.curIcon{width:18px!important;height:18px!important;max-width:18px!important;margin-inline-end:0!important;vertical-align:baseline;transform:translateY(3px)}
+.dmeta img.curIcon[src$="pip.png"]{transform:translateY(3px) scale(1.08)}
+.dmeta img.curIcon[src$="coin.png"]{transform:translateY(3px) scale(.97)}
