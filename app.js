@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v463';
+const SITE_VERSION='v464';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1286,7 +1286,7 @@ function queueFitTitles(root){
   }
   if(fitQueue.size&&!fitRaf)fitRaf=requestAnimationFrame(()=>{
     fitRaf=0;
-    if(performance.now()<gridFastUntil){fitQueue.clear(); /* v450: detached cards must not retain DOM/images during fling; body requeue after settle */ clearTimeout(fitRetryT); /* v463: one pending settle-retry only, repeated fling rounds must not stack timers */ fitRetryT=setTimeout(()=>{fitRetryT=0;queueFitTitles(document.body)},90);return}
+    if(performance.now()<gridFastUntil){fitQueue.clear(); /* v450: detached cards must not retain DOM/images during fling; body requeue after settle */ clearTimeout(fitRetryT); /* v463: one pending settle-retry only */ const fitRetry=()=>{if(performance.now()<gridFastUntil){fitRetryT=setTimeout(fitRetry,Math.max(16,gridFastUntil-performance.now()));return} fitRetryT=0;queueFitTitles(document.body)}; /* v464: wait out the fling deadline, re-check before the body scan */ fitRetryT=setTimeout(fitRetry,Math.max(16,gridFastUntil-performance.now()));return}
     const els=[...fitQueue]; fitQueue.clear();
     const jobs=[];
     for(const el of els){

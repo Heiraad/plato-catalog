@@ -7,7 +7,7 @@ const s=app.indexOf('const fitQueue'),e=app.indexOf('/* Fit targets are only eve
 assert(s>0&&e>s,'queueFitTitles block found');
 // fake timers + rAF so multiplication is countable
 let timers=new Map(),nextId=1,rafs=[];
-global.setTimeout=(fn,ms)=>{const id=nextId++;timers.set(id,fn);return id};
+global.setTimeout=(fn,ms)=>{const id=nextId++;timers.set(id,{fn,ms});return id};
 global.clearTimeout=id=>timers.delete(id);
 global.requestAnimationFrame=fn=>{rafs.push(fn);return rafs.length};
 let bodyQueries=0;
@@ -22,9 +22,18 @@ for(let i=0;i<5;i++){api.queueFitTitles(el());
   assert.strictEqual(rafs.length,1,'one rAF per round');rafs.shift()();}
 assert.strictEqual(timers.size,1,
   'retry timers multiplied: '+timers.size+' pending after 5 fling rounds');
-// firing the surviving timer requeues the body exactly once
-[...timers.values()].forEach(fn=>fn());timers.clear();
-assert.strictEqual(bodyQueries,1,'body requeued once, got '+bodyQueries);
+// v464 deadline: timer waits until gridFastUntil, not a fixed 90ms
+const pending=[...timers.values()][0];
+assert(pending.ms>9000,'retry delay reaches deadline, got '+pending.ms);
+// firing before the deadline: exactly 0 body scans, one timer rescheduled
+timers.clear();pending.fn();
+assert.strictEqual(bodyQueries,0,'scans before deadline must be 0, got '+bodyQueries);
+assert.strictEqual(timers.size,1,'one rescheduled timer before deadline');
+// after the deadline: exactly 1 body scan, no timer left
+api.setFast(0);
+const last=[...timers.values()][0];timers.clear();last.fn();
+assert.strictEqual(bodyQueries,1,'scans after deadline must be 1, got '+bodyQueries);
+assert.strictEqual(timers.size,0,'no timer after final scan');
 // settled: fit path runs, no retry timer scheduled
 api.setFast(0);
 api.queueFitTitles({nodeType:1,matches:()=>true,querySelectorAll:()=>[],
