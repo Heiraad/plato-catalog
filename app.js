@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v456';
+const SITE_VERSION='v457';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1096,6 +1096,11 @@ function scheduleAnim(){
     animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;
     const cap=innerWidth<=700?6:12; /* v398 light animations always on */
     const vh=innerHeight, scored=[];
+    /* Mobile profile preview covers the upper viewport. Picker art
+       hidden behind that opaque sticky card should keep its poster,
+       not consume a full-animation grant. Catalog/preview unchanged. */
+    const pbClipTop=state.view==='profile'&&document.body.classList.contains('pb-compact')
+      ?Math.min(vh,Math.max(0,$('#view-profile .pb2-preview-wrap')?.getBoundingClientRect().bottom||0)):0;
     /* IO can miss the first delivery for cards observed while
        detached and moved through a fragment; a bounded DOM scan
        (windowed grid, ~100 nodes) on the same rAF keeps the cap
@@ -1119,8 +1124,9 @@ function scheduleAnim(){
       if(!img.isConnected){animGranted.delete(img);const t0=animDetachedAt.get(img)||Date.now();animDetachedAt.set(img,t0);if(Date.now()-t0>1000){animNear.delete(img);animDetachedAt.delete(img);if(animIO)animIO.unobserve(img)}continue} /* brief detach during rebuild is kept, permanent detach is freed */
       animDetachedAt.delete(img);
       const r=nearRects.get(img); if(!r)continue;
-      const visH=Math.min(r.bottom,vh)-Math.max(r.top,0);
-      if(r.height>0&&visH>=Math.min(r.height*0.4,r.height))scored.push([img,Math.abs((r.top+r.bottom)/2-vh/2)]);
+      const top=pbClipTop&&img.closest('.pb2-thumb')?pbClipTop:0;
+      const visH=Math.min(r.bottom,vh)-Math.max(r.top,top);
+      if(r.height>0&&visH>=Math.min(r.height*0.4,r.height))scored.push([img,Math.abs((r.top+r.bottom-vh-top)/2)]);
     }
     scored.sort((a,b)=>((b[0].dataset.prio?1:0)-(a[0].dataset.prio?1:0))||a[1]-b[1]);
     const next=new Set(scored.slice(0,cap).map(x=>x[0]));
