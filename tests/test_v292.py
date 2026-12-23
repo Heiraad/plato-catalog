@@ -21,7 +21,8 @@ def read(name):
 class DetailFallbackTests(unittest.TestCase):
     def test_simultaneous_items_and_retry_after_failure(self):
         views = read("assets/app-views.js")
-        seg = views[views.index("function applyDetail"):
+        helper = views[views.index("function fetchJsonTimeout"):views.index("const PB_SLOTS=")]
+        seg = helper + views[views.index("function applyDetail"):
                     views.index("function applyHash")]
         harness = """
 const detailShardCache=new Map(),detailShardPromises=new Map();

@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v451';
+const VERSION='v452';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -176,14 +176,17 @@ self.addEventListener('activate',e=>{
     /* saveData: download nothing, but preserve the old OPTIONAL files.
        Skipping them outright deleted them along with the old cache
        below, so a saver upgrade lost icons/events it already had. */
-    await Promise.allSettled(OPTIONAL.map(saver?preserve:warm));
-    /* Deferred: preserve an old copy, do not download now. */
-    await Promise.allSettled(DEFERRED.map(preserve));
-    /* New core is complete: now, and only now, drop old core caches.
-       The runtime image cache survives version bumps. */
+    /* v452: claim first, optional warming never blocks activation;
+       keep previous core cache so already-open old tabs can still
+       lazy-load their version assets. Older-than-previous deleted. */
+    await Promise.allSettled([...DEFERRED,...OPTIONAL].map(preserve));
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k.startsWith('plato-catalog-')&&!KEEP.has(k)).map(k=>caches.delete(k)));
+    const cores=keys.filter(k=>k.startsWith('plato-catalog-')&&k!==IMG_CACHE);
+    const prevNum=Math.max(0,...cores.map(k=>{const m=k.match(/^plato-catalog-v(\d+)$/);return m&&k!==C?+m[1]:0}));
+    const keepPrev=prevNum?'plato-catalog-v'+prevNum:null;
+    await Promise.all(cores.filter(k=>k!==C&&k!==keepPrev).map(k=>caches.delete(k)));
     await self.clients.claim();
+    if(!saver)await Promise.allSettled(OPTIONAL.map(warm));
   })());
 });
 

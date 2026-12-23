@@ -9,14 +9,22 @@ try{localStorage.removeItem('plato-pb-live-exp')}catch(e){} /* v316 owner reject
    transparent 350x350 frames with over/under layer, 150x105 9-slice
    chat bubbles with text colour, transparent badges, light banner
    previews. Joined to catalog ids, so prices stay attached. */
+/* v452: secondary JSON fetches time out so a stalled network cannot
+   poison a cached promise forever; callers clear their cache on failure. */
+function fetchJsonTimeout(url,ms=12000){
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),ms):0;
+  return fetch(url,ctl?{signal:ctl.signal}:undefined)
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .finally(()=>{if(timer)clearTimeout(timer)});
+}
 const PB_SLOTS=[['banner','Banner'],['frame','Frame'],['bubble','Chat Bubble'],['badge','Badge']];
 const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
 const PB_PAGE=48;
 let PB_ASSETS=null, pbAssetsPromise=null;
 function loadPbAssets(){
   if(PB_ASSETS)return Promise.resolve(PB_ASSETS);
-  if(!pbAssetsPromise)pbAssetsPromise=fetch('data/profile-assets.json')
-    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  if(!pbAssetsPromise)pbAssetsPromise=fetchJsonTimeout('data/profile-assets.json')
     .then(d=>{PB_ASSETS=d&&typeof d==='object'&&!Array.isArray(d)
       &&['banner','frame','bubble','badge'].every(k=>!d[k]||(typeof d[k]==='object'&&!Array.isArray(d[k])))?d:null;if(!PB_ASSETS)pbAssetsPromise=null;return PB_ASSETS}) /* v430 audit: invalid JSON shape cached a resolved null, Retry did nothing */
     .catch(e=>{pbAssetsPromise=null;dbg('profile assets fail '+(e&&e.message));return null});
@@ -33,7 +41,7 @@ function starSkinItem(){
 let PB_COLORS=[['Default White',PB_DEFAULT_COLOR]]; let pbColorQuery='', pbColorsLoaded=false;
 function loadPbColors(){
   if(pbColorsLoaded)return; pbColorsLoaded=true;
-  fetch('data/id-colors.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  fetchJsonTimeout('data/id-colors.json')
     .then(c=>{
       const seen=new Set(['default white|'+PB_DEFAULT_COLOR]);
       PB_COLORS=[['Default White',PB_DEFAULT_COLOR],...c.filter(x=>Array.isArray(x)&&/^#[0-9a-f]{6}$/i.test(String(x[1]||''))).map(([n,col])=>[String(n).trim(),String(col).toLowerCase()]).filter(([n,col])=>{const k=n.toLowerCase()+'|'+col;if(seen.has(k))return false;seen.add(k);return true})];
@@ -1888,7 +1896,7 @@ function evRel(ts){
 }
 function loadEvents(){
  if(EVENTS)return Promise.resolve(EVENTS);
- if(!eventsPromise)eventsPromise=fetch('data/events.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+ if(!eventsPromise)eventsPromise=fetchJsonTimeout('data/events.json')
   .then(d=>{EVENTS=d;return d}).catch(e=>{eventsPromise=null;dbg('events fail '+(e&&e.message));return null});
  return eventsPromise;
 }
@@ -2836,17 +2844,15 @@ function ensureDetails(it){
   if(!promise){
     promise=(async()=>{
       let det=null,fromShard=false;
-      try{const r=await fetch('data/details/'+shard+'.json');
-        if(r.ok){const j=await r.json();
-          if(j&&typeof j==='object'&&!Array.isArray(j)){det=j;fromShard=true}}}catch(e){}
+      try{const j=await fetchJsonTimeout('data/details/'+shard+'.json');
+        if(j&&typeof j==='object'&&!Array.isArray(j)){det=j;fromShard=true}}catch(e){}
       if(!det){ /* deploy-transition fallback: whole file, shared
                    across concurrent shard failures; every waiting
                    item extracts its own id and nothing of the
                    monolith is retained after they settle */
         if(!detailFallbackPromise)detailFallbackPromise=(async()=>{
-          try{const r=await fetch('data/details.json');
-            if(r.ok){const j=await r.json();
-              if(j&&typeof j==='object'&&!Array.isArray(j))return j}}catch(e){}
+          try{const j=await fetchJsonTimeout('data/details.json');
+            if(j&&typeof j==='object'&&!Array.isArray(j))return j}catch(e){}
           return null;
         })().finally(()=>{detailFallbackPromise=null});
         det=await detailFallbackPromise;
