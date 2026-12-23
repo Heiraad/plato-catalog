@@ -1522,6 +1522,10 @@ html{scrollbar-gutter:stable}
 .ev-pill{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border:1px solid rgba(216,198,144,.4);border-radius:999px;background:rgba(216,198,144,.1);color:var(--gold2)}
 .ev-card.past .ev-pill{border-color:#34343e;background:#1c1c22;color:#c9c9d4}
 
-/* v469/v470: next-event pill breathing space (owner phone screenshot) */
-.ev-hero .ev-kicker{margin-top:-8px}
-.ev-hero .ev-hero-title{margin-top:17px}
+/* v469/v470/v471: next-event pill breathing space (owner phone screenshot) */
+.ev-hero .ev-kicker{margin-top:-12px}
+.ev-hero .ev-hero-title{margin-top:24px}
+
+/* v471: ghost icon optical center (path bounds y6-21, center 13.5 vs viewBox 12: sits ~2px low) */
+.ev-ico svg{display:block}
+.ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}

@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v471: next-event pill breathing space, more again (owner v470 phone: a bit higher). Pill margin-top -8px to -12px, title margin-top 17px to 24px; spacing only, FA/EN same rule; ghost hero icon optically centered (path bounds center 13.5 vs viewBox 12, translateY -2px, svg display block). Rollback: revert this commit.
 - v470: next-event pill breathing space, more (owner v469 phone: still not enough). Pill margin-top -4px to -8px, title margin-top 10px to 17px; spacing only, FA/EN same rule, no other design change. Rollback: revert this commit.
 - v469: next-event pill breathing space (owner phone screenshot v468 FA/EN: pill sat too close to hero title). Pill moved up 4px, title margin-top 2px to 10px; spacing only, no other design change. Rollback: revert this commit.
 - v468: Events experiment (owner approved): next-event hero card with gold identity, boxed tabular countdown, status pill on upcoming/past cards (in X days / yesterday / X days ago via existing localized relative time). No purple, calendar, reminder, bell, bottom nav or search/filter. FA Tehran note, 5 languages and RTL preserved; catalog/profile/scroll unchanged. Rollback: revert this commit to v467 stable base.

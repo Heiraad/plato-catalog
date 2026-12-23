@@ -1882,7 +1882,7 @@ function evKind(title){
  if(/thread|stitch|sew|knit/.test(x))return['thread','#f472b6'];
  return['spark','#d8c690'];
 }
-const evIcon=(title,cls)=>{const[kind,color]=evKind(title);return `<span class="${cls}" style="--ev:${color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${EV_ICONS[kind]}</svg></span>`};
+const evIcon=(title,cls)=>{const[kind,color]=evKind(title);return `<span class="${cls}" data-kind="${kind}" style="--ev:${color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${EV_ICONS[kind]}</svg></span>`};
 function evStart(ev,hourUtc){const[y,m,d]=ev.date.split('-').map(Number);return Date.UTC(y,m-1,d,hourUtc??17)}
 function evLocale(){return lang==='fa'?'fa-IR-u-ca-persian':LANGS[lang].locale+'-u-ca-gregory'} /* fa: Shamsi/Jalali dates */
 function evWhen(ts){
