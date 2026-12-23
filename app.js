@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v478';
+const SITE_VERSION='v479';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -69,7 +69,26 @@ let cartSet=new Set(cart); const refreshCartSet=()=>{cartSet=new Set(cart)};
 const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
 const PB_DEFAULT_COLOR='#ffffff'; /* white ID */
-const PB_DEFAULT_AVATAR='assets/default-avatar.jpg'; /* neutral portrait so frame preview reads like a real pfp */
+const PB_DEFAULT_AVATAR='assets/default-avatar.jpg';
+/* v479 sample avatars (owner: Arcade/Platopedia graft, improved): 4
+   built-in samples so frames can be judged with no upload at all.
+   Platopedia only showed 2 fixed samples on one event page; here the
+   choice is in Identity, persists, and preview+PNG use it. An upload
+   always wins back (applying one clears the sample). */
+const PB_SAMPLE_AVATARS=['assets/sample-avatar-1.svg','assets/sample-avatar-2.svg','assets/sample-avatar-3.svg','assets/sample-avatar-4.svg'];
+let pbSampleAvatar=store.get('plato-pb-sample-avatar',''); if(!PB_SAMPLE_AVATARS.includes(pbSampleAvatar))pbSampleAvatar='';
+function pbSampleUrl(){return pbSampleAvatar}
+/* v479 in-app browser detection (Arcade warned statically for everyone;
+   improved: only real in-app webviews get the notice). Plato app,
+   Android WebView (; wv), iOS WKWebView (AppleWebKit, no Safari token,
+   not Chrome/Firefox iOS), and common social in-app browsers. */
+function isInAppBrowser(ua){
+  ua=String(ua||'');
+  if(/Plato\//i.test(ua)||/;\s*wv\)/.test(ua))return true;
+  if(/FBAN|FBAV|Instagram|Line\/|Twitter|MicroMessenger|Snapchat/i.test(ua))return true;
+  if(/(iPhone|iPad|iPod)/.test(ua)&&/AppleWebKit/.test(ua)&&!/Safari\//.test(ua)&&!/CriOS|FxiOS/.test(ua))return true;
+  return false;
+} /* neutral portrait so frame preview reads like a real pfp */
 const PB_USERNAME_MAX=12,PB_BIO_MAX=150;
 /* v352: limits count user-perceived characters, so truncating an old
    saved/shared value never splits an emoji or combining sequence. */
@@ -269,6 +288,13 @@ Object.assign(I18N.fa,{installText:'PlatoDex رو نصب کن تا سریعتر 
 Object.assign(I18N.es,{installText:'Instala PlatoDex para acceder más rápido.',installAction:'Instalar',installDismiss:'Cerrar aviso de instalación'});
 Object.assign(I18N.fr,{installText:'Installez PlatoDex pour y accéder plus vite.',installAction:'Installer',installDismiss:'Fermer l’invite d’installation'});
 Object.assign(I18N.ar,{installText:'ثبّت PlatoDex للوصول إليه بسرعة أكبر.',installAction:'تثبيت',installDismiss:'إغلاق رسالة التثبيت'});
+/* v479 in-app notice + sample avatars, all 5 languages */
+Object.assign(I18N.en,{inAppTitle:'Open in your browser',inAppText:'You are inside an in-app browser. Photo upload and PNG download may not work here. Copy the link and open it in Chrome or Safari. Browsing and building still work.',inAppCopy:'Copy link',inAppCopied:'Link copied. Paste it in Chrome or Safari.',sampleAvatars:'Sample avatars',sampleAvatar:'Sample avatar {n}'});
+Object.assign(I18N.fa,{inAppTitle:'توی مرورگر گوشی باز کن',inAppText:'الان توی مرورگر داخلی یک اپ هستی. آپلود عکس و دانلود PNG ممکنه اینجا کار نکنه. لینک رو کپی کن و توی Chrome یا Safari باز کن. گشتن و ساختن پروفایل همینجا هم کار میکنه.',inAppCopy:'کپی لینک',inAppCopied:'لینک کپی شد. توی Chrome یا Safari پیستش کن.',sampleAvatars:'آواتار‌های نمونه',sampleAvatar:'آواتار نمونه {n}'});
+Object.assign(I18N.es,{inAppTitle:'Ábrelo en tu navegador',inAppText:'Estás en el navegador interno de una app. Subir fotos y descargar PNG puede fallar aquí. Copia el enlace y ábrelo en Chrome o Safari. Explorar y crear sigue funcionando.',inAppCopy:'Copiar enlace',inAppCopied:'Enlace copiado. Pégalo en Chrome o Safari.',sampleAvatars:'Avatares de ejemplo',sampleAvatar:'Avatar de ejemplo {n}'});
+Object.assign(I18N.fr,{inAppTitle:'Ouvrez dans votre navigateur',inAppText:'Vous êtes dans le navigateur intégré d’une app. L’envoi de photo et le téléchargement PNG peuvent échouer ici. Copiez le lien et ouvrez-le dans Chrome ou Safari. La navigation et la création fonctionnent.',inAppCopy:'Copier le lien',inAppCopied:'Lien copié. Collez-le dans Chrome ou Safari.',sampleAvatars:'Avatars d’exemple',sampleAvatar:'Avatar d’exemple {n}'});
+Object.assign(I18N.ar,{inAppTitle:'افتح في متصفحك',inAppText:'أنت داخل متصفح تطبيق. رفع الصور وتنزيل PNG قد لا يعمل هنا. انسخ الرابط وافتحه في Chrome أو Safari. التصفح والبناء يعملان هنا.',inAppCopy:'نسخ الرابط',inAppCopied:'تم نسخ الرابط. الصقه في Chrome أو Safari.',sampleAvatars:'صور نموذجية',sampleAvatar:'صورة نموذجية {n}'});
+
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});

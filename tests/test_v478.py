@@ -1,9 +1,9 @@
 import pathlib, subprocess, unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
-class V478AudioCardDelayTests(unittest.TestCase):
+class V479AudioCardDelayTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=478',read('index.html'));self.assertIn("VERSION='v478'",read('sw.js'));self.assertIn("SITE_VERSION='v478'",read('app.js'))
+  self.assertIn('?v=479',read('index.html'));self.assertIn("VERSION='v479'",read('sw.js'));self.assertIn("SITE_VERSION='v479'",read('app.js'))
  def test_detail_shard_served_from_previous_version_cache(self):
   # Owner: audio card arrives late after update. Root cause: data()
   # only matched the CURRENT version cache; detail shards cached under
@@ -12,7 +12,7 @@ class V478AudioCardDelayTests(unittest.TestCase):
   sw=read('sw.js')
   data=sw[sw.index('async function data'):sw.index("self.addEventListener('fetch'")]
   script="""
-const C='plato-catalog-v478';
+const C='plato-catalog-v479';
 const isJson=r=>true;
 const trim=async()=>{};
 let netResolve; const netPromise=new Promise(r=>netResolve=r);

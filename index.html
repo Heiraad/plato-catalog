@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=478">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=479">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,320 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=478">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=479">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=478"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,320 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=479"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=478">
-<link rel="stylesheet" href="assets/styles-views.css?v=478">
+<link rel="stylesheet" href="styles.css?v=479">
+<link rel="stylesheet" href="assets/styles-views.css?v=479">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -139,9 +139,11 @@
               <h3 class="pb2-username-label" data-i18n="username">Username</h3>
               <label class="pb2-label"><textarea rows="1" enterkeyhint="done" id="pbUsername" name="plato-display-name" autocomplete="plato-display-name" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Username" data-i18n-ph="username" aria-label="Username" data-i18n-aria="username"></textarea></label><span class="char-count" id="pbUsernameCount">0/12</span>
               <label class="pb2-label"><span data-i18n="bioLabel">Bio / bubble text</span><textarea rows="1" enterkeyhint="done" id="pbBio" name="plato-profile-bio" autocomplete="plato-profile-bio" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" dir="auto" placeholder="Hey! This is my profile, what do you think?" aria-label="Bio / bubble text" data-i18n-aria="bioLabel"></textarea></label><span class="char-count" id="pbBioCount">0/150</span>
+              <div id="pbInAppNotice" class="pb-inapp" hidden role="note"><div class="pb-inapp-text"><strong data-i18n="inAppTitle">Open in your browser</strong><span data-i18n="inAppText">You are inside an in-app browser. Photo upload and PNG download may not work here. Copy the link and open it in Chrome or Safari. Browsing and building still work.</span></div><button type="button" id="pbInAppCopy" class="ghost small" data-i18n="inAppCopy">Copy link</button><button type="button" id="pbInAppDismiss" class="pb-inapp-x" aria-label="Close" data-i18n-aria="close">✕</button></div>
               <div class="pb2-identity-tools"><button type="button" class="ghost filelabel"><span data-i18n="uploadAvatar">Upload avatar</span></button><input id="pbAvatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
                 <button type="button" id="pbAvatarEdit" hidden class="ghost small" data-i18n="editAvatar">Edit avatar</button><button type="button" id="pbAvatarClear" hidden class="ghost small" data-i18n="removeAvatar">Remove avatar</button>
               </div>
+              <div class="pb-samples"><span class="pb-samples-label" data-i18n="sampleAvatars">Sample avatars</span><div id="pbSampleAvatars" class="pb-samples-row"><button type="button" class="pb-sample" data-sample="assets/sample-avatar-1.svg" aria-pressed="false" aria-label="Sample avatar 1"><img src="assets/sample-avatar-1.svg" alt="" loading="lazy"></button><button type="button" class="pb-sample" data-sample="assets/sample-avatar-2.svg" aria-pressed="false" aria-label="Sample avatar 2"><img src="assets/sample-avatar-2.svg" alt="" loading="lazy"></button><button type="button" class="pb-sample" data-sample="assets/sample-avatar-3.svg" aria-pressed="false" aria-label="Sample avatar 3"><img src="assets/sample-avatar-3.svg" alt="" loading="lazy"></button><button type="button" class="pb-sample" data-sample="assets/sample-avatar-4.svg" aria-pressed="false" aria-label="Sample avatar 4"><img src="assets/sample-avatar-4.svg" alt="" loading="lazy"></button></div></div>
             </div>
             <div class="pb2-id-section">
               <h3 data-i18n="stars">Stars</h3>
@@ -268,8 +270,8 @@
   <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
 </section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=478"></script>
-<script defer src="assets/app-views.js?v=478"></script>
+<script defer src="app.js?v=479"></script>
+<script defer src="assets/app-views.js?v=479"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e7b8bef5a232473592138f79833aca75"}'></script>
 </body>
 </html>
