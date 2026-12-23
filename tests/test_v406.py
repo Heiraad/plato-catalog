@@ -14,6 +14,6 @@ class V406(unittest.TestCase):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn("pbArmSearchHold();tools.classList.add('search-open')",js)
  def test_version(self):
-  self.assertIn('?v=453',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v453'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=454',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v454'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

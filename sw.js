@@ -16,7 +16,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v453';
+const VERSION='v454';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -151,6 +151,24 @@ self.addEventListener('install',e=>{
   })());
 });
 
+/* v454: preserve = copy from old cache, no network, safe inside activate.
+   warm = preserve then network fetch; only from idle WARM_OPTIONAL message,
+   never inside activate waitUntil, so a hung optional fetch cannot delay
+   activation/fetch handling. Data Saver: message handler returns early. */
+async function preserveOptional(cache,u){
+  const cur=await cache.match(u);
+  if(cur&&expectedType(u,cur))return;
+  if(cur)await cache.delete(u).catch(()=>{});
+  const old=await caches.match(u,{ignoreSearch:true});
+  if(old&&expectedType(u,old))await cache.put(u,old.clone()).catch(()=>{});
+}
+async function warmOptional(cache,u){
+  await preserveOptional(cache,u);
+  const cur=await cache.match(u);
+  if(cur&&expectedType(u,cur))return;
+  try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok||!expectedType(u,r))throw new Error(r.status);await cache.put(u,r);}
+  catch(err){await preserveOptional(cache,u);}
+}
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     const cache=await caches.open(C);
@@ -159,20 +177,7 @@ self.addEventListener('activate',e=>{
     const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
     /* Copying an old file costs no network, and only a copy with the
        expected content type may be stored, same as every other store. */
-    const preserve=async u=>{
-      const cur=await cache.match(u);
-      if(cur&&expectedType(u,cur))return;
-      if(cur)await cache.delete(u).catch(()=>{}); /* wrong-type entry must not shadow the old copy */
-      const old=await caches.match(u,{ignoreSearch:true});
-      if(old&&expectedType(u,old))await cache.put(u,old.clone()).catch(()=>{});
-    };
-    const warm=async u=>{
-      await preserve(u); /* old copy first: icons/events already on device are not refetched every version */
-      const cur=await cache.match(u);
-      if(cur&&expectedType(u,cur))return;
-      try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok||!expectedType(u,r))throw new Error(r.status);await cache.put(u,r);}
-      catch(err){await preserve(u);}
-    };
+    const preserve=u=>preserveOptional(cache,u);
     /* saveData: download nothing, but preserve the old OPTIONAL files.
        Skipping them outright deleted them along with the old cache
        below, so a saver upgrade lost icons/events it already had. */
@@ -186,7 +191,7 @@ self.addEventListener('activate',e=>{
     const keepPrev=prevNum?'plato-catalog-v'+prevNum:null;
     await Promise.all(cores.filter(k=>k!==C&&k!==keepPrev).map(k=>caches.delete(k)));
     await self.clients.claim();
-    if(!saver)await Promise.allSettled(OPTIONAL.map(warm));
+    /* v454: OPTIONAL network warming moved to idle WARM_OPTIONAL message. */
   })());
 });
 
@@ -197,12 +202,7 @@ self.addEventListener('message',e=>{
     if(saver)return;
     e.waitUntil((async()=>{
       const cache=await caches.open(C);
-      for(const u of (LANG_FONTS[e.data.lang]||[])){ /* only the active language fonts, sequential idle warm */
-        const hit=await cache.match(u);
-        if(hit&&expectedType(u,hit))continue; /* a wrong-type entry is refetched, not kept forever */
-        try{const r=await fetch(u,{cache:'no-cache'});
-          if(r.ok&&expectedType(u,r))await cache.put(u,r)}catch(err){}
-      }
+      for(const u of [...OPTIONAL,...(LANG_FONTS[e.data.lang]||[])])await warmOptional(cache,u); /* sequential idle warm */
     })());
   }
 });
@@ -394,6 +394,16 @@ self.addEventListener('fetch',e=>{
     const cache=await caches.open(C);
     const rel=url.pathname.startsWith(SCOPE_PATH)
       ?url.pathname.slice(SCOPE_PATH.length):'';
+    /* Old tabs: exact versioned JS/CSS only, never ignore the query. */
+    const requested=url.searchParams.get('v');
+    if(['app.js','assets/app-views.js','styles.css','assets/styles-views.css'].includes(rel)
+       && /^\d+$/.test(requested||'') && requested!==VERSION.slice(1)){
+      const oldName='plato-catalog-v'+requested;
+      if((await caches.keys()).includes(oldName)){
+        const old=await (await caches.open(oldName)).match(e.request);
+        if(old&&expectedType(rel,old))return old;
+      }
+    }
     const hit=await cache.match(e.request);
     const revalidate=rel==='manifest.webmanifest'||/^assets\/logo-(?:icon|maskable)/.test(rel);
     if(hit&&(!revalidate||expectedType(rel,hit))){

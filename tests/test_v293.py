@@ -96,7 +96,7 @@ class UiFixSourceTests(unittest.TestCase):
 
     def test_sw_no_reload_refetch(self):
         self.assertNotIn("cache:'reload'", self.sw)
-        self.assertIn("await preserve(u); /* old copy first", self.sw)
+        self.assertIn("await preserveOptional(cache,u);", self.sw)
 
     def test_compact_keyboard_search_unsticks_preview(self):
         self.assertIn("pb-compact:has(.pb2-search:focus)", self.css)

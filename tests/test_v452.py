@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V452TimeoutSwTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=453", read("index.html")); self.assertIn("VERSION='v453'", read("sw.js"))
+        self.assertIn("?v=454", read("index.html")); self.assertIn("VERSION='v454'", read("sw.js"))
     def test_fetch_timeout_helper_used(self):
         js=read("assets/app-views.js")
         self.assertIn("function fetchJsonTimeout(url,ms=12000)", js)
@@ -15,5 +15,5 @@ class V452TimeoutSwTests(unittest.TestCase):
         self.assertIn("v452: claim first", sw)
         self.assertIn("keep previous core cache", sw)
         # claim before optional warm
-        self.assertLess(sw.index("await self.clients.claim()"), sw.index("OPTIONAL.map(warm)"))
+        self.assertNotIn("OPTIONAL.map(warm)", sw)  # v454: warming moved to idle message
 if __name__=="__main__": unittest.main()

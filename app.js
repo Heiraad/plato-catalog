@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v453';
+const SITE_VERSION='v454';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1078,7 +1078,7 @@ function applyAnimState(img){
     if(img.dataset.animLoading!==target){
       img.dataset.animLoading=target;
       const im=new Image(); animPreloads.set(img,im); if(img.dataset.prio)im.fetchPriority='high';
-      const done=ok=>{animPreloads.delete(img);if(img.dataset.animLoading===target)delete img.dataset.animLoading;
+      const done=ok=>{if(animPreloads.get(img)!==im)return;animPreloads.delete(img);if(img.dataset.animLoading===target)delete img.dataset.animLoading;
         if(ok)img.dataset.animReady=target;
         if(img.isConnected&&animGranted.has(img)&&img.dataset.animSrc===target)applyAnimState(img)};
       im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
