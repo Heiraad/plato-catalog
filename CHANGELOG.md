@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v490: Star Skin and Frame card art centered with white name plate clipped in catalog/New cards (preview art y18-162, plate y170-230 of 350x250; clip bottom 34.5%, translateY 13.5%, similar 10%); drawer/Profile Builder full preview untouched. Discount old+percent offset slightly left like stores (24px, compact 18px). Rollback: revert this commit.
 - v489: monster contain/min-size scope only Match Monsters in New this week; other New cards (e.g. Snowflake Star) untouched, no shrink. Rollback: revert this commit.
 - v488: card discount line indented under current price text (28px, compact 21px) with breathing gap, fixed card heights unchanged. Rollback: revert this commit.
 - v487: drawer price row baseline alignment (type, coin icon, current, old, percent, id one baseline, breathing gaps, prior clean alignment, no design change). Rollback: revert this commit.
