@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v465';
+const SITE_VERSION='v466';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -805,6 +805,42 @@ function pumpCatalogPreload(gen){
     im.onload=done; im.onerror=done; im.src=url;
   }
 }
+/* v466 EXPERIMENT: visible-first image queue. After a fast fling
+   settles, queued downloads for cards already scrolled past sit
+   ahead of the visible cards (measured: 188 requests, visible
+   last, ~7.8s at 300ms/img with 6 concurrent). On settle: visible
+   incomplete thumbs get high priority; offscreen incomplete thumbs
+   far from the viewport have their queued request deferred (src
+   parked in data-deferred-src, restored by IntersectionObserver
+   when they approach again). Loaded and on-screen images are never
+   touched. Rollback = remove this block and its scroll call site. */
+let pdxQueueTimer=0;
+const pdxDeferredIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{
+  for(const en of es){const im=en.target;
+    if(en.isIntersecting&&im.dataset.deferredSrc){if(!im.getAttribute('src'))im.src=im.dataset.deferredSrc;delete im.dataset.deferredSrc;pdxDeferredIO.unobserve(im)}}
+},{rootMargin:'600px'}):null;
+function pdxPrioritizeVisibleImages(){
+  if(document.hidden)return;
+  const vh=innerHeight;
+  document.querySelectorAll('#grid .thumb img,.pb2-results .thumb img').forEach(im=>{
+    if(im.complete&&im.naturalWidth)return; /* loaded: never touch */
+    const r=im.getBoundingClientRect();
+    if(r.bottom>0&&r.top<vh){ /* on screen: first in queue */
+      if(im.dataset.deferredSrc){if(!im.getAttribute('src'))im.src=im.dataset.deferredSrc;delete im.dataset.deferredSrc;if(pdxDeferredIO)pdxDeferredIO.unobserve(im)}
+      im.loading='eager'; im.fetchPriority='high';
+    }else if((r.bottom<-vh||r.top>vh*2)&&im.getAttribute('src')&&!im.dataset.deferredSrc){
+      /* far offscreen and not loaded: defer its queued request */
+      im.dataset.deferredSrc=im.getAttribute('src'); im.removeAttribute('src');
+      if(pdxDeferredIO)pdxDeferredIO.observe(im);
+    }
+  });
+}
+function scheduleImageQueuePriority(){
+  if(pdxQueueTimer)clearTimeout(pdxQueueTimer);
+  pdxQueueTimer=setTimeout(()=>{pdxQueueTimer=0;
+    if(performance.now()<gridFastUntil){scheduleImageQueuePriority();return}
+    pdxPrioritizeVisibleImages()},220);
+}
 function applyFilters(keepScroll,fromCurrency){
   cancelCatalogPreload(); /* filter/search change cancels stale preload */
   if(!fromCurrency&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid(); /* a filter change during the currency fade wins; the pending fade must not restore the old scroll */
@@ -1536,6 +1572,7 @@ addEventListener('scroll',()=>{
   gridVelocity=gridVelocity*.6+(dyS/dtS*1000)*.4;
   if(Math.abs(gridVelocity)>1800){gridFastUntil=nowS+180;cancelCatalogPreload();if(typeof cancelPickerPreload==='function')cancelPickerPreload()} /* defer fit/anim churn + stop preload during fling */
   if(state.view==='catalog')scheduleCatalogPreload(300); /* resume only after velocity settles */
+  scheduleImageQueuePriority(); /* v466: visible cards jump the download queue on settle */
   if(state.view==='profile'&&typeof schedulePickerPreload==='function')schedulePickerPreload(pbOpenSlot,300); /* v446 preload: resume picker preload after velocity settles */
   if(gridRaf||(state.view!=='catalog'&&state.view!=='profile'))return;
   gridRaf=requestAnimationFrame(()=>{gridRaf=0;
