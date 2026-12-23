@@ -256,7 +256,7 @@ function renderPbBubble(){
   txt.textContent=profile.bio||sampleBio();
   const a=bubble?pbAsset('bubble',bubble[0]):null;
   const mini=$('#pbMiniBubble'), miniSrc=a?cdn(a[1]||a[0]):'';
-  if(mini&&mini.dataset.src!==miniSrc){mini.classList.remove('pb-reserve');mini.dataset.src=miniSrc;mini.innerHTML=a?`<img class="pb2-mini-bubble" src="${esc(miniSrc)}" alt="" title="${esc(bubble[1])}">`:''}
+  if(mini&&mini.dataset.src!==miniSrc){mini.classList.remove('pb-reserve');mini.dataset.src=miniSrc;mini.innerHTML=a?`<img class="pb2-mini-bubble" fetchpriority="high" src="${esc(miniSrc)}" alt="" title="${esc(bubble[1])}">`:''}
   box.classList.toggle('has-art',!!a);
   txt.style.color=a?(a[2]||'#ffffff'):'';
   if(!a){cv.width=0;cv.height=0;pbBubbleSrc='';pbBubbleImg=null;pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc='';return}
@@ -275,7 +275,7 @@ function renderPbBubble(){
   };
   if(pbBubbleSrc===src&&pbBubbleImg){paint();return}
   pbBubbleSrc=src; pbBubbleImg=null; pbBubblePaintedSrc='';
-  const im=new Image(); im.crossOrigin='anonymous';
+  const im=new Image(); im.fetchPriority='high'; im.crossOrigin='anonymous';
   im.onload=()=>{if(pbBubbleSrc===src){pbBubbleImg=im;(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(paint))}};
   im.onerror=()=>{if(pbBubbleSrc===src){box.classList.remove('has-art');txt.style.color=''}};
   im.src=src;
@@ -1633,7 +1633,7 @@ function pbSwapArt(el,html,srcs){
   if(html.includes('data-prio="1"')){apply();return}
   Promise.race([
     Promise.all(urls.map(u=>new Promise(res=>{
-      const im=new Image();
+      const im=new Image(); im.fetchPriority='high';
       im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(res)};
       im.onerror=res; im.src=u;
     }))),
@@ -1656,7 +1656,7 @@ function renderProfile(){
     const bannerUrl=banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'';
     const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||bannerUrl):bannerUrl;
     pbSwapArt($('#pbBanner'),banner
-      ?`<img ${banner[8]?`class="anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}" src="${esc(bannerPoster)}"`:`src="${esc(bannerUrl)}"`} alt="">`
+      ?`<img ${banner[8]?`class="anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}" src="${esc(bannerPoster)}"`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
       :`<span>${t('banner')}</span>`,banner?[bannerUrl]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
@@ -1665,7 +1665,7 @@ function renderProfile(){
   if(frameSig!==lastFrameSig){
     lastFrameSig=frameSig;
     const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
-    const frameHtml=frame?`<img class="pb2-frameImg" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="">`:'';
+    const frameHtml=frame?`<img class="pb2-frameImg" fetchpriority="high" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="">`:'';
     pbSwapArt($('#pbFrame'),layer==='under'?frameHtml+avatarHtml:avatarHtml+frameHtml,
       [frame?(frameAsset?cdn(frameAsset[0]):imgUrl(frame)):'',pbEffectiveAvatar()||PB_DEFAULT_AVATAR]);
   }
@@ -1674,7 +1674,7 @@ function renderProfile(){
   if(badgeSig!==lastBadgeSig){
     lastBadgeSig=badgeSig;
     pbSwapArt($('#pbBadgeArt'),badge
-      ?`<img class="pb2-badgeImg" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="" title="${esc(badge[1])}">`:'',
+      ?`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="" title="${esc(badge[1])}">`:'',
       badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
   }
   /* v250: remember exact preview art so the boot script can preload
