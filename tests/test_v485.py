@@ -1,9 +1,9 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
-class V485Tests(unittest.TestCase):
+class V486Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=485',read('index.html'));self.assertIn("VERSION='v485'",read('sw.js'));self.assertIn("SITE_VERSION='v485'",read('app.js'))
+  self.assertIn('?v=486',read('index.html'));self.assertIn("VERSION='v486'",read('sw.js'));self.assertIn("SITE_VERSION='v486'",read('app.js'))
  def test_discount_two_lines_fixed_height(self):
   app=read('app.js');css=read('assets/styles-views.css')
   self.assertIn('class="price-now"',app);self.assertIn('class="discount-line"',app)
@@ -13,5 +13,5 @@ class V485Tests(unittest.TestCase):
  def test_monster_padding_centered(self):
   css=read('assets/styles-views.css')
   self.assertIn('.card.type-game-match-monsters .thumb img{padding:22px;object-fit:contain;object-position:center}',css)
-  self.assertIn('.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:14px}',css)
+  self.assertIn('.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:8px}',css)
 if __name__=='__main__':unittest.main()
