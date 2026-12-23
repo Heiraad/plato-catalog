@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v490';
+const SITE_VERSION='v491';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};

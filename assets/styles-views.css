@@ -3649,18 +3649,11 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 /* v488 card discount: old+percent indented under current price text
    (icon 21 + margin 3 + gap 4 = 28; compact 14+3+4=21), breathing
    gap 4px/3px inside unchanged fixed price heights */
-.card .discount-line{margin-inline-start:24px}
-.new-week.is-compact .discount-line{margin-inline-start:18px}
+.card .discount-line{margin-inline-start:28px}
+.new-week.is-compact .discount-line{margin-inline-start:21px}
 
-/* v490 owner phone: Star Skin and Frame previews are 350x250 with art
-   y~18-162 and the white name plate (Snowy/Jordan) at y170-230. In
-   catalog/New cards the plate showed and art sat above centre. Clip
-   the plate (keep top 64.5% of the thumb box = plate top in classic,
-   compact and grid geometry) and shift art down 13.5% so its optical
-   centre lands on thumb centre. Similar square thumbs need 10%.
-   Drawer and Profile Builder keep the full preview untouched.
-   Discount line: stores offset old price slightly left of exact
-   alignment, so 28px to 24px (compact 21px to 18px), breathing kept. */
-.card.type-star-skins .thumb img,.card.type-frame .thumb img{clip-path:inset(0 0 35.5% 0);transform:translateY(13.5%)!important}
-.similar .card.type-star-skins .thumb img,.similar .card.type-frame .thumb img{transform:translateY(10%)!important}
-@media(hover:hover){.card.type-star-skins:hover .thumb img,.card.type-frame:hover .thumb img{transform:translateY(13.5%) scale(1.045)!important}}
+/* v491 RTL/LTR: discount numbers isolated so FA/AR bidi cannot scramble
+   old price or -40%; indent stays logical margin-inline-start (28/21),
+   mirrored automatically in RTL. No visual change in LTR. */
+.discount-line,.old-price,.discount-pct{unicode-bidi:isolate}
+.discount-pct{direction:ltr}

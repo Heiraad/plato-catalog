@@ -13,6 +13,6 @@ class V342(unittest.TestCase):
   self.assertIn('.pb2-color.active .pb2-color-dot{',tail)
   self.assertIn('box-shadow:none!important',tail)
  def test_version(self):
-  self.assertIn('?v=490',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v490'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=491',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v491'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V472EventsPillSpacingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=490", read("index.html"))
-        self.assertIn("VERSION='v490'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v490'", read("app.js"))
+        self.assertIn("?v=491", read("index.html"))
+        self.assertIn("VERSION='v491'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v491'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=490", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=491", page.read_text(encoding="utf-8"))
     def test_pill_more_breathing_space(self):
         css=read("styles.css")
         block=css[css.index("/* v469-v473"):]
