@@ -1,21 +1,21 @@
 {
  "version": 1,
- "updated_at": "2026-12-23T23:10:45+03:30",
+ "updated_at": "2026-12-23T23:29:33+03:30",
  "build": {
   "status": "ok",
-  "built_at": "2026-12-23T23:09:46+03:30",
+  "built_at": "2026-12-23T23:29:33+03:30",
   "count": 12322,
   "types": 33,
-  "hues": 13,
-  "animated": 936,
+  "hues": 12,
+  "animated": 937,
   "dual": 0,
-  "visual_known": 12317,
-  "visual_unknown": 5,
+  "visual_known": 12322,
+  "visual_unknown": 0,
   "images_missing": 0,
   "audios": 4429,
   "dataset_version": "ee920c851d52",
-  "catalog_fingerprint": "1c75ba15e5f845cc",
-  "checked_at": "2026-12-23T23:09:46+03:30"
+  "catalog_fingerprint": "dab010e398bcd0f1",
+  "checked_at": "2026-12-23T23:29:33+03:30"
  },
  "seo": {
   "status": "ok",
@@ -41,34 +41,33 @@
  "catalog": {
   "status": "ok",
   "source": "https://platopedia.com/docs/assets/data/items.json",
-  "fetched_at": "2026-12-23T23:09:41+03:30",
+  "fetched_at": "2026-12-23T23:29:30+03:30",
   "source_fingerprint": "49bee0e30e685896f1d6eabec377b8c307b29dd5163d7dd86572524594697a6a",
   "dataset_version": "ee920c851d52",
   "rows": 12322,
-  "new": 2,
+  "new": 0,
   "removed": 0,
-  "changed": 217,
+  "changed": 0,
   "dual": 0,
   "baseline": {
-   "source": "~/workspace/plato-items-catalog.json",
-   "rows": 12320
+   "source": "plato-items-catalog.json",
+   "rows": 12322
   },
   "source_errors": [],
   "images_present": 12322,
   "images_missing": 0,
-  "visual_preserved": 12317,
-  "visual_dropped_image_changed": 3,
-  "visual_missing": 5,
+  "visual_preserved": 12322,
+  "visual_dropped_image_changed": 0,
+  "visual_missing": 0,
   "cdn": {
-   "total_new": 2,
-   "total_changed_images": 3,
-   "limit": 500,
-   "checked": 5,
+   "checked": 0,
    "skipped": 0,
    "unchecked": 0,
-   "failed": 0
+   "failed": 0,
+   "total_new": 0,
+   "note": "not run"
   },
-  "checked_at": "2026-12-23T23:09:43+03:30"
+  "checked_at": "2026-12-23T23:29:32+03:30"
  },
  "profile": {
   "status": "ok",

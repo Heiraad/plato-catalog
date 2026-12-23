@@ -62,6 +62,7 @@ Usage:
 import argparse
 import datetime
 import html
+import struct
 import json
 import os
 import re
@@ -855,6 +856,66 @@ def update_events(write, events_out=EVENTS_OUT, health_path=HEALTH_PATH,
 
 
 # -------------------------------------------------------------------- cdn
+def is_animated_image(data):
+    """True when image bytes carry animation (WebP/GIF/PNG), stdlib only.
+
+    v482: new items arrived without visual metadata, so animated=0 and
+    catalog thumbs shipped a static weserv frame even for a 12-frame
+    Fawnling (drawer used the original and animated fine). The flag is
+    a property of the bytes, so read it from the bytes.
+    """
+    if not isinstance(data, (bytes, bytearray)):
+        return False
+    data = bytes(data)
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        # VP8X feature flags: bit 0x02 = animation. ANIM chunk also proves it.
+        if data[12:16] == b"VP8X" and len(data) > 20 and data[20] & 0x02:
+            return True
+        return b"ANIM" in data[:4096]
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return data.count(b"\x21\xf9") > 1
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return b"acTL" in data[:8192]
+    return False
+
+
+def _fetch_image_bytes(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read(4 * 1024 * 1024)
+
+
+def enrich_missing_visual(rows, fetcher=None, limit=200):
+    """Set visual.animated from image bytes for rows lacking visual.
+
+    Hue stays 'unknown' (build_data keeps it honest) until colour
+    enrichment; animation must never wait for that. Bounded, failures
+    leave the row untouched. Returns stats dict.
+    """
+    fetcher = fetcher or _fetch_image_bytes
+    stats = {"checked": 0, "animated": 0, "failed": 0}
+    for row in rows:
+        if stats["checked"] >= limit:
+            break
+        if row.get("visual"):
+            continue
+        images = row.get("images") or []
+        uri = images[0] if images else ""
+        if not uri or not safe_uri(uri):
+            continue
+        stats["checked"] += 1
+        try:
+            animated = is_animated_image(fetcher(IMAGE_BASE + uri))
+        except Exception:
+            stats["failed"] += 1
+            continue
+        row["visual"] = {"animated": animated, "hue_family": "unknown",
+                         "dominant_colors": []}
+        if animated:
+            stats["animated"] += 1
+    return stats
+
+
 def _head_ok(uri):
     if not safe_uri(uri):
         return False
@@ -1609,6 +1670,10 @@ def main(argv=None):
               "then: python3 build_data.py")
         return 0
 
+    enrich = enrich_missing_visual(rows)
+    if enrich["checked"]:
+        print(f"visual enrichment: checked={enrich['checked']} "
+              f"animated={enrich['animated']} failed={enrich['failed']}")
     if os.path.exists(args.out):
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         shutil.copy2(args.out, f"{args.out}.bak-{stamp}")

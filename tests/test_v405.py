@@ -15,6 +15,6 @@ class V405(unittest.TestCase):
   # align never pinBottom-drops compact search
   self.assertIn("el.closest('.pb-bar .pb2-picker-tools.search-open'))return;",js)
  def test_version(self):
-  self.assertIn('?v=481',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v481'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=482',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v482'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

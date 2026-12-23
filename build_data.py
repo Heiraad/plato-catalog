@@ -100,13 +100,18 @@ def visual_entry_from_row(row):
             raise BuildError(f"bad dominant color for {row.get('id')}: {c!r}")
         dominant.append([hi[family], round(pct * 10)])
     hue_family = v.get("hue_family")
-    if hue_family not in hi:
-        raise BuildError(f"bad hue_family for {row.get('id')}: {hue_family!r}")
     images = row.get("images")
     uri = images[0] if isinstance(images, list) and images else ""
+    animated = 1 if v.get("animated") is True or v.get("animated") == 1 else 0
+    if hue_family == UNKNOWN_HUE:
+        # v482: animated flag enriched from image bytes before colour
+        # enrichment; hue stays honestly unknown, never guessed white.
+        return [image_fingerprint(uri if isinstance(uri, str) else ""),
+                animated, [], hi["white"]]
+    if hue_family not in hi:
+        raise BuildError(f"bad hue_family for {row.get('id')}: {hue_family!r}")
     return [image_fingerprint(uri if isinstance(uri, str) else ""),
-            1 if v.get("animated") is True or v.get("animated") == 1 else 0,
-            dominant, hi[hue_family]]
+            animated, dominant, hi[hue_family]]
 
 
 def hue_from_entry(entry, type_name=None):
@@ -281,10 +286,14 @@ def resolve_visual(row, sidecar):
     entry = (sidecar or {}).get("items", {}).get(row["id"])
     if entry is not None:
         if entry[0] == image_fingerprint(uri):
+            if not entry[2]:
+                return UNKNOWN_HUE, entry[1], "sidecar"
             return hue_from_entry(entry, row.get("type")), entry[1], "sidecar"
         return UNKNOWN_HUE, 0, "stale"
     entry = visual_entry_from_row(row)
     if entry is not None:
+        if not entry[2]:
+            return UNKNOWN_HUE, entry[1], "source"
         return hue_from_entry(entry, row.get("type")), entry[1], "source"
     return UNKNOWN_HUE, 0, "missing"
 

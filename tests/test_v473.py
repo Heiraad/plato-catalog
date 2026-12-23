@@ -3,9 +3,9 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V473HeroTitleUpTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=481", read("index.html"))
-        self.assertIn("VERSION='v481'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v481'", read("app.js"))
+        self.assertIn("?v=482", read("index.html"))
+        self.assertIn("VERSION='v482'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v482'", read("app.js"))
     def test_title_and_date_move_up_pill_stays_all_languages(self):
         # Final cascade in styles-views.css (loads last) wins everywhere.
         views=read("assets/styles-views.css")

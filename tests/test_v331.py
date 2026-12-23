@@ -18,6 +18,6 @@ class V331(unittest.TestCase):
   self.assertIn('if(!keepScroll)updatePbCompact()',js)
   self.assertIn('finishPbKeyboardClose(reveal,keepScroll)',js)
  def test_version(self):
-  self.assertIn('?v=481',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v481'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=482',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v482'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

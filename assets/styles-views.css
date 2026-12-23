@@ -3608,3 +3608,10 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .pb-inapp-text strong{font-size:14px;line-height:1.3}
 .pb-inapp-text span{font-size:12.5px;line-height:1.45;opacity:.85}
 .pb-inapp-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:15px;cursor:pointer}
+
+/* v482: Match Monster previews fill their 350x250 frame edge to edge
+   (Fawnling art bbox y 0..248), so the standard 8px card padding left
+   the hexagon touching/clipping at thumb top and bottom. Extra contain
+   padding insets the whole art, centered, catalog + New this week. */
+.card.type-game-match-monsters .thumb img{padding:14px;object-fit:contain}
+.new-week.is-compact .card.type-game-match-monsters .thumb img{padding:8px}
