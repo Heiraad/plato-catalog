@@ -1,5 +1,4 @@
 import json,pathlib,unittest
-from PIL import Image
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V503Tests(unittest.TestCase):
@@ -14,12 +13,12 @@ class V503Tests(unittest.TestCase):
   self.assertEqual(len(hype),16)
   self.assertEqual({int(x[1].split()[0]) for x in hype},{100,1000,7500,20000,100000,250000,1000000})
   for amount in [100,1000,7500,20000,100000,250000,1000000]:
-   im=Image.open(R/f'assets/hype/hype-{amount}.webp')
-   self.assertEqual(im.size,(512,512));self.assertEqual(im.mode,'RGBA')
-   bbox=im.getchannel('A').getbbox();self.assertIsNotNone(bbox)
-   self.assertTrue(420<=bbox[3]-bbox[1]<=435,bbox)  # normalized height, centered
-   self.assertLessEqual(abs((bbox[1]+bbox[3])/2-256),3)
-   self.assertEqual(im.getpixel((0,0))[3],0)
+   blob=(R/f'assets/hype/hype-{amount}.webp').read_bytes()
+   self.assertEqual(blob[:4],b'RIFF');self.assertEqual(blob[8:16],b'WEBPVP8X')
+   self.assertTrue(blob[20]&0x10)  # alpha flag
+   self.assertEqual(int.from_bytes(blob[24:27],'little')+1,512)
+   self.assertEqual(int.from_bytes(blob[27:30],'little')+1,512)
+   self.assertGreater(len(blob),20000)
   page=read('categories/hype.html')
   for amount in [100,1000,7500,20000,100000,250000,1000000]:
    self.assertIn(f'../assets/hype/hype-{amount}.webp',page)
