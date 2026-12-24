@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V479Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=499',read('index.html'));self.assertIn("VERSION='v499'",read('sw.js'));self.assertIn("SITE_VERSION='v499'",read('app.js'))
+  self.assertIn('?v=500',read('index.html'));self.assertIn("VERSION='v500'",read('sw.js'));self.assertIn("SITE_VERSION='v500'",read('app.js'))
  def test_inapp_detection_behavioral(self):
   app=read('app.js'); fn=app[app.index('function isInAppBrowser'):app.index('const PB_USERNAME_MAX')]
   script=fn+"""

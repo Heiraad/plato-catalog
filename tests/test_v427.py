@@ -9,11 +9,11 @@ def read(rel):
 
 class V427DesktopFilterToggleTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=499", read("index.html"))
-        self.assertIn("VERSION='v499'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=499", read("README.md"))
+        self.assertIn("?v=500", read("index.html"))
+        self.assertIn("VERSION='v500'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=500", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=499",
+            self.assertIn("assets/social-preview.png?v=500",
                           p.read_text(encoding="utf-8"))
 
     def test_toggle_button_and_revert(self):

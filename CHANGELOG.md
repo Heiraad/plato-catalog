@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v500: source-sort note reworded in all 5 languages: sort by prices listed on Platopedia including items not for sale, Coin/Pip amounts compared by listed numbers without currency conversion, price and currency filters only include valid prices. Rollback: revert this commit.
 - v499: sort menu source titles shortened to Source (raw) ↓ / Source (raw) ↑ in all 5 languages and menu surfaces for consistency with Price; explanatory source-sort note kept. Rollback: revert this commit.
 - v498: Source (raw) high-to-low and low-to-high sort by raw Platopedia number for all items including 375 without confirmed price, without currency conversion; real price sort, cart, filters, stats and default order unchanged. Rollback: revert this commit.
 - v497: source raw value for 375 items without confirmed buy price: card line 1 status, line 2 Source + currency icon + raw Platopedia value; drawer Source listing (Platopedia) with short note; raw excluded from cart/filter/stats. 10 bundle-exclusive items link to verified parent bundle in drawer (Cold North 50305, Artist's Choice 2024 50300, Blood Moon Profile 50284, Blood Moon Game 1 50287, Classique Game 50298), bundle price read from data, availability not guaranteed. JS 99999/999999 placeholder only for Coins, matching Python. Rollback: revert this commit.
