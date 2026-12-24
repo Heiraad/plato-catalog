@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V466VisibleFirstImageQueueTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=492", read("index.html"))
-        self.assertIn("VERSION='v492'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v492'", read("app.js"))
+        self.assertIn("?v=493", read("index.html"))
+        self.assertIn("VERSION='v493'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v493'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=492", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=493", page.read_text(encoding="utf-8"))
     def test_behavior_visible_first_offscreen_deferred_loaded_untouched(self):
         app=read("app.js")
         start=app.index("let pdxQueueTimer=0;")

@@ -11,6 +11,6 @@ class V407(unittest.TestCase):
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn('class="pb2-clear-skin"',js)
  def test_version(self):
-  self.assertIn('?v=492',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v492'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=493',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v493'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

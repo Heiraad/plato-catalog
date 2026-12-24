@@ -3664,3 +3664,8 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    line 1; two-line fixed heights and cart reserve unchanged. */
 .card .price-now{font-size:inherit;font-weight:800;color:inherit;line-height:1.15}
 .card .price-now img.curIcon{align-self:center;flex:none}
+
+/* v493 desktop only: old price slightly larger/readable (12.5px line:
+   .86em=10.75px -> .96em=12px), strikethrough thinner 1.5px->1px.
+   Current price, percent, cart, card heights, mobile unchanged. */
+@media(min-width:861px){.card .old-price{font-size:.96em;text-decoration-thickness:1px}}

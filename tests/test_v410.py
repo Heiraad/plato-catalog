@@ -22,6 +22,6 @@ class V410AuditTests(unittest.TestCase):
   self.assertIn('profile',health); self.assertTrue(health['profile']['fingerprint'])
  def test_404_and_version(self):
   self.assertIn('location.search + location.hash',(R/'404.html').read_text(encoding='utf-8'))
-  self.assertIn('?v=492',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v492'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=493',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v493'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()
