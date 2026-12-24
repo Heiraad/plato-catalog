@@ -88,14 +88,15 @@ def slugify(type_name):
 
 def _valid_prices(item):
     """[(price, currency)] with placeholders removed, like app.js:
-    99999/999999 Coins are not-for-sale markers; 999 Pips is a
-    displayed Platopedia price. A dual item stays buyable through
+    99999/999999 Coins and 999 Pips are placeholder markers, never
+    a real single-item price. A dual item stays buyable through
     its other currency."""
     prices = [(item[3], item[4])]
     if len(item) > 9:
         prices.append((item[9], 1 if item[4] == 0 else 0))
     return [(price, cur) for price, cur in prices
-            if not (cur == 0 and price in (99999, 999999))]
+            if not (price in (99999, 999999) if cur == 0
+                    else price == 999)]
 
 
 def is_placeholder(item):
@@ -106,9 +107,13 @@ def _unit(n, singular, plural):
     return f"{n:,} {singular if n == 1 else plural}"
 
 
-def price_label(item):
+def price_label(item, bundle_ids=None):
     prices = _valid_prices(item)
     if not prices:
+        if (item[4] == 1 and item[3] == 999) or \
+                (len(item) > 9 and item[9] == 999):
+            return ("Bundle exclusive" if bundle_ids
+                    and item[0] in bundle_ids else "Price unavailable")
         return "Not for sale"
     return " / ".join(
         _unit(price, "Pip", "Pips") if cur == 1
@@ -271,7 +276,7 @@ def site_version(out_dir=None):
 
 
 def render_category(type_name, items, all_types, image_base, total_count,
-                    version=None):
+                    version=None, bundle_ids=None):
     slug = slugify(type_name)
     disp = display_type(type_name)
     url = f"{BASE_URL}categories/{slug}.html"
@@ -353,7 +358,7 @@ def render_category(type_name, items, all_types, image_base, total_count,
             f'alt="{html.escape(i[1], quote=True)}" '
             f'src="{html.escape(img_src, quote=True)}">'
             f'<span class="name"><bdi>{html.escape(i[1])}</bdi></span>'
-            f'<span class="price{" pips" if _valid_prices(i) and all(cur == 1 for _p, cur in _valid_prices(i)) else ""}">{html.escape(price_label(i))}</span>'
+            f'<span class="price{" pips" if _valid_prices(i) and all(cur == 1 for _p, cur in _valid_prices(i)) else ""}">{html.escape(price_label(i, bundle_ids))}</span>'
             f'{tags}</a>')
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
@@ -526,9 +531,10 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH, today=None):
         os.path.join(out_dir, "index.html")) else None)
     pages = {}
     for type_name in types:
-        page = render_category(type_name, by_type[type_name], types,
-                               meta["image_base"], meta["count"],
-                               version=version)
+        page = render_category(
+            type_name, by_type[type_name], types, meta["image_base"],
+            meta["count"], version=version,
+            bundle_ids=set(meta.get("price999") or {}))
         slug = slugify(type_name)
         canonical = f'<link rel="canonical" href="{BASE_URL}categories/{slug}.html">'
         if canonical not in page or "application/ld+json" not in page:

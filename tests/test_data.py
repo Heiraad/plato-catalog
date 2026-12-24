@@ -335,10 +335,16 @@ class SeoTests(unittest.TestCase):
                      ["2", "Y", 0, 99999, 0, 0, "u", 0, 0]):
             self.assertEqual(build_seo.price_label(item), "Not for sale")
             self.assertEqual(build_seo._sort_value(item), -1)
-        # 999 Pips is Platopedia's displayed price (e.g. Frost Bubble
-        # 19542), not a placeholder.
+        # 999 Pips is a placeholder (v495): bundle-exclusive items
+        # say so, unknown ones show Price unavailable, never 999.
         self.assertEqual(build_seo.price_label(
-            ["3", "Z", 0, 999, 1, 0, "u", 0, 0]), "999 Pips")
+            ["3", "Z", 0, 999, 1, 0, "u", 0, 0], {"3"}),
+            "Bundle exclusive")
+        self.assertEqual(build_seo.price_label(
+            ["3", "Z", 0, 999, 1, 0, "u", 0, 0]),
+            "Price unavailable")
+        self.assertEqual(build_seo._sort_value(
+            ["3", "Z", 0, 999, 1, 0, "u", 0, 0]), -1)
         stats = build_seo.category_stats(
             [["1", "X", 0, 999999, 0, 0, "u", 0, 0],
              ["2", "Y", 0, 500, 0, 0, "u", 0, 0]])

@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V481Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=494',read('index.html'));self.assertIn("VERSION='v494'",read('sw.js'));self.assertIn("SITE_VERSION='v494'",read('app.js'))
+  self.assertIn('?v=495',read('index.html'));self.assertIn("VERSION='v495'",read('sw.js'));self.assertIn("SITE_VERSION='v495'",read('app.js'))
  def test_new_items_in_catalog(self):
   d=json.loads(read('data/items.json'));by={r[0]:r for r in d['items']}
   self.assertEqual(d['meta']['count'],12322);self.assertEqual(len(by),12322)
