@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v492: discounted card current price matches normal cards exactly (owner desktop screenshot: smaller/lighter). Root cause fitPrice measured old price + percent too, shrinking whole price block; now measures .price-now only, coin icon centered on line 1, only old+percent smaller, two-line fixed heights/cart reserve/RTL-LTR unchanged. Rollback: revert this commit.
 - v491: v490 reverted at owner order back to v489 visuals (star/frame white name plate and centering clip removed, discount indent back to 28px/21px); only RTL/LTR discount fix kept: logical margin-inline-start mirrors in RTL and discount numbers bidi-isolated so FA/AR cannot scramble old price or -40%. Rollback: revert this commit.
 - v490: Star Skin and Frame card art centered with white name plate clipped in catalog/New cards (preview art y18-162, plate y170-230 of 350x250; clip bottom 34.5%, translateY 13.5%, similar 10%); drawer/Profile Builder full preview untouched. Discount old+percent offset slightly left like stores (24px, compact 18px). Rollback: revert this commit.
 - v489: monster contain/min-size scope only Match Monsters in New this week; other New cards (e.g. Snowflake Star) untouched, no shrink. Rollback: revert this commit.

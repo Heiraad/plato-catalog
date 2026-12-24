@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v491';
+const SITE_VERSION='v492';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1429,7 +1429,10 @@ function fitPrice(el){
   if(avail<30)return;
   const icons=el.querySelectorAll('img.curIcon').length;
   const iconW=icons*((picker?16:compact?14:21)+3+3);
-  const text=[...el.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim();
+  /* v492: measure current price only; discount-line (old+percent) is
+     line 2 and must not shrink line 1 below normal-card size/weight */
+  const nowEl=el.querySelector('.price-now');
+  const text=nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')))).map(n=>n.textContent).join('').trim();
   const key='p|'+fitGen+'|'+lang+'|'+text+'|'+avail+'|'+icons+'|'+base;
   let size=fitCache.get(key);
   if(size===undefined){

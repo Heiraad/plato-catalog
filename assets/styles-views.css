@@ -3657,3 +3657,10 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    mirrored automatically in RTL. No visual change in LTR. */
 .discount-line,.old-price,.discount-pct{unicode-bidi:isolate}
 .discount-pct{direction:ltr}
+
+/* v492 discounted card current price = normal card exactly (owner
+   desktop screenshot: fitPrice measured old+percent too and shrank
+   line 1). Only old+percent stay smaller; coin icon centered on
+   line 1; two-line fixed heights and cart reserve unchanged. */
+.card .price-now{font-size:inherit;font-weight:800;color:inherit;line-height:1.15}
+.card .price-now img.curIcon{align-self:center;flex:none}
