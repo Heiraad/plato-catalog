@@ -10,12 +10,12 @@ def read(rel):
 
 class V436FastScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=502", read("index.html"))
-        self.assertIn("VERSION='v502'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v502'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=502", read("README.md"))
+        self.assertIn("?v=503", read("index.html"))
+        self.assertIn("VERSION='v503'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v503'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=503", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=502",
+            self.assertIn("assets/social-preview.png?v=503",
                           page.read_text(encoding="utf-8"))
 
     def test_bottom_spacer_and_jump_window(self):
@@ -32,7 +32,7 @@ class V436FastScrollTests(unittest.TestCase):
         app = read("app.js")
         # v443 reverted image suspects to v435: weserv thumbs,
         # lazy catalog cards, 200px poster preload, no warm-up.
-        self.assertIn("const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w);", app)
+        self.assertIn("const thumbUrl=(it,w=360)=>hypeIcon(it)||(it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w));", app)
         self.assertNotIn("WESERV_TYPES", app)
         self.assertNotIn("fetchpriority=\"low\"", app)
         self.assertIn("rootMargin:'200px 0px'", app)

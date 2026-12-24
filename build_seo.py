@@ -81,6 +81,19 @@ a:focus-visible{outline:2px solid #d8c690;outline-offset:2px}
 """.strip()
 
 
+HYPE_ICON_AMOUNTS = {100, 1000, 7500, 20000, 100000, 250000, 1000000}
+
+
+def hype_icon(item, type_name):
+    if type_name != "Hype":
+        return None
+    try:
+        amount = int(str(item[1]).split()[0])
+    except (ValueError, IndexError):
+        return None
+    return f"../assets/hype/hype-{amount}.webp" if amount in HYPE_ICON_AMOUNTS else None
+
+
 def slugify(type_name):
     slug = re.sub(r"[^a-z0-9]+", "-", type_name.lower()).strip("-")
     return slug or "category"
@@ -335,8 +348,8 @@ def render_category(type_name, items, all_types, image_base, total_count,
                        if (i[8] if bit is None else i[5] & bit))
         prio = ' fetchpriority="high"' if pos == 0 else ''
         lazy = '' if pos < 4 else ' loading="lazy"'
-        orig_src = image_base + i[6] if i[6] else "../assets/logo-icon-192.png"
-        if i[6]:
+        orig_src = hype_icon(i, type_name) or (image_base + i[6] if i[6] else "../assets/logo-icon-192.png")
+        if i[6] and not hype_icon(i, type_name):
             width = 720 if type_name == "Banner" else 480
             # src is always the still (single-frame) URL; the animated
             # all-frames URL lives only in data-anim for the script to

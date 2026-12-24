@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v502';
+const SITE_VERSION='v503';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -178,7 +178,12 @@ const fmtCache=new Map();
 const fmt=n=>{const loc=(typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US';let f=fmtCache.get(loc);if(!f){f=new Intl.NumberFormat(loc);fmtCache.set(loc,f)}return f.format(Number(n))};
 const parsePrice=v=>{const d=String(v??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');return d.slice(0,9)};
 const formatPrice=v=>{const d=parsePrice(v);return d===''?'':fmt(Number(d))};
-const imgUrl=it=>DATA.meta.image_base+it[6];
+/* v503 owner HYPE tier art: source gives every Hype item the same
+   badge; local 512px transparent retina icons mapped by Hype amount
+   (100 yellow -> 1,000,000 black). Presentation only, data untouched. */
+const HYPE_ICON_AMOUNTS=new Set([100,1000,7500,20000,100000,250000,1000000]);
+const hypeIcon=it=>{if(!it||DATA.types[it[2]]!=='Hype')return null;const amount=parseInt(it[1],10);return HYPE_ICON_AMOUNTS.has(amount)?`assets/hype/hype-${amount}.webp`:null};
+const imgUrl=it=>hypeIcon(it)||DATA.meta.image_base+it[6];
 /* Static card thumbs via the free weserv resize proxy (BunnyCDN
    ignores width params, verified): banner 20.8KB -> 4.7KB at w400.
    Animated art, drawer and profile preview keep the original CDN
@@ -196,7 +201,7 @@ const weserv=(url,w,q=80)=>weservDown()?url:'https://images.weserv.nl/?url='+enc
    any proxy failure falls back to it via data-orig. */
 const weservAnim=(url,w=360)=>weservDown()?url:weserv(url,w,75)+'&n=-1';
 const weservStatic=url=>weservDown()?null:(url.includes('images.weserv.nl')?url.replace(/&n=-1$/,''):weserv(url,720,75)); /* null: proxy down + saver = placeholder, not the full animation */ /* saver: one frame, never the full animation */
-const thumbUrl=(it,w=360)=>it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w); /* v443: v435 image path restored; direct-CDN bypass is a black-fling suspect */
+const thumbUrl=(it,w=360)=>hypeIcon(it)||(it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w)); /* v443: v435 image path restored; direct-CDN bypass is a black-fling suspect */
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
 const TYPE_FA={'Badge':'نشان','Banner':'بنر','Frame':'قاب','Chat':'تم چت','Game - Pool (Cue)':'چوب بیلیارد','Bundle':'باندل','Game - Ocho':'اوچو','Game - Bowling':'بولینگ','Game - Pool (Table)':'میز بیلیارد','Game - Table Soccer (Team)':'مهره فوتبال','Game - Table Soccer (Stadium)':'زمین فوتبال','Game - Ludo':'منچ','Game - Match Monsters':'مچ مانستر','Game - Cup Pong':'کاپ‌پونگ','Game - Dice Party':'دایس پارتی','Game - Basketball':'بسکتبال','Game - 4 in a Row (Token)':'مهره دوز چهارتایی','Game - Pool (Effect)':'افکت بیلیارد','Game - Bingo':'بینگو','Game - Skeeball (Ball)':'توپ اسکی‌بال','Game - Carrom (Striker)':'مهره کارم','Game - Dominoes (Tile)':'مهره دومینو','Game - Carrom (Table)':'میز کارم','Game - 4 in a Row (Theme)':'تم دوز چهارتایی','Game - Skeeball (Theme)':'تم اسکی‌بال','Game - Card':'کارت','Game - Dominoes (Mat)':'زمین دومینو','Hype':'هایپ','Game - Brawlbots':'تانک','Game - Legions':'لژیون','Game - Archery':'تیراندازی با کمان','Star Skins':'استار اسکین','Game - Werewolf':'ورولف','Pool':'بیلیارد','Dominoes':'دومینو','Skeeball':'اسکی‌بال','4 in a Row':'دوز چهارتایی','Table Soccer':'فوتبال','Carrom':'کارم','Theme':'تم'};
 const typeLabel=name=>{if(typeof lang==='undefined')return name;
