@@ -9,6 +9,6 @@ class V357(unittest.TestCase):
   self.assertIn('height:12.50cqw!important;min-height:12.50cqw!important;max-height:12.50cqw!important;margin-top:3.73cqw!important',css)
   self.assertIn('W*0.2613',js);self.assertIn('W*0.0487',js);self.assertIn('W*0.0399',js);self.assertIn('W*0.1852',js)
  def test_version(self):
-  self.assertIn('?v=498',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v498'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=499',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v499'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
