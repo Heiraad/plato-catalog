@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V488Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=508',read('index.html'));self.assertIn("VERSION='v508'",read('sw.js'));self.assertIn("SITE_VERSION='v508'",read('app.js'))
+  self.assertIn('?v=509',read('index.html'));self.assertIn("VERSION='v509'",read('sw.js'));self.assertIn("SITE_VERSION='v509'",read('app.js'))
  def test_drawer_price_baseline(self):
   css=read('assets/styles-views.css');app=read('app.js')
   self.assertIn('class="dmeta-type"',app);self.assertIn('class="dmeta-price"',app);self.assertIn('class="dmeta-id"',app)

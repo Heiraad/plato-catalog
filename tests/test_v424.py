@@ -7,15 +7,15 @@ class V424BannerAuditTests(unittest.TestCase):
   self.assertTrue(hashlib.sha256(data).hexdigest().startswith('a55b5eb3d348'))
   self.assertEqual(len(data),195852)
   for rel in ('index.html','README.md'):
-   self.assertIn('assets/social-preview.png?v=508',(R/rel).read_text(encoding='utf-8'))
+   self.assertIn('assets/social-preview.png?v=509',(R/rel).read_text(encoding='utf-8'))
   for p in (R/'categories').glob('*.html'):
-   self.assertIn('assets/social-preview.png?v=508',p.read_text(encoding='utf-8'))
+   self.assertIn('assets/social-preview.png?v=509',p.read_text(encoding='utf-8'))
  def test_audit_fixes(self):
   html=(R/'index.html').read_text(encoding='utf-8')
-  self.assertIn('?v=508',html)
+  self.assertIn('?v=509',html)
   self.assertIn('href="assets/logo-icon-192.png" type="image/png"',html)
   self.assertNotIn('assets/logo.jpg',html)
-  self.assertIn("VERSION='v508'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v509'",(R/'sw.js').read_text(encoding='utf-8'))
   manifest=json.loads((R/'manifest.webmanifest').read_text(encoding='utf-8'))
   self.assertNotIn('screenshots',manifest)
   self.assertFalse((R/'assets/screenshot-mobile.png').exists())

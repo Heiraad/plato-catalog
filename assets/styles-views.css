@@ -3722,3 +3722,38 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
 .card .price-alt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;unicode-bidi:isolate}
 .card .price-now.dual .price-or{display:none}
 .new-week.is-compact .card .price-now.dual{gap:4px}
+
+/* v509 Filters-cleared Undo toast placement (owner screenshot): the
+   toast used the normal bottom slot, exactly over the mobile filter
+   sheet's gold Apply button. While the sheet is open it now sits
+   12px above the Apply footer (footer = 12 pad + 16 button margin + ~53 button + 12 pad +
+   safe-area, so bottom = 106px + safe-area), and returns smoothly
+   when the sheet closes. Cart/install offsets keep priority.
+   Desktop: the toast centres on the content column instead of the
+   viewport, so it cannot sit over the 272px filter column
+   (272 + 18 gap = 290, half is the 145px shift; mirrored in RTL).
+   Transform/opacity entrance animation is unchanged. */
+#toast{transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility .24s,bottom .28s cubic-bezier(.22,1,.36,1),left .28s cubic-bezier(.22,1,.36,1)!important}
+@media(max-width:860px){
+ body:has(#sidebar.open):not(:has(#cartDrawer:not([hidden]))):not(:has(#installPrompt.show)) #toast{bottom:calc(106px + env(safe-area-inset-bottom))!important}
+ body:has(#sidebar.open):has(#toast.show) .offline-bar{bottom:calc(164px + env(safe-area-inset-bottom))}
+}
+@media(min-width:861px){
+ body[data-view="catalog"]:not(.desktop-filters-hidden) #toast{left:calc(50% + 145px)}
+ body:dir(rtl)[data-view="catalog"]:not(.desktop-filters-hidden) #toast{left:calc(50% - 145px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #toast{transition:opacity .01s ease,visibility .01s!important}
+}
+
+/* v509 draining timer border (owner, like stores): a gold ring around
+   the toast empties over exactly the auto-dismiss duration (WAAPI
+   animates --toast-p 1 -> 0 linear for toastMs, paused together with
+   the timeout on hover/focus/hidden tab). Reduced motion: static
+   ring, no drain. Decorative only; role=status text is unchanged. */
+@property --toast-p{syntax:'<number>';inherits:true;initial-value:1}
+#toast{overflow:visible!important;border-color:rgba(216,198,144,.22)}
+#toast::before{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from -90deg,var(--gold2,#eed688) calc(var(--toast-p,1)*1turn),rgba(255,255,255,.13) 0);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+@media(prefers-reduced-motion:reduce){
+ #toast::before{background:rgba(216,198,144,.55)}
+}
