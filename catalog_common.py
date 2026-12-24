@@ -24,6 +24,60 @@ _URI_RE = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*")
 
 
+_HYPE_NAME_RE = re.compile(r"(\d+) Hype")
+
+
+def merge_hype_rows(rows):
+    """Merge Platopedia's split Hype purchase rows by denomination.
+
+    Source publishes each denomination twice (Coins row + Pips row) and
+    two identical 100 Hype Daily Quest rows priced 500 Coins. The site
+    shows one dual-currency card per denomination instead: Coins stays
+    primary, Pips becomes price_pips (tuple index 9), and the Daily
+    Quest duplicates are dropped because 500 is not a buy price for
+    100 Hype (the buy rows are 250 Coins / 1 Pip). Ambiguous groups
+    fail loudly rather than guessing a price.
+    """
+    if not isinstance(rows, list):
+        return rows
+    groups = {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("type") != "Hype":
+            continue
+        if "Daily Quest" in (row.get("info") or ""):
+            continue
+        if _HYPE_NAME_RE.fullmatch(row.get("name") or ""):
+            groups.setdefault(row["name"], []).append(row)
+    merged = {}
+    skip_ids = set()
+    for name, group in groups.items():
+        if len(group) == 1 and group[0].get("price_pips") is not None:
+            continue  # already merged (baseline/local catalog round-trip)
+        coins = [r for r in group if r.get("currency") == "Coins"]
+        pips = [r for r in group if r.get("currency") == "Pips"]
+        if len(group) != 2 or len(coins) != 1 or len(pips) != 1:
+            raise ValueError(f"ambiguous Hype denomination {name}: "
+                             f"{[r.get('id') for r in group]}")
+        coin, pip = coins[0], pips[0]
+        if coin.get("price_pips") is not None or pip.get("price_pips") is not None:
+            raise ValueError(f"ambiguous dual Hype price: {name}")
+        row = dict(coin)
+        row["price_pips"] = pip["price"]
+        row["info"] = f"{name} for Coins or Pips"
+        merged[coin["id"]] = row
+        skip_ids.add(pip["id"])
+    out = []
+    for row in rows:
+        if isinstance(row, dict) and row.get("type") == "Hype" \
+                and "Daily Quest" in (row.get("info") or ""):
+            continue
+        if isinstance(row, dict) and row.get("id") in skip_ids:
+            continue
+        out.append(merged.get(row.get("id"), row)
+                   if isinstance(row, dict) else row)
+    return out
+
+
 def safe_uri(uri):
     # fullmatch, not match+$: in Python "$" also matches just before a
     # trailing newline, so "a.webp\n" used to pass as a safe uri.

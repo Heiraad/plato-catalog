@@ -76,7 +76,7 @@ from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, TEHRAN, atomic_write_many, merged_health,
-                            fingerprint_of, image_fingerprint, iso_now,
+                            fingerprint_of, image_fingerprint, iso_now, merge_hype_rows,
                             read_json, safe_uri, sha256_hex, update_health)
 
 SOURCES = [
@@ -291,7 +291,7 @@ def convert_live(live, min_rows=10000):
                     f"{audio!r}")
             row["audios"].append([audio["type"], audio["uri"]])
         rows.append(row)
-    return rows, media
+    return merge_hype_rows(rows), media
 
 
 class CatalogFetchError(RuntimeError):

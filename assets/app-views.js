@@ -3070,7 +3070,7 @@ async function init(){
       ||typeof DATA.meta.image_base!=='string'||!DATA.meta.image_base.startsWith('https://')
       ||typeof DATA.meta.audio_base!=='string'||!DATA.meta.audio_base.startsWith('https://'))
       throw new Error('bad items data shape');
-    dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
+    dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
     /* Direct #events/#profile entry: preset the view so applyLang does not

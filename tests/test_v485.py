@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V486Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=503',read('index.html'));self.assertIn("VERSION='v503'",read('sw.js'));self.assertIn("SITE_VERSION='v503'",read('app.js'))
+  self.assertIn('?v=504',read('index.html'));self.assertIn("VERSION='v504'",read('sw.js'));self.assertIn("SITE_VERSION='v504'",read('app.js'))
  def test_discount_two_lines_fixed_height(self):
   app=read('app.js');css=read('assets/styles-views.css')
   self.assertIn('class="price-now"',app);self.assertIn('class="discount-line"',app)

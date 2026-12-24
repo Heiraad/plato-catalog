@@ -5,7 +5,7 @@ def read(p): return (R/p).read_text(encoding='utf-8')
 BUNDLE={'30071':'50284','30066':'50284','19534':'50300','20695':'50300','20696':'50300','19542':'50305','20704':'50305','4598':'50287','25092':'50287','25098':'50298'}
 class V497Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=503',read('index.html'));self.assertIn("VERSION='v503'",read('sw.js'));self.assertIn("SITE_VERSION='v503'",read('app.js'))
+  self.assertIn('?v=504',read('index.html'));self.assertIn("VERSION='v504'",read('sw.js'));self.assertIn("SITE_VERSION='v504'",read('app.js'))
  def test_js_placeholder_coins_only(self):
   app=read('app.js')
   self.assertIn("const isPlaceholderPrice=(price,cur)=>cur===1?price===999:price===99999||price===999999;",app)
@@ -31,7 +31,7 @@ class V497Tests(unittest.TestCase):
   def ph(p,c): return p==999 if c==1 else p in (99999,999999)
   sel=[i for i in rows if all(ph(p,c) for p,c in [(i[3],i[4])]+([(i[9],1-i[4])] if len(i)>9 else []))]
   self.assertEqual(len(sel),375)
-  self.assertEqual(data['meta']['coins'],10606);self.assertEqual(data['meta']['pips'],1341)
+  self.assertEqual(data['meta']['coins'],10604);self.assertEqual(data['meta']['pips'],1341)
  def test_bundle_parents(self):
   data=json.loads(read('data/items.json'));rows={i[0]:i for i in data['items']}
   self.assertEqual(data['meta'].get('bundleParents'),BUNDLE)

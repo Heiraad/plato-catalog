@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v503';
+const SITE_VERSION='v504';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -64,7 +64,11 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
 const arrStore=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
-let cart=[...new Set(arrStore('plato-cart'))].slice(0,CART_MAX);
+/* v504: Hype denominations merged; old split/Daily-Quest ids resolve
+   to the one dual-currency card so saved carts and deep links survive. */
+const ITEM_ALIASES={'888002':'888001','888020':'888001','888021':'888001','888004':'888003','888006':'888005','888008':'888007','888010':'888009','888012':'888011','888014':'888013'};
+const canonicalId=id=>ITEM_ALIASES[id]||id;
+let cart=[...new Set(arrStore('plato-cart').map(canonicalId))].slice(0,CART_MAX);
 let cartSet=new Set(cart); const refreshCartSet=()=>{cartSet=new Set(cart)};
 const PB_DEFAULT_BADGE=''; /* badge slot empty by default; Gold Star 450 is the star-row asset */
 const PB_GOLD_STAR='badges/iap_badge_goldstarsparkle_54x54.webp'; /* item 450 */
@@ -178,7 +182,7 @@ const fmtCache=new Map();
 const fmt=n=>{const loc=(typeof LANGS!=='undefined'&&LANGS[lang])?LANGS[lang].locale:'en-US';let f=fmtCache.get(loc);if(!f){f=new Intl.NumberFormat(loc);fmtCache.set(loc,f)}return f.format(Number(n))};
 const parsePrice=v=>{const d=String(v??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');return d.slice(0,9)};
 const formatPrice=v=>{const d=parsePrice(v);return d===''?'':fmt(Number(d))};
-/* v503 owner HYPE tier art: source gives every Hype item the same
+/* v504 owner HYPE tier art: source gives every Hype item the same
    badge; local 512px transparent retina icons mapped by Hype amount
    (100 yellow -> 1,000,000 black). Presentation only, data untouched. */
 const HYPE_ICON_AMOUNTS=new Set([100,1000,7500,20000,100000,250000,1000000]);
@@ -1988,7 +1992,7 @@ function loadCartFromHash(){
      hash cannot jank a phone; legit links are never touched. */
   let raw=''; try{raw=decodeURIComponent(location.hash.slice(6,6+16384))}catch{return false}
   const parts=raw.split(',').map(x=>toLatinDigits(x.trim())).filter(Boolean);
-  const valid=parts.filter(id=>byId.has(id));
+  const valid=parts.map(canonicalId).filter(id=>byId.has(id));
   const ids=[...new Set(valid)];
   history.replaceState(null,'',location.pathname+location.search);
   if(!ids.length){toast(t('cartImportNone'));return false}

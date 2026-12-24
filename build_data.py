@@ -48,7 +48,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import (HEALTH_PATH, atomic_write_many, fingerprint_of,
-                            image_fingerprint, iso_now, merged_health,
+                            image_fingerprint, iso_now, merged_health, merge_hype_rows,
                             read_json, safe_uri)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -342,6 +342,8 @@ def build(rows, source_meta, sidecar, min_items=10000,
           allow_unknown_visual=False, allow_missing_images=False,
           previous_payload=None):
     """Validate rows and build (items_payload, details, stats) in memory."""
+    if isinstance(rows, list):
+        rows = merge_hype_rows(rows)
     errors = []
     if not isinstance(rows, list) or len(rows) < min_items:
         raise BuildError(
