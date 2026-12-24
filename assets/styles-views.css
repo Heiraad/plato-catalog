@@ -3794,3 +3794,10 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
    still wrap. Ellipsis is only a guard on very narrow screens. */
 #toast.toast-oneline{max-width:calc(100vw - 24px)!important}
 #toast.toast-oneline>span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+
+/* v514 cart Undo toast placement (owner desktop screenshot): while cart
+   drawer is open, toast belongs to drawer, not viewport/content column.
+   Centre it inside 480px drawer (full-width on mobile), above totals/
+   footer, with 16px side breathing room; RTL drawer is on left. */
+body:has(#cartDrawer:not([hidden])) #toast{left:calc(100% - min(240px,50%));max-width:min(448px,calc(100vw - 32px))!important}
+body:dir(rtl):has(#cartDrawer:not([hidden])) #toast{left:min(240px,50%)}
