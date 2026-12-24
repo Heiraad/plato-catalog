@@ -140,7 +140,7 @@ function syncSharedReadonly(){
     if(shared){el.title=hint;el.setAttribute('aria-describedby','pbSharedText')}
     else{el.removeAttribute('title');el.removeAttribute('aria-describedby')}}
   for(const sel of ['#pbAvatar','#pbAvatarEdit','#pbAvatarClear','#pbStarSkinToggle','#pbColorToggle','#pbColorSearch',
-      '#pbStarPicker button','#pbStarSkinPicker button','#pbColors button'])
+      '#pbStarPicker button','#pbStarSkinPicker button','#pbColors button','#pbHypePicker button'])
     $$(sel).forEach(el=>{el.disabled=shared;if(shared)el.title=hint;else el.removeAttribute('title')});
   const label=document.querySelector('.filelabel');
   if(label){label.disabled=shared;label.setAttribute('aria-disabled',String(shared));
@@ -205,6 +205,7 @@ function pbParams(shared){
   if(profile.stars!==5)o.stars=profile.stars;
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.bio)o.bio=pbClip(profile.bio,PB_BIO_MAX);
+  if(profile.hype)o.hype=profile.hype;
   if(profile.color&&String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR)o.color=profile.color;
   if(profile.colorName&&profile.colorName!=='Default White')o.cname=profile.colorName;
 
@@ -1667,6 +1668,32 @@ function pbSwapArt(el,html,srcs){
     new Promise(res=>setTimeout(res,600))
   ]).then(apply);
 }
+
+/* v506 Hype effect (owner video 2026-12-24): exact denomination
+   amounts; pill flush top-left with clock + tier icon + amount, body
+   effect behind content. Observed: 600 orange flames, 2,000 darker
+   orange flames, 8,800 red bubbles, 29,000 purple bubbles, 297,500
+   silver bubbles, 1,027,500 black smoke bubbles. Denominations map
+   to those tiers; 100,000 (no video example) deepens purple toward
+   blue before silver. CSS transform-only, reduced-motion static. */
+const HYPE_TIERS={100:['#f59e0b','#facc15','flame',1000],1000:['#ea580c','#f97316','flame',7500],7500:['#dc2626','#f87171','bubble',20000],20000:['#7c3aed','#e879f9','bubble',100000],100000:['#6d28d9','#38bdf8','bubble',100000],250000:['#9ca3af','#e5e7eb','bubble',250000],1000000:['#111116','#6b7280','bubble',1000000]};
+function renderPbHype(){
+  const amount=profile.hype||0,tier=HYPE_TIERS[amount];
+  const card=$('#pbCard'),fx=$('#pbHypeFx'),pill=$('#pbHypePill');
+  if(card){card.dataset.hype=String(amount);
+    if(tier){card.style.setProperty('--hype1',tier[0]);card.style.setProperty('--hype2',tier[1])}}
+  if(fx){fx.hidden=!tier;fx.className='pb-hype-fx'+(tier?' is-'+tier[2]:'')}
+  if(pill){pill.hidden=!tier;
+    if(tier)pill.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><img src="assets/hype/hype-${tier[3]}.webp" alt=""><span>${fmt(amount)}</span>`}
+  const picker=$('#pbHypePicker');
+  if(picker){
+    if(picker.dataset.sig!==lang||!picker.children.length){
+      picker.dataset.sig=lang;
+      picker.innerHTML=[0,100,1000,7500,20000,100000,250000,1000000].map(n=>`<button type="button" class="pb-hype-btn ${n===amount?'active':''}" data-hype="${n}" role="radio" tabindex="${n===amount?0:-1}" aria-checked="${n===amount}" aria-label="${n?fmt(n)+' Hype':t('none')}">${n?`<img src="assets/hype/hype-${n}.webp" alt=""><span>${fmt(n)}</span>`:`<span>${t('none')}</span>`}</button>`).join('');
+      picker.querySelectorAll('.pb-hype-btn').forEach(b=>b.onclick=()=>{const n=+b.dataset.hype;if(n===(profile.hype||0)||pbGuardShared())return;pbPushHistory();profile.hype=n;renderProfile()});
+    }else picker.querySelectorAll('.pb-hype-btn').forEach(b=>{const on=+b.dataset.hype===amount;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1});
+  }
+}
 function renderProfile(){
   if(!DATA)return;
   buildPbPickers();
@@ -1708,6 +1735,7 @@ function renderProfile(){
      and paint it on refresh before data loads, no blank banner. */
   if(!pbSharedView)try{store.set('plato-pb-preview-art',{bannerAnim:banner?!!banner[8]:false,banner:banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'',frame:frame?(frameAsset?cdn(frameAsset[0]):imgUrl(frame)):'',badge:badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'',stars:profile.stars,badgeOn:!!badge,bubbleOn:!!profile.bubble,user:pbUser||PB_DEFAULT_USER,color:profile.color||PB_DEFAULT_COLOR,bio:profile.bio||''})}catch(e){}
   renderPbIdentity();
+  renderPbHype();
   renderPbBubble();
   syncPbTabs();
   $('#pbSummary').innerHTML=PB_SLOTS.map(([key])=>{
@@ -1787,6 +1815,25 @@ async function downloadProfilePng(){
     const bh=Math.round(W*0.36); /* v372: taller Plato banner space, 36% card width */
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
     drawCover(bannerIm,0,0,W,bh);x.restore();
+  }
+  const hypeTier=HYPE_TIERS[snapProfile.hype];
+  if(hypeTier){ /* v506 static PNG twin of preview effect + pill */
+    x.save();roundRectPath(x,0,0,W,H,28);x.clip();
+    const grad=x.createLinearGradient(0,H,0,H*0.35);grad.addColorStop(0,hypeTier[0]);grad.addColorStop(1,'rgba(0,0,0,0)');
+    x.globalAlpha=hypeTier[2]==='flame'?0.75:0.5;x.fillStyle=grad;x.fillRect(0,H*0.35,W,H*0.65);x.globalAlpha=1;
+    if(hypeTier[2]==='bubble'){const dots=[[110,650,52],[760,590,78],[250,820,92],[610,800,60],[450,540,38],[830,830,44],[60,450,34],[540,700,28]];
+      dots.forEach((d,i)=>{x.globalAlpha=i%2?0.4:0.55;x.fillStyle=i%2?hypeTier[1]:hypeTier[0];x.beginPath();x.arc(d[0],d[1],d[2],0,Math.PI*2);x.fill()});x.globalAlpha=1}
+    else{for(let i=0;i<7;i++){const fx2=40+i*135;x.globalAlpha=0.85;x.fillStyle=i%2?hypeTier[0]:hypeTier[1];
+      x.beginPath();x.ellipse(fx2,H+10,52,150+(i%3)*36,0,0,Math.PI*2);x.fill()}x.globalAlpha=1}
+    x.restore();
+    const hypeIm=await load('assets/hype/hype-'+hypeTier[3]+'.webp');
+    x.font='800 34px Inter,Vazirmatn,sans-serif';const label=fmt(snapProfile.hype);
+    const pw=34+44+12+x.measureText(label).width+34;
+    x.fillStyle=hypeTier[0];roundRectPath(x,0,0,pw,58,[0,0,30,0]);x.fill();
+    x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.beginPath();x.arc(28,29,11,0,Math.PI*2);x.stroke();
+    x.beginPath();x.moveTo(28,22);x.lineTo(28,29);x.lineTo(33,32);x.stroke();
+    if(hypeIm)x.drawImage(hypeIm,48,7,44,44);
+    x.fillStyle='#fff';x.textAlign='left';x.direction='ltr';x.fillText(label,104,41);
   }
   const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.36-W*0.1876+W*0.0512); /* v366: 30.4% pfp on banner, 69.6% below */
   const avatarSize=Math.round(W*0.2613),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
@@ -2774,7 +2821,7 @@ function bind(){initUx316();
     if(!dirty){toast(t('cleared'));return}
     if(await darkConfirm(t('clearSetDetail'))){
       pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:'',hype:0};
       renderProfile();toast(t('cleared'));
     }
   });
@@ -2968,7 +3015,7 @@ function applyHash(bootOnly){
       if(!pbSharedView)pbOwnBackup=pbSnapshot();
       pbSharedView=true; pbSharedLeft=false; pbHistory.length=0; pbRedoStack.length=0; /* v425 */
       syncUndoBtn();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:'',hype:0};
       pbUser=''; /* empty field, placeholder shows; preview falls back to Username */
       for(const k of ['banner','frame','bubble','badge']){const id=toLatinDigits(q.get(k)||'');const it=byId.get(id);if(it&&slotType[k]===typeName(it))profile[k]=id}
       if(q.get('user'))pbUser=pbClip(q.get('user'),PB_USERNAME_MAX);
@@ -2977,6 +3024,7 @@ function applyHash(bootOnly){
       if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');
       if(q.get('cname'))profile.colorName=q.get('cname').slice(0,60);
       if(q.get('bio'))profile.bio=pbClip(q.get('bio'),PB_BIO_MAX);
+      if([100,1000,7500,20000,100000,250000,1000000].includes(+toLatinDigits(q.get('hype')||'')))profile.hype=+toLatinDigits(q.get('hype'));
     }
     if(bootOnly){state.view='profile';return true}
     switchView('profile',true);return true;

@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=505">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=506">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,313 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=505">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=506">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=505"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=506"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=505">
-<link rel="stylesheet" href="assets/styles-views.css?v=505">
+<link rel="stylesheet" href="styles.css?v=506">
+<link rel="stylesheet" href="assets/styles-views.css?v=506">
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -116,7 +116,7 @@
       <div class="pb2-layout">
         <div class="pb2-preview-wrap">
           <div class="pb2-card" id="pbCard" role="group" aria-label="Profile preview" data-i18n-aria="profilePreview">
-            <div class="pb2-banner" id="pbBanner"><span data-i18n="banner">Banner</span></div>
+            <div class="pb2-banner" id="pbBanner"><span data-i18n="banner">Banner</span></div><div id="pbHypeFx" class="pb-hype-fx" aria-hidden="true" hidden></div><div id="pbHypePill" class="pb-hype-pill" dir="ltr" hidden></div>
             <div id="pbSetValuePill" class="pb2-setvalue-pill"></div>
             <div class="pb2-body">
               <div class="pb2-frame" id="pbFrame"></div>
@@ -168,6 +168,7 @@
                 <div class="pb2-colors" id="pbColors"></div></div>
               </div>
             </div>
+          <div class="pb2-id-section"><h3 data-i18n="hypeEffect">Hype effect</h3><div class="pb-hype-picker" id="pbHypePicker" role="radiogroup" aria-label="Hype effect" data-i18n-aria="hypeEffect"></div></div>
           </section>
           <div id="pbPickers"></div>
           <section class="pb2-summary-card pb2-panel" id="pb-panel-set" role="tabpanel" aria-labelledby="pb-tab-set" data-pb-panel="set" hidden><h3 data-i18n="yourSet">Your set</h3><div id="pbSummary"></div>
@@ -272,8 +273,8 @@
   <button type="button" id="installPromptClose" class="install-prompt-close" aria-label="Dismiss install prompt" data-i18n-aria="installDismiss">✕</button>
 </section>
 <button type="button" id="backTop" class="back-top" data-i18n-aria="backTop" aria-label="Back to top" hidden>↑</button><div id="toast" aria-live="polite" role="status"></div>
-<script defer src="app.js?v=505"></script>
-<script defer src="assets/app-views.js?v=505"></script>
+<script defer src="app.js?v=506"></script>
+<script defer src="assets/app-views.js?v=506"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e7b8bef5a232473592138f79833aca75"}'></script>
 </body>
 </html>

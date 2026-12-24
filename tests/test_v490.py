@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V490Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=505',read('index.html'));self.assertIn("VERSION='v505'",read('sw.js'))
+  self.assertIn('?v=506',read('index.html'));self.assertIn("VERSION='v506'",read('sw.js'))
  def test_star_frame_plate_hidden_centered_cards_only(self):
   css=read('assets/styles-views.css')
   self.assertNotIn('.card.type-star-skins .thumb img,.card.type-frame .thumb img{clip-path',css)  # reverted v492

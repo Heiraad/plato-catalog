@@ -3722,3 +3722,58 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
 .card .price-alt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;unicode-bidi:isolate}
 .card .price-now.dual .price-or{display:none}
 .new-week.is-compact .card .price-now.dual{gap:1px}
+
+/* v506 Hype effect + slash dual price. Effect is transform-only
+   pseudo layers behind profile content; banner stays clean like the
+   game video, pill flush top-left. */
+.pb2-card[data-hype]:not([data-hype="0"]) .pb2-body{background:transparent;position:relative;z-index:2}
+.pb2-card[data-hype]:not([data-hype="0"]) .pb2-banner{position:relative;z-index:2}
+.pb2-card[data-hype]:not([data-hype="0"]) #pbName{text-shadow:0 2px 10px #000}
+.pb-hype-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 70% at 50% 115%,var(--hype1) 0%,transparent 62%)}
+.pb-hype-fx::before,.pb-hype-fx::after{content:"";position:absolute;inset:-18% -8%;pointer-events:none}
+.pb-hype-fx.is-bubble{background:linear-gradient(to top,var(--hype1) 0%,transparent 55%)}
+.pb-hype-fx.is-bubble::before{background:
+ radial-gradient(circle at 8% 58%,var(--hype2) 0 18px,transparent 20px),
+ radial-gradient(circle at 24% 70%,var(--hype1) 0 28px,transparent 30px),
+ radial-gradient(circle at 44% 60%,var(--hype2) 0 14px,transparent 16px),
+ radial-gradient(circle at 64% 72%,var(--hype1) 0 32px,transparent 34px),
+ radial-gradient(circle at 86% 60%,var(--hype2) 0 20px,transparent 22px),
+ radial-gradient(circle at 14% 88%,var(--hype1) 0 34px,transparent 36px),
+ radial-gradient(circle at 38% 90%,var(--hype2) 0 22px,transparent 24px),
+ radial-gradient(circle at 58% 92%,var(--hype1) 0 26px,transparent 28px),
+ radial-gradient(circle at 80% 90%,var(--hype2) 0 30px,transparent 32px),
+ radial-gradient(circle at 96% 80%,var(--hype1) 0 18px,transparent 20px);
+ opacity:.6;animation:pbHypeRise 7s ease-in-out infinite alternate}
+.pb-hype-fx.is-bubble::after{background:
+ radial-gradient(circle at 18% 52%,var(--hype1) 0 12px,transparent 14px),
+ radial-gradient(circle at 54% 54%,var(--hype2) 0 16px,transparent 18px),
+ radial-gradient(circle at 76% 50%,var(--hype1) 0 12px,transparent 14px),
+ radial-gradient(circle at 30% 80%,var(--hype2) 0 15px,transparent 17px),
+ radial-gradient(circle at 70% 84%,var(--hype2) 0 14px,transparent 16px),
+ radial-gradient(circle at 92% 70%,var(--hype2) 0 13px,transparent 15px),
+ radial-gradient(circle at 4% 76%,var(--hype2) 0 14px,transparent 16px);
+ opacity:.45;animation:pbHypeRise 5s ease-in-out infinite alternate-reverse}
+.pb-hype-fx.is-flame{z-index:3;background:linear-gradient(to top,var(--hype1) 0%,transparent 16%)}
+.pb-hype-fx.is-flame::before{inset:auto -4% -6px -4%;height:54px;background:linear-gradient(to top,var(--hype1),var(--hype2));opacity:.88;clip-path:polygon(0 100%,0 62%,4% 34%,8% 66%,13% 22%,18% 60%,24% 38%,29% 70%,35% 18%,41% 58%,47% 34%,52% 68%,58% 24%,63% 60%,69% 40%,74% 72%,80% 20%,85% 58%,90% 36%,95% 66%,100% 42%,100% 100%);transform-origin:50% 100%;animation:pbHypeFlame 1.6s ease-in-out infinite alternate}
+.pb-hype-fx.is-flame::after{inset:auto -2% -8px -2%;height:36px;background:linear-gradient(to top,var(--hype2),#fff7cc);opacity:.5;clip-path:polygon(0 100%,0 70%,6% 40%,12% 74%,19% 30%,26% 68%,33% 44%,40% 78%,47% 34%,54% 70%,61% 46%,68% 80%,75% 36%,82% 72%,89% 48%,96% 76%,100% 58%,100% 100%);transform-origin:50% 100%;animation:pbHypeFlame 1.15s ease-in-out infinite alternate-reverse}
+@keyframes pbHypeRise{from{transform:translateY(10px)}to{transform:translateY(-14px)}}
+@keyframes pbHypeFlame{from{transform:scaleY(.92)}to{transform:scaleY(1.06)}}
+.pb-hype-pill{position:absolute;left:0;top:0;z-index:6;display:inline-flex;align-items:center;gap:6px;padding:7px 16px 7px 10px;background:var(--hype1);color:#fff;font-weight:800;font-size:15px;line-height:1;border-radius:0 0 20px 0;pointer-events:none;white-space:nowrap}
+.pb-hype-pill[hidden],.pb-hype-fx[hidden]{display:none}
+.pb-hype-pill svg{width:15px;height:15px;opacity:.85;flex:none}
+.pb-hype-pill img{width:22px;height:22px;object-fit:contain;flex:none}
+html:dir(rtl) .pb2-card[data-hype]:not([data-hype="0"]) .pb2-setvalue-pill{left:auto;right:10px}
+.pb-hype-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pb-hype-btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:6px 4px;border-radius:999px;border:1px solid #2a2a30;background:#16161a;color:#f2f0e6;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.pb-hype-btn img{width:24px;height:24px;object-fit:contain;flex:none}
+.pb-hype-btn.active{border-color:var(--gold2);background:#c9a22733;color:#ffe58a}
+@media (prefers-reduced-motion:reduce){.pb-hype-fx::before,.pb-hype-fx::after{animation:none!important}}
+html[data-saver="on"] .pb-hype-fx::before,html[data-saver="on"] .pb-hype-fx::after{animation:none!important}
+@media print{.pb-hype-fx{display:none}}
+/* v506 slash restored between stacked dual prices, breathing room:
+   coin line ends " /" with 7px before slash, 5px row gap, Pip line
+   clear of cart reserve; no font shrink. */
+.card .price-now.dual{gap:5px}
+.card .price-now.dual .price-or{display:inline;margin-inline:7px 0;color:var(--muted,#9aa0aa);font-weight:600}
+.new-week.is-compact .card .price-now.dual{gap:3px}
+.new-week.is-compact .card .price-now.dual .price-or{margin-inline-start:5px}
