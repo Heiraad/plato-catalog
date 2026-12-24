@@ -24,6 +24,6 @@ class V336(unittest.TestCase):
   self.assertIn('white-space:nowrap',tail)
   self.assertIn('flex:0 0 6px',tail)
  def test_version(self):
-  self.assertIn('?v=493',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v493'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=494',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v494'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v494: 999 Pips shown as Platopedia displays it (Frost Bubble 19542 and 11 other bundle/shop-exclusive items were hidden as Not for sale by our placeholder rule). Root cause: v155 audit assumed 999 Pips was a not-for-sale marker like 99,999/999,999 Coins; source row is display `<i class="p"></i> 999`, info Cold North Bundle Exclusive. Only Coin sentinels 99,999 (2 Halloween prize badges) and 999,999 (361 ranked/reward items) stay Not for sale; Pips count 1,341 -> 1,353. Rollback: revert this commit.
 - v493: desktop card old price slightly larger/readable (.86em/10.75px -> .96em/12px at min-width 861px), strikethrough thinner 1.5px -> 1px; current price, percent, cart, card heights and mobile unchanged. Rollback: revert this commit.
 - v492: discounted card current price matches normal cards exactly (owner desktop screenshot: smaller/lighter). Root cause fitPrice measured old price + percent too, shrinking whole price block; now measures .price-now only, coin icon centered on line 1, only old+percent smaller, two-line fixed heights/cart reserve/RTL-LTR unchanged. Rollback: revert this commit.
 - v491: v490 reverted at owner order back to v489 visuals (star/frame white name plate and centering clip removed, discount indent back to 28px/21px); only RTL/LTR discount fix kept: logical margin-inline-start mirrors in RTL and discount numbers bidi-isolated so FA/AR cannot scramble old price or -40%. Rollback: revert this commit.

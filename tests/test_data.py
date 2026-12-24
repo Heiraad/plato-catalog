@@ -332,10 +332,13 @@ class SeoTests(unittest.TestCase):
 
     def test_placeholder_prices_not_for_sale(self):
         for item in (["1", "X", 0, 999999, 0, 0, "u", 0, 0],
-                     ["2", "Y", 0, 99999, 0, 0, "u", 0, 0],
-                     ["3", "Z", 0, 999, 1, 0, "u", 0, 0]):
+                     ["2", "Y", 0, 99999, 0, 0, "u", 0, 0]):
             self.assertEqual(build_seo.price_label(item), "Not for sale")
             self.assertEqual(build_seo._sort_value(item), -1)
+        # 999 Pips is Platopedia's displayed price (e.g. Frost Bubble
+        # 19542), not a placeholder.
+        self.assertEqual(build_seo.price_label(
+            ["3", "Z", 0, 999, 1, 0, "u", 0, 0]), "999 Pips")
         stats = build_seo.category_stats(
             [["1", "X", 0, 999999, 0, 0, "u", 0, 0],
              ["2", "Y", 0, 500, 0, 0, "u", 0, 0]])

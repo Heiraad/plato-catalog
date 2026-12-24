@@ -1,0 +1,23 @@
+import json,pathlib,unittest
+import build_seo
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p): return (R/p).read_text(encoding='utf-8')
+class V494Tests(unittest.TestCase):
+ def test_version(self):
+  self.assertIn('?v=494',read('index.html'));self.assertIn("VERSION='v494'",read('sw.js'));self.assertIn("SITE_VERSION='v494'",read('app.js'))
+ def test_999_pips_is_displayed_price(self):
+  frost=['19542','Frost Bubble',3,999,1,0,'bubbles/iap_bubble_frost_preview.webp',1,0]
+  self.assertEqual(build_seo.price_label(frost),'999 Pips')
+  self.assertFalse(build_seo.is_placeholder(frost))
+  self.assertIn('const isPlaceholderPrice=(price,cur)=>cur===0&&(price===99999||price===999999);',read('app.js'))
+ def test_coin_sentinels_stay_not_for_sale(self):
+  for price in (99999,999999):
+   item=['1','X',0,price,0,0,'u',0,0]
+   self.assertEqual(build_seo.price_label(item),'Not for sale')
+   self.assertTrue(build_seo.is_placeholder(item))
+ def test_meta_counts_999_pips(self):
+  data=json.loads(read('data/items.json'));rows=data['items']
+  self.assertEqual(data['meta']['pips'],sum(1 for i in rows if i[4]==1 or len(i)==10))
+  self.assertEqual(data['meta']['coins'],sum(1 for i in rows if i[4]==0 and i[3] not in (99999,999999)))
+  self.assertEqual(sum(1 for i in rows if i[3]==999 and i[4]==1),12)
+if __name__=='__main__':unittest.main()

@@ -453,8 +453,7 @@ def build(rows, source_meta, sidecar, min_items=10000,
         "coins": sum(1 for i in items
                      if (i[4] == 0 and i[3] not in (99999, 999999))),
         "pips": sum(1 for i in items
-                    if (i[4] == 1 and i[3] != 999)
-                    or (len(i) == 10 and i[9] != 999)),
+                    if i[4] == 1 or len(i) == 10),
         "dual": len(dual_ids),
         "animated": sum(i[8] for i in items),
         "visual_known": len(items) - unknown,
@@ -548,8 +547,8 @@ def validate_payload(payload, details):
         1 for i in items if i[4] == 0 and i[3] not in (99999, 999999)),
         "meta.coins mismatch")
     check(meta.get("pips") == sum(
-        1 for i in items if (i[4] == 1 and i[3] != 999)
-        or (len(i) == 10 and i[9] != 999)), "meta.pips mismatch")
+        1 for i in items if i[4] == 1 or len(i) == 10),
+        "meta.pips mismatch")
     check(_is_int(meta.get("visual_known"))
           and _is_int(meta.get("visual_unknown"))
           and meta["visual_known"] + meta["visual_unknown"] == len(items))

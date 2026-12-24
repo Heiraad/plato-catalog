@@ -88,13 +88,14 @@ def slugify(type_name):
 
 def _valid_prices(item):
     """[(price, currency)] with placeholders removed, like app.js:
-    99999/999999 Coins and 999 Pips are not-for-sale markers, and a
-    dual item stays buyable through its other currency."""
+    99999/999999 Coins are not-for-sale markers; 999 Pips is a
+    displayed Platopedia price. A dual item stays buyable through
+    its other currency."""
     prices = [(item[3], item[4])]
     if len(item) > 9:
         prices.append((item[9], 1 if item[4] == 0 else 0))
     return [(price, cur) for price, cur in prices
-            if not (price in (99999, 999999) if cur == 0 else price == 999)]
+            if not (cur == 0 and price in (99999, 999999))]
 
 
 def is_placeholder(item):

@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v493';
+const SITE_VERSION='v494';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -219,7 +219,7 @@ const HUE_AR={white:['أبيض','بيضاء'],black:['أسود','سوداء'],gr
 const HUE_ES={white:['blanco','blanca','blancos','blancas'],black:['negro','negra','negros','negras'],grey:['gris','grises'],red:['rojo','roja','rojos','rojas'],orange:['naranja','anaranjado','anaranjada'],yellow:['amarillo','amarilla','amarillos','amarillas'],'yellow-green':['verde amarillento'],green:['verde','verdes'],cyan:['cian','turquesa'],blue:['azul','azules'],purple:['morado','morada','púrpura','violeta'],pink:['rosa','rosado','rosada'],unknown:['desconocido']};
 const HUE_FR={white:['blanc','blanche','blancs','blanches'],black:['noir','noire','noirs','noires'],grey:['gris','grise','grises'],red:['rouge','rouges'],orange:['orange','oranges'],yellow:['jaune','jaunes'],'yellow-green':['jaune-vert','vert jaune'],green:['vert','verte','verts','vertes'],cyan:['cyan','turquoise'],blue:['bleu','bleue','bleus','bleues'],purple:['violet','violette','violets','violettes','pourpre'],pink:['rose','roses'],unknown:['inconnu']};
 const HUE_EN_ALIASES={grey:['gray'],cyan:['turquoise','teal'],purple:['violet'],pink:['rose'],'yellow-green':['lime','chartreuse']};
-const isPlaceholderPrice=(price,cur)=>price===99999||price===999999||(cur===1&&price===999);
+const isPlaceholderPrice=(price,cur)=>cur===0&&(price===99999||price===999999);
 const itemPrices=it=>{const out=[{price:it[3],cur:it[4]}];if(typeof it[9]==='number')out.push({price:it[9],cur:it[4]?0:1});return out.filter(x=>!isPlaceholderPrice(x.price,x.cur))};
 /* Allocation-free twins of itemPrices for the 12k-item hot loops:
    same placeholder rules, no array/object per item per keystroke. */
