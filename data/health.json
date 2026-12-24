@@ -1,9 +1,9 @@
 {
  "version": 1,
- "updated_at": "2026-12-24T20:01:04+03:30",
+ "updated_at": "2026-12-25T02:39:09+03:30",
  "build": {
   "status": "ok",
-  "built_at": "2026-12-24T19:09:25+03:30",
+  "built_at": "2026-12-25T02:39:08+03:30",
   "count": 12313,
   "types": 33,
   "hues": 12,
@@ -15,63 +15,64 @@
   "audios": 4429,
   "dataset_version": "ee920c851d52",
   "catalog_fingerprint": "7b82a3b4c9e5b88e",
-  "checked_at": "2026-12-24T19:09:25+03:30"
+  "checked_at": "2026-12-25T02:39:08+03:30"
  },
  "seo": {
   "status": "ok",
-  "built_at": "2026-12-24T20:01:04+03:30",
+  "built_at": "2026-12-25T02:39:09+03:30",
   "categories": 33,
   "sitemap_urls": 34,
   "items": 12313,
   "catalog_fingerprint": "7b82a3b4c9e5b88e",
-  "checked_at": "2026-12-24T20:01:04+03:30"
+  "checked_at": "2026-12-25T02:39:09+03:30"
  },
  "events": {
   "status": "ok",
   "source": "https://platoapp.com/en/in-app/calendar",
-  "fetched_at": "2026-12-23T23:10:45+03:30",
+  "fetched_at": "2026-12-25T02:39:08+03:30",
   "fingerprint": "5ab3c99d3a61615d",
   "count": 6,
   "next_event": {
    "date": "2027-01-06",
    "title": "New Brawlbot"
   },
-  "checked_at": "2026-12-23T23:10:45+03:30"
+  "checked_at": "2026-12-25T02:39:08+03:30"
  },
  "catalog": {
   "status": "ok",
   "source": "https://platopedia.com/docs/assets/data/items.json",
-  "fetched_at": "2026-12-24T19:09:21+03:30",
+  "fetched_at": "2026-12-25T02:39:07+03:30",
   "source_fingerprint": "49bee0e30e685896f1d6eabec377b8c307b29dd5163d7dd86572524594697a6a",
   "dataset_version": "ee920c851d52",
   "rows": 12313,
-  "new": 2,
-  "removed": 9,
-  "changed": 224,
+  "new": 0,
+  "removed": 0,
+  "changed": 0,
   "dual": 7,
   "baseline": {
-   "source": "~/workspace/plato-items-catalog.json",
-   "rows": 12320
+   "source": "committed data/items.json",
+   "rows": 12313
   },
   "source_errors": [],
   "images_present": 12313,
   "images_missing": 0,
-  "visual_preserved": 12308,
-  "visual_dropped_image_changed": 3,
-  "visual_missing": 5,
+  "visual_preserved": 12313,
+  "visual_dropped_image_changed": 0,
+  "visual_missing": 0,
   "cdn": {
+   "total_new": 0,
+   "total_changed_images": 0,
+   "limit": 500,
    "checked": 0,
-   "skipped": 2,
+   "skipped": 0,
    "unchecked": 0,
-   "failed": 0,
-   "total_new": 2,
-   "note": "not run"
+   "failed": 0
   },
-  "checked_at": "2026-12-24T19:09:23+03:30"
+  "checked_at": "2026-12-25T02:39:07+03:30"
  },
  "profile": {
   "status": "ok",
-  "built_at": "2026-12-23T23:09:51+03:30",
+  "built_at": "2026-12-25T02:39:09+03:30",
   "source": "https://platopedia.com/docs/assets/data/profile-options.json",
   "fingerprint": "4f555a1c938091b1",
   "stored_counts": {
@@ -81,6 +82,6 @@
    "badge": 55
   },
   "stored": 2068,
-  "checked_at": "2026-12-23T23:09:51+03:30"
+  "checked_at": "2026-12-25T02:39:09+03:30"
  }
 }
