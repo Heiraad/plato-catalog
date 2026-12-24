@@ -469,6 +469,7 @@ def _count_writes(out_dir, count):
                      rf"{pretty}\g<1>", text)
         new = re.sub(r"(Search )[\d,]+( items)",
                      rf"\g<1>{pretty}\g<2>", new)
+        new = re.sub(r'(data-count=")\d+(")', rf"\g<1>{count}\g<2>", new)
         new = re.sub(r"(badge/items-)[\d%2C]+(-informational)",
                      rf"\g<1>{pretty.replace(',', '%2C')}\g<2>", new)
         if new != text:

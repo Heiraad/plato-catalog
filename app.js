@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v495';
+const SITE_VERSION='v496';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -349,7 +349,7 @@ function applyLang(saveChoice){
   document.documentElement.lang=lang;
   document.documentElement.dir=LANGS[lang].dir;
   $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
-  $('#search').placeholder=DATA?t('search',{n:fmt(DATA.meta.count)}):t('search',{n:fmt(12320)});
+  {const sr=$('#search');sr.placeholder=t('search',{n:fmt(DATA?DATA.meta.count:Number(sr.dataset.count)||0)});}
   $$('button[data-close],button[data-cart-close]').forEach(el=>el.setAttribute('aria-label',t('close'))); const db=$('#dBack'); if(db)db.setAttribute('aria-label',t('back'));
   const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')}
   const sel=$('#langSel'); if(sel)sel.value=lang;
