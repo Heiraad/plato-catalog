@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v507';
+const SITE_VERSION='v508';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -961,7 +961,7 @@ function applyFilters(keepScroll,fromCurrency){
     'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||nameCmp(a[1],b[1])};
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||(DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0)||nameCmp(a[1],b[1])}; /* v508: Hype denominations ascending in default category/search order; user sorts untouched */
   if(state.sort==='name'||state.sort==='name-desc')ensureNameRank(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   out.sort(by[state.sort]||by.new);
   if(state.sortRev)out.reverse();
@@ -1456,12 +1456,13 @@ function fitPrice(el){
   const avail=el.clientWidth-padEnd;
   if(avail<30)return;
   const dual=!!el.querySelector('.price-now.dual');
+  if(dual)return{write:()=>{el.style.fontSize=''}}; /* v508: dual Hype price exactly normal card size/weight, never shrunk per-card */
   const icons=dual?1:el.querySelectorAll('.price-now img.curIcon').length; /* v497 source icon must not shrink status; v505 dual stacks, one icon per line */
   const iconW=icons*((picker?16:compact?14:21)+3+4); /* icon + margin + gap; v507 dual has no slash */
   /* v492: measure current price only; discount-line (old+percent) is
      line 2 and must not shrink line 1 below normal-card size/weight */
   const nowEl=el.querySelector('.price-now,.price-status');
-  const text=dual?[...nowEl.querySelectorAll('.price-alt')].map(a=>[...a.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim()).sort((a,b)=>b.length-a.length)[0]:nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')||n.classList.contains('source-line')))).map(n=>n.textContent).join('').trim();
+  const text=nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')||n.classList.contains('source-line')))).map(n=>n.textContent).join('').trim();
   const key='p|'+fitGen+'|'+lang+'|'+text+'|'+avail+'|'+icons+'|'+base;
   let size=fitCache.get(key);
   if(size===undefined){

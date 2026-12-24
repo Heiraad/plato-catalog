@@ -10,10 +10,10 @@ class V505Tests(unittest.TestCase):
   self.assertIn('.card .price-now.dual .price-or{display:none}',css)
   self.assertIn("const dual=!!el.querySelector('.price-now.dual')",app)
   self.assertIn('const icons=dual?1:',app)
-  self.assertNotIn('+(dual?14:0)',app)  # v507: no slash to reserve
-  self.assertIn("nowEl.querySelectorAll('.price-alt')",app)
+  self.assertNotIn('+(dual?14:0)',app)  # v508: no slash to reserve
+  self.assertIn("if(dual)return{write:()=>{el.style.fontSize=''}}",app)  # v508 exact normal size
   self.assertIn('height:52px;min-height:52px',css)
   self.assertIn('.new-week.is-compact .card .price{height:38px;min-height:38px',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v507'",read('app.js'));self.assertIn('?v=507',read('index.html'));self.assertIn("VERSION='v507'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v508'",read('app.js'));self.assertIn('?v=508',read('index.html'));self.assertIn("VERSION='v508'",read('sw.js'))
 if __name__=='__main__':unittest.main()

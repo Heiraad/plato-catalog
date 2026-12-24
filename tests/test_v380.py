@@ -6,6 +6,6 @@ class V380(unittest.TestCase):
   css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('v382 owner-confirmed previous compact search model',css)
  def test_version(self):
-  self.assertIn('?v=507',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v507'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=508',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v508'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
