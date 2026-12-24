@@ -14,17 +14,17 @@ def read(rel):
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=512", read("index.html"))
-        self.assertIn("VERSION='v512'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=512", read("README.md"))
+        self.assertIn("?v=513", read("index.html"))
+        self.assertIn("VERSION='v513'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=513", read("README.md"))
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=512", text)
+            self.assertIn("assets/social-preview.png?v=513", text)
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
         self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "512")
+        self.assertEqual(build_seo.site_version(), "513")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
             ["Badge"], "https://cdn.example/", 1, version="999")
@@ -87,7 +87,7 @@ class V425JsRegressionTests(unittest.TestCase):
         self.assertIn("rowLoading=cartRowIndex++<20?'eager':'lazy'", self.app)
 
     def test_filter_undo_and_debounce_and_redo_key(self):
-        self.assertIn("syncCurrencyThumb();syncReverseBtn();syncSortNote();syncHueSelected();applyFilters()", self.views)
+        self.assertIn("syncHueSelected();applyFilters(); /* v513: no Filters-cleared Undo toast (owner) */", self.views)  # v513: filter Undo toast removed
         self.assertIn("if(prevView!==v&&searchDeb){clearTimeout(searchDeb);searchDeb=0;", self.views)  # v430 flush, not drop
         self.assertIn("if(e.shiftKey)pbRedo();else pbUndo()", self.views)
 
@@ -101,7 +101,7 @@ class V425JsRegressionTests(unittest.TestCase):
         self.assertIn("if(!PB_ASSETS&&(profile.banner", self.views)
         self.assertIn("setTimeout(()=>fin(null),10000)", self.views)
         self.assertIn("await Promise.all([idbDel('avatar')", self.app)
-        self.assertIn("await saveAvatar()}); /* v512:", self.views)  # v512: toast removed, IDB delete still awaited
+        self.assertIn("await saveAvatar()}); /* v512:", self.views)  # v513: toast removed, IDB delete still awaited
 
     def test_events_same_day_and_countdown(self):
         self.assertIn("const liveSet=new Set(", self.views)

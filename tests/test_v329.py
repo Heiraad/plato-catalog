@@ -6,10 +6,10 @@ class V329(unittest.TestCase):
   js=(R/'app.js').read_text(encoding='utf-8')
   views=(R/'assets/app-views.js').read_text(encoding='utf-8')
   # hideToast clears both timers and the action
-  hide=js[js.index('function hideToast()'):js.index('function toast(')]
+  hide=js[js.index('function finishToast('):js.index('function toast(')]  # v513: finishToast owns class/content clearing
   self.assertIn('clearTimeout(toastTimer)',hide)
   self.assertIn('clearTimeout(toastClearTimer)',hide)
-  self.assertIn("classList.remove('show','has-action','toast-leaving')",hide)
+  self.assertIn("classList.remove('show','has-action','toast-leaving','toast-oneline')",hide)
   for fn in ('function openDrawer','function closeCartUI','function closeCart'):
    seg=js[js.index(fn):js.index(fn)+220]
    self.assertIn('hideToast()',seg,fn)
@@ -25,6 +25,6 @@ class V329(unittest.TestCase):
   views=(R/'assets/app-views.js').read_text(encoding='utf-8')
   self.assertIn("""assets/coin.png" alt=""> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)} ${t('pips')}""",views)
  def test_version(self):
-  self.assertIn('?v=512',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v512'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=513',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v513'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

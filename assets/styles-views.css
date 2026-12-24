@@ -3771,3 +3771,26 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
  body:dir(rtl) #toast.has-action{padding:8px 18px 8px 8px!important}
  #toast .toast-action{min-height:32px!important;height:32px;padding:6px 14px!important;font-size:13px!important}
 }
+
+/* v513 uniform toast timer ring (owner video): the v509 conic-gradient
+   swept by angle from the centre, so the gold edge raced along the long
+   top/bottom of the pill and crawled around the ends, and cancelling it
+   at hide reset it to a full ring during the exit (end ghost/jump).
+   The ring is now an SVG rect stroke (pathLength=100) whose
+   stroke-dashoffset drains by arc length at one linear speed around
+   the whole perimeter; butt caps so no dot remains when empty.
+   Leaving freezes position transitions so the fade cannot jump. */
+#toast::before{content:none!important}
+#toast .toast-ring{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible;pointer-events:none}
+#toast .toast-ring rect{fill:none;stroke-width:2}
+#toast .toast-ring-track{stroke:rgba(255,255,255,.13)}
+#toast .toast-ring-progress{stroke:var(--gold2,#eed688);stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt}
+#toast.toast-leaving{transition:none!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){
+ #toast .toast-ring-progress{stroke:rgba(216,198,144,.55)}
+}
+/* v513 new-version toast is always one line (owner): shortened text in
+   all 5 languages plus nowrap on this toast only; other toasts may
+   still wrap. Ellipsis is only a guard on very narrow screens. */
+#toast.toast-oneline{max-width:calc(100vw - 24px)!important}
+#toast.toast-oneline>span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}

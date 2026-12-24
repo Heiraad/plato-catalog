@@ -2503,14 +2503,13 @@ function bind(){initUx316();
     syncReverseBtn();syncSortNote();applyFilters();
   });
   $('#clearFilters').addEventListener('click',()=>{
-    const beforeFilters=JSON.stringify({state:{...state,types:[...state.types],flags:[...state.flags],hues:[...state.hues]}});
     Object.assign(state,{q:'',currency:'',min:'',max:'',animated:false,sort:'new',sortRev:false});syncReverseBtn();
     state.types.clear();state.flags.clear();state.hues.clear();
     $('#search').value='';$('#priceMin').value='';$('#priceMax').value='';$('#animatedOnly').checked=false;$('#sort').value='new';
     $$('#sidebar input[type=checkbox]').forEach(el=>el.checked=false);
     $$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')});
     $$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote();
-    syncHueSelected();applyFilters(); toast(t('filtersCleared'),t('undo'),()=>{try{const o=JSON.parse(beforeFilters).state;Object.assign(state,o);state.types=new Set(o.types);state.flags=new Set(o.flags);state.hues=new Set(o.hues);$('#search').value=state.q||'';$('#priceMin').value=state.min||'';$('#priceMax').value=state.max||'';$('#animatedOnly').checked=!!state.animated;$('#sort').value=state.sort;$$('#typeList input').forEach(el=>el.checked=state.types.has(+el.dataset.type));$$('#flagList input').forEach(el=>el.checked=state.flags.has(+el.dataset.flag));$$('#hueList .hue').forEach(el=>{const on=state.hues.has(+el.dataset.hue);el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on))});$$('#currencySeg button').forEach(x=>{const on=x.dataset.cur===String(state.currency??'');x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});syncCurrencyThumb();syncReverseBtn();syncSortNote();syncHueSelected();applyFilters()}catch(e){}}); /* v425: undo restores currency thumb, reverse state and sort note too */
+    syncHueSelected();applyFilters(); /* v513: no Filters-cleared Undo toast (owner) */
   });
   $('#loadMore').addEventListener('click',e=>{renderMore();if(e.currentTarget.hidden)$('#resultCount')?.focus({preventScroll:true})});
   $('#emptyClear')?.addEventListener('click',()=>{$('#clearFilters')?.click();$('#resultCount')?.focus({preventScroll:true})});

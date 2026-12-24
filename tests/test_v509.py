@@ -15,12 +15,12 @@ class V509Tests(unittest.TestCase):
   self.assertIn('@media(prefers-reduced-motion:reduce){\n #toast{transition:opacity .01s ease,visibility .01s!important}',css)
  def test_timer_border_exact_sync_pause(self):
   app=read('app.js');css=read('assets/styles-views.css')
-  self.assertIn("el.animate([{'--toast-p':'1'},{'--toast-p':'0'}],{duration:toastMs,easing:'linear',fill:'forwards'})",app)
+  self.assertIn("ring.animate([{strokeDashoffset:'0'},{strokeDashoffset:'100'}],{duration:toastMs,easing:'linear',fill:'forwards'})",app)
   self.assertIn('toastRemaining=Math.max(0,toastDeadline-performance.now())',app)
   self.assertIn('if(toastProgressAnim)toastProgressAnim.pause()',app)
   self.assertIn('if(toastProgressAnim)toastProgressAnim.play()',app)
-  self.assertIn("@property --toast-p{syntax:'<number>';inherits:true;initial-value:1}",css)
-  self.assertIn('conic-gradient(from -90deg,var(--gold2,#eed688) calc(var(--toast-p,1)*1turn)',css)
+  self.assertIn('#toast::before{content:none!important}',css)
+  self.assertIn('#toast .toast-ring-progress{stroke:var(--gold2,#eed688);stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v512'",read('app.js'));self.assertIn('?v=512',read('index.html'));self.assertIn("VERSION='v512'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v513'",read('app.js'));self.assertIn('?v=513',read('index.html'));self.assertIn("VERSION='v513'",read('sw.js'))
 if __name__=='__main__':unittest.main()
