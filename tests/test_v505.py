@@ -7,13 +7,13 @@ class V505Tests(unittest.TestCase):
   self.assertIn("context==='card'&&ps.length>1?' dual'",app)
   self.assertIn('<span class="price-alt">',app)
   self.assertIn('.card .price-now.dual{flex-direction:column;align-items:flex-start',css)
-  self.assertIn('.card .price-now.dual .price-or{display:inline',css)
+  self.assertIn('.card .price-now.dual .price-or{display:none}',css)
   self.assertIn("const dual=!!el.querySelector('.price-now.dual')",app)
   self.assertIn('const icons=dual?1:',app)
-  self.assertIn('+(dual?14:0)',app)
+  self.assertNotIn('+(dual?14:0)',app)  # v507: no slash to reserve
   self.assertIn("nowEl.querySelectorAll('.price-alt')",app)
   self.assertIn('height:52px;min-height:52px',css)
   self.assertIn('.new-week.is-compact .card .price{height:38px;min-height:38px',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v506'",read('app.js'));self.assertIn('?v=506',read('index.html'));self.assertIn("VERSION='v506'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v507'",read('app.js'));self.assertIn('?v=507',read('index.html'));self.assertIn("VERSION='v507'",read('sw.js'))
 if __name__=='__main__':unittest.main()

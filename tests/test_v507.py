@@ -1,0 +1,18 @@
+import pathlib,unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p): return (R/p).read_text(encoding='utf-8')
+class V507Tests(unittest.TestCase):
+ def test_v506_hype_effect_removed(self):
+  blob=read('app.js')+read('assets/app-views.js')+read('index.html')+read('assets/styles-views.css')
+  for x in ['pbHypePicker','pbHypeFx','pbHypePill','hypeEffect','pb-hype-fx','profile.hype']:
+   self.assertNotIn(x,blob)
+ def test_pips_before_coins_no_slash_breathing(self):
+  app=read('app.js');css=read('assets/styles-views.css')
+  self.assertIn("context==='card'||context==='drawer')?[...rawPs].sort((a,b)=>b.cur-a.cur)",app)
+  self.assertIn("join(context==='card'&&ps.length>1?'':",app)
+  self.assertIn('.card .price-now.dual{flex-direction:column;align-items:flex-start;gap:6px',css)
+  self.assertIn('.new-week.is-compact .card .price-now.dual{gap:4px}',css)
+  self.assertIn('height:52px;min-height:52px',css)
+ def test_version(self):
+  self.assertIn("SITE_VERSION='v507'",read('app.js'));self.assertIn('?v=507',read('index.html'));self.assertIn("VERSION='v507'",read('sw.js'))
+if __name__=='__main__':unittest.main()

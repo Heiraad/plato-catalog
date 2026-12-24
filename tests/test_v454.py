@@ -37,7 +37,7 @@ const ev=data=>{let p;return{data,waitUntil(x){p=x},get done(){return p}}};
  await old.put(SCOPE+'app.js?v=453',new Resp('OLD-APP','text/javascript'));
  await old.put(SCOPE+'styles.css?v=453',new Resp('OLD-CSS','text/css'));
  await old.put(SCOPE+'data/events.json',new Resp('{"old":1}','application/json'));
- await caches.open('plato-catalog-v506');
+ await caches.open('plato-catalog-v507');
  // 1) activate must finish + claim even though OPTIONAL fetch would hang
  let e=ev();listeners.activate(e);
  const raced=await Promise.race([e.done.then(()=>'done'),new Promise(r=>setTimeout(()=>r('timeout'),1500))]);
@@ -45,7 +45,7 @@ const ev=data=>{let p;return{data,waitUntil(x){p=x},get done(){return p}}};
  assert(claimed,'clients.claim not called');
  assert(!fetchCalls.some(u=>u.includes('logo-maskable')||u.includes('events.json')),'optional fetched during activate: '+fetchCalls);
  // preserved old events copy present in new cache (no network)
- const cur=await caches.open('plato-catalog-v506');
+ const cur=await caches.open('plato-catalog-v507');
  assert(await cur.match('data/events.json'),'old events not preserved');
  // 2) old tab exact versioned asset served from previous cache while offline
  fetchMode='offline';
@@ -99,8 +99,8 @@ class V454Tests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
     def test_version(self):
-        self.assertIn("?v=506", (R/"index.html").read_text())
-        self.assertIn("VERSION='v506'", (R/"sw.js").read_text())
+        self.assertIn("?v=507", (R/"index.html").read_text())
+        self.assertIn("VERSION='v507'", (R/"sw.js").read_text())
     def test_sw_lifecycle_behavioral(self):
         self.assertIn("SW-OK", self.run_node(SW_HARNESS, "sw.js"))
     def test_anim_stale_callback_behavioral(self):

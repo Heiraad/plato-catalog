@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v506';
+const SITE_VERSION='v507';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -106,8 +106,7 @@ function sanitizeProfile(v){
     starskin:typeof o.starskin==='string'?o.starskin.slice(0,40):'',
     color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:PB_DEFAULT_COLOR,
     colorName:typeof o.colorName==='string'?o.colorName.slice(0,60):'Default White',
-    bio:typeof o.bio==='string'?pbClip(o.bio,PB_BIO_MAX):'',
-    hype:[100,1000,7500,20000,100000,250000,1000000].includes(+o.hype)?+o.hype:0};
+    bio:typeof o.bio==='string'?pbClip(o.bio,PB_BIO_MAX):''};
 }
 const pbStoredProfile=store.get('plato-profile',{});let profile=sanitizeProfile(pbStoredProfile);if(JSON.stringify(profile)!==JSON.stringify(pbStoredProfile))store.set('plato-profile',profile);
 /* Single defaults check: only repair legacy defaults, never reset a
@@ -254,7 +253,7 @@ const onePriceLabel=(x,compact)=>`<img class="curIcon" src="assets/${x.cur?'pip'
 const rawPrices=it=>{const out=[{price:it[3],cur:it[4]}];if(typeof it[9]==='number')out.push({price:it[9],cur:it[4]?0:1});return out.filter(x=>isPlaceholderPrice(x.price,x.cur))};
 const priceStatusKey=it=>((it[4]===1&&it[3]===999)||it[9]===999)?(DATA&&DATA.meta&&DATA.meta.price999&&DATA.meta.price999[it[0]]==='bundle'?'bundleExclusive':'priceUnavailable'):'notForSale';
 const sourceLineHtml=it=>`<span class="source-line"><span class="source-label">${esc(t('sourcePrice'))}</span>${rawPrices(it).map(x=>`<span class="source-raw"><img class="curIcon" src="assets/${x.cur?'pip':'coin'}.png" alt=""><bdi>${fmt(x.price)}</bdi><span class="sr-only"> ${x.cur?t('pips'):t('coins')}</span></span>`).join('')}</span>`;
-const priceLabel=(it,compact,showOld,context)=>{const ps=itemPrices(it);if(!ps.length){const status=esc(t(priceStatusKey(it)));return context==='card'?`<span class="price-status">${status}</span>${sourceLineHtml(it)}`:status}let h='<span class="price-now'+(context==='card'&&ps.length>1?' dual':'')+'">'+ps.map((x,i)=>context==='card'&&ps.length>1?`<span class="price-alt">${onePriceLabel(x,compact)}${i===0?'<span class="price-or" aria-hidden="true">/</span>':''}</span>`:onePriceLabel(x,compact)).join(context==='card'&&ps.length>1?'':' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
+const priceLabel=(it,compact,showOld,context)=>{const rawPs=itemPrices(it);const ps=rawPs.length>1&&(context==='card'||context==='drawer')?[...rawPs].sort((a,b)=>b.cur-a.cur):rawPs;if(!ps.length){const status=esc(t(priceStatusKey(it)));return context==='card'?`<span class="price-status">${status}</span>${sourceLineHtml(it)}`:status}let h='<span class="price-now'+(context==='card'&&ps.length>1?' dual':'')+'">'+ps.map(x=>context==='card'&&ps.length>1?`<span class="price-alt">${onePriceLabel(x,compact)}</span>`:onePriceLabel(x,compact)).join(context==='card'&&ps.length>1?'':' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
 
 /* ---------- i18n EN/ES/FR LTR · FA/AR RTL ---------- */
 const LANGS={en:{dir:'ltr',locale:'en-US'},fa:{dir:'rtl',locale:'fa-IR'},es:{dir:'ltr',locale:'es-ES'},fr:{dir:'ltr',locale:'fr-FR'},ar:{dir:'rtl',locale:'ar-EG'}};
@@ -287,7 +286,6 @@ Object.assign(I18N.fa,{skipResults:'رفتن به نتایج'});
 Object.assign(I18N.es,{skipResults:'Ir a resultados'});
 Object.assign(I18N.fr,{skipResults:'Aller aux résultats'});
 Object.assign(I18N.ar,{skipResults:'تخطي إلى النتائج'});
-Object.assign(I18N.en,{hypeEffect:'Hype effect'});Object.assign(I18N.fa,{hypeEffect:'افکت هایپ'});Object.assign(I18N.es,{hypeEffect:'Efecto Hype'});Object.assign(I18N.fr,{hypeEffect:'Effet Hype'});Object.assign(I18N.ar,{hypeEffect:'تأثير الهايب'});
 Object.assign(I18N.en,{reportBug:'Report a bug',reportTitle:'Report a bug',reportHint:'Tell us what happened. Version, browser, page and recent errors are added automatically. Nothing is sent until you copy the report or open GitHub.',reportWhat:'What happened?',reportPlaceholder:'Example: On Opera, Hide filters does not close the filter column.',reportId:'Report ID',reportAuto:'Automatic debug details',reportCopy:'Copy report',reportGithub:'Open GitHub issue',reportClear:'Clear debug data',reportCopied:'Report copied',reportCleared:'Debug data cleared',reportNeedText:'Write what happened first, or keep the automatic errors attached.',reportAutoSummary:'{errors} recent errors · {actions} recent actions'});
 Object.assign(I18N.fa,{reportBug:'گزارش باگ',reportTitle:'گزارش باگ',reportHint:'بگو چه اتفاقی افتاد. نسخه، مرورگر، صفحه و خطاهای اخیر خودکار اضافه می‌شوند. تا وقتی گزارش را کپی نکنی یا گیت‌هاب را باز نکنی، چیزی ارسال نمی‌شود.',reportWhat:'چه اتفاقی افتاد؟',reportPlaceholder:'مثال: در Opera دکمه Hide filters ستون فیلتر را نمی‌بندد.',reportId:'کد گزارش',reportAuto:'جزئیات دیباگ خودکار',reportCopy:'کپی گزارش',reportGithub:'باز کردن ایشوی گیت‌هاب',reportClear:'پاک کردن داده دیباگ',reportCopied:'گزارش کپی شد',reportCleared:'داده دیباگ پاک شد',reportNeedText:'اول بگو چه اتفاقی افتاد، یا خطاهای خودکار را نگه دار.',reportAutoSummary:'{errors} خطای اخیر · {actions} اقدام اخیر'});
 Object.assign(I18N.es,{reportBug:'Informar un error',reportTitle:'Informar un error',reportHint:'Cuéntanos qué pasó. La versión, el navegador, la página y los errores recientes se añaden automáticamente. No se envía nada hasta que copies el informe o abras GitHub.',reportWhat:'¿Qué pasó?',reportPlaceholder:'Ejemplo: En Opera, Hide filters no cierra la columna de filtros.',reportId:'ID del informe',reportAuto:'Detalles automáticos de depuración',reportCopy:'Copiar informe',reportGithub:'Abrir issue en GitHub',reportClear:'Borrar datos de depuración',reportCopied:'Informe copiado',reportCleared:'Datos de depuración borrados',reportNeedText:'Escribe primero qué pasó o conserva los errores automáticos.',reportAutoSummary:'{errors} errores recientes · {actions} acciones recientes'});
@@ -1459,7 +1457,7 @@ function fitPrice(el){
   if(avail<30)return;
   const dual=!!el.querySelector('.price-now.dual');
   const icons=dual?1:el.querySelectorAll('.price-now img.curIcon').length; /* v497 source icon must not shrink status; v505 dual stacks, one icon per line */
-  const iconW=icons*((picker?16:compact?14:21)+3+4)+(dual?14:0); /* icon + margin + gap; dual reserves slash room too */
+  const iconW=icons*((picker?16:compact?14:21)+3+4); /* icon + margin + gap; v507 dual has no slash */
   /* v492: measure current price only; discount-line (old+percent) is
      line 2 and must not shrink line 1 below normal-card size/weight */
   const nowEl=el.querySelector('.price-now,.price-status');
@@ -2006,5 +2004,4 @@ function loadCartFromHash(){
 }
 function totals(set){let c=0,p=0;for(const id of set){const it=byId.get(id);if(!it)continue;const ps=itemPrices(it);if(!ps.length)continue;const primary=ps.find(x=>x.cur===it[4])||ps[0];primary.cur?p+=primary.price:c+=primary.price}return{c,p}}
 function addItemToTotals(tt,it){if(!it)return;const ps=itemPrices(it);if(!ps.length)return;const primary=ps.find(x=>x.cur===it[4])||ps[0];primary.cur?tt.p+=primary.price:tt.c+=primary.price}
-
 
