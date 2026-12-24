@@ -16,6 +16,6 @@ class V352(unittest.TestCase):
    self.assertIn(s,js)
   self.assertNotIn('.slice(0,24)',app+js);self.assertNotIn('.slice(0,80)',app+js)
  def test_version(self):
-  self.assertIn('?v=504',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v504'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=505',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v505'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

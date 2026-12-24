@@ -3712,3 +3712,13 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color:#111318!important;mix-blend-mode:normal!important;border-radius:999px}
 @media(forced-colors:active){body:not(.top-pill-ready) .topbar .tab.active{background:CanvasText!important;color:Canvas!important}}
 @media print{body:not(.top-pill-ready) .topbar .tab.active{background:#111!important;color:#fff!important}}
+
+
+/* v505 dual-currency card price (owner phone: Pips amount slid under
+   quick-add cart). Coins and Pips stack on two clean lines inside the
+   existing fixed 52px/38px price height; cart reserve stays 46px and
+   fitPrice measures the longest single line, never the combined row. */
+.card .price-now.dual{flex-direction:column;align-items:flex-start;gap:2px;max-width:100%;min-width:0}
+.card .price-alt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;unicode-bidi:isolate}
+.card .price-now.dual .price-or{display:none}
+.new-week.is-compact .card .price-now.dual{gap:1px}

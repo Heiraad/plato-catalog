@@ -1,0 +1,19 @@
+import pathlib,unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p): return (R/p).read_text(encoding='utf-8')
+class V505Tests(unittest.TestCase):
+ def test_dual_card_price_stacks_before_cart(self):
+  app=read('app.js');css=read('assets/styles-views.css')
+  self.assertIn("context==='card'&&ps.length>1?' dual'",app)
+  self.assertIn('<span class="price-alt">',app)
+  self.assertIn('.card .price-now.dual{flex-direction:column;align-items:flex-start',css)
+  self.assertIn('.card .price-now.dual .price-or{display:none}',css)
+  self.assertIn("const dual=!!el.querySelector('.price-now.dual')",app)
+  self.assertIn('const icons=dual?1:',app)
+  self.assertIn('+(dual?14:0)',app)
+  self.assertIn("nowEl.querySelectorAll('.price-alt')",app)
+  self.assertIn('height:52px;min-height:52px',css)
+  self.assertIn('.new-week.is-compact .card .price{height:38px;min-height:38px',css)
+ def test_version(self):
+  self.assertIn("SITE_VERSION='v505'",read('app.js'));self.assertIn('?v=505',read('index.html'));self.assertIn("VERSION='v505'",read('sw.js'))
+if __name__=='__main__':unittest.main()

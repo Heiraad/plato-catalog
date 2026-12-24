@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v504';
+const SITE_VERSION='v505';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -253,7 +253,7 @@ const onePriceLabel=(x,compact)=>`<img class="curIcon" src="assets/${x.cur?'pip'
 const rawPrices=it=>{const out=[{price:it[3],cur:it[4]}];if(typeof it[9]==='number')out.push({price:it[9],cur:it[4]?0:1});return out.filter(x=>isPlaceholderPrice(x.price,x.cur))};
 const priceStatusKey=it=>((it[4]===1&&it[3]===999)||it[9]===999)?(DATA&&DATA.meta&&DATA.meta.price999&&DATA.meta.price999[it[0]]==='bundle'?'bundleExclusive':'priceUnavailable'):'notForSale';
 const sourceLineHtml=it=>`<span class="source-line"><span class="source-label">${esc(t('sourcePrice'))}</span>${rawPrices(it).map(x=>`<span class="source-raw"><img class="curIcon" src="assets/${x.cur?'pip':'coin'}.png" alt=""><bdi>${fmt(x.price)}</bdi><span class="sr-only"> ${x.cur?t('pips'):t('coins')}</span></span>`).join('')}</span>`;
-const priceLabel=(it,compact,showOld,context)=>{const ps=itemPrices(it);if(!ps.length){const status=esc(t(priceStatusKey(it)));return context==='card'?`<span class="price-status">${status}</span>${sourceLineHtml(it)}`:status}let h='<span class="price-now">'+ps.map(x=>onePriceLabel(x,compact)).join(' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
+const priceLabel=(it,compact,showOld,context)=>{const ps=itemPrices(it);if(!ps.length){const status=esc(t(priceStatusKey(it)));return context==='card'?`<span class="price-status">${status}</span>${sourceLineHtml(it)}`:status}let h='<span class="price-now'+(context==='card'&&ps.length>1?' dual':'')+'">'+ps.map(x=>context==='card'&&ps.length>1?`<span class="price-alt">${onePriceLabel(x,compact)}</span>`:onePriceLabel(x,compact)).join(' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
 
 /* ---------- i18n EN/ES/FR LTR · FA/AR RTL ---------- */
 const LANGS={en:{dir:'ltr',locale:'en-US'},fa:{dir:'rtl',locale:'fa-IR'},es:{dir:'ltr',locale:'es-ES'},fr:{dir:'ltr',locale:'fr-FR'},ar:{dir:'rtl',locale:'ar-EG'}};
@@ -1455,12 +1455,13 @@ function fitPrice(el){
   const padEnd=picker?0:compact?30:46;
   const avail=el.clientWidth-padEnd;
   if(avail<30)return;
-  const icons=el.querySelectorAll('.price-now img.curIcon').length; /* v497 source icon must not shrink status */
-  const iconW=icons*((picker?16:compact?14:21)+3+3);
+  const dual=!!el.querySelector('.price-now.dual');
+  const icons=dual?1:el.querySelectorAll('.price-now img.curIcon').length; /* v497 source icon must not shrink status; v505 dual stacks, one icon per line */
+  const iconW=icons*((picker?16:compact?14:21)+3+4)+(dual?14:0); /* icon + margin + gap; dual reserves slash room too */
   /* v492: measure current price only; discount-line (old+percent) is
      line 2 and must not shrink line 1 below normal-card size/weight */
   const nowEl=el.querySelector('.price-now,.price-status');
-  const text=nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')||n.classList.contains('source-line')))).map(n=>n.textContent).join('').trim();
+  const text=dual?[...nowEl.querySelectorAll('.price-alt')].map(a=>[...a.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim()).sort((a,b)=>b.length-a.length)[0]:nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')||n.classList.contains('source-line')))).map(n=>n.textContent).join('').trim();
   const key='p|'+fitGen+'|'+lang+'|'+text+'|'+avail+'|'+icons+'|'+base;
   let size=fitCache.get(key);
   if(size===undefined){

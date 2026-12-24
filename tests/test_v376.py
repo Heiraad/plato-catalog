@@ -14,6 +14,6 @@ class V376(unittest.TestCase):
   self.assertIn('data-pb-tab="banner" aria-selected="false"',html)
   self.assertIn('data-pb-panel="identity">',html)
  def test_version(self):
-  self.assertIn('?v=504',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v504'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=505',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v505'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
