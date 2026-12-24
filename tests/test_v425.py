@@ -14,17 +14,17 @@ def read(rel):
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=510", read("index.html"))
-        self.assertIn("VERSION='v510'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=510", read("README.md"))
+        self.assertIn("?v=511", read("index.html"))
+        self.assertIn("VERSION='v511'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=511", read("README.md"))
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=510", text)
+            self.assertIn("assets/social-preview.png?v=511", text)
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
         self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "510")
+        self.assertEqual(build_seo.site_version(), "511")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
             ["Badge"], "https://cdn.example/", 1, version="999")

@@ -1,0 +1,16 @@
+import pathlib,unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p): return (R/p).read_text(encoding='utf-8')
+class V511Tests(unittest.TestCase):
+ def test_desktop_toast_material_size(self):
+  css=read('assets/styles-views.css')
+  self.assertIn("@media(min-width:861px){\n #toast{bottom:calc(24px + env(safe-area-inset-bottom))!important;font-size:14px!important;line-height:1.35!important;min-height:48px;padding:12px 18px!important}",css)
+  self.assertIn("#toast.has-action{min-width:min(344px,calc(100vw - 48px));max-width:min(480px,calc(100vw - 48px))!important;padding:8px 8px 8px 18px!important;justify-content:space-between}",css)
+  self.assertIn('body:dir(rtl) #toast.has-action{padding:8px 18px 8px 8px!important}',css)
+  self.assertIn("#toast .toast-action{min-height:32px!important;height:32px;padding:6px 14px!important;font-size:13px!important}",css)
+ def test_placement_kept_content_centre(self):
+  css=read('assets/styles-views.css')
+  self.assertIn('body[data-view="catalog"]:not(.desktop-filters-hidden) #toast{left:calc(50% + 145px)}',css)
+ def test_version(self):
+  self.assertIn("SITE_VERSION='v511'",read('app.js'));self.assertIn('?v=511',read('index.html'));self.assertIn("VERSION='v511'",read('sw.js'))
+if __name__=='__main__':unittest.main()

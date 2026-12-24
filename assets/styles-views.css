@@ -3757,3 +3757,17 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
 @media(prefers-reduced-motion:reduce){
  #toast::before{background:rgba(216,198,144,.55)}
 }
+
+/* v511 desktop toast size/offset to Material range (researched):
+   placement stays bottom-centre of the content column (Material
+   bottom-centre/bottom-left; centre avoids OS notification corners
+   and our filter column). Desktop-only: 24px bottom offset (was
+   14px), 14px text (was 12.5px), 48px min height, Undo toast
+   344-480px wide with the action on the trailing edge. Mobile,
+   pill shape, cart/install offsets unchanged. */
+@media(min-width:861px){
+ #toast{bottom:calc(24px + env(safe-area-inset-bottom))!important;font-size:14px!important;line-height:1.35!important;min-height:48px;padding:12px 18px!important}
+ #toast.has-action{min-width:min(344px,calc(100vw - 48px));max-width:min(480px,calc(100vw - 48px))!important;padding:8px 8px 8px 18px!important;justify-content:space-between}
+ body:dir(rtl) #toast.has-action{padding:8px 18px 8px 8px!important}
+ #toast .toast-action{min-height:32px!important;height:32px;padding:6px 14px!important;font-size:13px!important}
+}
