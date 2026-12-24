@@ -3694,3 +3694,14 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .d-bundle-line a{color:var(--gold2);text-underline-offset:3px}
 .d-bundle-price{display:inline-flex;align-items:center;gap:4px;color:var(--gold2)}
 .d-bundle-price .price-now{display:inline-flex;align-items:center;gap:4px}
+
+/* v501 Profile Builder parity with catalog: no-real-price cards show
+   status line 1 + Source raw line 2; only those cards grow, valid-price
+   rows keep their height, grid rows stay equal. Raw never enters total. */
+.pb2-item-price:has(.source-line){flex-direction:column;align-items:flex-start;gap:2px}
+.pb2-item .price-status{line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.pb2-item .source-line{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;letter-spacing:-.01em;line-height:1.15;font-weight:600;color:var(--muted,#a3a3ad);unicode-bidi:isolate}
+.pb2-item .source-raw{display:inline-flex;align-items:center;gap:4px;unicode-bidi:isolate}
+.pb2-item .source-raw img.curIcon{width:14px!important;height:14px!important;max-width:14px!important;margin-inline-end:0!important;flex:none}
+.pb2-sort-note{margin:8px 2px 0;color:var(--muted,#a3a3ad);font-size:12px;line-height:1.5}
+.pb2-sort-note[hidden]{display:none}
