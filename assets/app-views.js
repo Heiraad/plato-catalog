@@ -527,7 +527,7 @@ async function applyAvatarEditor(){
   const saved=await saveAvatar();
   if(req!==pbAvatarReq)return;
   closeAvatarEditor();renderProfile();
-  toast(saved?t('avatarUpdated'):t('avatarSaveFailed'));
+  if(!saved)toast(t('avatarSaveFailed')); /* v512: updated avatar is visible */
 }
 function initAvatarEditor(){
   const stage=$('#avatarStage');if(!stage||stage.dataset.ready)return;stage.dataset.ready='1';
@@ -2525,7 +2525,7 @@ function bind(){initUx316();
     $$('#typeList input').forEach(el=>el.checked=+el.dataset.type===idx);
     switchView('catalog'); applyFilters();
   }));
-  $('#langSel').addEventListener('change',e=>{if(!['en','fa','es','fr','ar'].includes(e.target.value))return;lang=e.target.value;applyLang(true);requestAnimationFrame(()=>syncCurrencyThumb(true));toast(e.target.options[e.target.selectedIndex].text)});
+  $('#langSel').addEventListener('change',e=>{if(!['en','fa','es','fr','ar'].includes(e.target.value))return;lang=e.target.value;applyLang(true);requestAnimationFrame(()=>syncCurrencyThumb(true))}); /* v512: language change is visible in UI, no toast */
   /* v203 owner: EN ring only. Tapping anywhere outside the language
      select (an item included) blurs it so its pretty single ring goes
      away once done. Card focus/ring styles are untouched. */
@@ -2668,7 +2668,7 @@ function bind(){initUx316();
     if((e.key==='plato-profile'||e.key==='plato-pb-user')&&!pbSharedView){pbRestoreOwnProfile();if(state.view==='profile'&&DATA)renderProfile()}
     if(e.key==='plato-lang'){const v=store.get('plato-lang',lang);if(['en','fa','es','fr','ar'].includes(v)&&v!==lang){lang=v;applyLang()}}
   });
-  addEventListener('offline',syncOfflineBar);addEventListener('online',()=>{syncOfflineBar();toast(t('online'))});
+  addEventListener('offline',syncOfflineBar);addEventListener('online',syncOfflineBar); /* v512: offline bar disappearing is the signal */
   $('#loadRetry')?.addEventListener('click',()=>init());
   $$('#drawer [data-close]').forEach(el=>el.addEventListener('click',closeDrawer));
   $('#dBack')?.addEventListener('click',closeDrawer);
@@ -2755,7 +2755,7 @@ function bind(){initUx316();
   $('#downloadProfile').addEventListener('click',async e=>{
     showInAppNotice();
     const btn=e.currentTarget; if(btn.disabled)return;
-    btn.disabled=true;btn.setAttribute('aria-busy','true');toast(t('pngBusy'));
+    btn.disabled=true;btn.setAttribute('aria-busy','true'); /* v512: busy button is the signal, result toast kept */
     try{await loadPbAssets();const r=await downloadProfilePng();toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}
     catch(err){toast(t('downloadFailed'))}
     finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
@@ -2771,11 +2771,11 @@ function bind(){initUx316();
   $('#clearProfile').addEventListener('click',async()=>{
     if(pbGuardShared())return;
     const dirty=PB_SLOTS.some(([k])=>profile[k])||profile.bio||profile.stars!==5||profile.starskin||String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR;
-    if(!dirty){toast(t('cleared'));return}
+    if(!dirty)return; /* v512: nothing to clear, no fake toast */
     if(await darkConfirm(t('clearSetDetail'))){
       pbPushHistory();
       profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
-      renderProfile();toast(t('cleared'));
+      renderProfile(); /* v512: cleared set is visible after confirm */
     }
   });
   let pbSaveDeb;
@@ -2813,7 +2813,7 @@ function bind(){initUx316();
     const type=file.type||'image/png';
     openAvatarEditor(new File([file],'avatar.'+(type.split('/')[1]||'png'),{type}),e.currentTarget);
   });
-  $('#pbAvatarClear').addEventListener('click',async()=>{if(pbGuardShared())return;pbAvatarReq++;pbPushHistory();setPbAvatar('');renderProfile();await saveAvatar();toast(t('avatarRemoved'))}); /* v425: toast after the IDB delete lands */
+  $('#pbAvatarClear').addEventListener('click',async()=>{if(pbGuardShared())return;pbAvatarReq++;pbPushHistory();setPbAvatar('');renderProfile();await saveAvatar()}); /* v512: removed avatar is visible; v425 IDB delete still awaited */
   /* v296: Identity dropdowns jumped behind the sticky preview/bar.
      Footer scroll anchoring hijacked the open (overflow-anchor was
      none only inside #view-profile, footer outside it), pop height

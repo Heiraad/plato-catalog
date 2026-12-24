@@ -4,7 +4,7 @@ def read(p): return (R/p).read_text(encoding='utf-8')
 class V501Tests(unittest.TestCase):
  def test_profile_source_line_and_sort(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html');css=read('assets/styles-views.css')
-  self.assertIn('?v=511',html);self.assertIn("VERSION='v511'",read('sw.js'));self.assertIn("SITE_VERSION='v511'",app)
+  self.assertIn('?v=512',html);self.assertIn("VERSION='v512'",read('sw.js'));self.assertIn("SITE_VERSION='v512'",app)
   # PB cards reuse catalog card price rendering (status + Source raw line)
   self.assertIn("priceLabel(it,true,false,'card')",views)
   # PB sort options reuse catalog i18n keys, no duplicate definitions

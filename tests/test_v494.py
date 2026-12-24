@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V494Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=511',read('index.html'));self.assertIn("VERSION='v511'",read('sw.js'));self.assertIn("SITE_VERSION='v511'",read('app.js'))
+  self.assertIn('?v=512',read('index.html'));self.assertIn("VERSION='v512'",read('sw.js'));self.assertIn("SITE_VERSION='v512'",read('app.js'))
  def test_999_pips_placeholder_superseded_by_v498(self):
   frost=['19542','Frost Bubble',3,999,1,0,'bubbles/iap_bubble_frost_preview.webp',1,0]
   self.assertEqual(build_seo.price_label(frost,{'19542'}),'Bundle exclusive')
