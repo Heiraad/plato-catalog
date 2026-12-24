@@ -2487,13 +2487,13 @@ function bind(){initUx316();
       clearTimeout(el._deb);el._deb=setTimeout(()=>applyFilters(),150);
     });
   $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;applyFilters()});
-  const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
+  const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','source-asc','source-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
   $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();applyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
   $('#reverseSort')?.addEventListener('click',()=>{
-    const pair={'price-asc':'price-desc','price-desc':'price-asc','name':'name-desc','name-desc':'name'};
+    const pair={'price-asc':'price-desc','price-desc':'price-asc','source-asc':'source-desc','source-desc':'source-asc','name':'name-desc','name-desc':'name'};
     if(pair[state.sort]){state.sort=pair[state.sort];state.sortRev=false;$('#sort').value=state.sort}
     else state.sortRev=!state.sortRev;
-    syncReverseBtn();applyFilters();
+    syncReverseBtn();syncSortNote();applyFilters();
   });
   $('#clearFilters').addEventListener('click',()=>{
     const beforeFilters=JSON.stringify({state:{...state,types:[...state.types],flags:[...state.flags],hues:[...state.hues]}});
@@ -2982,11 +2982,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
 /* Custom compact glass sort menu on mobile (owner 2026-12-19: native
    menu rows huge grey). Native select stays as state/a11y source. */
 (function(){
-  const FULL={en:{new:'New','price-desc':'Price: high to low','price-asc':'Price: low to high',name:'Name A-Z','name-desc':'Name Z-A'},
-    fa:{new:'جدیدها','price-desc':'قیمت زیاد به کم','price-asc':'قیمت کم به زیاد',name:'نام A تا Z','name-desc':'نام Z تا A'},
-    es:{new:'Nuevo','price-desc':'Precio: mayor a menor','price-asc':'Precio: menor a mayor',name:'Nombre A-Z','name-desc':'Nombre Z-A'},
-    fr:{new:'Nouveau','price-desc':'Prix décroissant','price-asc':'Prix croissant',name:'Nom A-Z','name-desc':'Nom Z-A'},
-    ar:{new:'الجديد','price-desc':'السعر من الأعلى','price-asc':'السعر من الأقل',name:'الاسم A-Z','name-desc':'الاسم Z-A'}};
+  const sortLabel=opt=>opt.dataset.i18n?t(opt.dataset.i18n):opt.textContent;
   let menu=null,anchor=null;
   function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a)a.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true});else if(a&&document.activeElement===a)a.blur()}}
   function outside(e){if(menu&&!menu.contains(e.target)&&e.target!==anchor)close()}
@@ -3005,7 +3001,6 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
   }
   function open(sel){
     close();anchor=sel;
-    const labels=FULL[lang]||FULL.en;
     menu=document.createElement('div');
     menu.className='sort-menu';menu.setAttribute('role','listbox');
     menu.setAttribute('aria-label',sel.getAttribute('aria-label')||'Sort');
@@ -3014,7 +3009,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
       b.type='button';b.setAttribute('role','option');
       b.setAttribute('aria-selected',String(opt.value===sel.value));
       b.innerHTML='<span></span><span class="sort-check" aria-hidden="true">'+(opt.value===sel.value?'✓':'')+'</span>';
-      b.firstChild.textContent=labels[opt.value]||opt.textContent;
+      b.firstChild.textContent=sortLabel(opt);
       b.addEventListener('click',()=>{
         if(sel.value!==opt.value){ /* native select fires no change for the same value */
           sel.value=opt.value;

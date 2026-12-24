@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v497';
+const SITE_VERSION='v498';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -228,6 +228,10 @@ const priceForCurrency=(it,cur)=>{
   if(it[4]===cur)return isPlaceholderPrice(it[3],cur)?null:it[3];
   return typeof it[9]==='number'&&!isPlaceholderPrice(it[9],cur)?it[9]:null;
 };
+/* Source ordering is informational only; do not use for cart/filter/stats.
+   Compare raw published amounts, without the cross-currency conversion. */
+const sourceSortValue=(it,cur)=>cur===''||it[4]===+cur?it[3]:typeof it[9]==='number'?it[9]:null;
+const isSourceSort=sort=>sort==='source-asc'||sort==='source-desc';
 const priceValue=it=>{
   let v=null;
   if(!isPlaceholderPrice(it[3],it[4]))v=it[4]?it[3]*250:it[3];
@@ -252,6 +256,11 @@ fr:{notForSale:'Non vendu',bundleExclusive:'Exclusif au pack',priceUnavailable:'
 ar:{notForSale:'غير معروض للبيع',bundleExclusive:'حصري للحزمة',priceUnavailable:'السعر غير متاح',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortPriceAsc:'السعر ↑',sortPriceDesc:'السعر ↓',sortName:'الاسم (A إلى Z)',sortNameDesc:'الاسم (Z إلى A)',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',avatarTooBig:'GIF كبير جدًا (الحد الأقصى 10 ميغابايت)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',clearCartConfirm:'إفراغ السلة بالكامل؟',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',editAvatar:'تحرير الصورة',avatarEditor:'تحرير الصورة',avatarDragHint:'اسحب للتحريك · اقرص أو مرر للتكبير',zoom:'التكبير',rotateLeft:'تدوير لليسار',rotateRight:'تدوير لليمين',flipHorizontal:'قلب أفقي',flipVertical:'قلب عمودي',reset:'إعادة تعيين',cancel:'إلغاء',keepGif:'الاحتفاظ بحركة GIF',keepGifHint:'مفعّل: تبقى الحركة الأصلية. معطّل: تُستخدم صورة ثابتة مقصوصة.',apply:'تطبيق',downloadPicture:'تنزيل',avatarDownloaded:'تم تنزيل الصورة المقصوصة'}
 };
 Object.assign(I18N.en,{previousPrice:'Previous price'});Object.assign(I18N.fa,{previousPrice:'قیمت قبلی'});Object.assign(I18N.es,{previousPrice:'Precio anterior'});Object.assign(I18N.fr,{previousPrice:'Prix précédent'});Object.assign(I18N.ar,{previousPrice:'السعر السابق'});
+Object.assign(I18N.en,{"sortSourceDesc":"Source (raw): high to low","sortSourceAsc":"Source (raw): low to high","sourceSortNote":"Source order uses listed numbers, including unconfirmed prices, without currency conversion. Currency and price filters still use confirmed prices."});
+Object.assign(I18N.fa,{"sortSourceDesc":"عدد خام منبع: زیاد به کم","sortSourceAsc":"عدد خام منبع: کم به زیاد","sourceSortNote":"مرتب‌سازی بر اساس عدد منبع، بدون تبدیل ارز، حتی قیمت نامشخص؛ فیلتر ارز و قیمت همچنان بر اساس قیمت معتبر است."});
+Object.assign(I18N.es,{"sortSourceDesc":"Fuente (bruta): mayor a menor","sortSourceAsc":"Fuente (bruta): menor a mayor","sourceSortNote":"Orden por valor de fuente, incluso no confirmado, sin conversión de moneda. Los filtros siguen usando precios válidos."});
+Object.assign(I18N.fr,{"sortSourceDesc":"Source brute : décroissant","sortSourceAsc":"Source brute : croissant","sourceSortNote":"Tri par valeur source, même non confirmée, sans conversion de devise. Les filtres utilisent les prix valides."});
+Object.assign(I18N.ar,{"sortSourceDesc":"رقم المصدر الخام: من الأعلى","sortSourceAsc":"رقم المصدر الخام: من الأقل","sourceSortNote":"الترتيب حسب الرقم المسجل في المصدر، حتى غير المؤكد، دون تحويل العملة. الفلاتر تستخدم الأسعار الصالحة."});
 Object.assign(I18N.en,{sourcePrice:'Source',sourceListing:'Source listing (Platopedia)',sourcePriceNote:'Platopedia lists this raw value. It is not a confirmed single-item purchase price, so it is not counted in cart totals, price filters or price statistics.',bundlePartOf:'Part of {name}',bundleAvailability:'Bundle price is read from current data. Current availability is not guaranteed.'});
 Object.assign(I18N.fa,{sourcePrice:'منبع',sourceListing:'فهرست منبع (Platopedia)',sourcePriceNote:'Platopedia این عدد خام را ثبت کرده است. قیمت خرید تکی تأییدشده نیست، پس در جمع سبد، فیلتر قیمت و آمار قیمت حساب نمی‌شود.',bundlePartOf:'بخشی از {name}',bundleAvailability:'قیمت باندل از داده فعلی خوانده می‌شود. موجود بودن فعلی تضمین نمی‌شود.'});
 Object.assign(I18N.es,{sourcePrice:'Fuente',sourceListing:'Listado de la fuente (Platopedia)',sourcePriceNote:'Platopedia registra este valor bruto. No es un precio de compra individual confirmado, así que no cuenta en el carrito, los filtros ni las estadísticas de precios.',bundlePartOf:'Parte de {name}',bundleAvailability:'El precio del paquete se lee de los datos actuales. La disponibilidad actual no está garantizada.'});
@@ -567,7 +576,7 @@ function renderMetaLine(){const el=$('#metaLine');if(!el||!DATA)return;
   }
   const {coins,pips,nfs}=metaCounts;
   el.innerHTML=`${fmt(DATA.meta.count)} ${t('items')} · <img class="curIcon" src="assets/coin.png" alt=""> ${fmt(coins)}<span class="sr-only"> ${t('coins')}</span> · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(pips)}<span class="sr-only"> ${t('pips')}</span> · ${fmt(nfs)} ${t('notForSale')}`;}
-function syncSortNote(){const n=$('#sortNote');if(!n)return;const show=state.currency===''&&((state.sort==='price-asc'||state.sort==='price-desc')||state.min||state.max);n.hidden=!show;n.textContent=show?t('priceEach'):''}
+function syncSortNote(){const n=$('#sortNote');if(!n)return;if(isSourceSort(state.sort)){n.hidden=false;n.textContent=t('sourceSortNote');return}const show=state.currency===''&&((state.sort==='price-asc'||state.sort==='price-desc')||state.min||state.max);n.hidden=!show;n.textContent=show?t('priceEach'):''}
 /* v222 sliding currency pill: one thumb glides under All/Coins/Pips.
    Measured from the active button so RTL and every language land exact. */
 function syncCurrencyThumb(instant){
@@ -932,13 +941,15 @@ function applyFilters(keepScroll,fromCurrency){
   const dedupRail=railIds&&railIds.size>0&&state.sort==='new'&&!state.sortRev;
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
-  const val=it=>state.currency!==''?priceForCurrency(it,+state.currency):priceValue(it);
-  if(state.sort==='price-asc'||state.sort==='price-desc')
+  const val=it=>isSourceSort(state.sort)?sourceSortValue(it,state.currency):state.currency!==''?priceForCurrency(it,+state.currency):priceValue(it);
+  if(state.sort==='price-asc'||state.sort==='price-desc'||isSourceSort(state.sort))
     for(const x of out)x[2]=val(x[1]); /* price key once, not per comparison */
   const priceCmp=(dir)=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
   const rank=it=>dedupRail&&railIds.has(it[0])?4:(ITEM_RANK[it._i]||0); /* rail items not repeated at grid top */
   const by={ 'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
+    'source-asc':priceCmp(1),
+    'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||nameCmp(a[1],b[1])};

@@ -10,12 +10,12 @@ def read(rel):
 
 class V435HideFiltersFinalizedTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=497", read("index.html"))
-        self.assertIn("VERSION='v497'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v497'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=497", read("README.md"))
+        self.assertIn("?v=498", read("index.html"))
+        self.assertIn("VERSION='v498'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v498'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=498", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=497",
+            self.assertIn("assets/social-preview.png?v=498",
                           page.read_text(encoding="utf-8"))
 
     def test_finalized_not_experiment(self):
