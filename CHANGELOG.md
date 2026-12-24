@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v502: Catalog tab no first-paint flash on refresh. Root cause: white sliding pill is created by deferred JS, while active tab was transparent with white difference-blend label, so Catalog painted without pill for a few hundredths until JS ran. Active tab now carries white pill/dark label from first paint; JS marks top-pill-ready in same frame it clips sliding pill. Rollback: revert this commit.
 - v501: Profile Builder parity with catalog for 261 items without real price (of 8,086): picker cards show status line 1 + Source + currency icon + raw Platopedia value line 2, raw excluded from set total; Source (raw) ↓/↑ sort added to Banner/Frame/Bubble/Badge with exact catalog behaviour and no currency conversion, titles/note read from existing catalog i18n (no duplicates). Selection and totals unchanged. Rollback: revert this commit.
 - v500: source-sort note reworded in all 5 languages: sort by prices listed on Platopedia including items not for sale, Coin/Pip amounts compared by listed numbers without currency conversion, price and currency filters only include valid prices. Rollback: revert this commit.
 - v499: sort menu source titles shortened to Source (raw) ↓ / Source (raw) ↑ in all 5 languages and menu surfaces for consistency with Price; explanatory source-sort note kept. Rollback: revert this commit.

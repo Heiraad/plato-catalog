@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V451BlurGuardsTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=501", read("index.html")); self.assertIn("VERSION='v501'", read("sw.js"))
+        self.assertIn("?v=502", read("index.html")); self.assertIn("VERSION='v502'", read("sw.js"))
     def test_final_guard_block_is_last(self):
         css=read("assets/styles-views.css")
         self.assertIn("v451 final guards", css)

@@ -1115,7 +1115,7 @@ function moveTopPill(){
   if(ov._topAnim){ov._topAnim.cancel();ov._topAnim=null}
   ov.dataset.target=targetKey;ov.dataset.ready='1';
   ov.style.width=navW+'px';ov.style.height=navH+'px';ov.style.transform='none';
-  ov.style.clipPath=clip(target);
+  ov.style.clipPath=clip(target);document.body.classList.add('top-pill-ready');
   if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!ov.animate)return;
   if(from.every((n,i)=>Math.abs(n-target[i])<.5))return;
   ov._topAnim=ov.animate([{clipPath:clip(from)},{clipPath:clip(target)}],

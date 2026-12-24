@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V483Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=501',read('index.html'));self.assertIn("VERSION='v501'",read('sw.js'));self.assertIn("SITE_VERSION='v501'",read('app.js'))
+  self.assertIn('?v=502',read('index.html'));self.assertIn("VERSION='v502'",read('sw.js'));self.assertIn("SITE_VERSION='v502'",read('app.js'))
  def test_seeded_previous_prices_from_history(self):
   d=json.loads(read('data/items.json'))
   self.assertEqual(d['meta']['discounts'],{'2044':[2500,0],'4259':[500,0],'8108':[2000,0],'19197':[2500,0],'20318':[1000,0],'29327':[1500,0]})

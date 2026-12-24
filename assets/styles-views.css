@@ -3705,3 +3705,10 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .pb2-item .source-raw img.curIcon{width:14px!important;height:14px!important;max-width:14px!important;margin-inline-end:0!important;flex:none}
 .pb2-sort-note{margin:8px 2px 0;color:var(--muted,#a3a3ad);font-size:12px;line-height:1.5}
 .pb2-sort-note[hidden]{display:none}
+
+/* v502 Catalog tab first-paint: sliding pill is created by deferred JS,
+   so before it exists active tab itself carries white pill/dark label.
+   JS adds top-pill-ready in same frame it clips pill, then slide owns it. */
+body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color:#111318!important;mix-blend-mode:normal!important;border-radius:999px}
+@media(forced-colors:active){body:not(.top-pill-ready) .topbar .tab.active{background:CanvasText!important;color:Canvas!important}}
+@media print{body:not(.top-pill-ready) .topbar .tab.active{background:#111!important;color:#fff!important}}
