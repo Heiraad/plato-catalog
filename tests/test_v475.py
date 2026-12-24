@@ -4,9 +4,9 @@ def read(rel): return (R / rel).read_text(encoding="utf-8")
 
 class V475HeroBalanceTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=496", read("index.html"))
-        self.assertIn("VERSION='v496'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v496'", read("app.js"))
+        self.assertIn("?v=497", read("index.html"))
+        self.assertIn("VERSION='v497'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v497'", read("app.js"))
 
     def test_whole_hero_spacing_balanced_all_languages(self):
         # Owner v474: title a few px higher + optimize/balance the rest.

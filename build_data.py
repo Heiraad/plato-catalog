@@ -299,6 +299,45 @@ def resolve_visual(row, sidecar):
 
 
 # ------------------------------------------------------------------ build
+
+BUNDLE_PARENTS = {
+    "Cold North": "50305",
+    "Artist's Choice 2024": "50300",
+    "Classique Games": "50298",
+    "Classique Game": "50298",
+}
+BLOOD_MOON_PROFILE_TYPES = {"Banner", "Frame", "Chat", "Badge", "Star Skins"}
+
+
+def bundle_parents(rows):
+    """Verified parent bundle id per 999-Pips bundle-exclusive item.
+
+    Membership comes from source info ("* X Bundle Exclusive") and is
+    only emitted when the parent bundle row itself exists. Blood Moon
+    splits by item kind: profile items -> Profile Bundle (50284),
+    game items -> Game 1 Bundle (50287), matching each bundle's own
+    exclusive count in its description. Parent price is never stored
+    here; the app reads it from the bundle item's own data."""
+    ids = {r.get("id") for r in rows}
+    out = {}
+    for r in rows:
+        if r.get("currency") != "Pips" or r.get("price") != 999:
+            continue
+        info = r.get("info") or ""
+        if "Bundle Exclusive" not in info:
+            continue
+        parent = None
+        for name, pid in BUNDLE_PARENTS.items():
+            if name in info:
+                parent = pid
+                break
+        if parent is None and "Blood Moon Rising" in info:
+            parent = ("50284" if r.get("type") in BLOOD_MOON_PROFILE_TYPES
+                      else "50287")
+        if parent and parent in ids:
+            out[r["id"]] = parent
+    return out
+
 def build(rows, source_meta, sidecar, min_items=10000,
           allow_unknown_visual=False, allow_missing_images=False,
           previous_payload=None):
@@ -461,6 +500,7 @@ def build(rows, source_meta, sidecar, min_items=10000,
         "price999": {r["id"]: "bundle" for r in rows
                      if r["currency"] == "Pips" and r["price"] == 999
                      and "Bundle Exclusive" in (r.get("info") or "")},
+        "bundleParents": bundle_parents(rows),
         "dual": len(dual_ids),
         "animated": sum(i[8] for i in items),
         "visual_known": len(items) - unknown,
@@ -561,6 +601,12 @@ def validate_payload(payload, details):
         v == "bundle" and any(i[0] == k and i[4] == 1 and i[3] == 999
                               for i in items)
         for k, v in price999.items()), "meta.price999 mismatch")
+    bundle_parents_meta = meta.get("bundleParents", {})
+    check(isinstance(bundle_parents_meta, dict) and all(
+        k in price999 and v in by_id
+        and types[by_id[v][2]] == "Bundle"
+        for k, v in bundle_parents_meta.items()),
+        "meta.bundleParents mismatch")
     check(_is_int(meta.get("visual_known"))
           and _is_int(meta.get("visual_unknown"))
           and meta["visual_known"] + meta["visual_unknown"] == len(items))

@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V483Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=496',read('index.html'));self.assertIn("VERSION='v496'",read('sw.js'));self.assertIn("SITE_VERSION='v496'",read('app.js'))
+  self.assertIn('?v=497',read('index.html'));self.assertIn("VERSION='v497'",read('sw.js'));self.assertIn("SITE_VERSION='v497'",read('app.js'))
  def test_seeded_previous_prices_from_history(self):
   d=json.loads(read('data/items.json'))
   self.assertEqual(d['meta']['discounts'],{'2044':[2500,0],'4259':[500,0],'8108':[2000,0],'19197':[2500,0],'20318':[1000,0],'29327':[1500,0]})
@@ -24,8 +24,8 @@ class V483Tests(unittest.TestCase):
   self.assertEqual(payload3['meta']['discounts'],{})
  def test_ui_card_and_drawer_old_price(self):
   app=read('app.js');css=read('assets/styles-views.css')
-  self.assertIn('priceLabel(it,true,true)',app)
-  self.assertIn('priceLabel(it,false,true)',app)
+  self.assertIn("priceLabel(it,true,true,'card')",app)
+  self.assertIn("priceLabel(it,false,true,'drawer')",app)
   self.assertIn('old-price',app);self.assertIn('discount-pct',app)
   self.assertIn('.old-price',css);self.assertIn('line-through',css)
   for s in ['Previous price','قیمت قبلی','Precio anterior','Prix précédent','السعر السابق']:

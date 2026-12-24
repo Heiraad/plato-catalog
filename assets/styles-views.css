@@ -3669,3 +3669,28 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    .86em=10.75px -> .96em=12px), strikethrough thinner 1.5px->1px.
    Current price, percent, cart, card heights, mobile unchanged. */
 @media(min-width:861px){.card .old-price{font-size:.96em;text-decoration-thickness:1px}}
+
+/* v497 source raw value: card line 2 inside fixed 52/38px price height,
+   muted smaller, cart reserve (padding-inline-end:46px) unchanged.
+   Classic 12px/11px mobile; compact 9px + 11px icon fits 124px rail
+   card before cart (87px cart start - 9px body pad = 78px). Status line 1 keeps normal size. */
+.card .price-status{line-height:1.15;white-space:nowrap}
+.card .source-line{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;letter-spacing:-.01em;line-height:1.15;font-weight:600;color:var(--muted,#a3a3ad);unicode-bidi:isolate}
+.card .source-raw{display:inline-flex;align-items:center;gap:4px;unicode-bidi:isolate}
+.card .source-raw img.curIcon{width:15px!important;height:15px!important;max-width:15px!important;margin-inline-end:0!important;flex:none}
+.new-week.is-compact .source-line{font-size:9px;gap:2px}
+.new-week.is-compact .source-raw{gap:2px}
+@media(max-width:560px){.card .source-line{font-size:11px}.card .source-raw img.curIcon{width:14px!important;height:14px!important;max-width:14px!important}}
+@media(max-width:380px){.new-week.is-compact .source-line{font-size:8.5px}}
+.new-week.is-compact .source-raw img.curIcon{width:11px!important;height:11px!important;max-width:11px!important}
+.d-source{margin:10px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.d-source[hidden]{display:none}
+.d-source-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;font-weight:700}
+.d-source .source-line{display:inline-flex;align-items:center;gap:6px;color:var(--muted,#a3a3ad);font-size:13px;unicode-bidi:isolate}
+.d-source .source-raw{display:inline-flex;align-items:center;gap:4px;unicode-bidi:isolate}
+.d-source .source-raw img.curIcon{width:17px!important;height:17px!important;max-width:17px!important;margin-inline-end:0!important}
+.d-source-note{margin:7px 0 0;color:var(--muted,#a3a3ad);font-size:13px;line-height:1.5}
+.d-bundle-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:11px 0 0;font-weight:700}
+.d-bundle-line a{color:var(--gold2);text-underline-offset:3px}
+.d-bundle-price{display:inline-flex;align-items:center;gap:4px;color:var(--gold2)}
+.d-bundle-price .price-now{display:inline-flex;align-items:center;gap:4px}

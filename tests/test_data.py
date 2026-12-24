@@ -335,7 +335,7 @@ class SeoTests(unittest.TestCase):
                      ["2", "Y", 0, 99999, 0, 0, "u", 0, 0]):
             self.assertEqual(build_seo.price_label(item), "Not for sale")
             self.assertEqual(build_seo._sort_value(item), -1)
-        # 999 Pips is a placeholder (v496): bundle-exclusive items
+        # 999 Pips is a placeholder (v497): bundle-exclusive items
         # say so, unknown ones show Price unavailable, never 999.
         self.assertEqual(build_seo.price_label(
             ["3", "Z", 0, 999, 1, 0, "u", 0, 0], {"3"}),

@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v496';
+const SITE_VERSION='v497';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -219,7 +219,7 @@ const HUE_AR={white:['أبيض','بيضاء'],black:['أسود','سوداء'],gr
 const HUE_ES={white:['blanco','blanca','blancos','blancas'],black:['negro','negra','negros','negras'],grey:['gris','grises'],red:['rojo','roja','rojos','rojas'],orange:['naranja','anaranjado','anaranjada'],yellow:['amarillo','amarilla','amarillos','amarillas'],'yellow-green':['verde amarillento'],green:['verde','verdes'],cyan:['cian','turquesa'],blue:['azul','azules'],purple:['morado','morada','púrpura','violeta'],pink:['rosa','rosado','rosada'],unknown:['desconocido']};
 const HUE_FR={white:['blanc','blanche','blancs','blanches'],black:['noir','noire','noirs','noires'],grey:['gris','grise','grises'],red:['rouge','rouges'],orange:['orange','oranges'],yellow:['jaune','jaunes'],'yellow-green':['jaune-vert','vert jaune'],green:['vert','verte','verts','vertes'],cyan:['cyan','turquoise'],blue:['bleu','bleue','bleus','bleues'],purple:['violet','violette','violets','violettes','pourpre'],pink:['rose','roses'],unknown:['inconnu']};
 const HUE_EN_ALIASES={grey:['gray'],cyan:['turquoise','teal'],purple:['violet'],pink:['rose'],'yellow-green':['lime','chartreuse']};
-const isPlaceholderPrice=(price,cur)=>price===99999||price===999999||(cur===1&&price===999);
+const isPlaceholderPrice=(price,cur)=>cur===1?price===999:price===99999||price===999999; /* v497: 99999/999999 only Coins, matching Python */
 const itemPrices=it=>{const out=[{price:it[3],cur:it[4]}];if(typeof it[9]==='number')out.push({price:it[9],cur:it[4]?0:1});return out.filter(x=>!isPlaceholderPrice(x.price,x.cur))};
 /* Allocation-free twins of itemPrices for the 12k-item hot loops:
    same placeholder rules, no array/object per item per keystroke. */
@@ -237,7 +237,10 @@ const priceValue=it=>{
   return v;
 };
 const onePriceLabel=(x,compact)=>`<img class="curIcon" src="assets/${x.cur?'pip':'coin'}.png" alt=""> ${fmt(x.price)}${compact?`<span class="sr-only"> ${x.cur?t('pips'):t('coins')}</span>`:' '+(x.price===1?t(x.cur?'pip':'coin'):t(x.cur?'pips':'coins'))}`;
-const priceLabel=(it,compact,showOld)=>{const ps=itemPrices(it);if(!ps.length){if((it[4]===1&&it[3]===999)||it[9]===999)return esc(t(DATA&&DATA.meta&&DATA.meta.price999&&DATA.meta.price999[it[0]]==='bundle'?'bundleExclusive':'priceUnavailable'));return esc(t('notForSale'))}let h='<span class="price-now">'+ps.map(x=>onePriceLabel(x,compact)).join(' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
+const rawPrices=it=>{const out=[{price:it[3],cur:it[4]}];if(typeof it[9]==='number')out.push({price:it[9],cur:it[4]?0:1});return out.filter(x=>isPlaceholderPrice(x.price,x.cur))};
+const priceStatusKey=it=>((it[4]===1&&it[3]===999)||it[9]===999)?(DATA&&DATA.meta&&DATA.meta.price999&&DATA.meta.price999[it[0]]==='bundle'?'bundleExclusive':'priceUnavailable'):'notForSale';
+const sourceLineHtml=it=>`<span class="source-line"><span class="source-label">${esc(t('sourcePrice'))}</span>${rawPrices(it).map(x=>`<span class="source-raw"><img class="curIcon" src="assets/${x.cur?'pip':'coin'}.png" alt=""><bdi>${fmt(x.price)}</bdi><span class="sr-only"> ${x.cur?t('pips'):t('coins')}</span></span>`).join('')}</span>`;
+const priceLabel=(it,compact,showOld,context)=>{const ps=itemPrices(it);if(!ps.length){const status=esc(t(priceStatusKey(it)));return context==='card'?`<span class="price-status">${status}</span>${sourceLineHtml(it)}`:status}let h='<span class="price-now">'+ps.map(x=>onePriceLabel(x,compact)).join(' <span class="price-or">/</span> ')+'</span>';const old=showOld&&DATA&&DATA.meta&&DATA.meta.discounts?DATA.meta.discounts[it[0]]:null;if(old&&old[0]>it[3]&&old[1]===it[4]){const pct=Math.round((old[0]-it[3])*100/old[0]);h+=` <span class="discount-line"><s class="old-price" aria-label="${esc(t('previousPrice'))} ${fmt(old[0])}">${fmt(old[0])}</s> <span class="discount-pct">-${fmt(pct)}%</span></span>`}return h};
 
 /* ---------- i18n EN/ES/FR LTR · FA/AR RTL ---------- */
 const LANGS={en:{dir:'ltr',locale:'en-US'},fa:{dir:'rtl',locale:'fa-IR'},es:{dir:'ltr',locale:'es-ES'},fr:{dir:'ltr',locale:'fr-FR'},ar:{dir:'rtl',locale:'ar-EG'}};
@@ -249,6 +252,11 @@ fr:{notForSale:'Non vendu',bundleExclusive:'Exclusif au pack',priceUnavailable:'
 ar:{notForSale:'غير معروض للبيع',bundleExclusive:'حصري للحزمة',priceUnavailable:'السعر غير متاح',catalog:'الكتالوج',profile:'منشئ الملف الشخصي',filters:'الفلاتر',clear:'مسح الكل',currency:'العملة',all:'الكل',price:'السعر',type:'النوع',flags:'العلامات',animated:'المتحرك فقط',color:'اللون',sort:'الترتيب',empty:'لا توجد عناصر مطابقة. جرّب إزالة فلتر.',copyProfile:'نسخ رابط الملف',clearSet:'مسح المجموعة',similar:'عناصر مشابهة',search:'ابحث في {n} عنصرًا…',items:'عنصرًا',item:'عنصر',loadMore:'تحميل المزيد',coin:'عملة',coins:'عملات',pip:'نقطة',pips:'نقاط',min:'الأدنى',max:'الأقصى',sortPriceAsc:'السعر ↑',sortPriceDesc:'السعر ↓',sortName:'الاسم (A إلى Z)',sortNameDesc:'الاسم (Z إلى A)',reverseSort:'عكس الترتيب',copyLink:'نسخ الرابط',tryProfile:'جرّبه على الملف',avatarSaveFailed:'تعذّر حفظ الصورة (التخزين ممتلئ)',avatarTooBig:'GIF كبير جدًا (الحد الأقصى 10 ميغابايت)',filtersBtn:'الفلاتر',priceWarn:'السعر الأدنى أكبر من الأقصى',notFound:'العنصر غير موجود',cleared:'تم مسح المجموعة',credit:'عرض من صنع المعجبين بواسطة هيراد. البيانات من Platopedia. غير تابع لـ Plato.',yourSet:'مجموعتك',downloadPng:'تنزيل PNG',liveHint:'معاينة مباشرة. تُحفظ مجموعتك على هذا الجهاز وفي رابط المشاركة.',identity:'الهوية',username:'اسم المستخدم',bioLabel:'النبذة / نص الفقاعة',uploadAvatar:'رفع صورة',removeAvatar:'إزالة الصورة',stars:'النجوم',starSkin:'مظهر النجمة',idColor:'لون المعرف',searchColors:'ابحث في 211 لونًا من Plato…',banner:'البانر',frame:'الإطار',chatBubble:'فقاعة الدردشة',badge:'الشارة',searchBanner:'ابحث عن بانر…',searchFrame:'ابحث عن إطار…',searchBubble:'ابحث عن فقاعة…',searchBadge:'ابحث عن شارة…',shuffle:'عشوائي',none:'لا شيء',remove:'إزالة',results:'{n} نتيجة',showingFirst:'عرض أول {n}',itemsShowing:'{total} عنصرًا',noResults:'لا نتائج. جرّب إملاءً آخر.',applied:'تم تطبيق {name}',removedToast:'تمت إزالة {name}',filtersCleared:'تم مسح الفلاتر',keysHint:'المفاتيح: / بحث · Esc إغلاق',itemLinkCopied:'تم نسخ رابط العنصر',profileLinkCopied:'تم نسخ رابط الملف',pngDownloaded:'تم تنزيل PNG الملف',downloadFailed:'فشل التنزيل',clearConfirm:'مسح مجموعة الملف؟',avatarUpdated:'تم تحديث الصورة',avatarRemoved:'تمت إزالة الصورة',slotCleared:'تم مسح الخانة',onlyProfile:'فقط البانر والإطار والفقاعة والشارة تناسب الملف',addedProfile:'تمت إضافة {name} إلى ملفك',setValue:'قيمة المجموعة',total:'المجموع',animatedBadge:'متحرك',flagNew:'جديد',flagDiscounted:'مخفّض',flagRare:'نادر',flagTournament:'بطولة',flagRanked:'مصنّف',flagEvent:'حدث',defaultSkin:'الافتراضي',secProfile:'الملف الشخصي',secCollection:'المجموعة',secGames:'الألعاب',secMoreGames:'ألعاب أخرى',cart:'سلة الشراء',addCart:'أضف إلى السلة',inCart:'في السلة ✓',cartEmpty:'سلتك فارغة. أضف عناصر من صفحتها.',cartAdded:'تمت إضافة {name} إلى السلة',cartRemoved:'تمت إزالة {name} من السلة',clearCart:'إفراغ السلة',clearCartConfirm:'إفراغ السلة بالكامل؟',cartCleared:'تم إفراغ السلة',copyCartLink:'نسخ رابط السلة',cartLinkCopied:'تم نسخ رابط السلة. شاركه مع من تريد.',cartLoaded:'تم تحميل السلة: {n} عنصرًا',close:'إغلاق',back:'رجوع',copyFailed:'فشل النسخ. انسخ الرابط من شريط العنوان.',undo:'تراجع',editAvatar:'تحرير الصورة',avatarEditor:'تحرير الصورة',avatarDragHint:'اسحب للتحريك · اقرص أو مرر للتكبير',zoom:'التكبير',rotateLeft:'تدوير لليسار',rotateRight:'تدوير لليمين',flipHorizontal:'قلب أفقي',flipVertical:'قلب عمودي',reset:'إعادة تعيين',cancel:'إلغاء',keepGif:'الاحتفاظ بحركة GIF',keepGifHint:'مفعّل: تبقى الحركة الأصلية. معطّل: تُستخدم صورة ثابتة مقصوصة.',apply:'تطبيق',downloadPicture:'تنزيل',avatarDownloaded:'تم تنزيل الصورة المقصوصة'}
 };
 Object.assign(I18N.en,{previousPrice:'Previous price'});Object.assign(I18N.fa,{previousPrice:'قیمت قبلی'});Object.assign(I18N.es,{previousPrice:'Precio anterior'});Object.assign(I18N.fr,{previousPrice:'Prix précédent'});Object.assign(I18N.ar,{previousPrice:'السعر السابق'});
+Object.assign(I18N.en,{sourcePrice:'Source',sourceListing:'Source listing (Platopedia)',sourcePriceNote:'Platopedia lists this raw value. It is not a confirmed single-item purchase price, so it is not counted in cart totals, price filters or price statistics.',bundlePartOf:'Part of {name}',bundleAvailability:'Bundle price is read from current data. Current availability is not guaranteed.'});
+Object.assign(I18N.fa,{sourcePrice:'منبع',sourceListing:'فهرست منبع (Platopedia)',sourcePriceNote:'Platopedia این عدد خام را ثبت کرده است. قیمت خرید تکی تأییدشده نیست، پس در جمع سبد، فیلتر قیمت و آمار قیمت حساب نمی‌شود.',bundlePartOf:'بخشی از {name}',bundleAvailability:'قیمت باندل از داده فعلی خوانده می‌شود. موجود بودن فعلی تضمین نمی‌شود.'});
+Object.assign(I18N.es,{sourcePrice:'Fuente',sourceListing:'Listado de la fuente (Platopedia)',sourcePriceNote:'Platopedia registra este valor bruto. No es un precio de compra individual confirmado, así que no cuenta en el carrito, los filtros ni las estadísticas de precios.',bundlePartOf:'Parte de {name}',bundleAvailability:'El precio del paquete se lee de los datos actuales. La disponibilidad actual no está garantizada.'});
+Object.assign(I18N.fr,{sourcePrice:'Source',sourceListing:'Fiche source (Platopedia)',sourcePriceNote:'Platopedia indique cette valeur brute. Ce n’est pas un prix d’achat individuel confirmé, elle ne compte donc ni dans le panier, ni dans les filtres, ni dans les statistiques de prix.',bundlePartOf:'Fait partie de {name}',bundleAvailability:'Le prix du pack est lu dans les données actuelles. La disponibilité actuelle n’est pas garantie.'});
+Object.assign(I18N.ar,{sourcePrice:'المصدر',sourceListing:'قائمة المصدر (Platopedia)',sourcePriceNote:'تسجّل Platopedia هذه القيمة الخام. ليست سعر شراء فردي مؤكدًا، لذلك لا تُحسب في مجموع السلة أو فلاتر الأسعار أو إحصاءات الأسعار.',bundlePartOf:'جزء من {name}',bundleAvailability:'يُقرأ سعر الحزمة من البيانات الحالية. التوفر الحالي غير مضمون.'});
 /* Footer, all 5 languages */
 Object.assign(I18N.en,{avatar:'Avatar',priceMin:'Min price',priceMax:'Max price',newWeek:'New this week',sortNew:'New',seeAll:'See all',nwCompact:'Compact',nwClassic:'Classic',footer:'Made by {heiraad} · Data from {platopedia} · Not affiliated with {plato} or {platopedia2}'});
 Object.assign(I18N.fa,{avatar:'آواتار',priceMin:'حداقل قیمت',priceMax:'حداکثر قیمت',newWeek:'جدید‌های این هفته',sortNew:'جدید‌ها',seeAll:'همه رو ببین',nwCompact:'فشرده',nwClassic:'قبلی',footer:'ساخته {heiraad} · داده‌ها از {platopedia} · مستقل از {plato} و {platopedia2}'});
@@ -1427,12 +1435,12 @@ function fitPrice(el){
   const padEnd=picker?0:compact?30:46;
   const avail=el.clientWidth-padEnd;
   if(avail<30)return;
-  const icons=el.querySelectorAll('img.curIcon').length;
+  const icons=el.querySelectorAll('.price-now img.curIcon').length; /* v497 source icon must not shrink status */
   const iconW=icons*((picker?16:compact?14:21)+3+3);
   /* v492: measure current price only; discount-line (old+percent) is
      line 2 and must not shrink line 1 below normal-card size/weight */
-  const nowEl=el.querySelector('.price-now');
-  const text=nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')))).map(n=>n.textContent).join('').trim();
+  const nowEl=el.querySelector('.price-now,.price-status');
+  const text=nowEl?[...nowEl.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('sr-only'))).map(n=>n.textContent).join('').trim():[...el.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('sr-only')||n.classList.contains('discount-line')||n.classList.contains('source-line')))).map(n=>n.textContent).join('').trim();
   const key='p|'+fitGen+'|'+lang+'|'+text+'|'+avail+'|'+icons+'|'+base;
   let size=fitCache.get(key);
   if(size===undefined){
@@ -1486,7 +1494,7 @@ function card(it,prio){
     <span class="body"><span class="name" dir="auto" style="--fit:${titleTier(it[1])}px" title="${esc(it[1])}"><bdi>${esc(it[1])}</bdi></span>
     <span class="sub">${esc(typeNameDisplay(it))}</span>
     <span class="badges">${badges(it)}</span>
-    <span class="price ${it[4]?'pips':''}">${priceLabel(it,true,true)}</span></span>`;
+    <span class="price ${it[4]?'pips':''}">${priceLabel(it,true,true,'card')}</span></span>`;
   const im=b.querySelector('.thumb img');
   if(im&&im.complete&&im.naturalWidth)im.classList.add('img-loaded'); /* v272 cache hit: no blank fade */
   const q=document.createElement('button'); q.type='button'; q.className='quick-add'; q.dataset.id=it[0];
@@ -1766,6 +1774,17 @@ function renderInfoHtml(raw){
     .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
   return String(raw||'').split(/\s*\|\s*/).map(s=>'<span class="d-info-line" dir="auto">'+line(s)+'</span>').join('');
 }
+function renderDrawerSource(it){
+  const box=$('#dSource'); if(!box)return;
+  if(itemPrices(it).length){box.hidden=true;box.innerHTML='';return}
+  const parentId=DATA&&DATA.meta&&DATA.meta.bundleParents?DATA.meta.bundleParents[it[0]]:null;
+  const parent=parentId?byId.get(parentId):null;
+  let h=`<p class="d-source-line"><span class="d-source-label">${esc(t('sourceListing'))}</span>${sourceLineHtml(it)}</p><p class="d-source-note">${esc(t('sourcePriceNote'))}</p>`;
+  if(parent)h+=`<p class="d-bundle-line"><a href="#item=${esc(parent[0])}" data-bundle-parent="${esc(parent[0])}">${esc(t('bundlePartOf',{name:parent[1].replace(/\*$/,'')}))}</a><span class="d-bundle-price">${priceLabel(parent,true)}</span></p><p class="d-source-note">${esc(t('bundleAvailability'))}</p>`;
+  box.innerHTML=h; box.hidden=false;
+  const link=box.querySelector('[data-bundle-parent]');
+  if(link)link.addEventListener('click',e=>{e.preventDefault();const p=byId.get(link.dataset.bundleParent);if(p)openDrawer(p,false,false,link)});
+}
 function openDrawer(it,keepFocus,fromHistory,opener){
   hideToast(); /* v329: cart Undo toast never follows into the item drawer */
   const changed=!current||current[0]!==it[0];
@@ -1795,8 +1814,9 @@ function openDrawer(it,keepFocus,fromHistory,opener){
   }
   dImg.alt=it[1];
   $('#dName').textContent=it[1];
-  $('#dMeta').innerHTML=`<span class="dmeta-type">${esc(typeNameDisplay(it))}</span><span class="dmeta-sep" aria-hidden="true">·</span><span class="dmeta-price">${priceLabel(it,false,true)}</span><span class="dmeta-sep" aria-hidden="true">·</span><bdi class="dmeta-id">#${esc(it[0])}</bdi>`;
+  $('#dMeta').innerHTML=`<span class="dmeta-type">${esc(typeNameDisplay(it))}</span><span class="dmeta-sep" aria-hidden="true">·</span><span class="dmeta-price">${priceLabel(it,false,true,'drawer')}</span><span class="dmeta-sep" aria-hidden="true">·</span><bdi class="dmeta-id">#${esc(it[0])}</bdi>`;
   const dTry=$('#dTry'); if(dTry)dTry.hidden=!slotFor(it);
+  renderDrawerSource(it);
   $('#dInfo').innerHTML=renderInfoHtml((detailFor(it)||{}).info);
   renderDrawerAudio(it);
   $('#dFlags').innerHTML=badges(it);

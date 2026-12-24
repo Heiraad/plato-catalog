@@ -6,7 +6,7 @@ BUNDLE={'30071','30066','19534','19542','20695','20696','20704','4598','25092','
 UNKNOWN={'63656','51000'}
 class V495Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=496',read('index.html'));self.assertIn("VERSION='v496'",read('sw.js'));self.assertIn("SITE_VERSION='v496'",read('app.js'))
+  self.assertIn('?v=497',read('index.html'));self.assertIn("VERSION='v497'",read('sw.js'));self.assertIn("SITE_VERSION='v497'",read('app.js'))
  def test_each_999_item(self):
   data=json.loads(read('data/items.json'));rows={i[0]:i for i in data['items']}
   sel={i for i,r in rows.items() if r[3]==999 and r[4]==1}
@@ -33,7 +33,7 @@ class V495Tests(unittest.TestCase):
    self.assertEqual(build_seo.price_label(item,BUNDLE),label);self.assertFalse(build_seo.is_placeholder(item))
  def test_app_logic(self):
   app=read('app.js')
-  self.assertIn("const isPlaceholderPrice=(price,cur)=>price===99999||price===999999||(cur===1&&price===999);",app)
+  self.assertIn("const isPlaceholderPrice=(price,cur)=>cur===1?price===999:price===99999||price===999999;",app)
   self.assertIn("bundleExclusive:'Bundle exclusive'",app);self.assertIn("priceUnavailable:'Price unavailable'",app)
   self.assertEqual(app.count('bundleExclusive:'),5);self.assertEqual(app.count('priceUnavailable:'),5)
   self.assertIn("DATA.meta.price999",app)

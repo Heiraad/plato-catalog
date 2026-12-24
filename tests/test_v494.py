@@ -4,12 +4,12 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V494Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=496',read('index.html'));self.assertIn("VERSION='v496'",read('sw.js'));self.assertIn("SITE_VERSION='v496'",read('app.js'))
- def test_999_pips_placeholder_superseded_by_v496(self):
+  self.assertIn('?v=497',read('index.html'));self.assertIn("VERSION='v497'",read('sw.js'));self.assertIn("SITE_VERSION='v497'",read('app.js'))
+ def test_999_pips_placeholder_superseded_by_v497(self):
   frost=['19542','Frost Bubble',3,999,1,0,'bubbles/iap_bubble_frost_preview.webp',1,0]
   self.assertEqual(build_seo.price_label(frost,{'19542'}),'Bundle exclusive')
   self.assertTrue(build_seo.is_placeholder(frost))
-  self.assertIn('const isPlaceholderPrice=(price,cur)=>price===99999||price===999999||(cur===1&&price===999);',read('app.js'))
+  self.assertIn('const isPlaceholderPrice=(price,cur)=>cur===1?price===999:price===99999||price===999999;',read('app.js'))
  def test_coin_sentinels_stay_not_for_sale(self):
   for price in (99999,999999):
    item=['1','X',0,price,0,0,'u',0,0]
