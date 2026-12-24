@@ -11,6 +11,6 @@ class V392(unittest.TestCase):
   self.assertNotIn('search-closing',views)
   self.assertNotIn('v389: no back-to-top',views)
  def test_version(self):
-  self.assertIn('?v=509',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v509'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=510',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v510'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

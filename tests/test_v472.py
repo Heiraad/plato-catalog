@@ -3,9 +3,9 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V472AllLanguagesSpacingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=509", read("index.html"))
-        self.assertIn("VERSION='v509'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v509'", read("app.js"))
+        self.assertIn("?v=510", read("index.html"))
+        self.assertIn("VERSION='v510'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v510'", read("app.js"))
     def test_spacing_wins_cascade_all_languages(self):
         # styles-views.css loads after styles.css; its old title margin
         # shorthand must not override the title gap in any language.

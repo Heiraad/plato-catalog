@@ -11,6 +11,6 @@ class V408(unittest.TestCase):
   self.assertNotIn('saturate(165%)',tail)
   self.assertIn('pb-bar-hide',tail)  # hidden state stays opaque, no ghost
  def test_version(self):
-  self.assertIn('?v=509',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v509'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=510',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v510'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

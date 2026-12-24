@@ -7,7 +7,7 @@ class V496Tests(unittest.TestCase):
   self.assertNotIn('fmt(12320)',app)
   self.assertIn(f'data-count="{data["meta"]["count"]}"',idx)
   self.assertIn("dataset.count",app)
-  self.assertIn('?v=509',idx);self.assertIn("VERSION='v509'",read('sw.js'));self.assertIn("SITE_VERSION='v509'",app)
+  self.assertIn('?v=510',idx);self.assertIn("VERSION='v510'",read('sw.js'));self.assertIn("SITE_VERSION='v510'",app)
  def test_count_sync_covers_data_count(self):
   self.assertIn('data-count',read('build_seo.py'))
 if __name__=='__main__':unittest.main()

@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V480AudioCardDelayTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=509',read('index.html'));self.assertIn("VERSION='v509'",read('sw.js'));self.assertIn("SITE_VERSION='v509'",read('app.js'))
+  self.assertIn('?v=510',read('index.html'));self.assertIn("VERSION='v510'",read('sw.js'));self.assertIn("SITE_VERSION='v510'",read('app.js'))
  def test_detail_shard_served_from_previous_version_cache(self):
   # Owner: audio card arrives late after update. Root cause: data()
   # only matched the CURRENT version cache; detail shards cached under

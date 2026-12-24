@@ -3733,7 +3733,7 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
    viewport, so it cannot sit over the 272px filter column
    (272 + 18 gap = 290, half is the 145px shift; mirrored in RTL).
    Transform/opacity entrance animation is unchanged. */
-#toast{transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility .24s,bottom .28s cubic-bezier(.22,1,.36,1),left .28s cubic-bezier(.22,1,.36,1)!important}
+#toast{transition:transform .20s cubic-bezier(.22,1,.36,1),opacity .20s ease,visibility .20s,bottom .28s cubic-bezier(.22,1,.36,1),left .28s cubic-bezier(.22,1,.36,1)!important}
 @media(max-width:860px){
  body:has(#sidebar.open):not(:has(#cartDrawer:not([hidden]))):not(:has(#installPrompt.show)) #toast{bottom:calc(106px + env(safe-area-inset-bottom))!important}
  body:has(#sidebar.open):has(#toast.show) .offline-bar{bottom:calc(164px + env(safe-area-inset-bottom))}

@@ -22,5 +22,5 @@ class V509Tests(unittest.TestCase):
   self.assertIn("@property --toast-p{syntax:'<number>';inherits:true;initial-value:1}",css)
   self.assertIn('conic-gradient(from -90deg,var(--gold2,#eed688) calc(var(--toast-p,1)*1turn)',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v509'",read('app.js'));self.assertIn('?v=509',read('index.html'));self.assertIn("VERSION='v509'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v510'",read('app.js'));self.assertIn('?v=510',read('index.html'));self.assertIn("VERSION='v510'",read('sw.js'))
 if __name__=='__main__':unittest.main()
