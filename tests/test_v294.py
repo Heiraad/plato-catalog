@@ -51,7 +51,7 @@ class AutofillBarTests(unittest.TestCase):
         self.assertIn("</textarea></label>", self.index)
 
     def test_newlines_stripped(self):
-        self.assertIn(r"replace(/[\r\n]+/g,'')", self.views)
+        self.assertIn("const uv=pbCleanText(e.target.value);", self.views)  # v532 bidi/control strip incl newlines
         self.assertIn(r"replace(/[\r\n]+/g,' ')", self.views)
 
     def test_enter_blurs(self):

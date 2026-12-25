@@ -22,8 +22,8 @@ console.log('VALIDATOR-OK')"""
   r=subprocess.run(['node','-e',script],cwd=R,capture_output=True,text=True)
   self.assertIn('VALIDATOR-OK',r.stdout,r.stdout+r.stderr)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v531'",read('app.js'))
-  self.assertIn('?v=531',read('index.html'))
-  self.assertIn("VERSION='v531'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v532'",read('app.js'))
+  self.assertIn('?v=532',read('index.html'))
+  self.assertIn("VERSION='v532'",read('sw.js'))
   self.assertIn('v531: audit P2-03',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

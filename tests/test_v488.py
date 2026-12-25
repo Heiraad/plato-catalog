@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V489Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=531',read('index.html'));self.assertIn("VERSION='v531'",read('sw.js'));self.assertIn("SITE_VERSION='v531'",read('app.js'))
+  self.assertIn('?v=532',read('index.html'));self.assertIn("VERSION='v532'",read('sw.js'));self.assertIn("SITE_VERSION='v532'",read('app.js'))
  def test_discount_under_price_text_with_gap(self):
   css=read('assets/styles-views.css')
   self.assertIn('.card .discount-line{margin-inline-start:28px}',css)

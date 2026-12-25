@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V447IdentityKeyboardTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=531", read("index.html"))
-        self.assertIn("VERSION='v531'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v531'", read("app.js"))
+        self.assertIn("?v=532", read("index.html"))
+        self.assertIn("VERSION='v532'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v532'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=531", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=532", page.read_text(encoding="utf-8"))
     def test_identity_no_pad_no_pin_manual_wins(self):
         views=read("assets/app-views.js")
         self.assertIn("const pbIdentityField=", views)

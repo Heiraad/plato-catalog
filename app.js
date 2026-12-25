@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v531';
+const SITE_VERSION='v532';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -131,6 +131,9 @@ function pbTextLen(v){return pbGraphemes(v).length}
 /* Stored profile is untrusted (old versions, manual edits, other tabs):
    normalise every field to its real type/range once, here, so render and
    PNG export never meet a non-string bio or an out-of-range star count. */
+/* v532 audit P3: strip bidi overrides/isolates + C0 controls from
+   user/bio text (shared links are untrusted; spoofable display name). */
+const pbCleanText=v=>String(v??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'');
 function sanitizeProfile(v){
   const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{};
   const id=x=>typeof x==='string'&&/^\d{1,12}$/.test(x)?x:'';
@@ -140,7 +143,7 @@ function sanitizeProfile(v){
     starskin:typeof o.starskin==='string'?o.starskin.slice(0,40):'',
     color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:PB_DEFAULT_COLOR,
     colorName:typeof o.colorName==='string'?o.colorName.slice(0,60):'Default White',
-    bio:typeof o.bio==='string'?pbClip(o.bio,PB_BIO_MAX):''};
+    bio:typeof o.bio==='string'?pbClip(pbCleanText(o.bio),PB_BIO_MAX):''};
 }
 const pbStoredProfile=store.get('plato-profile',{});let profile=sanitizeProfile(pbStoredProfile);if(JSON.stringify(profile)!==JSON.stringify(pbStoredProfile))store.set('plato-profile',profile);
 /* Single defaults check: only repair legacy defaults, never reset a
@@ -160,11 +163,11 @@ const PB_DEFAULT_USER='Username';
 function pbStoredUser(){
   const v=store.get('plato-pb-user',null);
   if(!store.get('plato-pb-empty-user-v285',false)){
-    const user=(typeof v!=='string'||v==='Heiraad'||v===PB_DEFAULT_USER)?'':pbClip(v,PB_USERNAME_MAX);
+    const user=(typeof v!=='string'||v==='Heiraad'||v===PB_DEFAULT_USER)?'':pbClip(pbCleanText(v),PB_USERNAME_MAX);
     store.set('plato-pb-user',user);store.set('plato-pb-empty-user-v285',true);
     return user;
   }
-  const user=typeof v==='string'?pbClip(v,PB_USERNAME_MAX):'';if(user!==v)store.set('plato-pb-user',user);return user;
+  const user=typeof v==='string'?pbClip(pbCleanText(v),PB_USERNAME_MAX):'';if(user!==v)store.set('plato-pb-user',user);return user;
 }
 let pbUser=pbStoredUser();
 const PB_AVATAR_IDB='idb:avatar'; /* marker: big GIF lives in IndexedDB */
@@ -559,7 +562,7 @@ $('#installPromptAction')?.addEventListener('click',async()=>{
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hideInstallPrompt(true)}});
 })();
-function darkConfirm(msg){return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="darkConfirmMsg"><p id="darkConfirmMsg"></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');const prevFocus=document.activeElement;const inerted=[...document.querySelectorAll('.topbar,.layout,#drawer,#cartDrawer,#avatarEditor')].filter(el=>!el.hasAttribute('inert'));inerted.forEach(el=>el.setAttribute('inert',''));d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;d.onkeydown=null;inerted.forEach(el=>el.removeAttribute('inert'));if(prevFocus&&document.contains(prevFocus))prevFocus.focus({preventScroll:true});resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){const f=[d.querySelector('[data-no]'),d.querySelector('[data-yes]')];const idx=f.indexOf(document.activeElement);e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};d.querySelector('[data-no]').focus()})} /* v410: complete modal, label/Escape/trap/inert/focus restore */
+function darkConfirm(msg){const existing=$('#darkConfirm');if(existing&&!existing.hidden)return Promise.resolve(false); /* v532 audit P3: re-entrant call must not orphan the first promise/inert */return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="darkConfirmMsg"><p id="darkConfirmMsg"></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');const prevFocus=document.activeElement;const inerted=[...document.querySelectorAll('.topbar,.layout,#drawer,#cartDrawer,#avatarEditor')].filter(el=>!el.hasAttribute('inert'));inerted.forEach(el=>el.setAttribute('inert',''));d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;d.onkeydown=null;inerted.forEach(el=>el.removeAttribute('inert'));if(prevFocus&&document.contains(prevFocus))prevFocus.focus({preventScroll:true});resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){const f=[d.querySelector('[data-no]'),d.querySelector('[data-yes]')];const idx=f.indexOf(document.activeElement);e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};d.querySelector('[data-no]').focus()})} /* v410: complete modal, label/Escape/trap/inert/focus restore */
 /* v433 report center: user text + automatic debug, copy or GitHub.
    The page URL is sanitised before it leaves the device: profile
    parameters (username/bio/set), cart item lists and search text
