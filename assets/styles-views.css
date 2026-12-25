@@ -432,12 +432,14 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact .pb2-picker-tools{width:150px}
  body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:164px}
 }
-.sort-menu{position:fixed;z-index:200;padding:6px;border-radius:16px;
+.sort-menu{overflow-y:auto;overscroll-behavior:contain;position:fixed;z-index:200;padding:6px;border-radius:16px;
  background:rgba(18,18,24,.72);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
  opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top center;
  transition:opacity .18s ease,transform .18s cubic-bezier(.22,1,.36,1)}
 .sort-menu.open{opacity:1;transform:none}
+.sort-menu.open-up{transform-origin:bottom center;transform:translateY(6px) scale(.98)}
+.sort-menu.open-up.open{transform:none}
 .sort-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;
  padding:10px 12px;border:0;border-radius:11px;background:transparent;color:#f2f2f6;
  font:inherit;font-size:14.5px;text-align:start;cursor:pointer}
@@ -2255,7 +2257,7 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
 /* v316 UX audit safe polish */
 .lang-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;min-width:1px!important}
 .lang-btn{cursor:pointer}
-.lang-menu{position:fixed;top:64px;inset-inline-end:14px;z-index:120;display:grid;gap:2px;padding:6px;border-radius:16px;background:rgba(16,16,22,.82);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.lang-menu{overflow-y:auto;overscroll-behavior:contain;position:fixed;top:64px;inset-inline-end:14px;z-index:200;display:grid;gap:2px;padding:6px;border-radius:16px;background:rgba(16,16,22,.82);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .lang-menu[hidden]{display:none}
 .lang-menu button{min-width:76px;min-height:40px;border:0;border-radius:11px;background:transparent;color:#f2f0e6;font:inherit;font-weight:800;cursor:pointer}
 .lang-menu button.active{background:#f2f0e6;color:#111116}

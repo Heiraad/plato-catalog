@@ -2342,9 +2342,18 @@ function initUx316(){
  const LANG_NAMES={fa:'فارسی',en:'English',ar:'العربية',es:'Español',fr:'Français'};
  const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(btn)btn.setAttribute('aria-label',lang.toUpperCase()+' · Language / زبان / Idioma / Langue / اللغة: '+LANG_NAMES[lang]) /* v430 audit: visible code in accessible name */;if(menu)menu.querySelectorAll('button').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})};
  if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="${l}" lang="${l}" aria-label="${LANG_NAMES[l]}">${l.toUpperCase()}</button>`).join('');
+  /* v519: menu lived inside .topbar, whose backdrop-filter makes it
+     the containing block + stacking context for fixed descendants;
+     in Profile Builder it clipped to the first item (FA only).
+     Portal to body and anchor to the button, adaptive up/down. */
+  document.body.appendChild(menu);
+  const placeLangMenu=()=>{const r=btn.getBoundingClientRect();const vh=(window.visualViewport?visualViewport.height:innerHeight);menu.style.maxHeight='';const mh=menu.offsetHeight,mw=menu.offsetWidth;const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;const openUp=spaceBelow<Math.min(mh,180)&&spaceAbove>spaceBelow;const avail=Math.max(120,openUp?spaceAbove:spaceBelow);menu.style.maxHeight=avail+'px';menu.classList.toggle('open-up',openUp);menu.style.top=(openUp?Math.max(8,r.top-6-Math.min(mh,avail)):r.bottom+6)+'px';let left=document.documentElement.dir==='rtl'?r.left:r.right-mw;left=Math.max(8,Math.min(innerWidth-mw-8,left));menu.style.left=left+'px';menu.style.right='auto'};
+  const openMenu=()=>{menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();placeLangMenu()};
   const closeMenu=focusBtn=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focusBtn)btn.focus({preventScroll:true})};
-  btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));syncLang()};
-  btn.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();const items=[...menu.querySelectorAll('button')];const target=e.key==='ArrowUp'?items[items.length-1]:(items.find(b=>b.dataset.lang===lang)||items[0]);items.forEach(b=>b.tabIndex=b===target?0:-1);target?.focus()}}; /* v425: Escape closes from the button too; ArrowUp opens on the last item */
+  btn.onclick=e=>{e.stopPropagation();if(menu.hidden)openMenu();else closeMenu(false)};
+  addEventListener('scroll',()=>{if(!menu.hidden)closeMenu(false)},{passive:true,capture:true});
+  addEventListener('resize',()=>{if(!menu.hidden)placeLangMenu()});
+  btn.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu();const items=[...menu.querySelectorAll('button')];const target=e.key==='ArrowUp'?items[items.length-1]:(items.find(b=>b.dataset.lang===lang)||items[0]);items.forEach(b=>b.tabIndex=b===target?0:-1);target?.focus()}}; /* v425: Escape closes from the button too; ArrowUp opens on the last item */
   menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;closeMenu(false);sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
   menu.onkeydown=e=>{const items=[...menu.querySelectorAll('button')];const idx=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=items[(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Home'||e.key==='End'){e.preventDefault();const n=e.key==='Home'?items[0]:items[items.length-1];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Tab'){closeMenu(false)}};
   document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#langMenu,#langBtn'))closeMenu(false)});
@@ -3033,11 +3042,21 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     let left=document.documentElement.dir==='rtl'?r.right-w:r.left;
     left=Math.max(8,Math.min(innerWidth-w-8,left));
     menu.style.width=w+'px';menu.style.left=left+'px';
-    /* Flip above the select when the menu would run off the bottom
-       (scroll closes it, so an off-screen row was unreachable). */
+    /* v519 adaptive direction (owner screenshots: profile sort only
+       opened upward overlapping preview; 7 options since v498 made
+       the menu 322px, fitting neither side at some anchors).
+       Prefer below, flip above only when below cannot fit and above
+       has more room; cap height to the chosen side and scroll
+       inside, so no row ever clips off-screen. visualViewport is
+       the visible height under mobile browser chrome/keyboard. */
+    const vh=(window.visualViewport?visualViewport.height:innerHeight);
     const mh=menu.offsetHeight;
-    const top=r.bottom+6+mh<=innerHeight-8?r.bottom+6:Math.max(8,r.top-6-mh);
-    menu.style.top=top+'px';
+    const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;
+    const openUp=spaceBelow<Math.min(mh,180)&&spaceAbove>spaceBelow;
+    const avail=Math.max(120,openUp?spaceAbove:spaceBelow);
+    menu.style.maxHeight=avail+'px';
+    menu.classList.toggle('open-up',openUp);
+    menu.style.top=(openUp?Math.max(8,r.top-6-Math.min(mh,avail)):r.bottom+6)+'px';
     const m=menu;requestAnimationFrame(()=>{if(menu===m)m.classList.add('open')}); /* close-before-frame race */
     document.addEventListener('pointerdown',outside,true);
     document.addEventListener('keydown',keys,true);
