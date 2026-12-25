@@ -10,21 +10,22 @@ def read(rel):
 
 class V437PersianLabelsTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=514", read("index.html"))
-        self.assertIn("VERSION='v514'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v514'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=514", read("README.md"))
+        self.assertIn("?v=515", read("index.html"))
+        self.assertIn("VERSION='v515'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v515'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=515", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=514",
+            self.assertIn("assets/social-preview.png?v=515",
                           page.read_text(encoding="utf-8"))
 
     def test_footer_category_labels_use_zwnj(self):
         app = read("app.js")
-        for label in ("بنر‌ها", "قاب‌ها", "تم‌چت‌ها", "نشان‌ها", "رویداد‌ها"):
+        for label in ("بنر‌ها", "قاب‌ها", "تم‌چت‌ها", "نشان‌ها", "ایونت ها"):
             self.assertIn(label, app)
         for joined in ("catBanners:'بنرها'", "catFrames:'قابها'",
                        "catChats:'تم چتها'", "catBadges:'نشانها'",
-                       "events:'رویدادها'", "tabEvents:'رویدادها'"):
+                       "events:'رویدادها'", "tabEvents:'رویدادها'",
+                       "events:'رویداد‌ها'", "tabEvents:'رویداد‌ها'"):
             self.assertNotIn(joined, app)
         # Owner-approved labels stay as they were.
         self.assertIn("profile:'ساخت پروفایل'", app)

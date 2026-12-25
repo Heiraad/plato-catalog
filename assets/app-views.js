@@ -1918,6 +1918,7 @@ function evRel(ts){
   da=new Date(a.getFullYear(),a.getMonth(),a.getDate());db=new Date(b.getFullYear(),b.getMonth(),b.getDate());
  }
  const diff=Math.round((da-db)/day);
+ if(lang==='fa'&&diff>2)return fmt(diff)+' روز دیگه'; /* natural owner wording */
  try{return new Intl.RelativeTimeFormat(evLocale(),{numeric:'auto'}).format(diff,'day')}catch{return ''}
 }
 function loadEvents(){
