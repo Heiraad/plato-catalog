@@ -12,6 +12,6 @@ class V324(unittest.TestCase):
   self.assertIn('function syncQuickAdd(onlyId)',js);self.assertIn('syncQuickAdd(it[0])',js)
   self.assertNotIn('void cb.offsetWidth',js)
  def test_version(self):
-  self.assertIn('?v=526',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v526'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=527',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v527'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
