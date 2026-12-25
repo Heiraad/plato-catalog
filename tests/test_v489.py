@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V489Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=520',read('index.html'));self.assertIn("VERSION='v520'",read('sw.js'))
+  self.assertIn('?v=521',read('index.html'));self.assertIn("VERSION='v521'",read('sw.js'))
  def test_monster_only_scope(self):
   css=read('assets/styles-views.css')
   self.assertIn('.new-week .card.type-game-match-monsters .thumb img{min-width:0;min-height:0}',css)

@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V492Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=520',read('index.html'));self.assertIn("VERSION='v520'",read('sw.js'));self.assertIn("SITE_VERSION='v520'",read('app.js'))
+  self.assertIn('?v=521',read('index.html'));self.assertIn("VERSION='v521'",read('sw.js'));self.assertIn("SITE_VERSION='v521'",read('app.js'))
  def test_fit_price_ignores_discount_line(self):
   js=read('app.js')
   # fit must measure current price only, not old+percent (v491 shrank whole price)

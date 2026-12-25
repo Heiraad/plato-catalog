@@ -1263,8 +1263,8 @@ function buildPbPickers(){
             <option value="new" ${pbSort[slot]==='new'?'selected':''}>${t('sortNew')}</option>
             <option value="price-desc" ${pbSort[slot]==='price-desc'?'selected':''}>${t('sortPriceDesc')}</option>
             <option value="price-asc" ${pbSort[slot]==='price-asc'?'selected':''}>${t('sortPriceAsc')}</option>
-            <option value="source-desc" ${pbSort[slot]==='source-desc'?'selected':''}>${t('sortSourceDesc')}</option>
-            <option value="source-asc" ${pbSort[slot]==='source-asc'?'selected':''}>${t('sortSourceAsc')}</option>
+            <option value="source-desc" ${pbSort[slot]==='source-desc'?'selected':''}>${t('sortRawDesc')}</option>
+            <option value="source-asc" ${pbSort[slot]==='source-asc'?'selected':''}>${t('sortRawAsc')}</option>
             <option value="name" ${pbSort[slot]==='name'?'selected':''}>${t('sortName')}</option>
             <option value="name-desc" ${pbSort[slot]==='name-desc'?'selected':''}>${t('sortNameDesc')}</option>
           </select>

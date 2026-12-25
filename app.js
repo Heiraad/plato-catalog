@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v520';
+const SITE_VERSION='v521';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -304,6 +304,12 @@ Object.assign(I18N.fa,{"sortSourceDesc":"Source (raw) ↓","sortSourceAsc":"Sour
 Object.assign(I18N.es,{"sortSourceDesc":"Source (raw) ↓","sortSourceAsc":"Source (raw) ↑","sourceSortNote":"Ordena por los precios registrados en Platopedia, incluidos los artículos no disponibles para la venta. Las cantidades de Coins y Pips se comparan por su número registrado, sin conversión de moneda. Los filtros de precio y moneda solo incluyen precios válidos."});
 Object.assign(I18N.fr,{"sortSourceDesc":"Source (raw) ↓","sortSourceAsc":"Source (raw) ↑","sourceSortNote":"Tri selon les prix indiqués sur Platopedia, y compris les articles non vendus. Les montants en Coins et en Pips sont comparés selon leur nombre indiqué, sans conversion de devise. Les filtres de prix et de devise n'incluent que les prix valides."});
 Object.assign(I18N.ar,{"sortSourceDesc":"Source (raw) ↓","sortSourceAsc":"Source (raw) ↑","sourceSortNote":"الترتيب حسب الأسعار المسجلة في Platopedia، بما في ذلك العناصر غير المعروضة للبيع. تتم مقارنة مبالغ Coins وPips حسب الرقم المسجل، دون تحويل العملة. تشمل فلاتر السعر والعملة الأسعار الصالحة فقط."});
+/* v521: Profile Builder sort labels drop Source (owner); catalog keeps Source (raw). */
+Object.assign(I18N.en,{sortRawDesc:'Raw ↓',sortRawAsc:'Raw ↑'});
+Object.assign(I18N.fa,{sortRawDesc:'Raw ↓',sortRawAsc:'Raw ↑'});
+Object.assign(I18N.es,{sortRawDesc:'Raw ↓',sortRawAsc:'Raw ↑'});
+Object.assign(I18N.fr,{sortRawDesc:'Raw ↓',sortRawAsc:'Raw ↑'});
+Object.assign(I18N.ar,{sortRawDesc:'Raw ↓',sortRawAsc:'Raw ↑'});
 Object.assign(I18N.en,{sourcePrice:'Source',sourceListing:'Source listing (Platopedia)',sourcePriceNote:'Platopedia lists this raw value. It is not a confirmed single-item purchase price, so it is not counted in cart totals, price filters or price statistics.',bundlePartOf:'Part of {name}',bundleAvailability:'Bundle price is read from current data. Current availability is not guaranteed.'});
 Object.assign(I18N.fa,{sourcePrice:'منبع',sourceListing:'فهرست منبع (Platopedia)',sourcePriceNote:'Platopedia این عدد خام را ثبت کرده است. قیمت خرید تکی تأییدشده نیست، پس در جمع سبد، فیلتر قیمت و آمار قیمت حساب نمی‌شود.',bundlePartOf:'بخشی از {name}',bundleAvailability:'قیمت باندل از داده فعلی خوانده می‌شود. موجود بودن فعلی تضمین نمی‌شود.'});
 Object.assign(I18N.es,{sourcePrice:'Fuente',sourceListing:'Listado de la fuente (Platopedia)',sourcePriceNote:'Platopedia registra este valor bruto. No es un precio de compra individual confirmado, así que no cuenta en el carrito, los filtros ni las estadísticas de precios.',bundlePartOf:'Parte de {name}',bundleAvailability:'El precio del paquete se lee de los datos actuales. La disponibilidad actual no está garantizada.'});
