@@ -19,7 +19,7 @@ class V518Tests(unittest.TestCase):
  def test_csp_hashes_match_inline_scripts(self):
   html=read('index.html')
   csp=re.search(r'Content-Security-Policy" content="([^"]+)"',html).group(1)
-  for body in re.findall(r'<script>(.*?)</script>',html,re.S):
+  for body in re.findall(r'<script\s*>(.*?)</script\s*>',html,re.S|re.I):
    h=base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
    self.assertIn(f"'sha256-{h}'",csp)
  def test_version(self):
