@@ -2346,12 +2346,12 @@ function initUx316(){
      the containing block + stacking context for fixed descendants;
      in Profile Builder it clipped to the first item (FA only).
      Portal to body and anchor to the button, adaptive up/down. */
-  document.body.appendChild(menu);
+  document.body.appendChild(menu); guardMenuTap(menu); /* v520 */
   const placeLangMenu=()=>{const r=btn.getBoundingClientRect();const vh=(window.visualViewport?visualViewport.height:innerHeight);menu.style.maxHeight='';const mh=menu.offsetHeight,mw=menu.offsetWidth;const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;const openUp=spaceBelow<Math.min(mh,180)&&spaceAbove>spaceBelow;const avail=Math.max(120,openUp?spaceAbove:spaceBelow);menu.style.maxHeight=avail+'px';menu.classList.toggle('open-up',openUp);menu.style.top=(openUp?Math.max(8,r.top-6-Math.min(mh,avail)):r.bottom+6)+'px';let left=document.documentElement.dir==='rtl'?r.left:r.right-mw;left=Math.max(8,Math.min(innerWidth-mw-8,left));menu.style.left=left+'px';menu.style.right='auto'};
   const openMenu=()=>{menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();placeLangMenu()};
   const closeMenu=focusBtn=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focusBtn)btn.focus({preventScroll:true})};
   btn.onclick=e=>{e.stopPropagation();if(menu.hidden)openMenu();else closeMenu(false)};
-  addEventListener('scroll',()=>{if(!menu.hidden)closeMenu(false)},{passive:true,capture:true});
+  addEventListener('scroll',e=>{if(!menu.hidden&&e.target!==menu&&!(e.target instanceof Node&&menu.contains(e.target)))closeMenu(false)},{passive:true,capture:true}); /* v520 internal menu scroll stays open */
   addEventListener('resize',()=>{if(!menu.hidden)placeLangMenu()});
   btn.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu();const items=[...menu.querySelectorAll('button')];const target=e.key==='ArrowUp'?items[items.length-1]:(items.find(b=>b.dataset.lang===lang)||items[0]);items.forEach(b=>b.tabIndex=b===target?0:-1);target?.focus()}}; /* v425: Escape closes from the button too; ArrowUp opens on the last item */
   menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;closeMenu(false);sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
@@ -2870,6 +2870,7 @@ function bind(){initUx316();
     if(openAnim)openAnim.finished.then(()=>{if(toggle.getAttribute('aria-expanded')==='true')measureOpen()}).catch(()=>{});
     else measureOpen();
   }
+  guardMenuTap($('#pbStarSkinPop')); guardMenuTap($('#pbColorPop')); /* v520 */
   $('#pbStarSkinToggle')?.addEventListener('click',e=>{e.stopPropagation();
     pbToggleIdentityPop('pbStarSkinPop','pbStarSkinToggle','pbColorPop','pbColorToggle');
   });
@@ -3018,7 +3019,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
   function open(sel){
     close();anchor=sel;
     menu=document.createElement('div');
-    menu.className='sort-menu';menu.setAttribute('role','listbox');
+    menu.className='sort-menu';menu.setAttribute('role','listbox');guardMenuTap(menu); /* v520 */
     menu.setAttribute('aria-label',sel.getAttribute('aria-label')||'Sort');
     for(const opt of sel.options){
       const b=document.createElement('button');
@@ -3069,7 +3070,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     e.preventDefault();
     if(menu&&anchor===sel)close();else open(sel);
   },true);
-  addEventListener('scroll',()=>{if(menu)close()},{passive:true,capture:true});
+  addEventListener('scroll',e=>{if(menu&&e.target!==menu&&!(e.target instanceof Node&&menu.contains(e.target)))close()},{passive:true,capture:true}); /* v520 internal menu scroll stays open */
   addEventListener('resize',close);
 })();
 

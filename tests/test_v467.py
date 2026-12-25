@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V468ObserverCleanupTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=519", read("index.html"))
-        self.assertIn("VERSION='v519'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v519'", read("app.js"))
+        self.assertIn("?v=520", read("index.html"))
+        self.assertIn("VERSION='v520'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v520'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=519", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=520", page.read_text(encoding="utf-8"))
     def test_unwatch_releases_deferred_observer(self):
         app=read("app.js")
         s=app.index("let pdxQueueTimer=0;"); e=app.index("function applyFilters(",s)

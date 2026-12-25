@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v519';
+const SITE_VERSION='v520';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -50,6 +50,40 @@ console.error=(...args)=>{try{const first=args.find(a=>a instanceof Error)||args
 /* PlatoDex — vanilla JS, no build step.
    Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* v520 dropdown touch scroll (owner report: dragging inside the
+   profile sort menu selected an option instead of scrolling).
+   A press that moves >8px, is cancelled by the browser taking over
+   the scroll, or actually scrolls the menu is a scroll gesture:
+   swallow the click that ends it. A short tap and keyboard
+   activation (detail 0) still select. Applied to every custom
+   dropdown/popover: sort, language, audio, star-skin, ID colour. */
+function guardMenuTap(menu){
+  if(!menu||menu.dataset.tapGuard)return; menu.dataset.tapGuard='1';
+  let start=null,suppressUntil=0;
+  menu.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    start={id:e.pointerId,x:e.clientX,y:e.clientY,top:menu.scrollTop,left:menu.scrollLeft,moved:false};
+  },{passive:true,capture:true});
+  menu.addEventListener('pointermove',e=>{
+    if(start&&e.pointerId===start.id&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)start.moved=true;
+  },{passive:true,capture:true});
+  const finish=e=>{
+    if(!start||e.pointerId!==start.id)return;
+    if(start.moved||e.type==='pointercancel'||menu.scrollTop!==start.top||menu.scrollLeft!==start.left)
+      suppressUntil=performance.now()+700;
+    start=null;
+  };
+  menu.addEventListener('pointerup',finish,{passive:true,capture:true});
+  menu.addEventListener('pointercancel',finish,{passive:true,capture:true});
+  menu.addEventListener('scroll',()=>{
+    if(start&&(menu.scrollTop!==start.top||menu.scrollLeft!==start.left))start.moved=true;
+  },{passive:true,capture:true});
+  menu.addEventListener('click',e=>{
+    if(e.detail>0&&performance.now()<suppressUntil){
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();suppressUntil=0;
+    }
+  },true);
+}
 /* v232: v231 warnings cleanup finalized by owner. Tab text without
    mix-blend (axe contrast), resized static card images, fewer
    initial cards (DOM + mobile CPU) are permanent. */
@@ -1765,6 +1799,7 @@ function renderDrawerAudio(it){
   /* v398 custom in-site sound selector: no native Android picker */
   box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true">⌄</span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
   const selBtn=box.querySelector('#dAudioSelBtn'),menu=box.querySelector('#dAudioMenu');
+  guardMenuTap(menu); /* v520 drag scrolls, tap selects */
   const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');
   const closeMenu=()=>{if(menu){menu.hidden=true;selBtn.setAttribute('aria-expanded','false')}};
   const openMenu=()=>{if(!menu)return;menu.hidden=false;selBtn.setAttribute('aria-expanded','true');
