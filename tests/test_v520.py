@@ -30,5 +30,5 @@ class V520Tests(unittest.TestCase):
                '#pbStarSkinPop button,#pbColorPop button{touch-action:pan-y}']:
    self.assertIn(rule,css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v524'",read('app.js'));self.assertIn('?v=524',read('index.html'));self.assertIn("VERSION='v524'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v525'",read('app.js'));self.assertIn('?v=525',read('index.html'));self.assertIn("VERSION='v525'",read('sw.js'))
 if __name__=='__main__':unittest.main()

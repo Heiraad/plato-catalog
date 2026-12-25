@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v524';
+const SITE_VERSION='v525';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -990,6 +990,15 @@ function applyFilters(keepScroll,fromCurrency){
   if(exactId)out=matches(exactId)?[[1000,exactId]]:[]; /* exact ID: no 12k scan */
   else{out=run(false);if(q&&out.length<10){allowSub=true;out=run(true)}} /* v425: stopword-only query (color/de/رنگ) normalises to empty = no query, never zero results */
   facetCtx={q,allowSub,parts,emptyQuery:false,exactId:exactId||null};
+  /* v525 search CLS (audit P1-02): hiding/showing the New-week rail
+     moved resultbar+grid ~252px in one layout shift (0.2235, counted
+     when the debounced render lands >500ms after input on a slow
+     device). Final layout is unchanged; after the rebuild the
+     siblings FLIP-slide the delta on transform only, which
+     layout-shift never counts, so no reserved blank gap and no
+     scroll change. Rollback: remove this capture and the slide. */
+  const rbEl=$('#view-catalog .resultbar');
+  const rbTopBefore=(!firstFilter&&!fromCurrency&&state.view==='catalog'&&rbEl)?rbEl.getBoundingClientRect().top:null;
   const stripWasHidden=$('#newWeek')?.hidden;
   const railIds=renderNewWeek();
   /* v274 return path: strip reappears in its final layout space and
@@ -1049,6 +1058,14 @@ function applyFilters(keepScroll,fromCurrency){
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
   renderMore();
+  if(rbTopBefore!==null&&rbTopBefore>-80&&rbTopBefore<innerHeight&&rbEl.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const dy=rbTopBefore-rbEl.getBoundingClientRect().top;
+    if(Math.abs(dy)>1)for(const el of [rbEl,gridEl,$('#priceWarn'),$('#empty'),$('#loadMore')]){
+      if(!el||el.hidden)continue;
+      el.getAnimations?.().forEach(a=>a.cancel());
+      el.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
+  }
 }
 /* New this week: this week's drop (flag New) as a horizontal rail above
    the catalog, default view only. Capped at 16 cards for RAM; See all

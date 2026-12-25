@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V492Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=524',read('index.html'));self.assertIn("VERSION='v524'",read('sw.js'))
+  self.assertIn('?v=525',read('index.html'));self.assertIn("VERSION='v525'",read('sw.js'))
  def test_v490_reverted_to_v489_visuals(self):
   css=read('assets/styles-views.css')
   # star/frame white plate + centering clip removed; badge plates untouched

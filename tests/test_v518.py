@@ -23,5 +23,5 @@ class V518Tests(unittest.TestCase):
    h=base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
    self.assertIn(f"'sha256-{h}'",csp)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v524'",read('app.js'));self.assertIn('?v=524',read('index.html'));self.assertIn("VERSION='v524'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v525'",read('app.js'));self.assertIn('?v=525',read('index.html'));self.assertIn("VERSION='v525'",read('sw.js'))
 if __name__=='__main__':unittest.main()
