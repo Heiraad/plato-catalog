@@ -1470,6 +1470,16 @@ html{scrollbar-gutter:stable}
 
 .d-info-line{display:block}
 
+/* v518 refresh ghost/jump (owner, present since at least v467, not
+   v515-v517): the v430 hide-until-ready rule was trapped inside the
+   desktop media query below, so on phones the empty layout and the
+   footer category nav painted mid-page, then cards replaced them and
+   the footer jumped away. Same rule at every width now, footer too;
+   header stays (boot-localized in index.html), load failure reveals. */
+html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .layout,html[data-boot-view] body[data-view="catalog"]:not(.data-ready) #categoryNav,html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .site-footer{visibility:hidden}
+html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .layout,html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) #categoryNav,html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .site-footer{visibility:visible}
+body:not(.data-ready)[data-view="catalog"] .layout{transition:none}
+
 /* Desktop filter column hide/show (added v427, finalized v435): the
    result-bar toggle also shows the column again; filter state and
    the mobile bottom sheet are untouched. Transform/opacity/visibility
@@ -1501,8 +1511,7 @@ html{scrollbar-gutter:stable}
     until the first complete render adds .data-ready; a load
     failure reveals it with the error and Retry. Gated on the
     boot script having run, so no-JS still shows the shell. */
- html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .layout{visibility:hidden}
- html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .layout{visibility:visible}
+
  body:not(.data-ready) .desktop-filter-toggle{visibility:hidden}
  body:not(.data-ready):has(#loadError:not([hidden])) .desktop-filter-toggle{visibility:visible}
  body:not(.data-ready)[data-view="catalog"] .layout,body:not(.data-ready)[data-view="catalog"] #sidebar{transition:none}

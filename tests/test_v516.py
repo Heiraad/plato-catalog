@@ -4,7 +4,7 @@ def read(p): return (R/p).read_text(encoding='utf-8')
 class V516Tests(unittest.TestCase):
  def test_rtl_discount_row_aligned(self):
   css=read('assets/styles-views.css')
-  # v517 supersedes the v516 6px shift: no RTL margin override, so the
+  # v518 supersedes the v516 6px shift: no RTL margin override, so the
   # struck old price aligns with the current number column (28/21).
   self.assertNotIn('body:dir(rtl) .card .discount-line{margin-inline-start:22px}',css)
   self.assertNotIn('body:dir(rtl) .new-week.is-compact .discount-line{margin-inline-start:15px}',css)
@@ -21,5 +21,5 @@ class V516Tests(unittest.TestCase):
   self.assertIn('height:52px;min-height:52px',css)
   self.assertIn('height:38px;min-height:38px',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v517'",read('app.js'));self.assertIn('?v=517',read('index.html'));self.assertIn("VERSION='v517'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v518'",read('app.js'));self.assertIn('?v=518',read('index.html'));self.assertIn("VERSION='v518'",read('sw.js'))
 if __name__=='__main__':unittest.main()
