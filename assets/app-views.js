@@ -1222,17 +1222,18 @@ function pumpPickerPreload(slot,gen){
   if(performance.now()<gridFastUntil){schedulePickerPreload(slot,240);return} /* pause during fast fling */
   if(!pbPreloadQueue.length){
     const cols=Math.max(1,colsOf(box)),count=Math.min(PB_PRELOAD_MAX,cols*PB_PRELOAD_ROWS);
+    const inDom=domImageUrls(); /* v528 F4: same DOM-skip as catalog pump */
     for(let i=pbShown[slot];i<Math.min(list.length,pbShown[slot]+count);i++){
       const it=list[i]; if(!it)continue;
       const thumb=pbThumb(slot,it);
       if(it[8]||pbThumbAnimated(thumb))continue; /* static thumbs only; animated path unchanged */
-      const url=weserv(thumb,360); if(!pbPreloadSeen.has(url))pbPreloadQueue.push(url);
+      const url=weserv(thumb,360); if(!pbPreloadSeen.has(url)&&!inDom.has(url))pbPreloadQueue.push(url);
     }
   }
   while(pbPreloadActive<PB_PRELOAD_CONCURRENCY&&pbPreloadQueue.length){
     if(performance.now()<gridFastUntil){schedulePickerPreload(slot,240);return}
     const url=pbPreloadQueue.shift();
-    if(pbPreloadSeen.has(url))continue;
+    if(pbPreloadSeen.has(url)||domImageUrls().has(url))continue;
     if(pbPreloadSeen.size>600)pbPreloadSeen.clear();
     pbPreloadSeen.add(url);
     const im=new Image(); im.decoding='async'; im.fetchPriority='low'; im.crossOrigin='anonymous';

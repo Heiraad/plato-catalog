@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v527';
+const SITE_VERSION='v528';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -237,7 +237,7 @@ const weserv=(url,w,q=80)=>weservDown()?url:'https://images.weserv.nl/?url='+enc
    Without n=-1 it flattened to one frame, which is why animated art
    used to ship the full original. Preview/drawer keep the original;
    any proxy failure falls back to it via data-orig. */
-const weservAnim=(url,w=360)=>weservDown()?url:weserv(url,w,75)+'&n=-1';
+const weservAnim=(url,w=360)=>weservDown()?url:weserv(url,Math.min(w,288),70)+'&n=-1'; /* v528 audit P2-04/F4: animated card/picker thumbs capped w288 q70 (card ~179 CSS px mobile, ~240 desktop; fawnling 194,378->164,636B, frames kept via n=-1; drawer/preview originals and cart w180 untouched) */
 const weservStatic=url=>weservDown()?null:(url.includes('images.weserv.nl')?url.replace(/&n=-1$/,''):weserv(url,720,75)); /* null: proxy down + saver = placeholder, not the full animation */ /* saver: one frame, never the full animation */
 const thumbUrl=(it,w=360)=>hypeIcon(it)||(it[8]?weservAnim(imgUrl(it),w):weserv(imgUrl(it),w)); /* v443: v435 image path restored; direct-CDN bypass is a black-fling suspect */
 const typeName=it=>DATA.types[it[2]], hueName=it=>DATA.hues[it[7]];
@@ -479,6 +479,7 @@ function showInstallPrompt(){
   const el=$('#installPrompt');
   if(!el||!deferredInstallPrompt||installDismissed())return;
   if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+  const icon=el.querySelector('.install-prompt-icon');if(icon&&!icon.getAttribute('src'))icon.src=icon.dataset.src; /* v528 F4: hidden prompt icon no longer fetches logo-icon-192 on every cold load (favicon/SW precache already own it) */
   el.hidden=false;el.classList.remove('leaving');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(deferredInstallPrompt&&!installDismissed())el.classList.add('show')}));
 }
@@ -893,20 +894,22 @@ function scheduleCatalogPreload(delay=350){
   const gen=pdxPreloadGen;
   pdxPreloadTimer=setTimeout(()=>{pdxPreloadTimer=0;if(gen===pdxPreloadGen)pumpCatalogPreload(gen)},delay);
 }
+function domImageUrls(){const urls=new Set();for(const im of document.images){const src=im.getAttribute('src');if(src)urls.add(src);if(im.dataset.deferredSrc)urls.add(im.dataset.deferredSrc)}return urls} /* v528 F4: preload pumps skip URLs a DOM img already owns (rail+grid duplicates fetched snowflake x3) */
 function pumpCatalogPreload(gen){
   if(gen!==pdxPreloadGen||state.view!=='catalog'||document.hidden||saveData())return;
   if(performance.now()<gridFastUntil){scheduleCatalogPreload(240);return} /* pause during fast fling, resume after it settles */
   if(!pdxPreloadQueue.length){
     const cols=Math.max(1,gridCols()),count=Math.min(PDX_PRELOAD_MAX,cols*PDX_PRELOAD_ROWS);
+    const inDom=domImageUrls();
     for(let i=shown;i<Math.min(filtered.length,shown+count);i++){
       const it=filtered[i]; if(!it||it[8])continue; /* static thumbs only; animated posters keep v435 200px path */
-      const url=thumbUrl(it); if(!pdxPreloadSeen.has(url))pdxPreloadQueue.push(url);
+      const url=thumbUrl(it); if(!pdxPreloadSeen.has(url)&&!inDom.has(url))pdxPreloadQueue.push(url);
     }
   }
   while(pdxPreloadActive<PDX_PRELOAD_CONCURRENCY&&pdxPreloadQueue.length){
     if(performance.now()<gridFastUntil){scheduleCatalogPreload(240);return}
     const url=pdxPreloadQueue.shift();
-    if(pdxPreloadSeen.has(url))continue;
+    if(pdxPreloadSeen.has(url)||domImageUrls().has(url))continue;
     if(pdxPreloadSeen.size>600)pdxPreloadSeen.clear();
     pdxPreloadSeen.add(url);
     const im=new Image(); im.decoding='async'; im.fetchPriority='low'; im.crossOrigin='anonymous';
@@ -1227,8 +1230,12 @@ function freezeAnim(img){
    (both together used to fall through to the animated download). */
 try{localStorage.removeItem('plato-light-anim');localStorage.removeItem('plato-semantic-badges')}catch(e){} /* v398 finalized: always on, no toggles, stored off cannot disable */
 const animNear=new Set(), animGranted=new Set();
-const animPreloads=new WeakMap(); /* v450: cancellable animated preload handles */
-function cancelAnimPreload(img){const im=animPreloads.get(img);if(!im)return;animPreloads.delete(img);im.onload=im.onerror=null;im.removeAttribute('src');if(img.dataset.animLoading)delete img.dataset.animLoading}
+const animPreloads=new WeakMap(); /* v450: cancellable animated preload handles; v528 F4: img -> shared entry {im,key,waiters} */
+const animPreloadByKey=new Map(); /* v528 F4: one preload per animated URL+CORS mode; rail+grid copies of one card used to fetch the same animation up to 4x (preload no-cors vs card crossorigin=anonymous = separate cache entries, plus one preload per DOM copy) */
+function cancelAnimPreload(img){const entry=animPreloads.get(img);if(!entry)return;animPreloads.delete(img);if(img.dataset.animLoading)delete img.dataset.animLoading;
+  entry.waiters.delete(img);if(entry.waiters.size)return; /* other copies still need this preload */
+  if(animPreloadByKey.get(entry.key)===entry)animPreloadByKey.delete(entry.key);
+  entry.im.onload=entry.im.onerror=null;entry.im.removeAttribute('src')}
 let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
   const wasPoster=img.dataset.poster==='1';
@@ -1264,14 +1271,24 @@ function applyAnimState(img){
     animPoster(img);
     if(img.dataset.animLoading!==target&&!(img.dataset.animFailedSrc===target&&Date.now()<Number(img.dataset.animRetryAt))){
       img.dataset.animLoading=target;
-      const im=new Image(); animPreloads.set(img,im); if(img.dataset.prio)im.fetchPriority='high';
-      const done=ok=>{if(animPreloads.get(img)!==im)return;animPreloads.delete(img);if(img.dataset.animLoading===target)delete img.dataset.animLoading;
-        if(!ok){img.dataset.animFailedSrc=target;img.dataset.animRetryAt=String(Date.now()+10000);return}
-        delete img.dataset.animFailedSrc;delete img.dataset.animRetryAt;img.dataset.animReady=target;
-        if(img.isConnected&&animGranted.has(img)&&img.dataset.animSrc===target)applyAnimState(img)};
-      im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
-      im.onerror=()=>done(false); /* failed full load: keep poster, retry after bounded cooldown */
-      im.src=target;
+      const key=target+'|'+(img.crossOrigin||'');
+      let entry=animPreloadByKey.get(key);
+      if(entry){entry.waiters.add(img);animPreloads.set(img,entry);if(img.dataset.prio)entry.im.fetchPriority='high'}
+      else{
+        const im=new Image(); if(img.crossOrigin)im.crossOrigin=img.crossOrigin; /* v528 F4: match the card img CORS mode so preload and swap share one cache entry */
+        if(img.dataset.prio)im.fetchPriority='high';
+        entry={im,key,waiters:new Set([img])}; animPreloadByKey.set(key,entry); animPreloads.set(img,entry);
+        const done=ok=>{const cur=animPreloads.get(img);if(!cur||(cur!==im&&cur.im!==im))return; /* stale callback for a superseded preload */
+          const entry=cur.waiters?cur:Object.assign({waiters:new Set([img])});
+          if(typeof animPreloadByKey!=='undefined'&&animPreloadByKey.get(entry.key)===entry)animPreloadByKey.delete(entry.key);
+          for(const w of [...entry.waiters]){const stored=animPreloads.get(w);if(stored===entry||stored===im)animPreloads.delete(w);if(w.dataset.animLoading===target)delete w.dataset.animLoading;
+            if(!ok){w.dataset.animFailedSrc=target;w.dataset.animRetryAt=String(Date.now()+10000);continue}
+            delete w.dataset.animFailedSrc;delete w.dataset.animRetryAt;w.dataset.animReady=target;
+            if(w.isConnected&&animGranted.has(w)&&w.dataset.animSrc===target)applyAnimState(w)}};
+        im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
+        im.onerror=()=>done(false); /* failed full load: keep poster, retry after bounded cooldown */
+        im.src=target;
+      }
     }
   }else if(animNear.has(img)){cancelAnimPreload(img);const st=weservStatic(img.dataset.animSrc);if(!(img.dataset.poster&&st&&img.getAttribute('src')===st))animPoster(img)} /* v425: skip unchanged poster writes */
   else{cancelAnimPreload(img);delete img.dataset.poster;if(img.getAttribute('src'))img.removeAttribute('src');if(!img.classList.contains('anim-paused'))img.classList.add('anim-paused')}
