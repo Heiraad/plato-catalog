@@ -3670,15 +3670,13 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    Current price, percent, cart, card heights, mobile unchanged. */
 @media(min-width:861px){.card .old-price{font-size:.96em;text-decoration-thickness:1px}}
 
-/* v516 RTL only (owner FA screenshot): discount second row sat too far
-   left of the current price in RTL. Whole row (old + percent) shifts
-   ~6px right: logical margin-inline-start 28->22 classic, 21->15
-   compact (in RTL inline-start is the right edge, so a smaller margin
-   moves the row right). Old price slightly larger/brighter with a
-   thinner strikethrough for readability. Current price, currency
-   icon, cart, fixed card heights and all LTR untouched. */
-body:dir(rtl) .card .discount-line{margin-inline-start:22px}
-body:dir(rtl) .new-week.is-compact .discount-line{margin-inline-start:15px}
+/* v516 RTL readability + v517 exact alignment (owner FA screenshot):
+   old price slightly larger/brighter with a thinner strikethrough.
+   The struck old price right edge aligns exactly with the current
+   price number right edge: base logical indent 28px classic
+   (21 icon + 3 icon margin + 4 gap) and 21px compact
+   (14 + 3 + 4), mirrored in RTL; percent stays beside it.
+   Current price, currency icon, cart, fixed heights and LTR untouched. */
 body:dir(rtl) .card .old-price{font-size:.94em;color:#c9c9d1;text-decoration-thickness:1px}
 @media(min-width:861px){body:dir(rtl) .card .old-price{font-size:1.02em;text-decoration-thickness:.8px}}
 
