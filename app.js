@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v530';
+const SITE_VERSION='v531';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -210,6 +210,42 @@ if(pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar').then(async v=>{if(req!=
 if(pbAvatar||pbAvatarInIdb){const req=pbAvatarReq;idbGet('avatar-source').then(v=>{if(req===pbAvatarReq&&v instanceof Blob&&v.size)pbAvatarSourceBlob=v}).catch(()=>{})}
 const ESC_MAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc=s=>{s=String(s);return /[&<>"']/.test(s)?s.replace(/[&<>"']/g,c=>ESC_MAP[c]):s};
+/* v531 audit P2-03: runtime mirror of build_data.validate_payload core.
+   A malformed-but-200 items.json (corrupt deploy / SW cache mismatch)
+   must fail closed into loadFailed+retry before byId/buildNormCache
+   dereference tuples, never silently drop rows. Bounds match the
+   builder; bump both together. */
+const SAFE_URI_RE=/^[A-Za-z0-9][A-Za-z0-9_.-]*(\/[A-Za-z0-9][A-Za-z0-9_.-]*)*$/;
+function validateItemsData(d){
+  const bad=()=>{throw new Error('bad items data shape')};
+  if(!d||typeof d!=='object'||!d.meta||typeof d.meta!=='object'
+    ||!Array.isArray(d.types)||!Array.isArray(d.hues)||!Array.isArray(d.items)
+    ||typeof d.meta.image_base!=='string'||!d.meta.image_base.startsWith('https://')
+    ||typeof d.meta.audio_base!=='string'||!d.meta.audio_base.startsWith('https://'))bad();
+  const {types,hues,items,meta}=d;
+  if(!types.length||!hues.length||!items.length)bad();
+  if(!types.every(x=>typeof x==='string'&&x)||new Set(types).size!==types.length)bad();
+  if(!hues.every(x=>typeof x==='string'&&x)||new Set(hues).size!==hues.length)bad();
+  if(meta.count!==items.length)bad();
+  const seen=new Set();
+  for(const i of items){
+    if(!Array.isArray(i)||(i.length!==9&&i.length!==10))bad();
+    if(typeof i[0]!=='string'||!/^\d{1,12}$/.test(i[0])||seen.has(i[0]))bad();
+    seen.add(i[0]);
+    if(typeof i[1]!=='string'||!i[1]||i[1].length>200)bad();
+    if(!Number.isInteger(i[2])||i[2]<0||i[2]>=types.length)bad();
+    if(!Number.isInteger(i[3])||i[3]<0||i[3]>100000000)bad();
+    if(i[4]!==0&&i[4]!==1)bad();
+    if(!Number.isInteger(i[5])||i[5]<0||i[5]>=64)bad();
+    if(i[6]!==''&&(typeof i[6]!=='string'||i[6].length>300||i[6].includes('..')||!SAFE_URI_RE.test(i[6])))bad();
+    if(!Number.isInteger(i[7])||i[7]<0||i[7]>=hues.length)bad();
+    if(i[8]!==0&&i[8]!==1)bad();
+    if(i.length===10&&(i[4]!==0||!Number.isInteger(i[9])||i[9]<0||i[9]>100000000))bad();
+  }
+  for(const k of ['discounts','price999','bundleParents'])
+    if(meta[k]!==undefined&&(typeof meta[k]!=='object'||meta[k]===null||Array.isArray(meta[k])))bad();
+  return true;
+}
 /* One cached formatter per locale: toLocaleString rebuilt the whole
    Intl formatter on every price/count (hundreds per render). */
 const fmtCache=new Map();

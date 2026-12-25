@@ -3099,11 +3099,7 @@ async function init(){
   try{
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:undefined);if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status); /* v430: a hung fetch must not blank the page forever */
     DATA=await res.json();
-    if(!DATA||typeof DATA!=='object'||!DATA.meta||typeof DATA.meta!=='object'
-      ||!Array.isArray(DATA.types)||!Array.isArray(DATA.hues)||!Array.isArray(DATA.items)
-      ||typeof DATA.meta.image_base!=='string'||!DATA.meta.image_base.startsWith('https://')
-      ||typeof DATA.meta.audio_base!=='string'||!DATA.meta.audio_base.startsWith('https://'))
-      throw new Error('bad items data shape');
+    validateItemsData(DATA); /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
     dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); await buildNormCache(); /* v526: sliced, yields between 2,000-item chunks */ /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;

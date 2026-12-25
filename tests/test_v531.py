@@ -1,0 +1,29 @@
+import pathlib,unittest,subprocess,json
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p):return (R/p).read_text(encoding='utf-8')
+class V531Tests(unittest.TestCase):
+ def test_validator_wired_before_byid(self):
+  v=read('assets/app-views.js')
+  self.assertIn('validateItemsData(DATA);',v)
+  self.assertLess(v.index('validateItemsData(DATA);'),v.index('byId=new Map'))
+  a=read('app.js');self.assertIn('function validateItemsData(d){',a)
+ def test_validator_behavior(self):
+  script="""
+const fs=require('fs');const src=fs.readFileSync('app.js','utf8');
+eval(src.slice(src.indexOf('const SAFE_URI_RE'),src.indexOf('/* One cached formatter')));
+const d=JSON.parse(fs.readFileSync('data/items.json','utf8'));
+if(validateItemsData(d)!==true)process.exit(2);
+const bads=[x=>x.items[0][2]=99,x=>x.items[1][0]=x.items[0][0],x=>x.meta.count=1,
+ x=>x.items[0][6]='https://evil/x.webp',x=>x.items[0][3]=-5,x=>x.items[0][7]=99,
+ x=>{x.items[0].push(1);x.items[0][4]=1},x=>x.types[0]=5];
+for(const f of bads){const c=JSON.parse(JSON.stringify(d));f(c);
+ try{validateItemsData(c);process.exit(3)}catch(e){}}
+console.log('VALIDATOR-OK')"""
+  r=subprocess.run(['node','-e',script],cwd=R,capture_output=True,text=True)
+  self.assertIn('VALIDATOR-OK',r.stdout,r.stdout+r.stderr)
+ def test_version(self):
+  self.assertIn("SITE_VERSION='v531'",read('app.js'))
+  self.assertIn('?v=531',read('index.html'))
+  self.assertIn("VERSION='v531'",read('sw.js'))
+  self.assertIn('v531: audit P2-03',read('CHANGELOG.md'))
+if __name__=='__main__':unittest.main()
