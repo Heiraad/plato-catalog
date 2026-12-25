@@ -90,7 +90,7 @@ img.anim-paused{backface-visibility:visible!important}
 .new-week{margin:2px 0 18px}
 .new-week-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .new-week-head h2{margin:0;font-size:19px;letter-spacing:-.01em}
-[dir="rtl"] .new-week-head h2{letter-spacing:0}
+body:dir(rtl) .new-week-head h2{letter-spacing:0}
 .new-week-count{color:var(--muted);font-size:13px;font-weight:700}
 .new-week-head .ghost{margin-inline-start:auto;min-height:36px}
 .new-week-row{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -3669,6 +3669,18 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    .86em=10.75px -> .96em=12px), strikethrough thinner 1.5px->1px.
    Current price, percent, cart, card heights, mobile unchanged. */
 @media(min-width:861px){.card .old-price{font-size:.96em;text-decoration-thickness:1px}}
+
+/* v516 RTL only (owner FA screenshot): discount second row sat too far
+   left of the current price in RTL. Whole row (old + percent) shifts
+   ~6px right: logical margin-inline-start 28->22 classic, 21->15
+   compact (in RTL inline-start is the right edge, so a smaller margin
+   moves the row right). Old price slightly larger/brighter with a
+   thinner strikethrough for readability. Current price, currency
+   icon, cart, fixed card heights and all LTR untouched. */
+body:dir(rtl) .card .discount-line{margin-inline-start:22px}
+body:dir(rtl) .new-week.is-compact .discount-line{margin-inline-start:15px}
+body:dir(rtl) .card .old-price{font-size:.94em;color:#c9c9d1;text-decoration-thickness:1px}
+@media(min-width:861px){body:dir(rtl) .card .old-price{font-size:1.02em;text-decoration-thickness:.8px}}
 
 /* v497 source raw value: card line 2 inside fixed 52/38px price height,
    muted smaller, cart reserve (padding-inline-end:46px) unchanged.
