@@ -3836,3 +3836,38 @@ body:dir(rtl):has(#cartDrawer:not([hidden])) #toast{left:min(240px,50%)}
 @media(prefers-reduced-motion:reduce){
  body.pb-morphing #view-profile .pb2-tabs{clip-path:none}
 }
+
+
+/* v523 sort + audio selector optical balance (owner New screenshot
+   and Start 1 selector): profile sort text starts 14px in, chevron
+   sits 14px from the end, 8px gap funded by --sort-w (label+48 in
+   syncSortWidths) in classic, compact and desktop, every label and
+   language; old 8/9px outer pads stranded short labels like New
+   with a 17px void before the chevron. Catalog sort gets the same
+   equal 14px outer pads. Audio sample chevron was a text glyph
+   (⌄) whose ink sat off the label baseline; now the same centred
+   SVG chevron as every other selector. */
+#view-profile .pb2-picker-tools .pb2-sort{
+ padding-inline:14px 34px!important;text-align:start!important;text-align-last:start!important;
+ background-position:right 14px center!important}
+[dir="rtl"] #view-profile .pb2-picker-tools .pb2-sort{background-position:left 14px center!important}
+body #sort{padding-inline:14px 34px!important;text-align:start!important;text-align-last:start!important;
+ background-position:right 14px center!important}
+[dir="rtl"] body #sort{background-position:left 14px center!important}
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort,
+ html[lang="es"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 var(--sort-w,112px)!important;width:var(--sort-w,112px)!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="fa"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="es"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="fr"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="ar"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){
+  width:var(--sort-w,88px)!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  flex:0 0 min(var(--sort-w,88px),42vw)!important;
+  width:min(var(--sort-w,88px),42vw)!important}
+}
+.audio-hybrid-chev{display:grid;place-items:center;width:12px;height:12px;line-height:0}
+.audio-hybrid-chev svg{display:block}

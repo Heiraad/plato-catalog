@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v522';
+const SITE_VERSION='v523';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1556,9 +1556,11 @@ function syncSortWidths(){
     const fam=lang==='ar'?"'Noto Sans Arabic',Inter":lang==='fa'?'Vazirmatn,Inter':'Inter,Vazirmatn';
     titleMeasure.font=`600 16px ${fam},system-ui,sans-serif`;
     const tw=titleMeasure.measureText(label).width;
-    /* label + start pad 11 + chevron zone 30, clamped readable */
+    /* v523 optical balance: label + 14 outer + 8 gap + 12 chevron
+       + 14 outer, so text+chevron is one centred group (owner New
+       screenshot: 8px start pad stranded short labels left). */
     const desk=innerWidth>860;
-    const w=Math.round(Math.max(80,Math.min(desk?170:150,tw+(desk?52:41))));
+    const w=Math.round(Math.max(80,Math.min(desk?170:150,tw+48)));
     tools.style.setProperty('--sort-w',w+'px');
   });
 }
@@ -1803,7 +1805,7 @@ function renderDrawerAudio(it){
   const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5 19 12 7.5 19.5Z" fill="currentColor"/></svg></button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00 / 0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
   box.classList.add('audio-hybrid-mode');
   /* v398 custom in-site sound selector: no native Android picker */
-  box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true">⌄</span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
+  box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
   const selBtn=box.querySelector('#dAudioSelBtn'),menu=box.querySelector('#dAudioMenu');
   guardMenuTap(menu); /* v520 drag scrolls, tap selects */
   const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');

@@ -4,10 +4,10 @@ def read(p): return (R/p).read_text(encoding='utf-8')
 class V501Tests(unittest.TestCase):
  def test_profile_source_line_and_sort(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html');css=read('assets/styles-views.css')
-  self.assertIn('?v=522',html);self.assertIn("VERSION='v522'",read('sw.js'));self.assertIn("SITE_VERSION='v522'",app)
+  self.assertIn('?v=523',html);self.assertIn("VERSION='v523'",read('sw.js'));self.assertIn("SITE_VERSION='v523'",app)
   # PB cards reuse catalog card price rendering (status + Source raw line)
   self.assertIn("priceLabel(it,true,false,'card')",views)
-  # PB sort options use short Raw labels (v522); note reuses catalog key
+  # PB sort options use short Raw labels (v523); note reuses catalog key
   self.assertIn('<option value="source-desc"',views);self.assertIn('<option value="source-asc"',views)
   self.assertIn("t('sortRawDesc')",views);self.assertIn("t('sortRawAsc')",views)
   self.assertIn("t('sourceSortNote')",views)

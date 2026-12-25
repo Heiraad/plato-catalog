@@ -425,7 +425,7 @@ def animation_checks(chrome, base):
                 out['tap'][-1]['dotTransform'] == out['before']['dotTransform']:
             failures.append(f"colour tap did not move the ring/dot: {out['tap']}")
         def bar_morph(samples, want_compact):
-            # v522 transform-only morph: no height/min/max-height
+            # v523 transform-only morph: no height/min/max-height
             # keyframes (layout thrash), buttons FLIP on transform
             # for 280ms, final compact state reached.
             keys = [k for x in samples for a in x['anims'] for k in a['keys']]

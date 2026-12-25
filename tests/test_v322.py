@@ -8,6 +8,6 @@ class V322(unittest.TestCase):
   self.assertIn('.cart-row .cart-remove{position:absolute!important;inset-inline-end:10px!important;top:50%!important;transform:translateY(-50%)!important',css)
   self.assertIn('body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-inset-bottom))!important}',css)
  def test_version(self):
-  self.assertIn('?v=522',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v522'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=523',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v523'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
