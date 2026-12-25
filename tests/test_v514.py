@@ -9,5 +9,5 @@ class V514Tests(unittest.TestCase):
   # stays above cart totals/footer
   self.assertIn('body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-inset-bottom))!important}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v528'",read('app.js'));self.assertIn('?v=528',read('index.html'));self.assertIn("VERSION='v528'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v529'",read('app.js'));self.assertIn('?v=529',read('index.html'));self.assertIn("VERSION='v529'",read('sw.js'))
 if __name__=='__main__':unittest.main()

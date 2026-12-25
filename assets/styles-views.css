@@ -3889,3 +3889,30 @@ body #sort{padding-inline:14px 34px!important;text-align:start!important;text-al
 }
 #view-profile .pb2-picker-tools .pb2-sort,
 body #sort{padding-inline:11px 34px!important}
+
+/* v529 owner screenshots: (1) filter sort select showed a sharp
+   grey strip at its trailing end with no chevron. The v283 liquid
+   glass rule sets background shorthand !important on #sidebar
+   select, which resets background-image and erased the chevron
+   layer from styles.css; Android then paints its native select
+   button area as a plain grey block. Restore chevron as top layer
+   over the same glass gradient, appearance none pinned.
+   (2) back-to-top (fixed, z90) floated over the gold Apply button
+   while the mobile filter sheet was open. Hide it while any sheet/
+   drawer is open; it returns on close via the scroll handler. */
+#sidebar select{
+ appearance:none!important;-webkit-appearance:none!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9c9d1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 52%,rgba(0,0,0,.14))!important;
+ background-repeat:no-repeat!important;
+ background-position:right 14px center,0 0!important;
+ background-size:12px 12px,100% 100%!important}
+[dir="rtl"] #sidebar select{background-position:left 14px center,0 0!important}
+@media(min-width:861px){
+ #sidebar select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9c9d1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-color:var(--bg2)!important;background-repeat:no-repeat!important;
+  background-position:right 14px center!important;background-size:12px 12px!important}
+ [dir="rtl"] #sidebar select{background-position:left 14px center!important}
+}
+body:has(#sidebar.open) .back-top,
+body:has(#drawer:not([hidden])) .back-top,
+body:has(#cartDrawer:not([hidden])) .back-top{display:none!important}
