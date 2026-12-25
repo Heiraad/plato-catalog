@@ -3871,3 +3871,21 @@ body #sort{padding-inline:14px 34px!important;text-align:start!important;text-al
 }
 .audio-hybrid-chev{display:grid;place-items:center;width:12px;height:12px;line-height:0}
 .audio-hybrid-chev svg{display:block}
+
+/* v524 compact bar brown end + New w breathing (owner screenshot):
+   the liquid-glass gradient ended in warm rgba(18,15,9,.84) since
+   v405/v408, so the trailing end of the compact capsule (behind
+   the New sort) tinted brown against the cool black rest. End stop
+   is now the same cool black family, alpha/blur/geometry unchanged.
+   Android native select adds its own start inset on top of the
+   v523 14px pad, pushing the label toward the chevron so the last
+   letter (w in New) looked clipped; start pad 14->11px moves the
+   label 3px back, text-to-chevron gap 8->11px, button width and
+   chevron position unchanged. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(9,10,15,.84))!important}
+}
+#view-profile .pb2-picker-tools .pb2-sort,
+body #sort{padding-inline:11px 34px!important}

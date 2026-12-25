@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V453DocsA11yTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=523", read("index.html")); self.assertIn("VERSION='v523'", read("sw.js"))
+        self.assertIn("?v=524", read("index.html")); self.assertIn("VERSION='v524'", read("sw.js"))
     def test_readme_architecture_current(self):
         md=read("README.md")
         self.assertNotIn("exact top/bottom spacers", md)
