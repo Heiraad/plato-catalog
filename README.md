@@ -1,58 +1,58 @@
-# PlatoDex
+![PlatoDex — Explore 12,313 items. Build your profile.](docs/images/banner.png)
 
 [![Live site](https://img.shields.io/badge/live-heiraad.github.io%2Fplato--catalog-gold)](https://heiraad.github.io/plato-catalog/)
 [![CI](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Heiraad/plato-catalog)](https://github.com/Heiraad/plato-catalog/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Items](https://img.shields.io/badge/items-12%2C313-informational)](#features)
+[![Items](https://img.shields.io/badge/items-12%2C313-informational)](#what-you-can-do)
 [![Languages](https://img.shields.io/badge/languages-5-informational)](#supported-languages)
-[![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)](#features)
+[![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)](#what-you-can-do)
 
-**Explore items. Build your profile. Plan your collection.**
+**Every Plato item, its price, and a profile builder — in one fast,
+free, installable web app.**
 
-An independent, fan-made catalog and profile builder for Plato.
-Browse items, check prices, customize your profile, and keep track of
-upcoming events — all in one place.
+PlatoDex is an independent, fan-made catalog for Plato. Browse all
+12,313 items with animated previews, check Coins and Pips prices
+(including discounts and not-for-sale items), design your profile
+with real banners, frames, bubbles and badges, share it with a link,
+and see upcoming events with a live countdown. No account, no
+install required — and it keeps working offline once loaded.
 
-Built with vanilla JavaScript. No backend or build step required.
+### ▶ [Open PlatoDex](https://heiraad.github.io/plato-catalog/)
 
-[**Explore the catalog**](https://heiraad.github.io/plato-catalog/) ·
-[Report an issue](https://github.com/Heiraad/plato-catalog/issues) ·
-[Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+| Catalog | Profile Builder |
+|---|---|
+| ![Catalog on mobile](docs/images/catalog-mobile.jpg) | ![Profile Builder on mobile](docs/images/profile-mobile.jpg) |
 
-![PlatoDex preview](assets/social-preview.png?v=533)
+## What you can do
 
-## Features
+- **Browse & search** — 12,313 items by name or ID (Persian and
+  Arabic digits work too), filtered by category, price, currency,
+  color, rarity and more, sorted by new, price, name, or raw source
+  price.
+- **See honest prices** — current price, previous price and discount
+  percent, bundle-exclusive and not-for-sale labels, and the raw
+  Platopedia listing kept visible for items that cannot be bought.
+- **Build your profile** — real in-game banners, transparent frames,
+  chat bubbles, badges, star skins and ID colors, with a live
+  set-value total, an avatar editor (crop, zoom, rotate, flip), PNG
+  export and shareable links.
+- **Plan with a cart** — separate Coins and Pips totals, shareable
+  cart links, and a preview before anything merges or replaces.
+- **Track events** — upcoming Plato events with a live countdown in
+  your timezone (Persian shows Tehran time and Shamsi dates).
+- **Use your language** — English, Persian, Arabic, Spanish and
+  French, with full right-to-left support.
+- **Install it** — add it to your home screen; the cached core keeps
+  working offline.
 
-- **Item Catalog** — Browse 12,313 Plato items in a responsive gallery
-  with animated previews; every item photo is visible without clicking.
-- **Advanced Search** — Find items by name or ID (including Persian and
-  Arabic digits) and filter by category, price, currency, color, and
-  more, with faceted counts and sorting by new, price, or name. On
-  desktop, Hide/Show filters collapses the filter column so cards
-  take the full width; selected filters stay active and the choice
-  is remembered on the device.
-- **Profile Builder** — Customize your profile with real in-game
-  banners, transparent frames, chat bubbles, badges, star skins, and
-  ID colors, with a live set-value total. The avatar editor supports
-  circular crop, drag, zoom, rotate, flip, re-edit, and cropped PNG
-  download. On mobile the slot tabs and picker tools collapse into
-  one slim glass bar while scrolling.
-- **Profile Sharing** — Share your design with a link or export it as a
-  PNG image. Autosave and undo are built in.
-- **Collection Planner** — Add items to a cart with separate totals for
-  Coins and Pips, and share collections with a link. Opening a shared
-  collection shows a preview first; nothing changes until you choose to
-  merge or replace.
-- **Event Calendar** — Explore upcoming Plato events with a live
-  countdown. Times are shown in your local timezone (the Persian
-  interface shows Tehran time), and countdowns are estimates based on
-  the usual release time, since Plato announces only the date.
-- **Multilingual Support** — Available in English, Persian, Arabic,
-  Spanish, and French, with full RTL support.
-- **Bug Report Center** — Report a bug from the footer with a Report ID; version, browser, page, recent actions and recent errors are attached automatically from local-only session data, then shared or copied (no GitHub account needed) or opened as a prefilled GitHub issue. Nothing is sent automatically.
-- **Installable Web App** — Install it on your device; the cached core
-  keeps working offline.
+## Performance, measured
+
+Audited 2026-12-25 and fixed in stages (v525–v533): search layout
+shift 0.2235 → **0.0000**, worst first-render task ~740 ms →
+**~127 ms**, repeat-visit LCP **1,092 ms** with **0 KB** transfer
+from the service-worker cache, idle JS heap **7–10 MB**. Full
+scorecard, method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Supported Languages
 
@@ -63,7 +63,18 @@ The interface follows your browser language by default and can be
 switched at any time. Persian and Arabic render right-to-left, and
 Persian event dates use the Shamsi (Jalali) calendar.
 
-## Getting Started
+---
+
+## For developers
+
+Vanilla JavaScript, no framework, no backend, no build step.
+Releases are published for important changes only; every version is
+listed in [CHANGELOG.md](CHANGELOG.md). On desktop, Hide/Show filters collapses
+the filter column so cards take the full width.
+
+![PlatoDex social preview](assets/social-preview.png?v=533)
+
+### Getting Started
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000
