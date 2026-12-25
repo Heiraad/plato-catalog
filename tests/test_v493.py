@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V493Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=521',read('index.html'));self.assertIn("VERSION='v521'",read('sw.js'));self.assertIn("SITE_VERSION='v521'",read('app.js'))
+  self.assertIn('?v=522',read('index.html'));self.assertIn("VERSION='v522'",read('sw.js'));self.assertIn("SITE_VERSION='v522'",read('app.js'))
  def test_desktop_old_price_only(self):
   css=read('assets/styles-views.css')
   self.assertIn('@media(min-width:861px){.card .old-price{font-size:.96em;text-decoration-thickness:1px}}',css)

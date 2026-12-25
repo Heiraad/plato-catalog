@@ -258,8 +258,10 @@ def animation_checks(chrome, base):
  const bar=document.querySelector('.pb2-tabs');
  const barSample=()=>({h:Math.round(bar.getBoundingClientRect().height),
   compact:document.body.classList.contains('pb-compact'),
-  anims:bar.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
-   frames:a.effect.getKeyframes().map(k=>k.minHeight||k.maxHeight||k.height)}))});
+  morphing:document.body.classList.contains('pb-morphing'),
+  btnTransform:getComputedStyle(document.querySelector('[data-pb-tab="badge"]')).transform,
+  anims:[...document.querySelectorAll('.pb-bar *')].flatMap(el=>el.getAnimations().map(a=>({dur:a.effect.getTiming().duration,
+   keys:a.effect.getKeyframes().flatMap(k=>Object.keys(k))})))});
  const compactIn=[]; scrollTo(0,520);
  for(let i=0;i<10;i++){await sleep(35);compactIn.push(barSample())}
  await sleep(500);
@@ -423,11 +425,15 @@ def animation_checks(chrome, base):
                 out['tap'][-1]['dotTransform'] == out['before']['dotTransform']:
             failures.append(f"colour tap did not move the ring/dot: {out['tap']}")
         def bar_morph(samples, want_compact):
-            hs = [x['h'] for x in samples]
-            return max(hs) - min(hs) > 12 and \
-                any(min(hs) + 4 < h < max(hs) - 4 for h in hs) and \
-                samples[-1]['compact'] is want_compact and \
-                any(a['dur'] == 340 for x in samples for a in x['anims'])
+            # v522 transform-only morph: no height/min/max-height
+            # keyframes (layout thrash), buttons FLIP on transform
+            # for 280ms, final compact state reached.
+            keys = [k for x in samples for a in x['anims'] for k in a['keys']]
+            return samples[-1]['compact'] is want_compact and \
+                any(a['dur'] == 280 for x in samples for a in x['anims']) and \
+                'transform' in keys and \
+                not ({'height', 'minHeight', 'maxHeight', 'width', 'padding'} & set(keys)) and \
+                any(x['btnTransform'] != 'none' for x in samples)
         if not bar_morph(out['compactIn'], True):
             failures.append(f"compact controller did not animate in: {out['compactIn']}")
         if not bar_morph(out['compactOut'], False) or out['compactFinal']:

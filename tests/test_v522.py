@@ -1,0 +1,28 @@
+import pathlib,unittest
+R=pathlib.Path(__file__).resolve().parent.parent
+def read(p):return (R/p).read_text(encoding='utf-8')
+class V522Tests(unittest.TestCase):
+ def test_transform_only_morph(self):
+  js=read('assets/app-views.js')
+  seg=js[js.index('function updatePbCompact'):js.index("addEventListener('scroll'",js.index('function updatePbCompact'))]
+  self.assertIn('v522 smooth compact morph',seg)
+  self.assertIn("querySelectorAll('.pb2-tabs [data-pb-tab]')",seg)
+  self.assertIn('duration:280',seg)
+  self.assertIn('scrollActivePbTab(true)',seg)
+  self.assertNotIn('minHeight',seg);self.assertNotIn('maxHeight',seg)
+  self.assertNotIn('opacity:tools',seg);self.assertNotIn('opacity:tools?.35',seg)
+  self.assertIn("classList.add('pb-morphing')",seg)
+  css=read('assets/styles-views.css')
+  tail=css[css.index('/* v522 smooth compact morph'):]
+  self.assertIn('backdrop-filter:none!important',tail)
+  self.assertIn('clip-path:inset(-72px 0 -72px 0)',tail)
+  self.assertIn('will-change:transform',tail)
+ def test_reduced_motion_instant(self):
+  js=read('assets/app-views.js')
+  seg=js[js.index('function updatePbCompact'):js.index("addEventListener('scroll'",js.index('function updatePbCompact'))]
+  self.assertIn("prefers-reduced-motion: reduce",seg)
+ def test_version(self):
+  self.assertIn("SITE_VERSION='v522'",read('app.js'))
+  self.assertIn('?v=522',read('index.html'))
+  self.assertIn("VERSION='v522'",read('sw.js'))
+if __name__=='__main__':unittest.main()

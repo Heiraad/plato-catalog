@@ -3,17 +3,18 @@ from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V338(unittest.TestCase):
  def test_compact_bar_height_morph(self):
+  # v522 supersedes the v338 height morph (layout thrash/ghost):
+  # transform-only FLIP, no min/max-height keyframes.
   js=(R/'assets/app-views.js').read_text(encoding='utf-8')
   fn=js[js.index('function updatePbCompact'):js.index("addEventListener('scroll'")]
-  self.assertIn('barOldH',fn)
-  self.assertIn("[morphProp]:barOldH+'px'",fn)
-  self.assertIn("[morphProp]:barNewH+'px'",fn)
-  self.assertIn('duration:340',fn)
+  self.assertNotIn('barOldH',fn)
+  self.assertNotIn('morphProp',fn)
+  self.assertIn('duration:280',fn)
  def test_e2e_samples_both_ways(self):
   e=(R/'tests/e2e_smoke.py').read_text(encoding='utf-8')
   self.assertIn('compactIn',e);self.assertIn('compactOut',e)
   self.assertIn('bar_morph',e)
  def test_version(self):
-  self.assertIn('?v=521',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v521'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=522',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v522'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

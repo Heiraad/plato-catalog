@@ -17,7 +17,7 @@ class V512(unittest.TestCase):
   self.assertIn("duration:toastMs,easing:'linear'",a)
   self.assertIn('toastLastMsg',a)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v521'",read('app.js'))
-  self.assertIn("VERSION='v521'",read('sw.js'))
-  self.assertIn('app.js?v=521',read('index.html'))
+  self.assertIn("SITE_VERSION='v522'",read('app.js'))
+  self.assertIn("VERSION='v522'",read('sw.js'))
+  self.assertIn('app.js?v=522',read('index.html'))
 if __name__=='__main__': unittest.main()

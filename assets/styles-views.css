@@ -3816,3 +3816,23 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
    footer, with 16px side breathing room; RTL drawer is on left. */
 body:has(#cartDrawer:not([hidden])) #toast{left:calc(100% - min(240px,50%));max-width:min(448px,calc(100vw - 32px))!important}
 body:dir(rtl):has(#cartDrawer:not([hidden])) #toast{left:min(240px,50%)}
+
+/* v522 smooth compact morph: during the 280ms transform-only flight
+   the capsule paints opaque with no backdrop blur (blur sampling
+   over scrolling cards cost frames and ghosted), tab buttons may
+   travel vertically into/out of the strip while horizontal clip
+   keeps them inside the nav box, and only transform/opacity move. */
+@media(max-width:860px){
+ body.pb-morphing #view-profile .pb-bar{
+  background:#0b0c11!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-morphing #view-profile .pb2-tabs{
+  overflow:visible!important;
+  clip-path:inset(-72px 0 -72px 0);
+  -webkit-mask-image:none!important;mask-image:none!important}
+ body.pb-morphing #view-profile .pb2-tabs [data-pb-tab],
+ body.pb-morphing #view-profile .pb-bar .pb2-picker-tools{will-change:transform}
+}
+@media(prefers-reduced-motion:reduce){
+ body.pb-morphing #view-profile .pb2-tabs{clip-path:none}
+}

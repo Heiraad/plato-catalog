@@ -297,7 +297,7 @@ function cancelPbGhostAnimations(){
      taps and compact toggles cancel every bar/panel animation before
      the new state paints, so an old label can never ride over the new
      Identity/Undo/Search/New controls or the Your set rows. */
-  clearTimeout(pbAnimTimer);document.body.classList.remove('pb-animating');
+  clearTimeout(pbAnimTimer);document.body.classList.remove('pb-animating','pb-morphing');
   document.querySelectorAll('.pb-bar,.pb-bar *,.pb2-panel,#pbSummary,#pbSummary *').forEach(el=>{
     if(el.classList&&el.classList.contains('pb-pill'))return; /* v330: pill slide survives, retargeted below */
     if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel());
@@ -716,57 +716,56 @@ function updatePbCompact(){
      on transform only after. The 360ms lock above means the
      animation scroll can never retrigger the toggle (no loop),
      and opacity stays 1 on an opaque bar (no ghost). */
-  const barEl=document.querySelector('.pb2-tabs');
-  const barOldH=barEl?barEl.getBoundingClientRect().height:0;
-  const flipEls=[document.querySelector('.pb2-tabs'),
+  /* v522 smooth compact morph (owner video): transform-only.
+     The old height morph (min/max-height keyframes) forced layout
+     + paint of the whole editor every frame, stacked on a whole-
+     strip FLIP, a tools fade from .35 (the ghost) and a smooth
+     tab-strip scroll: three clocks, laggy frames. Now the final
+     layout paints once, each tab button + pill + tools FLIP from
+     their old spots on translate3d only, fully opaque, one 280ms
+     clock, and body.pb-morphing drops the backdrop blur for the
+     flight (blur over scrolling cards was the other frame cost).
+     No height/width/padding keyframes anywhere. */
+  const flipEls=[...document.querySelectorAll('.pb2-tabs [data-pb-tab]'),
     document.querySelector(`.pb2-picker-tools [data-slot="${pbActiveTab}"]`)?.closest('.pb2-picker-tools')]
     .filter(el=>el&&el.offsetParent!==null)
-    .map((el,i)=>({el,r:el.getBoundingClientRect(),tools:i===1}));
+    .map(el=>({el,r:el.getBoundingClientRect(),active:el.classList.contains('active')}));
   pbCompactLockUntil=performance.now()+360;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();
-  /* v325: compact and expanded are the same single bar in two
-     layouts. No pb-animating state, no opacity fade, no travelling
-     labels: the final opaque layout paints in one frame. */
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
-    if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))} /* v448: anchor compensation only keeps content stationary, settle pull removed below */
-  /* Never rest with the first row or the count half under the sticky
-     stack after a toggle: if it lands in the clipped band, settle it
-     fully below the bar (compact) or below the tools (expanded). */
-  /* v448: no settle scroll either; manual position is final. */
+    if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))} /* v448: anchor compensation only keeps content stationary */
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
-  if(on)scrollActivePbTab(false);
+  if(on)scrollActivePbTab(true); /* instant: a smooth strip scroll was a second clock */
   movePbPill(true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    for(const {el,r,tools} of flipEls){
+    const anims=[];
+    for(const {el,r,active} of flipEls){
       if(!el.isConnected||el.offsetParent===null)continue;
       const nr=el.getBoundingClientRect();
       const dx=Math.round(r.left-nr.left),dy=Math.round(r.top-nr.top);
-      if(!dx&&!dy&&!tools)continue;
+      if(!dx&&!dy)continue;
       el.getAnimations().forEach(a=>a.cancel());
-      el.animate([
-        {transform:`translate3d(${dx}px,${dy+(tools?6:0)}px,0)`,opacity:tools?.35:1},
+      anims.push(el.animate([
+        {transform:`translate3d(${dx}px,${dy}px,0)`,opacity:1},
         {transform:'translate3d(0,0,0)',opacity:1}
-      ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-    }
-    /* v338 visible compact morph: the tab controller expands and
-       collapses by height (expanded 3x2 grid <-> compact strip),
-       so content below glides instead of snapping. Runs after the
-       FLIP loop so its cancel-all cannot kill the height motion,
-       and .pb-morphing lifts the compact height:48px!important
-       that would otherwise override the animation. */
-    if(barEl&&barOldH){
-      const barNewH=barEl.getBoundingClientRect().height;
-      if(Math.abs(barNewH-barOldH)>2){
-        barEl.classList.add('pb-morphing');
-        barEl.style.overflow='hidden';
-        const morphProp=barNewH<barOldH?'minHeight':'maxHeight';barEl.style[morphProp]=barNewH+'px';
-        const barAnim=barEl.animate([
-          {[morphProp]:barOldH+'px',opacity:1},
-          {[morphProp]:barNewH+'px',opacity:1}
-        ],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-        const settleBar=()=>{barEl.classList.remove('pb-morphing');barEl.style.removeProperty('min-height');barEl.style.removeProperty('max-height');barEl.style.removeProperty('overflow')};
-        barAnim.onfinish=settleBar;barAnim.oncancel=settleBar;
+      ],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'}));
+      if(active){
+        const pill=document.querySelector('.pb-pill');
+        const px=parseFloat(pill?.dataset.x),py=parseFloat(pill?.dataset.y);
+        if(pill&&Number.isFinite(px)&&Number.isFinite(py)){
+          pill.getAnimations().forEach(a=>a.cancel());
+          anims.push(pill.animate([
+            {transform:`translate3d(${px+dx}px,${py+dy}px,0)`,opacity:1},
+            {transform:`translate3d(${px}px,${py}px,0)`,opacity:1}
+          ],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'}));
+        }
       }
+    }
+    if(anims.length){
+      document.body.classList.add('pb-morphing');
+      let left=anims.length;
+      const settle=()=>{if(--left<=0)document.body.classList.remove('pb-morphing')};
+      anims.forEach(a=>{a.onfinish=settle;a.oncancel=settle});
     }
   }
 }
