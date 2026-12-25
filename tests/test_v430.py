@@ -9,11 +9,11 @@ def read(rel):
 
 class V430RefreshGhostAndAuditTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=525", read("index.html"))
-        self.assertIn("VERSION='v525'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=525", read("README.md"))
+        self.assertIn("?v=526", read("index.html"))
+        self.assertIn("VERSION='v526'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=526", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=525",
+            self.assertIn("assets/social-preview.png?v=526",
                           p.read_text(encoding="utf-8"))
 
     def test_refresh_paints_catalog_once(self):
@@ -29,14 +29,16 @@ class V430RefreshGhostAndAuditTests(unittest.TestCase):
         self.assertLess(init.index("document.body.classList.add('data-ready')"),
                         init.index("}catch(err){"))
         self.assertNotIn("document.body.classList.add('data-ready'); dbg('data loaded'", views)
-        # Filters complete before first paint.
-        self.assertIn("else{buildFilters();scheduleFilters();applyFilters(true)}", read("app.js"))
+        # Filters complete before first paint (v526: boot defers to the
+        # chunked slices in init, still before .data-ready).
+        self.assertIn("else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)}", read("app.js"))
+        self.assertIn("await applyFiltersChunked(true)", views)
 
     def test_scroll_lock_p0(self):
         css, app = read("styles.css"), read("app.js")
         self.assertIn("#loadMore,#empty,.footer-categories,.site-footer{overflow-anchor:none}", css)
         self.assertIn("function renderMore(fillDepth=0)", app)
-        self.assertIn("if(fillDepth<4)renderMore(fillDepth+1)", app)
+        self.assertIn("if(fillDepth<4)yield* renderMoreGen(fillDepth+1)", app)  # v526 generator, same fill bound
         self.assertNotIn("innerHeight+300)renderMore();", app)
 
     def test_search_and_type_hash(self):

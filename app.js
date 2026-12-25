@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v525';
+const SITE_VERSION='v526';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -411,7 +411,7 @@ Object.assign(I18N.fr,{redo:'Refaire',addSetCart:'Ajouter tout le set au panier'
 Object.assign(I18N.ar,{redo:'إعادة',addSetCart:'إضافة المجموعة كاملة إلى السلة',setAddedCart:'أُضيفت المجموعة إلى السلة',confirm:'تأكيد',cancel:'إلغاء',play:'تشغيل',pause:'إيقاف',backTop:'العودة للأعلى',defaultWhite:'الأبيض الافتراضي',selectedColors:'الألوان المحددة'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
-function applyLang(saveChoice){
+function applyLang(saveChoice,deferCatalog){
   document.documentElement.lang=lang;
   document.documentElement.dir=LANGS[lang].dir;
   $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
@@ -432,7 +432,7 @@ function applyLang(saveChoice){
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else{buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events; v526 boot defers catalog to the chunked first render in init, still before .data-ready paint */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0,toastGen=0,toastLastMsg='',toastAnim=null,toastProgressAnim=null,toastExitAnim=null,toastDeadline=0,toastRemaining=0,toastHover=false,toastFocus=false,toastRingObserver=null;
@@ -789,7 +789,16 @@ function ensureNameRank(){
   for(let r=0;r<order.length;r++)NAME_RANK[order[r]]=r;
   nameRankReady=true;
 }
-function buildNormCache(){
+/* v526 (audit P1-03/F3): yield between first-render slices so the
+   boot chain is many short tasks, not one 0.65-0.78s long task
+   (measured 390px, 4x CPU). scheduler.yield keeps the continuation
+   ahead of timers; setTimeout fallback elsewhere. Only the boot
+   path yields: every later applyFilters/renderMore drives the same
+   generator synchronously, byte-for-byte the old order. */
+const yieldTask=()=>(window.scheduler&&scheduler.yield)?scheduler.yield():new Promise(r=>setTimeout(r,0));
+let normReady=false;
+async function buildNormCache(){
+  normReady=false;
   TYPE_NORM=DATA.types.map(x=>norm(x));
   TYPE_TOKS=TYPE_NORM.map(x=>x.split(' ').filter(Boolean));
   TYPE_SLUG=DATA.types.map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''));
@@ -800,7 +809,9 @@ function buildNormCache(){
   BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); detailCache.clear(); detailShardCache.clear();
   ITEM_RANK=new Uint8Array(n);
   const PT=new Set(['Banner','Frame','Chat','Badge']);
-  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3}
+  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3;
+    if(i%2000===1999&&i+1<n)await yieldTask()} /* 2,000-item slices (fix-plan F3) */
+  normReady=true;
   /* Alphabetical rank is only a tie-break on first paint; build it in idle
      time instead of blocking the first grid. Name sorts force it sync. */
   if('requestIdleCallback' in window)requestIdleCallback(ensureNameRank,{timeout:2500});
@@ -942,11 +953,21 @@ function scheduleImageQueuePriority(){
     if(performance.now()<gridFastUntil){scheduleImageQueuePriority();return}
     pdxPrioritizeVisibleImages()},220);
 }
-function applyFilters(keepScroll,fromCurrency){
+let filterGen=0; /* v526: any sync filter run supersedes a chunked boot render still yielding */
+function applyFilters(keepScroll,fromCurrency){filterGen++;const g=applyFiltersGen(keepScroll,fromCurrency);let r=g.next();while(!r.done)r=g.next()}
+async function applyFiltersChunked(keepScroll){
+  const gen=++filterGen,g=applyFiltersGen(keepScroll);
+  let r=g.next();
+  while(!r.done){await yieldTask();
+    if(gen!==filterGen)return false; /* user searched/filtered/switched language mid-boot: that sync render already won, abandon this one */
+    r=g.next()}
+  return true;
+}
+function* applyFiltersGen(keepScroll,fromCurrency){
   cancelCatalogPreload(); /* filter/search change cancels stale preload */
   if(!fromCurrency&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid(); /* a filter change during the currency fade wins; the pending fade must not restore the old scroll */
   if(state.sort==='relevance')state.sort='new'; /* v175: Recommended removed, migrate */
-  if(!DATA)return;
+  if(!DATA||!normReady)return; /* v526: norm cache still slicing; boot render reads the latest state once ready */
   /* v430 audit: removing the #type= filter left the hash behind,
      so refresh resurrected it. The hash only survives while the
      state is exactly that one type. */
@@ -990,6 +1011,7 @@ function applyFilters(keepScroll,fromCurrency){
   if(exactId)out=matches(exactId)?[[1000,exactId]]:[]; /* exact ID: no 12k scan */
   else{out=run(false);if(q&&out.length<10){allowSub=true;out=run(true)}} /* v425: stopword-only query (color/de/رنگ) normalises to empty = no query, never zero results */
   facetCtx={q,allowSub,parts,emptyQuery:false,exactId:exactId||null};
+  yield; /* v526 slice: 12k scan done, rail next */
   /* v525 search CLS (audit P1-02): hiding/showing the New-week rail
      moved resultbar+grid ~252px in one layout shift (0.2235, counted
      when the debounced render lands >500ms after input on a slow
@@ -999,6 +1021,7 @@ function applyFilters(keepScroll,fromCurrency){
      scroll change. Rollback: remove this capture and the slide. */
   const rbEl=$('#view-catalog .resultbar');
   const rbTopBefore=(!firstFilter&&!fromCurrency&&state.view==='catalog'&&rbEl)?rbEl.getBoundingClientRect().top:null;
+  const rbScrollY=scrollY; /* v526: chunked boot yields; a scroll during slices must not become a FLIP delta */
   const stripWasHidden=$('#newWeek')?.hidden;
   const railIds=renderNewWeek();
   /* v274 return path: strip reappears in its final layout space and
@@ -1010,6 +1033,7 @@ function applyFilters(keepScroll,fromCurrency){
       sec.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],
         {duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
   }
+  yield; /* v526 slice: rail done, sort next */
   const dedupRail=railIds&&railIds.size>0&&state.sort==='new'&&!state.sortRev;
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
@@ -1029,7 +1053,10 @@ function applyFilters(keepScroll,fromCurrency){
   out.sort(by[state.sort]||by.new);
   if(state.sortRev)out.reverse();
   filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
-  $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`; updateFacetCounts();
+  $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
+  yield; /* v526 slice: sort done, facet counts next */
+  updateFacetCounts();
+  yield; /* v526 slice: facet counts done, chips/grid next */
   const bits=[]; /* [kind,label]: removal by kind, never label matching */
   if(state.q)bits.push(['q',`“${state.q}”`]);
   if(state.currency!=='')bits.push(['currency',state.currency==='1'?t('pips'):t('coins')]);
@@ -1057,8 +1084,8 @@ function applyFilters(keepScroll,fromCurrency){
   const dt=$('#desktopFilterToggle'); if(dt){dt.dataset.active=bits.length||'';dt.classList.toggle('has-filters',bits.length>0);const dc=dt.querySelector('.desktop-filter-count');if(dc){dc.textContent=bits.length?fmt(bits.length):'';dc.hidden=!bits.length}dt.setAttribute('aria-label',t(document.body.classList.contains('desktop-filters-hidden')?'showFilters':'hideFilters')+(bits.length?' ('+fmt(bits.length)+')':''))} const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
   const gridEl=$('#grid'); unwatchImgs(gridEl); gridEl.innerHTML=''; $('#empty').hidden=filtered.length>0; catalogStale=false;
   if(!keepScroll&&!firstFilter&&state.view==='catalog')window.scrollTo({top:0}); firstFilter=false;
-  renderMore();
-  if(rbTopBefore!==null&&rbTopBefore>-80&&rbTopBefore<innerHeight&&rbEl.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  yield* renderMoreGen(); /* v526: card batches yield in chunked boot, sync otherwise */
+  if(rbTopBefore!==null&&scrollY===rbScrollY&&rbTopBefore>-80&&rbTopBefore<innerHeight&&rbEl.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const dy=rbTopBefore-rbEl.getBoundingClientRect().top;
     if(Math.abs(dy)>1)for(const el of [rbEl,gridEl,$('#priceWarn'),$('#empty'),$('#loadMore')]){
       if(!el||el.hidden)continue;
@@ -1675,11 +1702,25 @@ function prependGrid(batches=1){
 }
 let renderCap=0; /* v204 See all only: first paint small, rest chunked */
 let reusePool=null; /* v272 See all: live card nodes moved, images stay painted */
-function renderMore(fillDepth=0){
-  const grid=$('#grid'), frag=document.createDocumentFragment();
+function renderMore(fillDepth=0){const g=renderMoreGen(fillDepth);let r=g.next();while(!r.done)r=g.next()}
+function* renderMoreGen(fillDepth=0){
+  const grid=$('#grid');
+  const startShown=shown, genFiltered=filtered;
   const end=Math.min(shown+(renderCap||pageSize()),filtered.length);
-  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6); for(let i=shown;i<end;i++){const key=String(filtered[i][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[i],shown===0&&i<prioN))} /* first viewport: LCP priority */
-  const fresh=[...frag.children];grid.appendChild(frag); shown=end; watchAnim(fresh); scheduleAnim();
+  const prioN=newWeekVisible?(innerWidth>860?6:2):(innerWidth>860?12:6);
+  /* v526: 6-card batches (windowed caps 72/96 unchanged). Sync drive
+     appends them in the same task as before; chunked boot yields
+     between batches. A scroll/load-more/sync filter that filled
+     ahead during a yield wins: shown/filtered no longer match. */
+  for(let i=startShown;i<end;i+=6){
+    if(i>startShown&&(shown!==i||filtered!==genFiltered))return;
+    const frag=document.createDocumentFragment();
+    for(let j=i;j<Math.min(i+6,end);j++){const key=String(filtered[j][0]),live=reusePool&&reusePool.get(key);if(live)reusePool.delete(key);frag.appendChild(live||card(filtered[j],startShown===0&&j<prioN))} /* first viewport: LCP priority */
+    const fresh=[...frag.children];grid.appendChild(frag); shown=Math.min(i+6,end); watchAnim(fresh);
+    if(i+6<end)yield;
+  }
+  if(shown!==end||filtered!==genFiltered)return;
+  scheduleAnim();
   capGrid();
   syncLoadMore();
   scheduleCatalogPreload(); /* v444 experiment: next rows, low priority, fling-paused */
@@ -1691,7 +1732,7 @@ function renderMore(fillDepth=0){
      big wheel/jump. Fill a few batches per task, then yield a
      frame; anchoring below the grid is off in CSS. */
   if(!renderCap&&state.view==='catalog'&&shown<filtered.length&&grid.offsetHeight>0&&grid.getBoundingClientRect().bottom<innerHeight+300){
-    if(fillDepth<4)renderMore(fillDepth+1);
+    if(fillDepth<4)yield* renderMoreGen(fillDepth+1); /* v430 fill bound kept, now yielded in chunked boot */
     else requestAnimationFrame(()=>{if(state.view==='catalog'&&shown<filtered.length&&grid.getBoundingClientRect().bottom<innerHeight+300)renderMore()});
   }
 }

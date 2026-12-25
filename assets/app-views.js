@@ -2197,10 +2197,18 @@ function scheduleFilters(){
   if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:700});
   else filtersTimer=setTimeout(run,350);
 }
-function buildFilters(){
+let filtersGen=0; /* v526: sync rebuild supersedes a chunked boot build */
+function buildFilters(){filtersGen++;const g=buildFiltersGen();let r=g.next();while(!r.done)r=g.next()}
+async function buildFiltersChunked(){
+  const gen=++filtersGen,g=buildFiltersGen();let r=g.next();
+  while(!r.done){await yieldTask();if(gen!==filtersGen)return false;r=g.next()}
+  return true;
+}
+function* buildFiltersGen(){
   if(!DATA)return; filtersBuilt=true;
   const typeCounts=new Map(), hueCounts=new Map(), flagCounts=new Map();
   for(const it of ITEMS){typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);hueCounts.set(it[7],(hueCounts.get(it[7])||0)+1);for(const [bit] of FLAG_DEFS)if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1)}
+  yield; /* v526 slice: counts done, type list next */
   const idx=name=>DATA.types.indexOf(name);
   const row=name=>{const i=idx(name);return i<0?'':`<label class="check"><input type="checkbox" data-type="${i}" ${state.types.has(i)?'checked':''}> ${esc(typeLabel(name).replace(/^Game - /,''))}<span class="n">${fmt(typeCounts.get(i)||0)}</span></label>`};
   const sec=(key,rows,open=true)=>`<div class="type-group"><button type="button" class="type-sec" aria-expanded="${open}">${t(key)}<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="type-rows" ${open?'':'hidden'}>${rows.join('')}</div></div>`;
@@ -2324,6 +2332,7 @@ function buildFilters(){
     b.setAttribute('aria-expanded',String(open));
     smartToggle(b,rows,open);
   }));
+  yield; /* v526 slice: type list done, flag/hue lists next */
   $('#flagList').innerHTML=FLAG_DEFS.map(([bit,label])=>
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(flagCounts.get(bit)||0)}</span></label>`).join('');
   $('#hueList').innerHTML=DATA.hues.map((h,i)=>
@@ -2331,6 +2340,7 @@ function buildFilters(){
   $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
   $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);applyFilters()}));
   $$('#hueList .hue').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.hue;state.hues.has(i)?state.hues.delete(i):state.hues.add(i);el.classList.toggle('active',state.hues.has(i));el.setAttribute('aria-pressed',String(state.hues.has(i)));applyFilters()}));
+  yield; /* v526 slice: lists done, facet counts next */
   updateFacetCounts();
 }
 
@@ -3089,7 +3099,7 @@ async function init(){
       ||typeof DATA.meta.image_base!=='string'||!DATA.meta.image_base.startsWith('https://')
       ||typeof DATA.meta.audio_base!=='string'||!DATA.meta.audio_base.startsWith('https://'))
       throw new Error('bad items data shape');
-    dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); buildNormCache(); /* details: one shard on drawer open only, via ensureDetails */
+    dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); await buildNormCache(); /* v526: sliced, yields between 2,000-item chunks */ /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
     /* Direct #events/#profile entry: preset the view so applyLang does not
@@ -3103,9 +3113,26 @@ async function init(){
        incoming hash so the shared set is parsed, not lost. */
     const initialHash=location.hash;
     const bootHandled=(initialHash.startsWith('#type=')||initialHash.startsWith('#profile?'))?applyHash(true):false;
-    applyLang();
+    /* v526 (P1-03/F3): catalog boot renders in yielded slices
+       (filters DOM, then scan/rail/sort/facet/card batches), still
+       completing before .data-ready so refresh paints once (v430).
+       Profile/events boot keeps the old synchronous path. A user
+       action mid-boot runs the sync path and supersedes the slices
+       (filterGen); switching away marks the catalog stale instead
+       of rendering it hidden. */
+    const deferCatalog=state.view==='catalog';
+    applyLang(false,deferCatalog);
     renderCart();
     if(initialHash&&location.hash!==initialHash)history.replaceState(null,'',initialHash);
+    if(deferCatalog){
+      await yieldTask();
+      if(state.view==='catalog'){
+        if(!filtersBuilt)await buildFiltersChunked(); scheduleFilters();
+        await yieldTask();
+        if(state.view==='catalog')await applyFiltersChunked(true);
+        else catalogStale=true;
+      }else catalogStale=true;
+    }
     if(location.hash&&!bootHandled)applyHash(); else if(state.view==='profile')switchView('profile',true); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
     document.body.classList.add('data-ready'); $('#mainContent')?.setAttribute('aria-busy','false');
   }catch(err){

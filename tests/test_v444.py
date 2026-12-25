@@ -10,12 +10,12 @@ def read(rel):
 
 class V444PreloadExperimentTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=525", read("index.html"))
-        self.assertIn("VERSION='v525'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v525'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=525", read("README.md"))
+        self.assertIn("?v=526", read("index.html"))
+        self.assertIn("VERSION='v526'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v526'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=526", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=525",
+            self.assertIn("assets/social-preview.png?v=526",
                           page.read_text(encoding="utf-8"))
 
     def test_preload_caps(self):
@@ -45,7 +45,7 @@ class V444PreloadExperimentTests(unittest.TestCase):
             app)
         self.assertIn("rootMargin:'200px 0px'", app)
         self.assertNotIn("rootMargin:'900px 0px'", app)
-        self.assertIn("card(filtered[i],shown===0&&i<prioN)", app)
+        self.assertIn("card(filtered[j],startShown===0&&j<prioN)", app)
         self.assertIn("grid.getBoundingClientRect().bottom<innerHeight+900)renderMore()", app)
         self.assertIn(
             "document.body.classList.toggle('catalog-not-end',shown<filtered.length)",

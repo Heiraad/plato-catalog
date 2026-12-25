@@ -10,12 +10,12 @@ def read(rel):
 
 class V443V435BaselineTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=525", read("index.html"))
-        self.assertIn("VERSION='v525'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v525'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=525", read("README.md"))
+        self.assertIn("?v=526", read("index.html"))
+        self.assertIn("VERSION='v526'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v526'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=526", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=525",
+            self.assertIn("assets/social-preview.png?v=526",
                           page.read_text(encoding="utf-8"))
 
     def test_v435_scroll_window_restored(self):
@@ -45,7 +45,7 @@ class V443V435BaselineTests(unittest.TestCase):
         self.assertIn("rootMargin:'200px 0px'", app)
         self.assertNotIn("rootMargin:'900px 0px'", app)
         # Only first-viewport prio cards are eager; rest lazy (v435).
-        self.assertIn("card(filtered[i],shown===0&&i<prioN)", app)
+        self.assertIn("card(filtered[j],startShown===0&&j<prioN)", app)  # v526 batch cursor, same prio rule
         self.assertIn("card(filtered[i]));", app)
         css = read("assets/styles-views.css")
         self.assertNotIn("#grid .card .thumb img{opacity:1!important", css)
