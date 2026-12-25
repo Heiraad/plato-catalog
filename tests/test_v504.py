@@ -27,7 +27,7 @@ class V504Tests(unittest.TestCase):
   self.assertEqual(out[0]['info'],'100 Hype for Coins or Pips')
   self.assertIn('merge_hype_rows',read('update_catalog.py'));self.assertIn('merge_hype_rows',read('build_data.py'))
  def test_version_and_count_surfaces(self):
-  self.assertIn("SITE_VERSION='v532'",read('app.js'));self.assertIn('?v=532',read('index.html'));self.assertIn("VERSION='v532'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v533'",read('app.js'));self.assertIn('?v=533',read('index.html'));self.assertIn("VERSION='v533'",read('sw.js'))
   self.assertIn('12,313',read('index.html'));self.assertNotIn('12,322',read('index.html'))
   page=read('categories/hype.html');self.assertIn('7 Plato Hype items',page);self.assertNotIn('888020',page)
 if __name__=='__main__':unittest.main()

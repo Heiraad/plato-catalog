@@ -2254,6 +2254,7 @@ function* buildFiltersGen(){
     const aside=$('#sidebar .side-scroll')||$('#sidebar'),sheet=$('#sidebar');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const token=(rows._animToken||0)+1; rows._animToken=token;
+    if(rows._markCleanup){rows._markCleanup();rows._markCleanup=null} /* v533 audit P3: superseded toggle must not leak wheel/touchmove pair */
     if(rows._anim){rows._anim.cancel();rows._anim=null}
     if(rows._smartRaf){cancelAnimationFrame(rows._smartRaf);rows._smartRaf=0}
     if(sheet&&sheet._hAnim){sheet._hAnim.cancel();sheet._hAnim=null}
@@ -2299,9 +2300,10 @@ function* buildFiltersGen(){
     let userScrolled=false;
     const markUser=()=>{userScrolled=true};
     if(aside){aside.addEventListener('wheel',markUser,{once:true,passive:true});
-      aside.addEventListener('touchmove',markUser,{once:true,passive:true})}
+      aside.addEventListener('touchmove',markUser,{once:true,passive:true});
+      rows._markCleanup=()=>{aside.removeEventListener('wheel',markUser);aside.removeEventListener('touchmove',markUser)}}
     const settle=()=>{
-      if(aside){aside.removeEventListener('wheel',markUser);aside.removeEventListener('touchmove',markUser)}
+      if(rows._markCleanup){rows._markCleanup();rows._markCleanup=null}
       if(rows._animToken!==token)return;
       rows._smartRaf=0;rows.classList.remove('animating');
       rows.style.height='';rows.style.opacity='';

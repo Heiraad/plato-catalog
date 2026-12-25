@@ -9,11 +9,11 @@ def read(rel):
 
 class V432CloudflareAnalyticsTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=532", read("index.html"))
-        self.assertIn("VERSION='v532'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=532", read("README.md"))
+        self.assertIn("?v=533", read("index.html"))
+        self.assertIn("VERSION='v533'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=533", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=532",
+            self.assertIn("assets/social-preview.png?v=533",
                           p.read_text(encoding="utf-8"))
 
     def test_beacon_and_csp_main_and_categories(self):

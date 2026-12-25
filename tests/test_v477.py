@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V477PlayIconTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=532',read('index.html'));self.assertIn("VERSION='v532'",read('sw.js'));self.assertIn("SITE_VERSION='v532'",read('app.js'))
+  self.assertIn('?v=533',read('index.html'));self.assertIn("VERSION='v533'",read('sw.js'));self.assertIn("SITE_VERSION='v533'",read('app.js'))
  def test_svg_play_pause_optically_centered(self):
   app=read('app.js');css=read('assets/styles-views.css')
   # No font glyph: glyph metrics vary by device font and sat off-center.
