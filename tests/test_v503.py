@@ -4,7 +4,7 @@ def read(p): return (R/p).read_text(encoding='utf-8')
 class V503Tests(unittest.TestCase):
  def test_hype_tier_icons(self):
   app=read('app.js');seo=read('build_seo.py')
-  self.assertIn("SITE_VERSION='v529'",app);self.assertIn('?v=529',read('index.html'));self.assertIn("VERSION='v529'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v530'",app);self.assertIn('?v=530',read('index.html'));self.assertIn("VERSION='v530'",read('sw.js'))
   self.assertIn("HYPE_ICON_AMOUNTS=new Set([100,1000,7500,20000,100000,250000,1000000])",app)
   self.assertIn("assets/hype/hype-${amount}.webp",app)
   self.assertIn("const thumbUrl=(it,w=360)=>hypeIcon(it)||",app)  # local retina asset, no weserv downscale/proxy

@@ -3916,3 +3916,8 @@ body #sort{padding-inline:11px 34px!important}
 body:has(#sidebar.open) .back-top,
 body:has(#drawer:not([hidden])) .back-top,
 body:has(#cartDrawer:not([hidden])) .back-top{display:none!important}
+
+/* v530 audit P2-01: summary label is a real button, visually identical
+   to the old span cell. */
+.pb2-summary-go{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:start;cursor:pointer;min-height:0}
+.pb2-summary-go:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:6px}

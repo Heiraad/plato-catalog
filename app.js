@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v529';
+const SITE_VERSION='v530';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -394,6 +394,11 @@ fr:{primaryNav:'Navigation principale',profilePreview:'Aperçu du profil',profil
 ar:{primaryNav:'التنقل الرئيسي',profilePreview:'معاينة الملف',profileSections:'أقسام منشئ الملف',searchItems:'ابحث عن عناصر',categories:'الفئات',cartFull:'السلة ممتلئة (200). احذف عنصرًا أولًا.',saveFailed:'تعذر الحفظ على هذا الجهاز. سيبقى في هذه الجلسة فقط؛ انسخ رابطًا كنسخة احتياطية.',offline:'أنت غير متصل. يتم عرض المحتوى المحفوظ.',online:'عاد الاتصال.',retry:'إعادة المحاولة',loadFailed:'تعذر تحميل البيانات. تحقق من الاتصال.',priceEach:'ينطبق نطاق السعر على كل عملة على حدة. 1 نقطة ≈ 250 عملة للترتيب.',clearSetDetail:'مسح العناصر والنبذة والنجوم والمظهر واللون؟ يبقى الاسم والصورة. يمكن للتراجع الاستعادة.',pngMissing:'فشل PNG: لم يتم تحميل {layer}.',pngBusy:'جارٍ تجهيز PNG…',audioSample:'الصوت',sharedReplace:'مجموعتك السابقة محفوظة في التراجع.'}};
 for(const l in EXTRA_I18N)Object.assign(I18N[l],EXTRA_I18N[l]);
 const t=(k,vars)=>{let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(const v in vars)s=s.replaceAll('{'+v+'}',()=>String(vars[v]));return s};
+/* v530 audit P2-02: t() is plain-text semantics (textContent/aria sinks
+   show literal &); tHtml escapes vars for innerHTML sinks so a future
+   caller cannot inject markup through a name. Footer anchors stay t()
+   with trusted literal vars. */
+const tHtml=(k,vars)=>{const o={};if(vars)for(const v in vars)o[v]=esc(vars[v]);return t(k,o)};
 /* Singular forms: tp('cartMerged',1,...) -> 'Added 1 item', never '1 items'.
    Falls back to the plural string in the SAME language, not English. */
 Object.assign(I18N.en,{cartImportMore:'+{n} more',itemsShowingOne:'{total} item',resultsOne:'{n} result',cartLoadedOne:'Cart loaded: {n} item',cartImportTextOne:'{n} item in this link ({new} new, {already} already in your cart{dup}{invalid}). Your cart has not changed yet.',cartMergedOne:'Added {added} item{skipped}',cartReplacedOne:'Cart replaced with {added} item{skipped}'});
@@ -1934,7 +1939,7 @@ function renderDrawerSource(it){
   const parentId=DATA&&DATA.meta&&DATA.meta.bundleParents?DATA.meta.bundleParents[it[0]]:null;
   const parent=parentId?byId.get(parentId):null;
   let h=`<p class="d-source-line"><span class="d-source-label">${esc(t('sourceListing'))}</span>${sourceLineHtml(it)}</p><p class="d-source-note">${esc(t('sourcePriceNote'))}</p>`;
-  if(parent)h+=`<p class="d-bundle-line"><a href="#item=${esc(parent[0])}" data-bundle-parent="${esc(parent[0])}">${esc(t('bundlePartOf',{name:parent[1].replace(/\*$/,'')}))}</a><span class="d-bundle-price">${priceLabel(parent,true)}</span></p><p class="d-source-note">${esc(t('bundleAvailability'))}</p>`;
+  if(parent)h+=`<p class="d-bundle-line"><a href="#item=${esc(parent[0])}" data-bundle-parent="${esc(parent[0])}">${tHtml('bundlePartOf',{name:parent[1].replace(/\*$/,'')})}</a><span class="d-bundle-price">${priceLabel(parent,true)}</span></p><p class="d-source-note">${esc(t('bundleAvailability'))}</p>`;
   box.innerHTML=h; box.hidden=false;
   const link=box.querySelector('[data-bundle-parent]');
   if(link)link.addEventListener('click',e=>{e.preventDefault();const p=byId.get(link.dataset.bundleParent);if(p)openDrawer(p,false,false,link)});
@@ -2090,7 +2095,7 @@ function renderCartImport(){
     dup:dup?t('cartImportDup',{n:fmt(dup)}):'',invalid:invalid?t('cartImportInvalid',{n:fmt(invalid)}):''});
   const importList=$('#cartImportList');
   unwatchImgs(importList);
-  importList.innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><span class="cart-thumb cart-import-thumb type-${esc(TYPE_SLUG[it[2]]||'')}"><img crossorigin="anonymous" loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-import-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cartSet.has(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}</span><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${esc(t('cartImportMore',{n:fmt(ids.length-200)}))}</strong></div>`:'');
+  importList.innerHTML=ids.slice(0,200).map(id=>{const it=byId.get(id);return `<div class="cart-import-row"><span class="cart-thumb cart-import-thumb type-${esc(TYPE_SLUG[it[2]]||'')}"><img crossorigin="anonymous" loading="lazy" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-import-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong>${cartSet.has(id)?`<span class="dup">${esc(t('alreadyInCart'))}</span>`:''}</span><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></div>`}).join('')+(ids.length>200?`<div class="cart-import-row"><strong>${tHtml('cartImportMore',{n:fmt(ids.length-200)})}</strong></div>`:'');
   watchAnim(importList);sweepLoadedImgs(importList);
   let itot=$('#cartImportTotals');if(!itot){itot=document.createElement('div');itot.id='cartImportTotals';itot.className='cart-import-totals';importList.after(itot)}const st=totals(new Set(ids));itot.innerHTML=`<span><img class="curIcon" src="assets/coin.png" alt=""> ${fmt(st.c)} ${t('coins')}</span><span><img class="curIcon" src="assets/pip.png" alt=""> ${fmt(st.p)} ${t('pips')}</span>`;$('#cartImportMerge').textContent=t('cartImportMerge');
   $('#cartImportReplace').textContent=t('cartImportReplace');

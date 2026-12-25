@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 class V410AuditTests(unittest.TestCase):
  def test_keyboard_and_modals(self):
   app=(R/'app.js').read_text(encoding='utf-8'); views=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  self.assertIn("if(e.target!==row)return",views)
+  self.assertIn("if(e.target.closest('button'))return;setPbTab(row.dataset.summarySlot)",views)  # v530: clear button never hijacked, no nested interactive
   self.assertIn('aria-labelledby="darkConfirmMsg"',app)
   self.assertIn("e.key==='Escape'",app)
   self.assertIn("!$('#avatarEditor')?.hidden",app)
@@ -22,6 +22,6 @@ class V410AuditTests(unittest.TestCase):
   self.assertIn('profile',health); self.assertTrue(health['profile']['fingerprint'])
  def test_404_and_version(self):
   self.assertIn('location.search + location.hash',(R/'404.html').read_text(encoding='utf-8'))
-  self.assertIn('?v=529',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v529'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=530',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v530'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()
