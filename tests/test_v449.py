@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V449ScrollAnchorPreloadCancelTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=536", read("index.html"))
-        self.assertIn("VERSION='v536'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v536'", read("app.js"))
+        self.assertIn("?v=537", read("index.html"))
+        self.assertIn("VERSION='v537'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v537'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=536", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=537", page.read_text(encoding="utf-8"))
     def test_overflow_anchor_global_not_desktop_only(self):
         css=read("styles.css")
         # rule must exist at top level (line starts at column 0), not only inside @media(min-width:861px)

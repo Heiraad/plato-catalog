@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v536';
+const VERSION='v537';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -81,10 +81,11 @@ const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const SAFE_URI_RE=/^[A-Za-z0-9][A-Za-z0-9_.-]*(\/[A-Za-z0-9][A-Za-z0-9_.-]*)*$/;
 function itemsShapeOk(d){
   if(!isObj(d)||!isObj(d.meta)||!Array.isArray(d.types)||!Array.isArray(d.hues)
-    ||!Array.isArray(d.items)||typeof d.meta.image_base!=='string'
-    ||!d.meta.image_base.startsWith('https://')
-    ||typeof d.meta.audio_base!=='string'
-    ||!d.meta.audio_base.startsWith('https://'))return false;
+    ||!Array.isArray(d.items)
+    ||d.meta.image_base!=='https://profile.platocdn.com/'
+    ||d.meta.audio_base!=='https://game-assets-prod.platocdn.com/')return false;
+  /* v537 audit G5: exact builder media bases + meta cross-checks,
+     mirroring validateItemsData in app.js; bump both together. */
   const {types,hues,items,meta}=d;
   if(!types.length||!hues.length||!items.length)return false;
   if(!types.every(x=>typeof x==='string'&&x)||new Set(types).size!==types.length)return false;
@@ -107,27 +108,76 @@ function itemsShapeOk(d){
   }
   for(const k of ['discounts','price999','bundleParents'])
     if(meta[k]!==undefined&&!isObj(meta[k]))return false;
+  const byIdV=new Map(items.map(i=>[i[0],i]));
+  let dual=0,animated=0,coins=0,pips=0,missingImg=0;
+  for(const i of items){
+    if(i.length===10)dual++;
+    animated+=i[8]; if(!i[6])missingImg++;
+    if(i[4]===0&&i[3]!==99999&&i[3]!==999999)coins++;
+    if((i[4]===1&&i[3]!==999)||(i.length===10&&i[9]!==999))pips++;
+  }
+  if(meta.dual!==dual||meta.animated!==animated||meta.coins!==coins||meta.pips!==pips)return false;
+  if(!Number.isInteger(meta.visual_known)||!Number.isInteger(meta.visual_unknown)
+    ||meta.visual_known<0||meta.visual_unknown<0
+    ||meta.visual_known+meta.visual_unknown!==items.length)return false;
+  if(meta.images_present!==items.length-missingImg||meta.images_missing!==missingImg)return false;
+  for(const [id,old] of Object.entries(meta.discounts||{})){
+    const i=byIdV.get(id);
+    if(!i||!(i[5]&2)||!Array.isArray(old)||old.length!==2
+      ||!Number.isInteger(old[0])||old[0]<=i[3]||old[0]>100000000||old[1]!==i[4])return false;
+  }
+  for(const [id,v] of Object.entries(meta.price999||{})){
+    const i=byIdV.get(id);
+    if(v!=='bundle'||!i||i[4]!==1||i[3]!==999)return false;
+  }
+  for(const [id,parent] of Object.entries(meta.bundleParents||{})){
+    const p=byIdV.get(parent);
+    if(!(meta.price999&&id in meta.price999)||!p||types[p[2]]!=='Bundle')return false;
+  }
   return true;
 }
 function dataShapeOk(path,d){
   const base=String(path).split('/').pop().split('?')[0];
   if(base==='items.json')return itemsShapeOk(d);
+  /* v537 audit G5: per-file entry shapes, not just containers. A
+     garbage entry that passes here is cached and replayed; the app
+     concatenates profile-asset uris onto the CDN base and renders
+     details/audio, so unsafe uri / oversized text must not store. */
   if(base==='events.json')return isObj(d)&&Array.isArray(d.events)
-    &&d.events.every(e=>isObj(e)&&typeof e.title==='string'&&!!e.title
-      &&/^\d{4}-\d{2}-\d{2}$/.test(e.date||''));
-  if(base==='profile-assets.json')return isObj(d)
-    &&['banner','frame','bubble','badge'].every(k=>isObj(d[k]));
+    &&(d.releaseHourUtc===undefined
+      ||(Number.isInteger(d.releaseHourUtc)&&d.releaseHourUtc>=0&&d.releaseHourUtc<=23))
+    &&d.events.every(e=>isObj(e)&&typeof e.title==='string'&&!!e.title&&e.title.length<=200
+      &&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')
+      &&(()=>{const[y,m,dd]=e.date.split('-').map(Number);
+        const dt=new Date(Date.UTC(y,m-1,dd));
+        return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===dd})());
+  if(base==='profile-assets.json'){
+    const uriOk=u=>typeof u==='string'&&!!u&&u.length<=300&&!u.includes('..')&&SAFE_URI_RE.test(u);
+    const entryOk=v=>uriOk(v)||(Array.isArray(v)&&v.length>=1&&v.length<=3&&uriOk(v[0])
+      &&(v[1]===undefined||v[1]===''||v[1]==='u'||uriOk(v[1]))
+      &&(v[2]===undefined||v[2]===''||v[2]==='under'||v[2]==='over'
+        ||/^#[0-9a-f]{6}$/i.test(v[2]||'')));
+    return isObj(d)&&['banner','frame','bubble','badge'].every(k=>isObj(d[k])
+      &&Object.entries(d[k]).every(([id,v])=>/^\d{1,12}$/.test(id)&&entryOk(v)));
+  }
   if(base==='id-colors.json')return Array.isArray(d)&&d.length>0
-    &&d.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&!!x[0]
+    &&d.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&!!x[0]&&x[0].length<=120
       &&/^#[0-9a-f]{6}$/i.test(x[1]||''));
   if(base==='details.json'||/(^|\/)details\/\d\d\.json$/.test(path))
-    return isObj(d)&&Object.values(d).every(v=>typeof v==='string'
-      ||(Array.isArray(v)&&typeof v[0]==='string'
-        &&(v[1]===undefined||Array.isArray(v[1]))));
+    return isObj(d)&&Object.entries(d).every(([id,v])=>/^\d{1,12}$/.test(id)
+      &&((typeof v==='string'&&!!v&&v.length<=4000)
+        ||(Array.isArray(v)&&v.length===2&&typeof v[0]==='string'&&v[0].length<=4000
+          &&Array.isArray(v[1])&&v[1].length>=1&&v[1].length<=40
+          &&v[1].every(a=>Array.isArray(a)&&a.length===2
+            &&typeof a[0]==='string'&&!!a[0]&&a[0].length<=120
+            &&typeof a[1]==='string'&&a[1].length<=300&&!a[1].includes('..')
+            &&SAFE_URI_RE.test(a[1])))));
   if(base==='manifest.webmanifest')return isObj(d)
     &&((typeof d.name==='string'&&!!d.name)
       ||(typeof d.short_name==='string'&&!!d.short_name))
-    &&Array.isArray(d.icons)&&d.icons.length>0;
+    &&Array.isArray(d.icons)&&d.icons.length>0
+    &&d.icons.every(i=>isObj(i)&&typeof i.src==='string'&&!!i.src&&i.src.length<=300
+      &&!i.src.includes('..')&&!/^[a-z][a-z0-9+.-]*:/i.test(i.src));
   return isObj(d)||Array.isArray(d); /* unknown data file: real JSON structure, not a scalar/error string */
 }
 const isShapePath=p=>/\.json($|\?)/.test(p)||/\.webmanifest($|\?)/.test(p);

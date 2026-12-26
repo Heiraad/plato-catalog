@@ -3,11 +3,11 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel): return (R/rel).read_text(encoding="utf-8")
 class V468EventsHeroTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=536", read("index.html"))
-        self.assertIn("VERSION='v536'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v536'", read("app.js"))
+        self.assertIn("?v=537", read("index.html"))
+        self.assertIn("VERSION='v537'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v537'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=536", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=537", page.read_text(encoding="utf-8"))
     def test_three_ideas_only(self):
         views=read("assets/app-views.js"); css=read("styles.css")
         # status pill markup on every event card (upcoming + past)
@@ -26,5 +26,5 @@ class V468EventsHeroTests(unittest.TestCase):
         for banned in ("Add to Calendar","Remind","ev-bell","bottom-nav","Search events"):
             self.assertNotIn(banned, views[views.index("function evCard"):views.index("const viewScroll")])
     def test_fa_note_exact(self):
-        self.assertIn("همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.", read("app.js"))
+        self.assertIn("همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار ({time} به وقت تهران) محاسبه میشود.", read("app.js"))
 if __name__=="__main__": unittest.main()

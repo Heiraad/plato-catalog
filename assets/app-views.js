@@ -1774,19 +1774,40 @@ async function downloadProfilePng(){
   if(!PB_ASSETS&&(profile.banner||profile.frame||profile.bubble||profile.badge))
     return{ok:false,missing:t('profile')};
   const snapProfile={...profile,bio:pbClip(profile.bio,PB_BIO_MAX)},snapUser=pbClip(pbUser,PB_USERNAME_MAX),snapAvatar=pbEffectiveAvatar();
-  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])}catch{}
   const W=900,H=880,cv=document.createElement('canvas');cv.width=W;cv.height=H; /* fixed Plato bubble, fixed PNG */
   const x=cv.getContext('2d');
   const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   x.fillStyle='#000';x.fillRect(0,0,W,H);
-  let missing=''; const need=async(slot,id)=>{const im=await load(assetUrl(slot,id));if(id&&!im&&!missing)missing=t(slot==='bubble'?'chatBubble':slot);return im};
+  /* v537 audit G6: every layer load starts together (Promise.all) and
+     overlaps the font wait; serial awaits made worst-case export the
+     SUM of seven 10s timeouts. Draw order and missing-layer priority
+     below are unchanged from the serial version. */
+  const pngStars=Math.max(0,Math.min(5,+snapProfile.stars||0));
+  const pngSkin=STAR_SKINS.find(([k])=>k===snapProfile.starskin);
+  const loadsP=Promise.all([
+    load(assetUrl('banner',snapProfile.banner)),
+    load(assetUrl('frame',snapProfile.frame)),
+    load(snapAvatar||PB_DEFAULT_AVATAR),
+    pngStars?load(cdn((pngSkin&&pngSkin[2])||PB_GOLD_STAR)):null,
+    load(assetUrl('badge',snapProfile.badge)),
+    snapProfile.bubble?load(assetUrl('bubble',snapProfile.bubble,true)):null,
+    load(assetUrl('bubble',snapProfile.bubble))]);
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])}catch{}
+  const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm]=await loadsP;
+  let missing='';
+  if(snapProfile.banner&&!bannerIm)missing=t('banner');
+  else if(snapProfile.frame&&!frameIm)missing=t('frame');
+  else if(!avatarIm)missing=snapAvatar?t('uploadAvatar'):t('avatar');
+  else if(pngStars&&!sim)missing=t('stars');
+  else if(snapProfile.badge&&!badgeIm)missing=t('badge');
+  else if(snapProfile.bubble&&!miniIm)missing=t('chatBubble');
+  else if(snapProfile.bubble&&!bubbleIm)missing=t('chatBubble');
   const drawCover=(im,dx,dy,dw,dh)=>{
     const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
     const scale=Math.max(dw/iw,dh/ih), sw=dw/scale, sh=dh/scale;
     x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);
   };
-  const bannerIm=await need('banner',snapProfile.banner);
   if(bannerIm){
     const bh=Math.round(W*0.36); /* v372: taller Plato banner space, 36% card width */
     x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
@@ -1794,28 +1815,21 @@ async function downloadProfilePng(){
   }
   const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.36-W*0.1876+W*0.0512); /* v366: 30.4% pfp on banner, 69.6% below */
   const avatarSize=Math.round(W*0.2613),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
-  const frameIm=await need('frame',snapProfile.frame);
   const frameAsset=pbAsset('frame',snapProfile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
-  const drawAvatar=async()=>{
-    const im=await load(snapAvatar||PB_DEFAULT_AVATAR); if(!im&&!missing)missing=snapAvatar?t('uploadAvatar'):t('avatar'); /* default avatar, not the upload button */ /* GIF avatar: canvas draws first frame */
+  const drawAvatar=()=>{ /* GIF avatar: canvas draws first frame */
     x.save();x.beginPath();x.arc(W/2,ay+avatarSize/2,avatarSize/2,0,Math.PI*2);x.clip();
-    if(im)drawCover(im,ax,ay,avatarSize,avatarSize);
+    if(avatarIm)drawCover(avatarIm,ax,ay,avatarSize,avatarSize);
     else{x.fillStyle='#1b1b20';x.fillRect(ax,ay,avatarSize,avatarSize)}
     x.restore();
   };
   if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  await drawAvatar();
+  drawAvatar();
   if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
   let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069)-Math.round(W*0.01)-Math.round(W*0.007); /* v376: name and bubble up another .7cqw toward pfp */
   x.textAlign='center';
   const name=snapUser||PB_DEFAULT_USER;
-  const stars=Math.max(0,Math.min(5,+snapProfile.stars||0));
-  const skin=STAR_SKINS.find(([k])=>k===snapProfile.starskin);
-  const sim=stars?await load(cdn((skin&&skin[2])||PB_GOLD_STAR)):null; if(stars&&!sim&&!missing)missing=t('stars');
-  const badgeIm=await need('badge',snapProfile.badge);
-  const miniIm=snapProfile.bubble?await load(assetUrl('bubble',snapProfile.bubble,true)):null;
-  if(snapProfile.bubble&&!miniIm&&!missing)missing=t('chatBubble');
+  const stars=pngStars;
   /* shrink the whole name row to fit long usernames inside the card */
   let fontPx=50, nameW=0, starsW=0, badgeW=0, miniW=0, groupW=0;
   for(;;){
@@ -1836,7 +1850,6 @@ async function downloadProfilePng(){
   if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
   x.textAlign='center';
   y+=Math.round(W*0.0399)+Math.round(W*0.0069); /* v401: bubble a few px lower, matches CSS margin 3.29cqw */
-  const bubbleIm=await need('bubble',snapProfile.bubble);
   const bioText=snapProfile.bio||sampleBio();
   const bw=Math.round(W*0.88),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v372 fixed wider Plato bubble 88% x 18.52% */
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
@@ -2007,7 +2020,7 @@ async function renderEvents(){
  root.innerHTML=hero
   +(upcoming.length?`<h3 class="ev-h">${t('upcoming')}</h3><div class="ev-list">${upcoming.map(e=>evCard(e,hourUtc,false)).join('')}</div>`:'')
   +(past.length?`<h3 class="ev-h">${t('pastEvents')}</h3><div class="ev-list">${past.map(e=>evCard(e,hourUtc,true)).join('')}</div>`:'')
-  +`<p class="ev-note">${lang==='fa'?esc(t('eventsNote')):esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>`
+  +`<p class="ev-note">${esc(t('eventsNote',{tz,time})).replace(esc(tz),`<bdi>${esc(tz)}</bdi>`).replace(esc(time),`<bdi>${esc(time)}</bdi>`)}</p>` /* v537 audit G6: FA note substitutes the Tehran release clock from releaseHourUtc, never a hardcoded 20:30 */
   +(data.updated?`<p class="ev-sync">${esc(t('eventsSync',{date:fmtSyncDate(data.updated)}))}</p>`:'');
  fitEvHeroTitle(root);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='events')fitEvHeroTitle(root)});
@@ -2731,10 +2744,10 @@ function bind(){initUx316();
     const modalOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden; /* v433 report center */
     if(!modalOpen&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&state.view==='profile'&&(document.activeElement.tagName!=='INPUT'||['pbUsername','pbBio'].includes(document.activeElement.id))){e.preventDefault();if(e.shiftKey)pbRedo();else pbUndo()} /* v425: Ctrl+Shift+Z is redo, not undo */
     if(e.key==='Escape'){if($('#reportCenter')?.hidden===false||$('#avatarEditor')?.hidden===false||($('#darkConfirm')&&!$('#darkConfirm').hidden))return; /* top modal owns Escape, never close drawer/cart behind it */const skinPop=$('#pbStarSkinPop');if(skinPop&&!skinPop.hidden){pbCloseIdentityPop('pbStarSkinPop','pbStarSkinToggle');$('#pbStarSkinToggle')?.focus({preventScroll:true})}else{const pop=$('#pbColorPop');if(pop&&!pop.hidden){pbCloseIdentityPop('pbColorPop','pbColorToggle');$('#pbColorToggle')?.focus({preventScroll:true})}else if(!$('#cartDrawer').hidden)closeCart();else if(!$('#drawer').hidden)closeDrawer();else setSide(false)}}
-    if(e.key==='Tab'){const dlg=!$('#reportCenter')?.hidden?$('#reportCenter'):(!$('#avatarEditor')?.hidden?$('#avatarEditor'):(!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null))));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,summary,audio[controls]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
+    if(e.key==='Tab'){const dlg=!$('#reportCenter')?.hidden?$('#reportCenter'):(!$('#avatarEditor')?.hidden?$('#avatarEditor'):(!$('#cartDrawer').hidden?$('#cartDrawer'):(!$('#drawer').hidden?$('#drawer'):(side.classList.contains('open')&&innerWidth<=860?side:null))));if(dlg){const f=[...dlg.querySelectorAll('button,a[href],input,select,textarea,summary,audio[controls]')].filter(el=>!el.disabled&&el.tabIndex>=0&&!el.hidden&&(el.offsetParent!==null||el.getClientRects().length)) /* v537 G4: trap skips tabindex=-1/hidden, keeps fixed-position controls (offsetParent null) */;if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
     const ae=document.activeElement, typing=ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable);
     const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')
-      ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden; /* v433: 1/2/3 must not switch view behind a modal */
+      ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden||!!($('#darkConfirm')&&!$('#darkConfirm').hidden); /* v537 G4: 1/2/3 and / must not act behind the confirm */ /* v433: 1/2/3 must not switch view behind a modal */
     if(dialogOpen)return; /* global shortcuts never act on the background */
     if(e.key==='/'&&!typing){e.preventDefault();if(state.view!=='catalog')switchView('catalog');$('#search').focus()}
     if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='1')switchView('catalog');if(e.key==='2')switchView('profile');if(e.key==='3')switchView('events');if(e.key==='?')toast(t('keysHint'))}
@@ -2793,7 +2806,10 @@ function bind(){initUx316();
     if(added&&!saveCart()){cart=beforeSet;renderCart();syncCartBtn();syncQuickAdd();toast(t('saveFailed'));return} /* v425 */
     renderCart();syncCartBtn();syncQuickAdd();
     toast(added?t('setAddedCart'):(skippedFull?t('cartFull'):t('inCart')))}); /* v425: full cart is not "already in cart" */
-  const cardTap=(sel,tab)=>{const el=$(sel);if(el){el.style.cursor='pointer';el.addEventListener('click',()=>setPbTab(tab))}};
+  /* v537 audit G6: preview shortcuts are real keyboard buttons
+     (role/tabindex/aria-label in index.html), not click-only divs;
+     Enter/Space native-button behaviour, geometry untouched. */
+  const cardTap=(sel,tab)=>{const el=$(sel);if(el){el.style.cursor='pointer';el.addEventListener('click',()=>setPbTab(tab));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPbTab(tab)}})}};
   cardTap('#pbBanner','banner');cardTap('#pbFrame','frame');cardTap('#pbBubble','bubble');cardTap('#pbBadgeArt','badge');cardTap('#pbName','identity');cardTap('#pbStars','identity');
   $('#clearProfile').addEventListener('click',async()=>{
     if(pbGuardShared())return;
@@ -2908,7 +2924,7 @@ function bind(){initUx316();
 }
 async function copy(text){
   try{await navigator.clipboard.writeText(text);return true}
-  catch{try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch{return false}}
+  catch{try{const ta=document.createElement('textarea');ta.value=text;ta.readOnly=true;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length); /* v537 G4: readonly fallback copy, no iOS keyboard/zoom flash */const ok=document.execCommand('copy');ta.remove();return ok}catch{return false}}
 }
 function applyDetail(it,d){
   /* Store outside the permanent item record (bounded LRU in app.js).

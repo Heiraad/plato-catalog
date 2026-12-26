@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=536">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=537">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,24 +32,24 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,313 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=536">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=537">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=536"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=537"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" fetchpriority="high" href="styles.css?v=536">
-<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=536">
+<link rel="stylesheet" fetchpriority="high" href="styles.css?v=537">
+<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=537">
 <!-- v527 (audit P1-01/F2): defer scripts live in head so their download
      starts with the CSS instead of after the whole body parses; defer
      still executes them in order after parsing, before DOMContentLoaded.
      styles-views/app-views stay eager: both carry catalog-critical
      rules/code (topbar, cards, init/bind/filters), so lazy-loading them
      would FOUC the catalog or break boot (F1 deferred, see CHANGELOG). -->
-<script defer fetchpriority="low" src="app.js?v=536"></script>
-<script defer fetchpriority="low" src="assets/app-views.js?v=536"></script>
+<script defer fetchpriority="low" src="app.js?v=537"></script>
+<script defer fetchpriority="low" src="assets/app-views.js?v=537"></script>
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -124,12 +124,12 @@
       <div class="pb2-layout">
         <div class="pb2-preview-wrap">
           <div class="pb2-card" id="pbCard" role="group" aria-label="Profile preview" data-i18n-aria="profilePreview">
-            <div class="pb2-banner" id="pbBanner"><span data-i18n="banner">Banner</span></div>
+            <div class="pb2-banner" id="pbBanner" role="button" tabindex="0" aria-label="Banner" data-i18n-aria="banner"><span data-i18n="banner">Banner</span></div>
             <div id="pbSetValuePill" class="pb2-setvalue-pill"></div>
             <div class="pb2-body">
-              <div class="pb2-frame" id="pbFrame"></div>
-              <div class="pb2-name-row" dir="ltr"><strong id="pbName" dir="auto">Username</strong><span class="pb2-stars" id="pbStars" data-count="0" role="img" aria-label="0 Stars"></span><span id="pbBadgeArt"></span><span id="pbMiniBubble"></span></div>
-              <div class="pb2-bubble" id="pbBubble"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText" dir="auto">Hey</b></div>
+              <div class="pb2-frame" id="pbFrame" role="button" tabindex="0" aria-label="Frame" data-i18n-aria="frame"></div>
+              <div class="pb2-name-row" dir="ltr"><strong id="pbName" dir="auto" role="button" tabindex="0">Username</strong><span class="pb2-stars" id="pbStars" data-count="0" role="button" tabindex="0" aria-label="0 Stars"></span><span id="pbBadgeArt" role="button" tabindex="0" aria-label="Badge" data-i18n-aria="badge"></span><span id="pbMiniBubble"></span></div>
+              <div class="pb2-bubble" id="pbBubble" role="button" tabindex="0"><canvas id="pbBubbleCanvas" aria-hidden="true"></canvas><b id="pbBioText" dir="auto">Hey</b></div>
             </div>
           </div>
         </div>

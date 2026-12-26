@@ -9,11 +9,11 @@ def read(rel):
 
 class V430RefreshGhostAndAuditTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=536", read("index.html"))
-        self.assertIn("VERSION='v536'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=536", read("README.md"))
+        self.assertIn("?v=537", read("index.html"))
+        self.assertIn("VERSION='v537'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=537", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=536",
+            self.assertIn("assets/social-preview.png?v=537",
                           p.read_text(encoding="utf-8"))
 
     def test_refresh_paints_catalog_once(self):
@@ -56,7 +56,7 @@ class V430RefreshGhostAndAuditTests(unittest.TestCase):
 
     def test_editor_shortcut_and_assets_retry(self):
         views = read("assets/app-views.js")
-        self.assertIn("||!$('#reportCenter')?.hidden; /* v433: 1/2/3", views)
+        self.assertIn("||!$('#reportCenter')?.hidden||!!($('#darkConfirm')&&!$('#darkConfirm').hidden); /* v537 G4", views)
         self.assertIn("if(!PB_ASSETS)pbAssetsPromise=null", views)
         self.assertIn("detailFallbackPromise", views)
         self.assertIn("if(im.dataset.animSrc)im.dataset.animSrc=im.dataset.orig", views)

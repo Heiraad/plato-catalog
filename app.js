@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v536';
+const SITE_VERSION='v537';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -223,8 +223,11 @@ function validateItemsData(d){
   const bad=()=>{throw new Error('bad items data shape')};
   if(!d||typeof d!=='object'||!d.meta||typeof d.meta!=='object'
     ||!Array.isArray(d.types)||!Array.isArray(d.hues)||!Array.isArray(d.items)
-    ||typeof d.meta.image_base!=='string'||!d.meta.image_base.startsWith('https://')
-    ||typeof d.meta.audio_base!=='string'||!d.meta.audio_base.startsWith('https://'))bad();
+    ||d.meta.image_base!=='https://profile.platocdn.com/'
+    ||d.meta.audio_base!=='https://game-assets-prod.platocdn.com/')bad();
+  /* v537 audit G5: exact builder media bases, not any https host: a
+     shape-valid payload pointing image/audio at another origin would
+     silently re-home every asset URL the app concatenates. */
   const {types,hues,items,meta}=d;
   if(!types.length||!hues.length||!items.length)bad();
   if(!types.every(x=>typeof x==='string'&&x)||new Set(types).size!==types.length)bad();
@@ -247,6 +250,36 @@ function validateItemsData(d){
   }
   for(const k of ['discounts','price999','bundleParents'])
     if(meta[k]!==undefined&&(typeof meta[k]!=='object'||meta[k]===null||Array.isArray(meta[k])))bad();
+  /* v537 audit G5: meta cross-checks mirror build_data.validate_payload.
+     Object-typed discounts/price999/bundleParents with garbage entries
+     passed before and reached priceLabel/bundle rendering; counts that
+     disagree with the tuples mean a truncated/mixed deploy. */
+  const byIdV=new Map(items.map(i=>[i[0],i]));
+  let dual=0,animated=0,coins=0,pips=0,missingImg=0;
+  for(const i of items){
+    if(i.length===10)dual++;
+    animated+=i[8]; if(!i[6])missingImg++;
+    if(i[4]===0&&i[3]!==99999&&i[3]!==999999)coins++;
+    if((i[4]===1&&i[3]!==999)||(i.length===10&&i[9]!==999))pips++;
+  }
+  if(meta.dual!==dual||meta.animated!==animated||meta.coins!==coins||meta.pips!==pips)bad();
+  if(!Number.isInteger(meta.visual_known)||!Number.isInteger(meta.visual_unknown)
+    ||meta.visual_known<0||meta.visual_unknown<0
+    ||meta.visual_known+meta.visual_unknown!==items.length)bad();
+  if(meta.images_present!==items.length-missingImg||meta.images_missing!==missingImg)bad();
+  for(const [id,old] of Object.entries(meta.discounts||{})){
+    const i=byIdV.get(id);
+    if(!i||!(i[5]&2)||!Array.isArray(old)||old.length!==2
+      ||!Number.isInteger(old[0])||old[0]<=i[3]||old[0]>100000000||old[1]!==i[4])bad();
+  }
+  for(const [id,v] of Object.entries(meta.price999||{})){
+    const i=byIdV.get(id);
+    if(v!=='bundle'||!i||i[4]!==1||i[3]!==999)bad();
+  }
+  for(const [id,parent] of Object.entries(meta.bundleParents||{})){
+    const p=byIdV.get(parent);
+    if(!(meta.price999&&id in meta.price999)||!p||types[p[2]]!=='Bundle')bad();
+  }
   return true;
 }
 /* One cached formatter per locale: toLocaleString rebuilt the whole
@@ -397,7 +430,7 @@ Object.assign(I18N.ar,{inAppTitle:'افتح في متصفحك',inAppText:'أنت
 function renderFooter(){const el=$('#siteFooter');if(!el)return;const a=(href,name)=>`<a href="${href}" target="_blank" rel="noopener">${name}</a>`;el.innerHTML=t('footer',{heiraad:a('https://github.com/Heiraad',lang==='ar'?'هيراد':'Heiraad'),platopedia:a('https://platopedia.com','Platopedia'),plato:a('https://platoapp.com','Plato'),platopedia2:a('https://platopedia.com','Platopedia')})}
 /* Events strings, all 5 languages */
 Object.assign(I18N.en,{events:'Events',nextEvent:'Next event',upcoming:'Upcoming',pastEvents:'Past',startsIn:'Starts in',evDays:'Days',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'No upcoming events announced yet.',eventsNote:'All times are shown in {tz} time. Plato announces only the release date. The countdown is an estimate based on the usual release time of {time}.',eventsLoadFail:'Events could not be loaded.'});
-Object.assign(I18N.fa,{events:'ایونت ها',nextEvent:'ایونت بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز ایونت تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار (۲۰:۳۰ به وقت تهران) محاسبه میشود.',eventsLoadFail:'ایونت ها لود نشدن.'});
+Object.assign(I18N.fa,{events:'ایونت ها',nextEvent:'ایونت بعدی',upcoming:'پیش رو',pastEvents:'گذشته',startsIn:'زمان باقی‌مانده تا شروع:',evDays:'روز',evHours:'ساعت',evMins:'دقیقه',evSecs:'ثانیه',noUpcoming:'هنوز ایونت تازه‌ای اعلام نشده.',eventsNote:'همه ساعت‌ها به وقت تهران نمایش داده میشوند. پلاتو فقط تاریخ انتشار را اعلام میکند. بنابراین، شمارش معکوس تقریبی است و بر اساس ساعت معمول انتشار ({time} به وقت تهران) محاسبه میشود.',eventsLoadFail:'ایونت ها لود نشدن.'});
 Object.assign(I18N.es,{events:'Eventos',nextEvent:'Próximo evento',upcoming:'Próximos',pastEvents:'Pasados',startsIn:'Empieza en',evDays:'Días',evHours:'Hrs',evMins:'Min',evSecs:'Seg',noUpcoming:'Aún no hay eventos anunciados.',eventsNote:'Todas las horas se muestran en hora de {tz}. Plato solo anuncia la fecha de lanzamiento. La cuenta atrás es una estimación basada en la hora habitual de lanzamiento, las {time}.',eventsLoadFail:'No se pudieron cargar los eventos.'});
 Object.assign(I18N.fr,{events:'Événements',nextEvent:'Prochain événement',upcoming:'À venir',pastEvents:'Passés',startsIn:'Commence dans',evDays:'Jours',evHours:'Hrs',evMins:'Min',evSecs:'Sec',noUpcoming:'Aucun événement annoncé pour le moment.',eventsNote:'Toutes les heures sont affichées à l’heure de {tz}. Plato n’annonce que la date de sortie. Le compte à rebours est une estimation basée sur l’heure de sortie habituelle, {time}.',eventsLoadFail:'Impossible de charger les événements.'});
 Object.assign(I18N.ar,{events:'الفعاليات',nextEvent:'الفعالية التالية',upcoming:'القادمة',pastEvents:'السابقة',startsIn:'تبدأ خلال',evDays:'يوم',evHours:'ساعة',evMins:'دقيقة',evSecs:'ثانية',noUpcoming:'لا فعاليات معلنة بعد.',eventsNote:'تُعرض جميع الأوقات بتوقيت {tz}. تعلن Plato تاريخ الإصدار فقط. العد التنازلي تقديري ويعتمد على وقت الإصدار المعتاد {time}.',eventsLoadFail:'تعذر تحميل الفعاليات.'});
@@ -562,7 +595,7 @@ $('#installPromptAction')?.addEventListener('click',async()=>{
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hideInstallPrompt(true)}});
 })();
-function darkConfirm(msg){const existing=$('#darkConfirm');if(existing&&!existing.hidden)return Promise.resolve(false); /* v532 audit P3: re-entrant call must not orphan the first promise/inert */return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="darkConfirmMsg"><p id="darkConfirmMsg"></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');const prevFocus=document.activeElement;const inerted=[...document.querySelectorAll('.topbar,.layout,#drawer,#cartDrawer,#avatarEditor')].filter(el=>!el.hasAttribute('inert'));inerted.forEach(el=>el.setAttribute('inert',''));d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;d.onkeydown=null;inerted.forEach(el=>el.removeAttribute('inert'));if(prevFocus&&document.contains(prevFocus))prevFocus.focus({preventScroll:true});resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){const f=[d.querySelector('[data-no]'),d.querySelector('[data-yes]')];const idx=f.indexOf(document.activeElement);e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};d.querySelector('[data-no]').focus()})} /* v410: complete modal, label/Escape/trap/inert/focus restore */
+function darkConfirm(msg){const existing=$('#darkConfirm');if(existing&&!existing.hidden)return Promise.resolve(false); /* v532 audit P3: re-entrant call must not orphan the first promise/inert */return new Promise(resolve=>{let d=$('#darkConfirm');if(!d){d=document.createElement('div');d.id='darkConfirm';d.className='dark-confirm';d.innerHTML='<div class="dark-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="darkConfirmMsg"><p id="darkConfirmMsg"></p><div><button type="button" class="ghost" data-no></button><button type="button" class="primary" data-yes></button></div></div>';document.body.appendChild(d)}d.querySelector('p').textContent=msg;d.querySelector('[data-no]').textContent=t('cancel');d.querySelector('[data-yes]').textContent=t('confirm');const prevFocus=document.activeElement;const inerted=[...document.querySelectorAll('.topbar,.layout,#drawer,#cartDrawer,#avatarEditor,#reportCenter,.skip-link,#backTop,#installPrompt,#langMenu,#toast')] /* v537 G6: body-level controls + toast inert behind the confirm */.filter(el=>!el.hasAttribute('inert'));inerted.forEach(el=>el.setAttribute('inert',''));d.hidden=false;const done=v=>{d.hidden=true;d.onclick=null;d.onkeydown=null;inerted.forEach(el=>el.removeAttribute('inert'));syncDialogInert(); /* v537 G6: re-apply the still-open drawer's inert instead of freeing topbar/layout behind it */if(prevFocus&&document.contains(prevFocus))prevFocus.focus({preventScroll:true});resolve(v)};d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){const f=[d.querySelector('[data-no]'),d.querySelector('[data-yes]')];const idx=f.indexOf(document.activeElement);e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};d.querySelector('[data-no]').focus()})} /* v410: complete modal, label/Escape/trap/inert/focus restore */
 /* v433 report center: user text + automatic debug, copy or GitHub.
    The page URL is sanitised before it leaves the device: profile
    parameters (username/bio/set), cart item lists and search text
@@ -1937,7 +1970,13 @@ function similar(it){
 function slotFor(it){return {Banner:'banner',Frame:'frame',Chat:'bubble',Badge:'badge','Star Skins':'starskin'}[typeName(it)]||null}
 let lastFocus=null, drawerStack=[], drawerDeep=false, drawerImgGen=0, drawerFullImg=null; /* v460: stale full-image swap guard */
 const closeTimers=new WeakMap();
-function syncDialogInert(){const modal=!$('#drawer').hidden||!$('#cartDrawer').hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden; /* v433 report center modal */const sheet=!!document.querySelector('#sidebar.open')&&innerWidth<=860;const top=$('.topbar');if(top){if(modal||sheet||top.classList.contains('hide'))top.setAttribute('inert','');else top.removeAttribute('inert')}const layout=$('.layout');if(layout){if(modal)layout.setAttribute('inert','');else layout.removeAttribute('inert')}const main=$('#mainContent');if(main&&!modal){if(sheet)main.setAttribute('inert','');else main.removeAttribute('inert')}}
+function syncDialogInert(){const dc=$('#darkConfirm');const modal=!$('#drawer').hidden||!$('#cartDrawer').hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden||!!(dc&&!dc.hidden); /* v433 report center modal; v537 G6 darkConfirm counts, so a resize/scroll sync cannot un-inert behind it */const sheet=!!document.querySelector('#sidebar.open')&&innerWidth<=860;const top=$('.topbar');if(top){if(modal||sheet||top.classList.contains('hide'))top.setAttribute('inert','');else top.removeAttribute('inert')}const layout=$('.layout');if(layout){if(modal)layout.setAttribute('inert','');else layout.removeAttribute('inert')}const main=$('#mainContent');if(main&&!modal){if(sheet)main.setAttribute('inert','');else main.removeAttribute('inert')}
+  /* v537 audit G6: body-level controls outside .topbar/.layout were
+     tabbable/SR-reachable behind every modal. Toast stays live: its
+     Undo belongs to the open cart drawer. */
+  for(const el of document.querySelectorAll('.skip-link,#backTop,#installPrompt,#langMenu')){
+    if(modal||sheet)el.setAttribute('inert','');else el.removeAttribute('inert')}
+  if(modal){const lm=$('#langMenu');if(lm&&!lm.hidden){lm.hidden=true;$('#langBtn')?.setAttribute('aria-expanded','false')}}}
 function showDrawer(el){if(el.id==='cartDrawer')$('#cartBtn')?.setAttribute('aria-expanded','true');const tm=closeTimers.get(el);const wasClosing=el.classList.contains('closing');if(tm){clearTimeout(tm);closeTimers.delete(el)}closeCallbacks.delete(el);el.classList.remove('closing');el.hidden=false;
   syncDialogInert();
   if(wasClosing&&!reduceMotion.matches){/* reopened mid-close: restart the soft open instead of snapping */
@@ -2022,7 +2061,7 @@ function renderDrawerAudio(it){
     timeupdate used to write only the current time, so the total flashed
     in on metadata and then vanished (the ghost the owner filmed). The
     placeholder reserves the full width from the first paint too. */
- const syncTime=()=>{time.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration)};
+ const syncTime=()=>{time.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration);if(seek)seek.setAttribute('aria-valuetext',time.textContent)}; /* v537 G4: seek announces clock time, not bare percent */
  if(play)play.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause()};
  if(a){a.onplay=()=>{play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"/><rect x="14" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"/></svg>';play.setAttribute('aria-label',t('pause'))};a.onpause=()=>{play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5 19 12 7.5 19.5Z" fill="currentColor"/></svg>';play.setAttribute('aria-label',t('play'))};a.ontimeupdate=()=>{if(a.duration){seek.value=String(a.currentTime/a.duration*100);seek.style.setProperty('--p',seek.value+'%')}syncTime()};a.onloadedmetadata=syncTime;a.ondurationchange=syncTime;a.onended=syncTime}
  if(seek)seek.oninput=()=>{seek.style.setProperty('--p',seek.value+'%');if(a.duration){a.currentTime=seek.value/100*a.duration;syncTime()}};

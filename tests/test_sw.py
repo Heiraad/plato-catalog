@@ -82,9 +82,11 @@ const html = (body, init = {}) => new FakeResponse(body, {
 const opaque = body => new FakeResponse(body, { status: 0, type: 'opaque' });
 /* v536 G2: harness bodies for JSON slots must be shape-valid, like the
    real data files, or the SW correctly refuses to cache them. */
-const ITEMS_JSON = JSON.stringify({meta:{count:1,image_base:'https://x/',
-  audio_base:'https://x/'},types:['Badge'],hues:['red'],
-  items:[['1','One',0,0,0,0,'',0,0]]});
+const ITEMS_JSON = JSON.stringify({meta:{count:1,coins:1,pips:0,dual:0,
+  animated:0,visual_known:1,visual_unknown:0,images_present:0,images_missing:1,
+  image_base:'https://profile.platocdn.com/',
+  audio_base:'https://game-assets-prod.platocdn.com/'},types:['Badge'],hues:['red'],
+  items:[['1','One',0,0,0,0,'',0,0]]}); /* v537 G5: harness fixture is builder-valid */
 const jsonBodyFor = u =>
   u.endsWith('data/items.json') ? ITEMS_JSON
   : u.endsWith('data/events.json') ? '{"events":[]}'
@@ -524,16 +526,16 @@ const offline = () => { throw new Error('offline'); };
   {
     const old = {};
     for (const u of REQUIRED) old[u] = typedOk(new FakeRequest(u));
-    old['manifest.webmanifest'] = new FakeResponse('{"name":"OLD-MANIFEST","icons":[{}]}',
+    old['manifest.webmanifest'] = new FakeResponse('{"name":"OLD-MANIFEST","icons":[{"src":"assets/logo-icon-192.png"}]}',
       { headers: { 'content-type': 'application/manifest+json' } });
     const h = { fn: req => req.url.endsWith('manifest.webmanifest')
-      ? new FakeResponse('{"name":"NEW-MANIFEST","icons":[{}]}',
+      ? new FakeResponse('{"name":"NEW-MANIFEST","icons":[{"src":"assets/logo-icon-192.png"}]}',
           { headers: { 'content-type': 'application/manifest+json' } })
       : typedOk(req) };
     const env = makeEnv({ 'plato-catalog-v0-old': old }, h);
     await env.lifecycle('install');
     const stored = env.stores.get(CORE).get(SCOPE + 'manifest.webmanifest');
-    ok(stored && (await stored.text()) === '{"name":"NEW-MANIFEST","icons":[{}]}',
+    ok(stored && (await stored.text()) === '{"name":"NEW-MANIFEST","icons":[{"src":"assets/logo-icon-192.png"}]}',
        'install fetches a fresh manifest (stale copy never shadows it)');
     ok(env.fetchCalls.some(u => u.endsWith('manifest.webmanifest')),
        'manifest was actually requested at install');

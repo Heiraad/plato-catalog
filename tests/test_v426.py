@@ -9,11 +9,11 @@ def read(rel):
 
 class V426AudioTimeTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=536", read("index.html"))
-        self.assertIn("VERSION='v536'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=536", read("README.md"))
+        self.assertIn("?v=537", read("index.html"))
+        self.assertIn("VERSION='v537'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=537", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=536",
+            self.assertIn("assets/social-preview.png?v=537",
                           p.read_text(encoding="utf-8"))
 
     def test_audio_time_keeps_current_and_total(self):
@@ -24,7 +24,7 @@ class V426AudioTimeTests(unittest.TestCase):
         # One writer for the label, used by every event that can change it.
         self.assertIn(
             "const syncTime=()=>{time.textContent=fmtT(a.currentTime)"
-            "+' / '+fmtT(a.duration)}", app)
+            "+' / '+fmtT(a.duration);", app)
         self.assertIn("a.onloadedmetadata=syncTime", app)
         self.assertIn("a.ondurationchange=syncTime", app)
         self.assertIn("a.onended=syncTime", app)
