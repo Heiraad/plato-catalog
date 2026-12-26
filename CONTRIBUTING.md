@@ -16,13 +16,17 @@ Thanks for helping improve PlatoDex.
 ## Making a change
 
 1. Run a local server: `python3 -m http.server 8000`
-2. Check syntax: `node --check app.js && node --check assets/app-views.js && node --check sw.js`
+2. Check syntax for every shipped JS file, including the lazy
+   Profile Builder (`assets/app-profile.js` +
+   `assets/styles-profile.css`, lazy-loaded since v538):
+   `for f in *.js assets/*.js; do node --check "$f"; done`
 3. Run the tests:
    `python3 -m py_compile *.py tests/*.py`
    and `python3 -m unittest discover -s tests -v`
    (the browser smoke test in `tests/e2e_smoke.py` runs in CI).
 4. If you change shipped code or preview assets, bump every `?v=`
-   version together (`index.html`, category pages, README preview, and
+   version together (`index.html`, the lazy profile references in
+   `assets/app-views.js`, category pages, README preview, and
    `build_seo.py`) and the cache name in `sw.js`, or visitors and share
    previews will keep the old cached build.
 5. Open a pull request describing what changed and how you tested it,

@@ -480,6 +480,14 @@ def _count_writes(out_dir, count):
             text = f.read()
         new = re.sub(r"(?<![\d,])[\d,]+( Plato items)",
                      rf"{pretty}\g<1>", text)
+        # README banner/intro/feature lines carry the same total in
+        # other shapes ("Explore N items", "all\nN items", "N items
+        # by name"); sync every "N items" total in these three files
+        # from meta.count so docs cannot drift from the dataset.
+        # (Category pages are generated separately with their own
+        # per-category counts and are not touched here.)
+        new = re.sub(r"(?<![\d,])[\d,]+( items\b)",
+                     rf"{pretty}\g<1>", new)
         new = re.sub(r"(Search )[\d,]+( items)",
                      rf"\g<1>{pretty}\g<2>", new)
         new = re.sub(r'(data-count=")\d+(")', rf"\g<1>{count}\g<2>", new)

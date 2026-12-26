@@ -1,7 +1,11 @@
 # PlatoDex performance evidence
 
 Measured, not estimated. Numbers below come from the full audit of
-2026-12-25 (v524) and the staged fixes that followed it (v525–v533),
+2026-12-25 (v524) and the staged fixes that followed it (v525–v545;
+the scorecard itself is the v533 measurement, with the v538 lazy
+profile split measured separately below — no newer full scorecard has
+been run, so treat the table as dated evidence, not a current
+guarantee),
 run in headless Chrome with mobile emulation (390 px viewport,
 Slow 4G + 4× CPU throttling where stated) against the live site and a
 local copy. Cold-load timings taken from the audit machine carry
@@ -59,24 +63,31 @@ Heap stays at ~10 MB, so the benefit of trimming is small and the
 scroll-regression risk is real. This is revisited only if heap or
 scroll jank measurably worsens on a real phone.
 
-## Architecture review (2026-12-26, review only — no refactor)
+## Architecture review (2026-12-26, updated for the v538 split)
 
 | File | Lines | Size | Role |
 |---|---|---|---|
-| `app.js` | 2,184 | 224 KB | Catalog, search, filters, cart, i18n core |
-| `assets/app-views.js` | 3,253 | 220 KB | Profile builder, events, drawer, toasts |
-| `styles.css` | 1,552 | 116 KB | Base + catalog styles |
-| `assets/styles-views.css` | 3,926 | 252 KB | Profile/events/drawer styles |
-| `index.html` | 285 | 40 KB | Shell, CSP, preloads |
-| `sw.js` | 455 | 25 KB | Service worker, offline core |
+| `app.js` | 2,292 | 228 KB | Catalog, search, filters, cart, i18n core |
+| `assets/app-views.js` | 1,509 | 109 KB | Events, drawer, toasts, lazy-profile loader |
+| `assets/app-profile.js` | 1,872 | 120 KB | Profile Builder (lazy, v538) |
+| `styles.css` | 1,552 | 115 KB | Base + catalog styles |
+| `assets/styles-views.css` | 1,838 | 125 KB | Events/drawer styles |
+| `assets/styles-profile.css` | 1,994 | 130 KB | Profile Builder styles (lazy, v538) |
+| `index.html` | 286 | 39 KB | Shell, CSP, preloads |
+| `sw.js` | 647 | 36 KB | Service worker, offline core |
 
 Findings:
 
-- The two JS files share one global scope and must ship together
-  under a single `?v=` version; load order is fixed in `index.html`.
-  That coupling is the main complexity cost, not raw size.
-- 240 named functions and ~179 `addEventListener` call sites across
-  both files; listener leaks found by the audit were fixed in v533.
+- The JS files share one global scope and must ship together under a
+  single `?v=` version; eager load order is fixed in `index.html`,
+  and the lazy profile pair is loaded by `assets/app-views.js`. That
+  coupling is the main complexity cost, not raw size. The v538 split
+  moved the builder off the catalog cold path (measured above), but
+  lazy loading adds cache/version-matching risk: v543–v545 fixed
+  exactly that (profile files are service-worker REQUIRED and always
+  fetched fresh, never copied from an older cache), and
+  `--verify-live` now fingerprints the lazy pair too.
+- Listener leaks found by the audit were fixed in v533.
 - Windowed rendering, sharded item details (32 shards, max 4 in
   memory), lazy thumbnails and capped animated previews keep heap
   and DOM bounded — these are strengths, do not regress them.

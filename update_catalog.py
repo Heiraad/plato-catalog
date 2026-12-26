@@ -1038,6 +1038,8 @@ def expected_live_fingerprints(items_path=ITEMS_OUT,
         "index_html_sha256": file_sha("index.html"),
         "app_views_js_sha256": file_sha("assets/app-views.js"),
         "styles_views_css_sha256": file_sha("assets/styles-views.css"),
+        "app_profile_js_sha256": file_sha("assets/app-profile.js"),
+        "styles_profile_css_sha256": file_sha("assets/styles-profile.css"),
         "sw_js_sha256": file_sha("sw.js"),
         "sitemap_xml_sha256": file_sha("sitemap.xml"),
         "manifest_sha256": file_sha("manifest.webmanifest"),
@@ -1110,6 +1112,7 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                  "data/health.json", "data/events.json",
                  "app.js", "styles.css", "index.html",
                  "assets/app-views.js", "assets/styles-views.css",
+                 "assets/app-profile.js", "assets/styles-profile.css",
                  "sw.js"]
         # v425 extra surface, only when the expectation carries it
         # (the CLI always builds it from the local checkout).
@@ -1260,6 +1263,10 @@ def verify_live(base_url=LIVE_BASE_URL, expected=None, attempts=30,
                                "app_views_js_sha256"),
                               ("assets/styles-views.css",
                                "styles_views_css_sha256"),
+                              ("assets/app-profile.js",
+                               "app_profile_js_sha256"),
+                              ("assets/styles-profile.css",
+                               "styles_profile_css_sha256"),
                               ("sw.js", "sw_js_sha256")):
                 want = expected.get(key)
                 if want is not None:
@@ -1509,6 +1516,8 @@ def main(argv=None):
     ap.add_argument("--expect-index-html-sha256", default=None)
     ap.add_argument("--expect-app-views-js-sha256", default=None)
     ap.add_argument("--expect-styles-views-css-sha256", default=None)
+    ap.add_argument("--expect-app-profile-js-sha256", default=None)
+    ap.add_argument("--expect-styles-profile-css-sha256", default=None)
     ap.add_argument("--expect-sw-js-sha256", default=None)
     ap.add_argument("--now", default=None,
                     help="ISO timestamp override (testing --check-stale)")
@@ -1537,6 +1546,10 @@ def main(argv=None):
                 ("app_views_js_sha256", args.expect_app_views_js_sha256),
                 ("styles_views_css_sha256",
                  args.expect_styles_views_css_sha256),
+                ("app_profile_js_sha256",
+                 args.expect_app_profile_js_sha256),
+                ("styles_profile_css_sha256",
+                 args.expect_styles_profile_css_sha256),
                 ("sw_js_sha256", args.expect_sw_js_sha256)):
             if value is not None:
                 expected[key] = value

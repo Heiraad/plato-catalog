@@ -86,9 +86,15 @@ Opening `index.html` via `file://` will not load the JSON data
 ## Architecture
 
 - `index.html` + `styles.css` + `assets/styles-views.css` + `app.js` +
-  `assets/app-views.js`: single-page app, no framework. CSS and JS are
-  split into two parallel-loaded parts each; load order is fixed in
-  `index.html` and the parts must ship together under one `?v=` version.
+  `assets/app-views.js`: single-page app, no framework. Since v538 the
+  Profile Builder lives in `assets/app-profile.js` +
+  `assets/styles-profile.css`, lazy-loaded on first profile open (or
+  idle-prefetched after the catalog is ready; Data Saver skips the
+  prefetch) so catalog visitors do not pay for it. All parts must ship
+  together under one `?v=` version: eager files are referenced from
+  `index.html`, the lazy profile pair from `assets/app-views.js`, and
+  the service worker precaches all of them fresh (never copied from an
+  older cache).
   Windowed rendering keeps DOM and RAM bounded while scrolling the full
   catalog (v443 phone-verified incremental window: lazy weserv thumbs,
   footer/Load more hidden until the true end), animated items only
@@ -152,8 +158,13 @@ Actions deploy workflow (`deploy.yml`). When shipping code changes, bump every `
 the cache name in `sw.js`, or visitors and share previews keep the old
 cached build.
 
-GitHub Actions: `ci.yml` runs syntax checks, the data tests, and a
-headless-Chrome E2E smoke on push and pull requests. `deploy.yml`
+GitHub Actions: `ci.yml` runs syntax checks over every shipped JS
+file (`*.js` + `assets/*.js`, so the lazy profile builder is included),
+the data tests, and a headless-Chrome E2E smoke on push and pull
+requests. The test suite also asserts the runtime file list, version
+references, item-count sync and security guards, and
+`update_catalog.py --verify-live` fingerprints every runtime JS/CSS
+file (eager and lazy profile pair) against the deployed site. `deploy.yml`
 publishes the tested tree to GitHub Pages on push to `main`. `refresh.yml` runs the weekly refresh Thu 18:30 UTC (22:00 Tehran),
 commits refreshed data, and opens/updates a GitHub issue on failure
 (including an events-only failure, which exits nonzero). Note: pushing
@@ -163,7 +174,7 @@ scope; commit `.github/workflows/` with an account/token that has it.
 ## Development Checks
 
 ```bash
-node --check app.js && node --check assets/app-views.js && node --check sw.js
+for f in *.js assets/*.js; do node --check "$f"; done  # incl. lazy assets/app-profile.js
 python3 -m py_compile *.py tests/*.py
 python3 -m unittest discover -s tests -v
 python3 tests/e2e_smoke.py
