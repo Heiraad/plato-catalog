@@ -11,6 +11,6 @@ class V371(unittest.TestCase):
   self.assertIn('#view-profile .pb2-bubble b,html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:none!important}',css)
   self.assertNotIn('W/2+W*0.0038',js);self.assertNotIn('bioPx*0.35+W*0.0083',js)
  def test_version(self):
-  self.assertIn('?v=561',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v561'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=562',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v562'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

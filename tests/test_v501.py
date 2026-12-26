@@ -6,7 +6,7 @@ def read(p):
 class V501Tests(unittest.TestCase):
  def test_profile_source_line_and_sort(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html');css=read('assets/styles-views.css')
-  self.assertIn('?v=561',html);self.assertIn("VERSION='v561'",read('sw.js'));self.assertIn("SITE_VERSION='v561'",app)
+  self.assertIn('?v=562',html);self.assertIn("VERSION='v562'",read('sw.js'));self.assertIn("SITE_VERSION='v562'",app)
   # PB cards reuse catalog card price rendering (status + Source raw line)
   self.assertIn("priceLabel(it,true,false,'card')",views)
   # PB sort options use short Raw labels (v523); note reuses catalog key

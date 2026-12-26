@@ -17,8 +17,8 @@ class V534Tests(unittest.TestCase):
   self.assertIn('.pb2-stars[data-count="0"]{width:0!important;margin-inline-start:0!important}',css)
   self.assertIn('#pbBadgeArt.pb-reserve,#view-profile #pbMiniBubble.pb-reserve{display:block!important',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v561'",read('app.js'))
-  self.assertIn('?v=561',read('index.html'))
-  self.assertIn("VERSION='v561'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v562'",read('app.js'))
+  self.assertIn('?v=562',read('index.html'))
+  self.assertIn("VERSION='v562'",read('sw.js'))
   self.assertIn('v534: profile Username optical centre',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

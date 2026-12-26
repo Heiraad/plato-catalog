@@ -9,5 +9,5 @@ class V550(unittest.TestCase):
   self.assertIn('if(pbIdentityField(el))return;',js)  # v552
   vals=[int(x) for x in re.findall(r'pbAligningUntil=performance\.now\(\)\+(\d+)',js)]
   self.assertTrue(vals and max(vals)<=180,vals)
-  self.assertIn("SITE_VERSION='v561'",read('app.js'))
+  self.assertIn("SITE_VERSION='v562'",read('app.js'))
 if __name__=='__main__':unittest.main()

@@ -29,8 +29,8 @@ class V544(unittest.TestCase):
   self.assertIn('BOOT RENDER FAIL',v)
   self.assertLess(v.index('BOOT RENDER FAIL'),v.index("$('#metaLine').textContent=t('loadFailed')",v.index('BOOT RENDER FAIL')))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v561'",read('app.js'))
-  self.assertIn('?v=561',read('index.html'))
-  self.assertIn("VERSION='v561'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v562'",read('app.js'))
+  self.assertIn('?v=562',read('index.html'))
+  self.assertIn("VERSION='v562'",read('sw.js'))
   self.assertIn('v543:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

@@ -14,8 +14,8 @@ class V525Tests(unittest.TestCase):
   # no reserved blank gap: rail still fully hides on search
   self.assertIn("sec.hidden=true;sec.classList.add('nw-none')",js)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v561'",read('app.js'))
-  self.assertIn('?v=561',read('index.html'))
-  self.assertIn("VERSION='v561'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v562'",read('app.js'))
+  self.assertIn('?v=562',read('index.html'))
+  self.assertIn("VERSION='v562'",read('sw.js'))
   self.assertIn('v525: search CLS',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()
