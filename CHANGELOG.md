@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v563: Clear set red stroke also while selected/focused (not only touched/held); next stage error card: one small centred card with warning icon, text and normal-size Retry inside for catalog and Profile Builder load failures, duplicate bottom loadFailed toast removed. Real-phone check pending.
 - v562: Clear set inside matches the charcoal Download button; red text and trash icon kept, red stroke appears only while touched/held. Real-phone check pending.
 - v561: Your set polish only: Download PNG and Clear set gain inline icons beside their localized labels; Clear set uses muted red text, border, and wash; Copy profile link label is optically centred; Your set title gets breathing room and the expanded panel loses its extra empty top gap (compact geometry unchanged). Real-phone check pending.
 - v560: Your set stage 2 only: Copy profile link stays the full-width primary action; Download PNG and Add whole set to cart share one equal row; Clear set is separated and dimmer; Undo/Redo are compact icon-only controls with localized aria labels. Error card and install banner remain unchanged pending owner phone check.
