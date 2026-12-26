@@ -648,6 +648,29 @@ function syncPbBar(){
   });
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
+/* v546 empty gaps around the compact bar (owner screenshots, every
+   section): v545 fixed the bar at the preview bottom for the whole
+   compact range, but compact stays on down to scrollY 71 while the
+   editor flow top only reaches that pin at scrollY ~122. In between
+   the fixed bar overlapped the card/bio by up to 37px and left up
+   to 56px of empty space above the panel (78px in Your set). The
+   bar now follows its natural flow top (editor top, 13px under the
+   card, panel 5px below it) until that reaches the preview bottom,
+   then pins there exactly as v545: sticky geometry, but fixed, so
+   the short Identity/Your set editor bottom can never push it back
+   over the bio at max scroll. Offset is a var on the bar itself,
+   written only when it changes (pinned scrolling writes nothing). */
+let pbBarY=-1;
+function syncPbBarTop(){
+  const bar=document.querySelector('.pb-bar'); if(!bar)return;
+  if(!pbCompact||state.view!=='profile'||innerWidth>860){
+    if(pbBarY!==0){pbBarY=0;bar.style.removeProperty('--pb-bar-y')} return;
+  }
+  const wrap=document.querySelector('.pb2-preview-wrap'),ed=document.querySelector('.pb2-editor');
+  if(!wrap||!ed)return;
+  const y=Math.max(0,Math.round(ed.getBoundingClientRect().top-wrap.offsetHeight));
+  if(y!==pbBarY){pbBarY=y;bar.style.setProperty('--pb-bar-y',y+'px')}
+}
 function updatePbCompact(){
   if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
   /* v326 flip-flop root fix (owner video): toggling compact moves
@@ -711,9 +734,10 @@ function updatePbCompact(){
     .map(el=>({el,r:el.getBoundingClientRect(),active:el.classList.contains('active')}));
   document.body.classList.add('pb-morphing'); /* v544: blur off before layout flip, not after first frame */
   pbCompactLockUntil=performance.now()+360;
-  pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();
+  pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();syncPbBarTop();
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
     if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))} /* v448: anchor compensation only keeps content stationary */
+  syncPbBarTop(); /* v546: FLIP targets measure the final bar top */
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   if(on)scrollActivePbTab(true); /* instant: a smooth strip scroll was a second clock */
   movePbPill(true);
@@ -748,7 +772,7 @@ function updatePbCompact(){
     }else document.body.classList.remove('pb-morphing');
   }else document.body.classList.remove('pb-morphing');
 }
-addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
+addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact();syncPbBarTop()})},{passive:true});
 /* v393/v396: compact toolbar only hides on a deliberate scroll
    down in the item picker tabs (Banner, Frame, Bubble, Badge)
    and returns on scroll up. Identity and Your set never hide it.
@@ -1061,7 +1085,7 @@ addEventListener('scroll',()=>{
     if(coverBottom>0&&ae.getBoundingClientRect().top<coverBottom+4)ae.blur();
   });
 },{passive:true});
-addEventListener('resize',()=>requestAnimationFrame(updatePbCompact),{passive:true});
+addEventListener('resize',()=>requestAnimationFrame(()=>{updatePbCompact();syncPbBarTop()}),{passive:true});
 /* Header pill (owner fast-switch check): motion starts in the same
    frame as the tap, from wherever the pill visually is right now,
    transform-only WAAPI at 260ms. Rapid taps retarget from the
@@ -1168,6 +1192,7 @@ function syncPbTabs(){
       if(delta<-2)scrollBy({top:delta,behavior:'auto'});
     }
   }
+  syncPbBarTop(); /* v546: tab switch scroll lands connected */
 }
 /* v446 preload: same conservative preload for Profile Builder
    picker tiles (Banner/Frame/Chat Bubble/Badge). Prices are local
@@ -1709,6 +1734,7 @@ function watchPbPreview(){
   const wrap=$('.pb2-preview-wrap'); if(!wrap||pbPreviewRO)return;
   const tabs=$('.pb2-tabs');
   const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',wrap.offsetHeight+'px'); /* v545 exact, see app-views */
+    syncPbBarTop(); /* v546: pin point moved with the preview */
     if(tabs&&!pbCompact){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
       document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
   set(); pbPreviewRO=new ResizeObserver(set); pbPreviewRO.observe(wrap);

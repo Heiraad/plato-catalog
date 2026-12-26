@@ -1992,3 +1992,29 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
   top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
   left:10px;right:10px;width:auto;z-index:35}
  body.pb-compact #view-profile .pb2-editor{padding-top:61px}}
+/* v546 empty gaps around the compact bar, every section (owner
+   screenshots 2026-12-26, Banner arrows + Identity/Frame/Chat
+   Bubble/Badge/Your set). v545 pinned the fixed bar at the preview
+   bottom for the whole compact range, but compact stays on down to
+   scrollY 71 while the editor flow top reaches that pin only at
+   scrollY ~122 (412px). Between them the bar overlapped the
+   card/bio by up to 37px and left up to 56px empty above the panel
+   (measured gapBelow at scrollY 71/90/110: 56/37/17px in Identity
+   and every picker, 79/60/40px in Your set). JS syncPbBarTop now
+   feeds --pb-bar-y = max(0, editor flow top - preview height), so
+   the bar rides its natural flow spot (13px under the card, panel
+   5px below it) until the pin, then stays fixed at the preview
+   bottom: exact pre-v545 sticky geometry with no parent bottom to
+   push it over the bio on short panels. Your set also carried an
+   extra 23px (10px margin + 13px editor grid gap) no other panel
+   has; compact removes it so its panel connects like the rest.
+   Search-open and keyboard put the bar back in flow (sticky/static
+   rules win over fixed), so the 61px fixed-bar spacer must come
+   off there or it reopens a 61px empty gap above the bar; with it
+   off both states return to their exact pre-v545 geometry. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{
+  top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + var(--pb-bar-y,0px))!important}
+ body.pb-compact #view-profile .pb2-summary-card{margin-top:-13px}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-editor,
+ body.pb-compact.pb-keyboard #view-profile .pb2-editor{padding-top:0}}

@@ -12,6 +12,6 @@ class V374(unittest.TestCase):
   self.assertIn('padding-inline:9.5%!important;line-height:1.28!important',css)
   self.assertIn('actualBoundingBoxAscent',js)
  def test_version(self):
-  self.assertIn('?v=545',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v545'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=546',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v546'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -11,12 +11,12 @@ def read(rel):
 
 class V445PickerPreloadExperimentTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=545", read("index.html"))
-        self.assertIn("VERSION='v545'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v545'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=545", read("README.md"))
+        self.assertIn("?v=546", read("index.html"))
+        self.assertIn("VERSION='v546'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v546'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=546", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=545",
+            self.assertIn("assets/social-preview.png?v=546",
                           page.read_text(encoding="utf-8"))
 
     def test_picker_preload_caps(self):
