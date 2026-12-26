@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=555'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=555'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=554'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=554'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1104,26 +1104,10 @@ function bind(){initUx316();
   const pbTextFirstInput=()=>{if(pbTextSnap){pbPushHistory(pbTextSnap);pbTextSnap=null}};
   for(const id of ['#pbUsername','#pbBio']){const el=$(id);if(el){el.addEventListener('focus',pbTextFocus);el.addEventListener('blur',()=>{pbTextSnap=null});el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})}}
   $('#pbCopyEdit')?.addEventListener('click',pbCopyAndEdit);
-  let pbUsernameToastAt=0;
-  const pbUsernameCharsToast=()=>{const now=performance.now();if(now-pbUsernameToastAt>2500){pbUsernameToastAt=now;toast(t('usernameChars'))}}; /* v555: throttled, fast typing never spams/flickers */
-  $('#pbUsername').addEventListener('paste',e=>{
-    if(pbSharedView)return;
-    const text=(e.clipboardData||window.clipboardData)?.getData('text')||'';
-    if(!/[^A-Za-z0-9_]/.test(text))return; /* clean paste: native path */
-    e.preventDefault();pbUsernameCharsToast();
-    const el=e.target,start=el.selectionStart??el.value.length,end=el.selectionEnd??start;
-    const clean=text.replace(/[^A-Za-z0-9_]/g,'');
-    el.value=el.value.slice(0,start)+clean+el.value.slice(end);
-    const pos=start+clean.length;try{el.setSelectionRange(pos,pos)}catch{}
-    el.dispatchEvent(new Event('input',{bubbles:true}));
-  });
   $('#pbUsername').addEventListener('input',e=>{
     if(pbSharedView){e.target.value=pbUser||'';pbGuardShared();return}
     pbTextFirstInput();
-    const raw=e.target.value,start=e.target.selectionStart??raw.length;
-    if(/[^A-Za-z0-9_]/.test(raw))pbUsernameCharsToast();
-    pbUser=pbCleanUsername(raw);
-    if(raw!==pbUser){e.target.value=pbUser;const pos=Math.min(raw.slice(0,start).replace(/[^A-Za-z0-9_]/g,'').length,pbUser.length);try{e.target.setSelectionRange(pos,pos)}catch{}}
+    const uv=pbCleanText(e.target.value);if(uv!==e.target.value)e.target.value=uv;pbUser=pbClip(uv,PB_USERNAME_MAX);if(e.target.value!==pbUser)e.target.value=pbUser;
     if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));
     $('#pbName').textContent=pbUser||PB_DEFAULT_USER;const uc=$('#pbUsernameCount');if(uc)uc.textContent=fmt(pbTextLen(pbUser))+'/'+fmt(PB_USERNAME_MAX);pbLightSave();
   });
@@ -1306,7 +1290,7 @@ function applyHash(bootOnly){
       profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
       pbUser=''; /* empty field, placeholder shows; preview falls back to Username */
       for(const k of ['banner','frame','bubble','badge']){const id=toLatinDigits(q.get(k)||'');const it=byId.get(id);if(it&&slotType[k]===typeName(it))profile[k]=id}
-      if(q.get('user'))pbUser=pbCleanUsername(q.get('user'));
+      if(q.get('user'))pbUser=pbClip(pbCleanText(q.get('user')),PB_USERNAME_MAX);
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+toLatinDigits(q.get('stars'))||0));
       if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
       if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');

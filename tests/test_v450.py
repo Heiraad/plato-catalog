@@ -5,7 +5,7 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V450FitQueueAnimCancelTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=555", read("index.html")); self.assertIn("VERSION='v555'", read("sw.js"))
+        self.assertIn("?v=554", read("index.html")); self.assertIn("VERSION='v554'", read("sw.js"))
     def test_fitqueue_cleared_on_fast_fling(self):
         js=read("app.js")
         self.assertIn("fitQueue.clear(); /* v450:", js)

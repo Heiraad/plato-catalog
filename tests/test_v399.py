@@ -19,6 +19,6 @@ class V399(unittest.TestCase):
   self.assertIn('pb-bar-hide #view-profile .pb-bar',tail)
   self.assertIn('prefers-reduced-transparency:reduce',tail)
  def test_version(self):
-  self.assertIn('?v=555',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v555'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=554',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v554'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
