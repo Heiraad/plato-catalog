@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V481Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=555',read('index.html'));self.assertIn("VERSION='v555'",read('sw.js'));self.assertIn("SITE_VERSION='v555'",read('app.js'))
+  self.assertIn('?v=556',read('index.html'));self.assertIn("VERSION='v556'",read('sw.js'));self.assertIn("SITE_VERSION='v556'",read('app.js'))
  def test_new_items_in_catalog(self):
   d=json.loads(read('data/items.json'));by={r[0]:r for r in d['items']}
   self.assertEqual(d['meta']['count'],12313);self.assertEqual(len(by),12313)
