@@ -11,9 +11,9 @@ class V396(unittest.TestCase):
   self.assertNotIn('audio-prev-head',app+css)
  def test_bar_hide_picker_tabs_only(self):
   views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
-  self.assertIn("!['banner','frame','bubble','badge'].includes(pbActiveTab)",views)
-  self.assertIn('Identity/Your set bar always visible',views)
+  self.assertIn("!['banner','frame','bubble','badge','set'].includes(pbActiveTab)",views)
+  self.assertIn('Identity bar always visible; Your set hides like picker tabs',views)
  def test_version(self):
-  self.assertIn('?v=563',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v563'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=564',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v564'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

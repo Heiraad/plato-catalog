@@ -755,8 +755,8 @@ function updatePbCompact(){
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
 /* v393/v396: compact toolbar only hides on a deliberate scroll
-   down in the item picker tabs (Banner, Frame, Bubble, Badge)
-   and returns on scroll up. Identity and Your set never hide it.
+   down in Banner, Frame, Bubble, Badge and Your set, and
+   returns on scroll up. Identity never hides it.
    Search, keyboard, focus, menus and modals hold it visible;
    transform/opacity keep it smooth. */
 addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimationFrame(()=>{pbBarTick=false;
@@ -769,7 +769,7 @@ addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimati
      compact lock and the top band instead of being thrown away, so
      hiding starts immediately on the first deliberate scroll down. */
   const textHold=ae&&ae.closest&&ae.closest('.pb-bar')&&ae.matches&&(ae.matches('input,select,textarea,[contenteditable="true"]')||ae.matches(':focus-visible')); /* v410: keyboard focus holds bar, tapped button focus does not */
-  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||!['banner','frame','bubble','badge'].includes(pbActiveTab)||pbKeyboard||pbKbClosing||
+  const hold=state.view!=='profile'||innerWidth>860||!pbCompact||!['banner','frame','bubble','badge','set'].includes(pbActiveTab)||pbKeyboard||pbKbClosing||
     document.querySelector('.pb-bar .search-open,.sort-menu')||textHold||
     !$('#drawer').hidden||!$('#cartDrawer').hidden||document.querySelector('#sidebar')?.classList.contains('open');
   if(hold){pbBarAcc=0;document.body.classList.remove('pb-bar-hide');return}
@@ -1070,7 +1070,7 @@ function syncPbTabs(){
      below then makes the only intentional scroll change. */
   const tabScrollY=pbTabJustChanged?scrollY:null;
   document.body.classList.toggle('pb-no-tools',!['banner','frame','bubble','badge'].includes(pbActiveTab));
-  if(!['banner','frame','bubble','badge'].includes(pbActiveTab))revealPbBarInstant(); /* v396/v397: Identity/Your set bar always visible, no ghost transition */
+  if(pbActiveTab==='identity')revealPbBarInstant(); /* v564: Identity bar always visible; Your set hides like picker tabs */
   $$('[data-pb-tab]').forEach(b=>{
     const on=b.dataset.pbTab===pbActiveTab;
     b.classList.toggle('active',on); b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; b.classList.toggle('has-slot',!!profile[b.dataset.pbTab]||(b.dataset.pbTab==='set'&&PB_SLOTS.some(([k])=>profile[k])));

@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=563'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=563'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=564'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=564'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -89,7 +89,7 @@ function showProfileLoadError(){
   set();const ro=new ResizeObserver(set);ro.observe(wrap);if(tabs)ro.observe(tabs);
 })();
 const pbStub=name=>(...a)=>loadProfile().then(ok=>{
-  if(!ok){showProfileLoadError();return} /* v563: card only, no duplicate bottom toast */
+  if(!ok){showProfileLoadError();return} /* v564: card only, no duplicate bottom toast */
   const f=window[name]; /* replaced by the real declaration on load */
   if(typeof f==='function')return f(...a);
 });

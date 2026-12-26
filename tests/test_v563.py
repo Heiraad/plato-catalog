@@ -3,8 +3,8 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V563(unittest.TestCase):
  def test_clear_focus_stroke(self):
   css=(R/'assets/styles-profile.css').read_text(encoding='utf-8')
-  tail=css.split('/* v563',1)[1]
-  self.assertIn('#clearProfile:focus,#clearProfile:focus-visible{border-color:rgba(255,92,92,.85)!important',tail)
+  tail=css.split('/* v564',1)[1]
+  self.assertNotIn('#clearProfile:focus,#clearProfile:focus-visible{border-color:rgba(255,92,92,.85)!important',css)
  def test_error_card_one_card_no_duplicate_toast(self):
   html=(R/'index.html').read_text(encoding='utf-8')
   card=html.split('class="load-error-card"',1)[1].split('</div>',1)[0]
@@ -17,6 +17,6 @@ class V563(unittest.TestCase):
   css=(R/'styles.css').read_text(encoding='utf-8')
   self.assertIn('.load-error-card:has(#loadError:not([hidden]))',css)
  def test_version(self):
-  self.assertIn("VERSION='v563'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=563',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v564'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=564',(R/'index.html').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

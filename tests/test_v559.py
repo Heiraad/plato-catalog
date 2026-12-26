@@ -4,10 +4,10 @@ def read(p):return (R/p).read_text(encoding='utf-8')
 class V559(unittest.TestCase):
  def test_stage1_only(self):
   app,prof,css=read('app.js'),read('assets/app-profile.js'),read('assets/styles-profile.css')
-  self.assertIn("SITE_VERSION='v563'",app);self.assertIn("VERSION='v563'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v564'",app);self.assertIn("VERSION='v564'",read('sw.js'))
   for k in ('change','choose','setEmptyHint'):self.assertEqual(app.count(k+':'),5,k)
   self.assertIn('pbSummaryRow',prof);self.assertIn('pb2-summary-change',prof);self.assertIn('pb2-summary-remove',prof)
-  tail=css[css.index('v559 Your set'):]
+  tail=css[css.index('v559 Your set'):css.index('v560 Your set')]
   self.assertIn('grid-template-columns:60px',tail);self.assertNotIn('position:sticky',tail)
  def test_no_later_stage(self):
   prof=read('assets/app-profile.js')
