@@ -149,11 +149,11 @@ function pbTrimHistory(){
   pbPruneAvatarRegistry(); syncUndoBtn();
 }
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbRedoStack.length=0;pbTrimHistory()}
-function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(pbCleanText(s.pbUser),PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
+function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
 function pbRedo(){const next=pbRedoStack.pop();if(!next)return;pbHistory.push(pbSnapshot());pbApplySnapshot(next)}
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return; pbRedoStack.push(pbSnapshot());
-  try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(pbCleanText(s.pbUser),PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;
+  try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;
     if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}
     else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return}
   pbPruneAvatarRegistry();
@@ -180,7 +180,7 @@ function pbSetSlot(slot,id,announce=true){
 }
 function pbParams(shared){
   const o=shared?{share:1}:{}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
-  if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbClip(pbUser,PB_USERNAME_MAX);
+  if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbCleanUsername(pbUser);
   if(profile.stars!==0)o.stars=profile.stars; /* v534: 0 is the share-link default */
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.bio)o.bio=pbClip(profile.bio,PB_BIO_MAX);
@@ -630,7 +630,6 @@ function scrollActivePbTab(instant){
      controls, Identity stays fully visible at the start, active tab
      never clipped, no centering, RTL-safe by construction. */
   const nr=nav.getBoundingClientRect(),ar=act.getBoundingClientRect();
-  if(['identity','banner'].includes(pbActiveTab)){if(Math.abs(nav.scrollLeft)>1)nav.scrollTo({left:0,behavior:'auto'});return}
   if(ar.left>=nr.left+2&&ar.right<=nr.right-2)return;
   const delta=ar.left<nr.left+2?ar.left-nr.left-6:ar.right-nr.right+6;
   nav.scrollBy({left:delta,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -649,7 +648,7 @@ function syncPbBar(){
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
 function updatePbCompact(){
-  if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
+  if(pbKeyboard||pbKbClosing||document.body.classList.contains('pb-kb-settle'))return; /* v558: no compact morph until keyboard resize settles */
   /* v326 flip-flop root fix (owner video): toggling compact moves
      the anchor and this function scrollBy()s to compensate. That
      programmatic scroll fired the scroll listener, crossed the
@@ -666,6 +665,7 @@ function updatePbCompact(){
     if(!pbCompactRecheck)pbCompactRecheck=setTimeout(()=>{pbCompactRecheck=0;updatePbCompact()},Math.max(0,pbCompactLockUntil-performance.now())+16);
     return;
   }
+  if(state.view==='profile'&&innerWidth<=860&&pbCompact&&document.querySelector('.pb-bar .search-open'))return;
   const on=state.view==='profile'&&innerWidth<=860&&(pbCompact?scrollY>70:scrollY>260);
   if(on===pbCompact)return;
   /* Smooth both ways, no jump (owner): the tab buttons + gold pill
@@ -715,7 +715,7 @@ function updatePbCompact(){
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
     if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))} /* v448: anchor compensation only keeps content stationary */
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
-  if(on)scrollActivePbTab(true); /* instant: a smooth strip scroll was a second clock */
+  if(innerWidth<=860)scrollActivePbTab(true); /* instant: a smooth strip scroll was a second clock */
   movePbPill(true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const anims=[];
@@ -798,7 +798,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null,pbKbTouchMoveAt=0;
-let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0; /* v552: no Identity align state, native focus scroll only */
+let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0,pbCompactAfterSettle=false; /* v552: no Identity align state, native focus scroll only */
 /* v405: Chrome native IME scroll still moved the page after
    preventScroll focus, dropping the compact search bar to the
    middle/bottom while the keyboard rose (owner video). Hold the
@@ -862,6 +862,17 @@ function schedulePbAlign(el,pinBottom,delay){
     if(pbKeyboard&&document.activeElement===el)alignPbField(el,pinBottom)},delay);
 }
 function cancelPbAlign(){clearTimeout(pbAlignTimer);pbAlignTimer=0}
+/* v558: a keyboard-close resize burst must never compete with compact
+   FLIP. Extend the guard on each resize, then evaluate once after quiet.
+   Manual scrolling retains v331's no-forced-reposition behavior. */
+function settlePbKeyboardLayout(){
+  clearTimeout(pbKbSettleClassTimer);
+  pbKbSettleClassTimer=setTimeout(()=>{
+    document.body.classList.remove('pb-kb-settle');
+    const update=pbCompactAfterSettle;pbCompactAfterSettle=false;
+    if(update&&!pbKeyboard&&state.view==='profile')requestAnimationFrame(updatePbCompact);
+  },450);
+}
 function finishPbKeyboardClose(reveal,keepScroll){
   clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
   if(pbKeyboard)return;
@@ -869,8 +880,7 @@ function finishPbKeyboardClose(reveal,keepScroll){
   /* v304: keep transitions/backdrop off briefly while sticky
      returns, so Android Chrome does not paint doubled layers. */
   document.body.classList.add('pb-kb-settle');
-  clearTimeout(pbKbSettleClassTimer);
-  pbKbSettleClassTimer=setTimeout(()=>document.body.classList.remove('pb-kb-settle'),450);
+  pbCompactAfterSettle=!keepScroll;settlePbKeyboardLayout();
   document.documentElement.style.removeProperty('--pb-kb-pad');
   /* v447: keyboard close always restores the active Identity panel
      in flow (no collapsed panel/footer pulled under the tabs). */
@@ -881,7 +891,7 @@ function finishPbKeyboardClose(reveal,keepScroll){
      keyboard must not toggle compact (its anchor scrollBy pulled
      the page back down) and must not reveal-scroll either. The
      next real user scroll re-evaluates compact under the lock. */
-  if(!keepScroll)updatePbCompact();
+  /* compact updates now run only after the quiet viewport settle */
   /* v552: no reveal scroll after keyboard close for Identity */
 }
 function setPbKeyboard(on){
@@ -894,7 +904,7 @@ function setPbKeyboard(on){
     pbBaseVH=pbFullVH();
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
     pbUserScrolledInKb=false;pbKbManualField=null;pbKbSeenOpen=false;pbKeyboard=true;
-    clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
+    clearTimeout(pbKbSettleClassTimer);pbCompactAfterSettle=false;document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
     revealPbBarInstant(); /* v397: Identity typing never hides/fades the bar */
@@ -937,20 +947,9 @@ addEventListener('touchmove',e=>{
   }
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
-/* v553 fix-plan S2: finger-scroll the focused Identity field fully
-   out of the visual viewport -> blur (keyboard closes) instead of
-   the browser snapping scroll back to the caret. Native focus
-   scroll never sets pbByFinger (reset on focusin), so tapping a
-   field cannot self-blur; partial visibility keeps typing. */
-let pbByFinger=false;
-addEventListener('touchmove',()=>{pbByFinger=true},{passive:true});
-document.addEventListener('focusin',()=>{pbByFinger=false});
-addEventListener('scroll',()=>{
-  const f=document.activeElement,v=window.visualViewport;
-  if(!pbByFinger||!v||!f||!f.matches||!f.matches('#pbUsername,#pbBio'))return;
-  const r=f.getBoundingClientRect();
-  if(r.top>=v.offsetTop+v.height||r.bottom<=v.offsetTop){pbByFinger=false;f.blur()}
-},{passive:true});
+/* v558: keep native Identity focus during manual scroll. The v553
+   touchmove+scroll blur handler closed the IME abruptly and triggered
+   another viewport resize. Explicit Enter/Back/focus-out still work. */
 /* v331: momentum scroll after the finger lifts counts too. Any
    page scroll while the keyboard is open that our own align did
    not cause (160ms guard) locks manual mode for the session. */
@@ -1004,7 +1003,7 @@ function pbDebugKb(){if(!(location.search.includes('debug')||location.hash.inclu
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   pbDebugKb();
   const vh=visualViewport.height,fullH=pbFullVH();
-  if(!pbKeyboard){if(vh>=innerHeight-40)pbBaseVH=Math.max(innerHeight,vh);return}
+  if(!pbKeyboard){if(vh>=innerHeight-40)pbBaseVH=Math.max(innerHeight,vh);if(document.body.classList.contains('pb-kb-settle'))settlePbKeyboardLayout();return}
   const ae=document.activeElement;
   if(!pbTextField(ae))return;
   /* Shrink marks keyboard seen open and sizes the scroll pad.
@@ -1055,7 +1054,7 @@ addEventListener('scroll',()=>{
     if(coverBottom>0&&ae.getBoundingClientRect().top<coverBottom+4)ae.blur();
   });
 },{passive:true});
-addEventListener('resize',()=>requestAnimationFrame(()=>{updatePbCompact()}),{passive:true});
+addEventListener('resize',()=>{if(document.body.classList.contains('pb-kb-settle'))settlePbKeyboardLayout();else if(!pbKeyboard&&!pbCompactTick){pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})}},{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)});
 function syncPbTabs(){
   const syncGen=++pbTabSyncGen;
@@ -1074,7 +1073,7 @@ function syncPbTabs(){
     const panel=document.querySelector(`[data-pb-panel="${b.dataset.pbTab}"]`);
     if(panel){if(!panel.id)panel.id='pb-panel-'+b.dataset.pbTab;b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id)}
   });
-  requestAnimationFrame(()=>{if(syncGen!==pbTabSyncGen)return;movePbPill(false);if(pbCompact)scrollActivePbTab(false)}); /* v330: smooth pill slide both ways, mobile included */
+  requestAnimationFrame(()=>{if(syncGen!==pbTabSyncGen)return;movePbPill(false);if(innerWidth<=860)scrollActivePbTab(false)}); /* v330: smooth pill slide both ways, mobile included */
   /* v225: outgoing panel is hard-hidden and its animations cancelled
      in the same frame the incoming panel shows. No crossfade layer,
      no semi-transparent copy under the glass tab bar. */
@@ -1222,7 +1221,7 @@ function buildPbPickers(){
   host.querySelectorAll('.pb2-search-close').forEach(b=>b.addEventListener('click',()=>{
     const tools=b.closest('.pb2-picker-tools'),inp=tools.querySelector('.pb2-search');
     if(inp.value){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))}
-    cancelPbGhostAnimations();pbSearchInstant();tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
+    cancelPbGhostAnimations();pbSearchInstant();pbSearchHoldY=null;tools.classList.remove('search-open');tools.querySelector('.pb2-search-toggle').setAttribute('aria-expanded','false');
     tools.querySelector('.pb2-search-toggle').focus({preventScroll:true});
   }));
   host.querySelectorAll('.pb2-search').forEach(inp=>inp.addEventListener('keydown',e=>{
@@ -1705,7 +1704,7 @@ async function downloadProfilePng(){
      back to flat catalog previews and silently export a wrong PNG. */
   if(!PB_ASSETS&&(profile.banner||profile.frame||profile.bubble||profile.badge))
     return{ok:false,missing:t('profile')};
-  const snapProfile={...profile,bio:pbClip(profile.bio,PB_BIO_MAX)},snapUser=pbClip(pbUser,PB_USERNAME_MAX),snapAvatar=pbEffectiveAvatar();
+  const snapProfile={...profile,bio:pbClip(profile.bio,PB_BIO_MAX)},snapUser=pbCleanUsername(pbUser),snapAvatar=pbEffectiveAvatar();
   const W=900,H=880,cv=document.createElement('canvas');cv.width=W;cv.height=H; /* fixed Plato bubble, fixed PNG */
   const x=cv.getContext('2d');
   const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */

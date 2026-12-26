@@ -15,17 +15,17 @@ def read(rel):
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=554", read("index.html"))
-        self.assertIn("VERSION='v554'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=554", read("README.md"))
+        self.assertIn("?v=558", read("index.html"))
+        self.assertIn("VERSION='v558'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=558", read("README.md"))
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=554", text)
+            self.assertIn("assets/social-preview.png?v=558", text)
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
         self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "554")
+        self.assertEqual(build_seo.site_version(), "555")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
             ["Badge"], "https://cdn.example/", 1, version="999")
@@ -114,7 +114,7 @@ class V425JsRegressionTests(unittest.TestCase):
     def test_grapheme_maxlength_and_shared_param(self):
         self.assertNotIn('id="pbUsername" name="plato-display-name" maxlength', self.index)
         self.assertNotIn('id="pbBio" name="plato-profile-bio" maxlength', self.index)
-        self.assertIn("pbClip(uv,PB_USERNAME_MAX)", self.views)
+        self.assertIn("pbCleanUsername(raw)", self.views)
         self.assertIn("const hasShare=q.get('share')==='1'", self.views)
         self.assertIn("const isLocal=!hasShare&&", self.views)
 

@@ -6,7 +6,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V482Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=554',read('index.html'));self.assertIn("VERSION='v554'",read('sw.js'));self.assertIn("SITE_VERSION='v554'",read('app.js'))
+  self.assertIn('?v=558',read('index.html'));self.assertIn("VERSION='v558'",read('sw.js'));self.assertIn("SITE_VERSION='v558'",read('app.js'))
  def test_fawnling_animated_catalog_and_drawer(self):
   d=json.loads(read('data/items.json'));by={r[0]:r for r in d['items']}
   self.assertEqual(by['9092'][8],1)  # catalog thumb weserv &n=-1 + Animated badge/filter

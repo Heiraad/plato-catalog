@@ -4,7 +4,7 @@ def read(p):return (R/p).read_text(encoding='utf-8')
 class V546(unittest.TestCase):
  def test_bar_follows_flow_until_pin(self):
   js=read('assets/app-profile.js');css=read('assets/styles-profile.css')
-  # v554: follow mechanism removed entirely, bar in flow
+  # v558: follow mechanism removed entirely, bar in flow
   self.assertNotIn('function syncPbBarTop()',js)
   self.assertNotIn('--pb-bar-y',css)
  def test_no_extra_gaps_any_section(self):
@@ -12,10 +12,10 @@ class V546(unittest.TestCase):
   # Your set extra 23px (10 margin + 13 grid gap) removed in compact
   self.assertIn('body.pb-compact #view-profile .pb2-summary-card{margin-top:-13px}',css)
   # bar back in flow (search-open/keyboard): fixed-bar spacer off
-  self.assertIn('body.pb-compact #view-profile .pb2-editor{padding-top:0}',css) # v554 no spacer anywhere
+  self.assertIn('body.pb-compact #view-profile .pb2-editor{padding-top:0}',css) # v558 no spacer anywhere
  def test_version(self):
-  self.assertIn("SITE_VERSION='v554'",read('app.js'))
-  self.assertIn("VERSION='v554'",read('sw.js'))
-  self.assertIn('?v=554',read('index.html'))
+  self.assertIn("SITE_VERSION='v558'",read('app.js'))
+  self.assertIn("VERSION='v558'",read('sw.js'))
+  self.assertIn('?v=558',read('index.html'))
   self.assertIn('v548:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

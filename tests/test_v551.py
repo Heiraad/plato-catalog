@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V551(unittest.TestCase):
  def test_shared_bar_follow_not_clamped(self):
-  # v554: follow/clamp gone; shared and normal use same in-flow sticky
+  # v558: follow/clamp gone; shared and normal use same in-flow sticky
   js=read('assets/app-profile.js');css=read('assets/styles-profile.css')
   self.assertNotIn('syncPbBarTop',js);self.assertNotIn('--pb-bar-from',css)
   self.assertNotIn('#pbSharedBar:not([hidden])) #view-profile .pb-bar',css)
@@ -19,5 +19,5 @@ class V551(unittest.TestCase):
   js=read('assets/app-profile.js')
   for k in ('innerHeight=','vv.height=','vv.offsetTop=','scrollY=','bioBottom=','identityBottom='):self.assertIn(k,js)
   self.assertIn("location.search.includes('debug')",js)
-  self.assertIn("SITE_VERSION='v554'",read('app.js'))
+  self.assertIn("SITE_VERSION='v558'",read('app.js'))
 if __name__=='__main__':unittest.main()

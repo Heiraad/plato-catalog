@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=554'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=554'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=558'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=558'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1116,10 +1116,17 @@ function bind(){initUx316();
   const pbTextFirstInput=()=>{if(pbTextSnap){pbPushHistory(pbTextSnap);pbTextSnap=null}};
   for(const id of ['#pbUsername','#pbBio']){const el=$(id);if(el){el.addEventListener('focus',pbTextFocus);el.addEventListener('blur',()=>{pbTextSnap=null});el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})}}
   $('#pbCopyEdit')?.addEventListener('click',pbCopyAndEdit);
+  /* v558: native input also covers paste/drop/autofill/IME. Preserve the
+     accepted prefix's caret instead of overriding native paste/undo. */
+  let pbUsernameToastAt=-Infinity;
   $('#pbUsername').addEventListener('input',e=>{
     if(pbSharedView){e.target.value=pbUser||'';pbGuardShared();return}
     pbTextFirstInput();
-    const uv=pbCleanText(e.target.value);if(uv!==e.target.value)e.target.value=uv;pbUser=pbClip(uv,PB_USERNAME_MAX);if(e.target.value!==pbUser)e.target.value=pbUser;
+    const raw=e.target.value,start=e.target.selectionStart??raw.length,end=e.target.selectionEnd??start,direction=e.target.selectionDirection||'none';
+    const now=performance.now();
+    if(/[^A-Za-z0-9_]/.test(raw)&&now-pbUsernameToastAt>=2500){pbUsernameToastAt=now;toast(t('usernameChars'))}
+    pbUser=pbCleanUsername(raw);
+    if(raw!==pbUser){e.target.value=pbUser;try{e.target.setSelectionRange(pbCleanUsername(raw.slice(0,start)).length,pbCleanUsername(raw.slice(0,end)).length,direction)}catch{}}
     if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));
     $('#pbName').textContent=pbUser||PB_DEFAULT_USER;const uc=$('#pbUsernameCount');if(uc)uc.textContent=fmt(pbTextLen(pbUser))+'/'+fmt(PB_USERNAME_MAX);pbLightSave();
   });
@@ -1302,7 +1309,7 @@ function applyHash(bootOnly){
       profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
       pbUser=''; /* empty field, placeholder shows; preview falls back to Username */
       for(const k of ['banner','frame','bubble','badge']){const id=toLatinDigits(q.get(k)||'');const it=byId.get(id);if(it&&slotType[k]===typeName(it))profile[k]=id}
-      if(q.get('user'))pbUser=pbClip(pbCleanText(q.get('user')),PB_USERNAME_MAX);
+      if(q.get('user'))pbUser=pbCleanUsername(q.get('user'));
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+toLatinDigits(q.get('stars'))||0));
       if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
       if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');

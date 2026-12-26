@@ -14,10 +14,10 @@ class V331(unittest.TestCase):
  def test_compact_disabled_keyboard_and_close(self):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   fn=js[js.index('function updatePbCompact()'):js.index('function updatePbCompact()')+200]
-  self.assertIn('if(pbKeyboard||pbKbClosing)return',fn)
-  self.assertIn('if(!keepScroll)updatePbCompact()',js)
+  self.assertIn("if(pbKeyboard||pbKbClosing||document.body.classList.contains('pb-kb-settle'))return",fn)
+  self.assertIn('pbCompactAfterSettle=!keepScroll;settlePbKeyboardLayout()',js)
   self.assertIn('finishPbKeyboardClose(reveal,keepScroll)',js)
  def test_version(self):
-  self.assertIn('?v=554',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v554'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=558',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v558'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

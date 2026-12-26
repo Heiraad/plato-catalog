@@ -3,15 +3,15 @@ R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V553(unittest.TestCase):
  def test_version_and_resizes_content(self):
-  self.assertIn("SITE_VERSION='v554'",read('app.js'))
-  self.assertIn("VERSION='v554'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v558'",read('app.js'))
+  self.assertIn("VERSION='v558'",read('sw.js'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
- def test_blur_when_finger_scrolled_out(self):
+ def test_manual_identity_scroll_does_not_blur(self):
   js=read('assets/app-profile.js')
-  self.assertIn('let pbByFinger=false',js)
-  self.assertIn("f.matches('#pbUsername,#pbBio')",js)
-  self.assertIn('r.top>=v.offsetTop+v.height||r.bottom<=v.offsetTop',js)
-  self.assertIn('pbByFinger=false;f.blur()',js)
+  self.assertNotIn('let pbByFinger=false',js)
+  self.assertNotIn('pbByFinger=false;f.blur()',js)
+  self.assertIn('if(pbIdentityField(el))return;',js)
+  self.assertIn('pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign()',js)
  def test_shared_bar_sticky_geometry(self):
   css=read('assets/styles-profile.css')
   # v554: sticky generalized to all profiles, shared restriction gone

@@ -21,13 +21,13 @@ class V330(unittest.TestCase):
   self.assertNotIn('transform:none!important;isolation:isolate',css)
  def test_equal_cells_total_copy(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
-  tail=css[css.index('/* v330 profile tab grid'):]
-  self.assertIn('grid-template-columns:repeat(3,minmax(0,1fr))!important',tail)
-  self.assertIn('flex:0 0 92px!important',tail)
+  tail=css[css.index('/* v330 profile tab layout'):]
+  self.assertIn('display:flex!important;flex-wrap:nowrap;grid-template-columns:none!important',tail)
+  self.assertIn('flex:0 0 auto!important;width:auto!important;min-width:92px!important',tail)
   self.assertIn('justify-content:space-between!important',tail)
   self.assertIn('padding:10px 4px!important',tail)
   self.assertIn('#shareProfile{height:46px!important',tail)
  def test_version(self):
-  self.assertIn('?v=554',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v554'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=558',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v558'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

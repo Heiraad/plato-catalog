@@ -4,7 +4,7 @@ def read(p):return (R/p).read_text(encoding='utf-8')
 class V547(unittest.TestCase):
  def test_follow_is_compositor_not_layout(self):
   js=read('assets/app-profile.js');css=read('assets/styles-profile.css')
-  # v554: scroll-timeline follow removed with the fixed bar
+  # v558: scroll-timeline follow removed with the fixed bar
   self.assertNotIn('pbBarFollow',js)
   self.assertNotIn('@keyframes pbBarFollow',css)
   self.assertNotIn('animation-timeline:scroll(root block)',css)
@@ -19,8 +19,8 @@ class V547(unittest.TestCase):
    prev=cur
   self.assertEqual(off(pin),0.0);self.assertEqual(off(300),0.0)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v554'",read('app.js'))
-  self.assertIn("VERSION='v554'",read('sw.js'))
-  self.assertIn('?v=554',read('index.html'))
+  self.assertIn("SITE_VERSION='v558'",read('app.js'))
+  self.assertIn("VERSION='v558'",read('sw.js'))
+  self.assertIn('?v=558',read('index.html'))
   self.assertIn('v548:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()
