@@ -985,6 +985,20 @@ addEventListener('touchmove',e=>{
   }
 },{passive:true});
 addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
+/* v553 fix-plan S2: finger-scroll the focused Identity field fully
+   out of the visual viewport -> blur (keyboard closes) instead of
+   the browser snapping scroll back to the caret. Native focus
+   scroll never sets pbByFinger (reset on focusin), so tapping a
+   field cannot self-blur; partial visibility keeps typing. */
+let pbByFinger=false;
+addEventListener('touchmove',()=>{pbByFinger=true},{passive:true});
+document.addEventListener('focusin',()=>{pbByFinger=false});
+addEventListener('scroll',()=>{
+  const f=document.activeElement,v=window.visualViewport;
+  if(!pbByFinger||!v||!f||!f.matches||!f.matches('#pbUsername,#pbBio'))return;
+  const r=f.getBoundingClientRect();
+  if(r.top>=v.offsetTop+v.height||r.bottom<=v.offsetTop){pbByFinger=false;f.blur()}
+},{passive:true});
 /* v331: momentum scroll after the finger lifts counts too. Any
    page scroll while the keyboard is open that our own align did
    not cause (160ms guard) locks manual mode for the session. */

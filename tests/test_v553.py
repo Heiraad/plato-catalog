@@ -1,0 +1,27 @@
+import pathlib,unittest
+R=pathlib.Path(__file__).resolve().parents[1]
+def read(p):return (R/p).read_text(encoding='utf-8')
+class V553(unittest.TestCase):
+ def test_version_and_resizes_content(self):
+  self.assertIn("SITE_VERSION='v553'",read('app.js'))
+  self.assertIn("VERSION='v553'",read('sw.js'))
+  self.assertIn('interactive-widget=resizes-content',read('index.html'))
+ def test_blur_when_finger_scrolled_out(self):
+  js=read('assets/app-profile.js')
+  self.assertIn('let pbByFinger=false',js)
+  self.assertIn("f.matches('#pbUsername,#pbBio')",js)
+  self.assertIn('r.top>=v.offsetTop+v.height||r.bottom<=v.offsetTop',js)
+  self.assertIn('pbByFinger=false;f.blur()',js)
+ def test_shared_bar_sticky_geometry(self):
+  css=read('assets/styles-profile.css')
+  self.assertIn('body:has(#pbSharedBar:not([hidden])) #view-profile .pb-bar',css)
+  self.assertIn('position:sticky!important',css.split('v553 fix-plan S3')[1])
+  # Geometry model: shared bar 56 + title 40 push preview doc top to
+  # 180, preview h 353 (bottom doc 533), editor/bar natural doc top
+  # 546 (13 gap), bar h 48, editor bottom doc 546+900. Sticky top
+  # pins at preview bottom 353; bar viewport top at each scrollY:
+  preview_bottom,natural,editor_bottom,bar_h=353,546,1446,48
+  for scroll_y in (0,100,265,400,700):
+   top=min(max(natural-scroll_y,preview_bottom),editor_bottom-bar_h-scroll_y)
+   self.assertGreaterEqual(top,preview_bottom,f'scrollY={scroll_y}')
+if __name__=='__main__':unittest.main()

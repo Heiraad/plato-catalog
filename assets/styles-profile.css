@@ -2059,3 +2059,23 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
  body.pb-compact.pb-keyboard:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb-bar{
   position:absolute!important;top:0!important;left:0;right:0;width:auto;
   animation:none!important;translate:none!important}}
+
+/* v553 fix-plan S3: shared profile tab bar leaves the fixed hack.
+   #pbSharedBar (hidden attribute confirmed in renderSharedBar)
+   pushes the preview down and the fixed follow bar could render
+   over the avatar. In shared view the bar is in-flow sticky at
+   the preview bottom: natural spot 13px under the card, sticks
+   connected under the preview, never above it. Editor spacer
+   (61px fixed-bar reserve) comes off, bar occupies flow height.
+   Copy-and-edit hides #pbSharedBar, normal fixed bar returns. */
+@media(max-width:860px){
+ body:has(#pbSharedBar:not([hidden])) #view-profile .pb-bar{
+  position:sticky!important;
+  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
+  left:auto;right:auto;width:auto;
+  animation:none!important;translate:none!important}
+ body.pb-compact:has(#pbSharedBar:not([hidden])) #view-profile .pb2-editor{padding-top:0}
+ body.pb-compact.pb-keyboard:has(#pbSharedBar:not([hidden])):has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-editor{padding-top:0!important}
+ body.pb-compact.pb-keyboard:has(#pbSharedBar:not([hidden])):has(#pbUsername:focus,#pbBio:focus) #view-profile .pb-bar{
+  position:sticky!important;
+  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important}}
