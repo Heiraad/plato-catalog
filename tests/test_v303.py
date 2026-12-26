@@ -18,14 +18,14 @@ class Align(unittest.TestCase):
         self.assertNotIn("schedulePbAlign(e.target,false,50);", JS)  # v318 typing never re-aligns
 
     def test_debounce_and_touch_cancel(self):
-        self.assertIn("schedulePbAlign(ae,true,90)", JS)
-        self.assertIn("schedulePbAlign(e.target,true,70);", JS)
+        self.assertIn("if(!pbIdentityField(ae))schedulePbAlign(ae,true,90)", JS)  # v552
+        self.assertIn("if(alreadyOpen&&!pbIdentityField(e.target))schedulePbAlign(e.target,true,70);", JS)  # v552
         self.assertIn("function cancelPbAlign()", JS)
         touch = JS[JS.index("addEventListener('touchstart'"):]
         self.assertIn("cancelPbAlign();", touch[:200])
 
     def test_restore_and_user_scroll_kept(self):
-        self.assertIn("const restoreY=null; /* v448:", JS)
+        self.assertNotIn("restoreY", JS)  # v552
         self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>8", JS)
 
     def test_desktop_filter_and_pinch_kept(self):

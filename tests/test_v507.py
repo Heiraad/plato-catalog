@@ -16,5 +16,5 @@ class V507Tests(unittest.TestCase):
   self.assertIn('.new-week.is-compact .card .price-now.dual{gap:4px}',css)
   self.assertIn('height:52px;min-height:52px',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v551'",read('app.js'));self.assertIn('?v=551',read('index.html'));self.assertIn("VERSION='v551'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v552'",read('app.js'));self.assertIn('?v=552',read('index.html'));self.assertIn("VERSION='v552'",read('sw.js'))
 if __name__=='__main__':unittest.main()

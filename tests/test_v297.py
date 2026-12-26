@@ -34,11 +34,11 @@ class KeyboardClose(unittest.TestCase):
 
     def test_back_close_same_frame_and_reveal(self):
         self.assertIn("ae.blur();setPbKeyboard(false)", JS)
-        self.assertIn("function revealFieldAfterKeyboard", JS)
+        self.assertNotIn("revealFieldAfterKeyboard", JS)  # v552 removed
         self.assertIn("pbLastField=e.target", JS)
         # v300: reveal runs in finishPbKeyboardClose after class removal
-        self.assertIn("if(reveal&&!keepScroll)revealFieldAfterKeyboard();", JS)  # v331 manual scroll stays
-        self.assertIn("stickyBottom+12", JS)
+        self.assertNotIn("revealFieldAfterKeyboard", JS)  # v552 no reveal scroll
+        self.assertNotIn("stickyBottom+12", JS)  # v552
 
     def test_frame_margin(self):
         # v303: field bottom pinned 22px above keyboard

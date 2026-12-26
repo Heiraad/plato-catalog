@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V489Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=551',read('index.html'));self.assertIn("VERSION='v551'",read('sw.js'))
+  self.assertIn('?v=552',read('index.html'));self.assertIn("VERSION='v552'",read('sw.js'))
  def test_monster_only_scope(self):
   css=read('assets/styles-views.css')
   self.assertIn('.new-week .card.type-game-match-monsters .thumb img{min-width:0;min-height:0}',css)

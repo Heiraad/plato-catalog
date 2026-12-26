@@ -12,5 +12,5 @@ class V544(unittest.TestCase):
   self.assertIn('wrap.offsetHeight',read('assets/app-profile.js')) # v545: exact height, bar connected
   p=read('assets/app-profile.js');self.assertLess(p.index("classList.add('pb-morphing')"),p.index("classList.toggle('pb-compact'"))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v551'",read('app.js'));self.assertIn('v544:',read('CHANGELOG.md'))
+  self.assertIn("SITE_VERSION='v552'",read('app.js'));self.assertIn('v544:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

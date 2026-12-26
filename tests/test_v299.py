@@ -13,14 +13,11 @@ class ScrollRestore(unittest.TestCase):
         self.assertIn("if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;", JS)
 
     def test_restore_exact_pixel_unless_user_scrolled(self):
-        self.assertIn(
-            "const restoreY=null; /* v448:",
-            JS)
-        # v304: instant restore, smooth glide ghosted doubled text
-        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false,false);", JS)
+        self.assertNotIn("restoreY", JS)  # v552 dead restore removed
+        self.assertIn("finishPbKeyboardClose(false,keepScroll);", JS)
 
     def test_user_scrolled_keeps_v297_reveal(self):
-        self.assertIn("if(reveal&&!keepScroll)revealFieldAfterKeyboard();", JS)  # v331 manual scroll stays
+        self.assertNotIn("revealFieldAfterKeyboard", JS)  # v552 no reveal scroll
 
     def test_touch_threshold_and_list_exclusion(self):
         self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>8", JS)

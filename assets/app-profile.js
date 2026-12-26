@@ -105,6 +105,7 @@ function renderSharedBar(){
   bar.hidden=!pbSharedView;
   if(pbSharedView){$('#pbSharedText').textContent=t('sharedView');$('#pbCopyEdit').textContent=t('copyEdit')}
   syncSharedReadonly();
+  requestAnimationFrame(()=>syncPbBarTop()); /* v552: shared-bar height (e.g. language switch) moves the pin */
 }
 /* Shared view is read-only in the UI itself, not just guarded on edit:
    username/bio are readonly (still selectable), every identity control is
@@ -829,12 +830,14 @@ addEventListener('scroll',()=>{if(pbBarTick)return;pbBarTick=true;requestAnimati
    the compact sticky stack in place, solid with no blur. */
 const pbTextField=el=>el&&el.matches&&el.matches('#pbUsername,#pbBio,#pbColorSearch,.pb2-search');
 const pbIdentityField=el=>!!(el&&el.matches&&el.matches('#pbUsername,#pbBio')); /* v447: Identity typing never gets keyboard pad or pin-to-bottom */
-/* v300: interactive-widget=resizes-visual. Layout height stays
-   full behind the keyboard, so closing it paints the real page
-   (Bio, Undo, Upload, Stars) instead of the black hole that
-   resizes-content left for ~220ms. The visual viewport alone
-   shrinks. v465: no keyboard pad under Profile Builder (it only
-   painted empty space below short results; see resize handler). */
+/* v552: interactive-widget=resizes-content (owner Chrome+Brave
+   screenshots: resizes-visual left a flat #0a0a0c band cutting
+   across live card borders, taller in Brave with its bottom
+   toolbar, matching visual-viewport/IME compositor desync).
+   Layout viewport now shrinks with the keyboard and native focus
+   scroll (scroll-margin on the fields) frames Identity; JS never
+   scrolls Username/Bio. v465: no keyboard pad under Profile
+   Builder (it only painted empty space below short results). */
 let pbBaseVH=Math.max(innerHeight,window.visualViewport?visualViewport.height:innerHeight);
 let pbKbSeenOpen=false,pbLastField=null;
 /* v299 exact restore kept: save scrollY on closed to open only
@@ -843,7 +846,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null,pbKbTouchMoveAt=0;
-let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0,pbIdentityAligned=false; /* v551 one-shot per keyboard session, survives field switch */
+let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0; /* v552: no Identity align state, native focus scroll only */
 /* v405: Chrome native IME scroll still moved the page after
    preventScroll focus, dropping the compact search bar to the
    middle/bottom while the keyboard rose (owner video). Hold the
@@ -868,6 +871,7 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    touch cancels pending align so manual scroll is never fought.
    Coordinates subtract visualViewport.offsetTop. */
 function alignPbField(el,pinBottom){
+  if(pbIdentityField(el))return; /* v552: Username/Bio native focus scroll only, JS never scrolls them */
   if(innerWidth>1100)return; /* desktop: no keyboard align */
   if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el))return; /* v397: manual scroll to the card wins, typing never pulls back down */
   const vv=window.visualViewport;
@@ -885,19 +889,6 @@ function alignPbField(el,pinBottom){
      never align it at all. */
   if(el.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&el.closest('.pb-bar .pb2-picker-tools.search-open'))return;
   const padBot=22,padTop=12;
-  /* v550 owner framing: each Identity field seats its own label
-     just above the keyboard once, so that field and its preview
-     text stay visible; later resizes/typing never re-align. */
-  if(pbIdentityField(el)){
-    if(!pinBottom||pbIdentityAligned||pbUserScrolledInKb)return;
-    const anchor=el.closest('.pb2-label')||el;
-    const delta=(anchor.getBoundingClientRect().bottom-vOff)-(vh-8);
-    pbIdentityAligned=true;
-    if(Math.abs(delta)<3)return;
-    pbAligningUntil=performance.now()+160;
-    scrollTo({top:Math.max(0,Math.round(scrollY+delta)),behavior:'auto'});
-    return;
-  }
   const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
   if(!needFix)return;
   let delta=visBot-(vh-padBot);
@@ -912,31 +903,13 @@ function alignPbField(el,pinBottom){
   scrollTo({top:targetY,behavior:'auto'});
 }
 function schedulePbAlign(el,pinBottom,delay){
-  if(pbIdentityField(el)&&(pbIdentityAligned||pbUserScrolledInKb)){cancelPbAlign();return}
+  if(pbIdentityField(el)){cancelPbAlign();return} /* v552: never schedule Identity align */
   if(pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el)){cancelPbAlign();return}
   clearTimeout(pbAlignTimer);
   pbAlignTimer=setTimeout(()=>{pbAlignTimer=0;
     if(pbKeyboard&&document.activeElement===el)alignPbField(el,pinBottom)},delay);
 }
 function cancelPbAlign(){clearTimeout(pbAlignTimer);pbAlignTimer=0}
-/* v297: after sticky stack returns, reveal the edited field just
-   below it (user-scrolled case). v300: glide, do not snap. */
-function revealFieldAfterKeyboard(){
-  const target=pbLastField;
-  if(!target||!target.isConnected||innerWidth>1100)return;
-  if(!target.matches('#pbUsername,#pbBio'))return;
-  const bar=document.querySelector(pbCompact?'#view-profile .pb-bar':'#view-profile .pb2-tabs');
-  let stickyBottom=0;
-  for(const el of [document.querySelector('#view-profile .pb2-preview-wrap'),bar]){
-    if(!el||el.offsetParent===null)continue;
-    const pos=getComputedStyle(el).position;
-    if(pos==='sticky'||pos==='fixed')stickyBottom=Math.max(stickyBottom,Math.ceil(el.getBoundingClientRect().bottom));
-  }
-  const anchor=target.closest('.pb2-label')||target;
-  const top=anchor.getBoundingClientRect().top;
-  if(stickyBottom>0&&top<stickyBottom+12)
-    scrollBy({top:Math.round(top-(stickyBottom+12)),behavior:'auto'});
-}
 function finishPbKeyboardClose(reveal,keepScroll){
   clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
   if(pbKeyboard)return;
@@ -957,20 +930,18 @@ function finishPbKeyboardClose(reveal,keepScroll){
      the page back down) and must not reveal-scroll either. The
      next real user scroll re-evaluates compact under the lock. */
   if(!keepScroll)updatePbCompact();
-  if(reveal&&!keepScroll)revealFieldAfterKeyboard();
+  /* v552: no reveal scroll after keyboard close for Identity */
 }
 function setPbKeyboard(on){
   if(on&&innerWidth>1100)return; /* desktop: no keyboard layout logic */
   clearTimeout(pbKeyboardTimer);cancelPbAlign();
-  if(on&&pbKbClosing){/* retap during the close glide: stop the
-       restore scroll where it is, keep the class and pad */
-    clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false;
-    scrollTo(0,scrollY)}
+  if(on&&pbKbClosing){/* retap during close: keep class, never scroll (v552) */
+    clearTimeout(pbKbSettleTimer);pbKbSettleTimer=0;pbKbClosing=false}
   if(on===pbKeyboard)return;
   if(on){
     pbBaseVH=pbFullVH();
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
-    pbUserScrolledInKb=false;pbKbManualField=null;pbIdentityAligned=false;pbKbSeenOpen=false;pbKeyboard=true;
+    pbUserScrolledInKb=false;pbKbManualField=null;pbKbSeenOpen=false;pbKeyboard=true;
     clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
@@ -988,13 +959,9 @@ function setPbKeyboard(on){
      pixel, toggles compact, or pulls the page back up; the docked
      search bar and current scroll stay exactly where they are. */
   const compactSearch=!!(pbLastField&&pbLastField.classList&&pbLastField.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&pbLastField.closest('.pb-bar .pb2-picker-tools.search-open'));
-  const restoreY=null; /* v448: closing keyboard never pulls scroll back in any tab */
-  const reveal=false;const keepScroll=compactSearch||pbUserScrolledInKb;
-  pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;pbIdentityAligned=false;
-  if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
-    /* v304 instant restore: smooth glide ghosted doubled text. */
-    scrollTo(0,restoreY);finishPbKeyboardClose(false,false);
-  }else finishPbKeyboardClose(reveal,keepScroll);
+  const keepScroll=compactSearch||pbUserScrolledInKb; /* v448/v552: closing keyboard never pulls scroll back */
+  pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;
+  finishPbKeyboardClose(false,keepScroll);
 }
 /* User scroll during keyboard cancels exact restore. 24px
    threshold ignores touch jitter; scrolling inside the
@@ -1044,8 +1011,8 @@ document.addEventListener('focusin',e=>{
   setPbKeyboard(true);
   /* First tap: defer to visualViewport resize so the IME is not
      cancelled. Direct Username to Bio switch with keyboard
-     already open: glide the new field into place. */
-  if(alreadyOpen)schedulePbAlign(e.target,true,70);
+     already open: search fields align, Identity never does (v552). */
+  if(alreadyOpen&&!pbIdentityField(e.target))schedulePbAlign(e.target,true,70); /* v552: field switch never scrolls Identity */
 });
 document.addEventListener('input',e=>{
   /* v331: typing never re-aligns and cancels any pending align,
@@ -1090,7 +1057,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
        match. Footer follows the results directly. */
     document.documentElement.style.removeProperty('--pb-kb-pad');
     if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
-    schedulePbAlign(ae,true,90)}
+    if(!pbIdentityField(ae))schedulePbAlign(ae,true,90)} /* v552: resize never scrolls Identity */
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});

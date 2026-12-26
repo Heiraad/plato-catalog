@@ -6,7 +6,7 @@ CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"ass
 class Ghost(unittest.TestCase):
     def test_instant_align_and_restore(self):
         self.assertIn("scrollTo({top:targetY,behavior:'auto'});", JS)
-        self.assertIn("scrollTo(0,restoreY);finishPbKeyboardClose(false,false);", JS)
+        self.assertNotIn("scrollTo(0,restoreY)", JS)  # v552
         kb = JS[JS.index("function alignPbField"):JS.index("addEventListener('touchstart'")]
         self.assertNotIn("'smooth'", kb)
     def test_settle_class(self):

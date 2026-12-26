@@ -16,5 +16,5 @@ class V545(unittest.TestCase):
   self.assertEqual(v.count('spaceBelow<Math.min(mh,132)&&spaceAbove>spaceBelow+40'),2)
   self.assertNotIn('Math.min(mh,180)',v)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v551'",read('app.js'));self.assertIn('v545:',read('CHANGELOG.md'))
+  self.assertIn("SITE_VERSION='v552'",read('app.js'));self.assertIn('v545:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

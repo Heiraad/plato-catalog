@@ -11,6 +11,6 @@ class V387(unittest.TestCase):
   self.assertNotIn('display-prefs',html)
   self.assertIn('Concept A adaptive toolbar',css)
  def test_version(self):
-  self.assertIn('?v=551',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v551'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=552',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v552'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

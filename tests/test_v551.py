@@ -15,8 +15,8 @@ class V551(unittest.TestCase):
    self.assertGreaterEqual(bar_top,wrap_bottom,(y,bar_top,wrap_bottom))
  def test_identity_session_lock(self):
   js=read('assets/app-profile.js')
-  self.assertIn('pbIdentityAligned=false',js);self.assertNotIn('pbIdentityAlignedField',js)
-  self.assertIn('if(!pinBottom||pbIdentityAligned||pbUserScrolledInKb)return',js)
+  self.assertNotIn('pbIdentityAligned',js)  # v552 align removed
+  self.assertIn('if(pbIdentityField(el))return;',js)  # v552
   self.assertIn("addEventListener('touchstart',e=>{\n  cancelPbAlign();",js)
   self.assertNotIn('pbFocusAt<700',js)
   vals=[int(x) for x in re.findall(r'pbAligningUntil=performance\.now\(\)\+(\d+)',js)]
@@ -25,5 +25,5 @@ class V551(unittest.TestCase):
   js=read('assets/app-profile.js')
   for k in ('innerHeight=','vv.height=','vv.offsetTop=','scrollY=','bioBottom=','identityBottom='):self.assertIn(k,js)
   self.assertIn("location.search.includes('debug')",js)
-  self.assertIn("SITE_VERSION='v551'",read('app.js'))
+  self.assertIn("SITE_VERSION='v552'",read('app.js'))
 if __name__=='__main__':unittest.main()
