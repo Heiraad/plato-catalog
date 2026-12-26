@@ -35,8 +35,8 @@ class V526Tests(unittest.TestCase):
   self.assertLess(init.index("await applyFiltersChunked(true)"),
                   init.index("document.body.classList.add('data-ready')"))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v549'",read('app.js'))
-  self.assertIn('?v=549',read('index.html'))
-  self.assertIn("VERSION='v549'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v548'",read('app.js'))
+  self.assertIn('?v=548',read('index.html'))
+  self.assertIn("VERSION='v548'",read('sw.js'))
   self.assertIn('v526: chunked first render',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

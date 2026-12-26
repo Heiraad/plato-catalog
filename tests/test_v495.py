@@ -8,7 +8,7 @@ BUNDLE={'30071','30066','19534','19542','20695','20696','20704','4598','25092','
 UNKNOWN={'63656','51000'}
 class V495Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=549',read('index.html'));self.assertIn("VERSION='v549'",read('sw.js'));self.assertIn("SITE_VERSION='v549'",read('app.js'))
+  self.assertIn('?v=548',read('index.html'));self.assertIn("VERSION='v548'",read('sw.js'));self.assertIn("SITE_VERSION='v548'",read('app.js'))
  def test_each_999_item(self):
   data=json.loads(read('data/items.json'));rows={i[0]:i for i in data['items']}
   sel={i for i,r in rows.items() if r[3]==999 and r[4]==1}

@@ -23,7 +23,7 @@ class ScrollRestore(unittest.TestCase):
         self.assertIn("if(reveal&&!keepScroll)revealFieldAfterKeyboard();", JS)  # v331 manual scroll stays
 
     def test_touch_threshold_and_list_exclusion(self):
-        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>(pbKbTouchStartAt<pbFocusAt+400?24:8)", JS)
+        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>8", JS)
         self.assertIn("e.target.closest('#pbColors,#pbStarSkinPop')", JS)
         self.assertIn("addEventListener('wheel'", JS)
 

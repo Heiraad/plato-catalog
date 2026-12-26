@@ -6,7 +6,7 @@ CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"ass
 
 class Align(unittest.TestCase):
     def test_pin_22_offset_top_absolute(self):
-        self.assertIn("function alignPbField(el,pinBottom,verify)", JS)
+        self.assertIn("function alignPbField(el,pinBottom)", JS)
         self.assertIn("const padBot=22,padTop=12;", JS)
         self.assertIn("const visTop=r.top-vOff,visBot=r.bottom-vOff;", JS)
         self.assertIn("const targetY=Math.max(0,Math.round(scrollY+delta));", JS)
@@ -18,7 +18,7 @@ class Align(unittest.TestCase):
         self.assertNotIn("schedulePbAlign(e.target,false,50);", JS)  # v318 typing never re-aligns
 
     def test_debounce_and_touch_cancel(self):
-        self.assertIn("schedulePbAlign(ae,true,pbIdentityField(ae)?180:90)", JS)
+        self.assertIn("schedulePbAlign(ae,true,90)", JS)
         self.assertIn("schedulePbAlign(e.target,true,70);", JS)
         self.assertIn("function cancelPbAlign()", JS)
         touch = JS[JS.index("addEventListener('touchstart'"):]
@@ -26,7 +26,7 @@ class Align(unittest.TestCase):
 
     def test_restore_and_user_scroll_kept(self):
         self.assertIn("const restoreY=null; /* v448:", JS)
-        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>(pbKbTouchStartAt<pbFocusAt+400?24:8)", JS)
+        self.assertIn("Math.abs(e.touches[0].clientY-pbKbTouchY)>8", JS)
 
     def test_desktop_filter_and_pinch_kept(self):
         self.assertIn("#sidebar{background:#101014!important", CSS)
