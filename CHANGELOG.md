@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v566: Events refresh ghost/jump fixed like catalog (v518): static Events shell and footer stay hidden (space reserved) until the first complete calendar render adds .events-ready, so refresh paints once; boot's repeated renderEvents calls no longer replace the hero DOM after reveal (same language/calendar keeps DOM, timer ensured; language change, retry, expiry and day change still re-render); load failure reveals with its Retry. Real-phone check pending.
 - v565: install banner only: smaller width/icon/copy/action/padding with balanced LTR/RTL breathing room; 44px close target and swipe/install behaviour unchanged. Real-phone check pending.
 - v564: Clear selected/focused red stroke reverted to v562 (touch/hold only), Download text colour restored to v562 #f2f0e6, error card kept; Your set compact panel now hides/shows on scroll like picker tabs. Real-phone check pending.
 - v563: Clear set red stroke also while selected/focused (not only touched/held); next stage error card: one small centred card with warning icon, text and normal-size Retry inside for catalog and Profile Builder load failures, duplicate bottom loadFailed toast removed. Real-phone check pending.

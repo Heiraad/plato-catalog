@@ -1479,6 +1479,13 @@ html{scrollbar-gutter:stable}
 html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .layout,html[data-boot-view] body[data-view="catalog"]:not(.data-ready) #categoryNav,html[data-boot-view] body[data-view="catalog"]:not(.data-ready) .site-footer{visibility:hidden}
 html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .layout,html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) #categoryNav,html[data-boot-view] body[data-view="catalog"]:not(.data-ready):has(#loadError:not([hidden])) .site-footer{visibility:visible}
 body:not(.data-ready)[data-view="catalog"] .layout{transition:none}
+/* v566 Events refresh ghost/jump (owner, same as catalog pre-v518):
+   the static Events shell (English title, empty root) and the footer
+   painted first, then the calendar filled in and pushed everything
+   down. Hide the section + footer (space reserved by the v249
+   min-height) until the first complete render adds .events-ready,
+   so refresh paints once; the load-failure path also adds it. */
+html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #view-events,html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #categoryNav,html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) .site-footer{visibility:hidden}
 
 /* Desktop filter column hide/show (added v427, finalized v435): the
    result-bar toggle also shows the column again; filter state and

@@ -9,6 +9,6 @@ class V562(unittest.TestCase):
   self.assertIn('#clearProfile:active{border-color:rgba(255,92,92,.85)!important',tail)
   self.assertNotIn('rgba(255,70,70,.07)',tail)
  def test_version(self):
-  self.assertIn("VERSION='v565'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=565',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v566'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=566',(R/'index.html').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

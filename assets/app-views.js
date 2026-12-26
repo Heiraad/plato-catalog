@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=565'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=565'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=566'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=566'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -221,13 +221,24 @@ function fitEvHeroTitle(root){
 let evFitResizeT=0;
 addEventListener('resize',()=>{clearTimeout(evFitResizeT);evFitResizeT=setTimeout(()=>{if(state.view==='events')fitEvHeroTitle($('#eventsRoot'))},120)},{passive:true});
 let eventsRenderGen=0;
-async function renderEvents(){
+async function renderEvents(force){
  const root=$('#eventsRoot'); if(!root)return;
+ /* v566 paint-once: boot calls renderEvents up to three times
+    (early, applyLang, end of init); replacing innerHTML again after
+    .events-ready repainted the whole hero as a ghost flash. Same
+    language + same calendar already on screen: keep the DOM, just
+    make sure the countdown timer is running. Leaving the view
+    nulls eventsTick, so a return still renders fresh; language
+    change changes the key; retry/expiry/day pass force. */
+ if(!force&&EVENTS&&eventsTick&&root.firstChild&&root.dataset.evKey===lang+'|'+(EVENTS.updated||'')&&document.body.classList.contains('events-ready')){
+  if(!eventsTimer&&!document.hidden){eventsTick();if(eventsTick&&!eventsTimer)eventsTimer=setInterval(eventsTick,1000)}
+  return;
+ }
  const gen=++eventsRenderGen;
  clearInterval(eventsTimer); eventsTimer=0; eventsTick=null;
  const data=await loadEvents();
  if(state.view!=='events'||gen!==eventsRenderGen)return;
- if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty" role="alert">${t('eventsLoadFail')} <button type="button" class="primary" id="eventsRetry">${t('retry')}</button></div>`;root.querySelector('#eventsRetry')?.addEventListener('click',()=>renderEvents());return}
+ if(!data||!Array.isArray(data.events)){root.innerHTML=`<div class="empty" role="alert">${t('eventsLoadFail')} <button type="button" class="primary" id="eventsRetry">${t('retry')}</button></div>`;delete root.dataset.evKey;document.body.classList.add('events-ready'); /* v566: reveal the failure, never a blank hidden page */root.querySelector('#eventsRetry')?.addEventListener('click',()=>renderEvents(true));return}
  const hourUtc=Number.isInteger(data.releaseHourUtc)&&data.releaseHourUtc>=0&&data.releaseHourUtc<=23?data.releaseHourUtc:17;
  const now=Date.now();
  const all=data.events.filter(e=>e&&typeof e.title==='string'&&e.title
@@ -274,16 +285,17 @@ async function renderEvents(){
  const tick=()=>{
    if(state.view!=='events'||document.hidden){clearInterval(eventsTimer);eventsTimer=0;if(state.view!=='events')eventsTick=null;return}
    if(Date.now()-lastDayCheck>=15000){lastDayCheck=Date.now(); /* v425: cached day check, not an Intl format every second */
-     if(dayKey()!==renderedDay){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null;renderEvents();return}}
+     if(dayKey()!==renderedDay){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null;renderEvents(true);return}}
    if(!next||live)return;
    let diff=next.ts-Date.now();
-   if(diff<=0){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null;renderEvents();return}
+   if(diff<=0){clearInterval(eventsTimer);eventsTimer=0;eventsTick=null;renderEvents(true);return}
    const vals={d:Math.floor(diff/864e5),h:Math.floor(diff/36e5)%24,m:Math.floor(diff/6e4)%60,s:Math.floor(diff/1e3)%60};
    for(const u in vals){if(lastVals[u]===vals[u])continue;lastVals[u]=vals[u];const el=tickEls[u];if(el)el.textContent=fmt(vals[u])} /* v425: write changed units only */
    const totalMin=Math.floor(diff/6e4);
    if(countEl&&totalMin!==lastAriaMin){lastAriaMin=totalMin; /* aria-label carries remaining time, refreshed per minute, no live chatter */
      countEl.setAttribute('aria-label',t('startsIn')+' '+next.title+': '+vals.d+' '+t('evDays')+', '+vals.h+' '+t('evHours')+', '+vals.m+' '+t('evMins'))}
  };
+ root.dataset.evKey=lang+'|'+(data.updated||'');
  document.body.classList.add('events-ready');
  eventsTick=tick; if(!document.hidden){tick(); if(eventsTick)eventsTimer=setInterval(tick,1000)}
 }
