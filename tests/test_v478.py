@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V480AudioCardDelayTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=535',read('index.html'));self.assertIn("VERSION='v535'",read('sw.js'));self.assertIn("SITE_VERSION='v535'",read('app.js'))
+  self.assertIn('?v=536',read('index.html'));self.assertIn("VERSION='v536'",read('sw.js'));self.assertIn("SITE_VERSION='v536'",read('app.js'))
  def test_detail_shard_served_from_previous_version_cache(self):
   # Owner: audio card arrives late after update. Root cause: data()
   # only matched the CURRENT version cache; detail shards cached under
@@ -15,6 +15,9 @@ class V480AudioCardDelayTests(unittest.TestCase):
 const C='plato-catalog-v481';
 const isJson=r=>true;
 const trim=async()=>{};
+const SHAPE_MARK='x-platodex-shape'; /* v536 G2 helpers (real shape covered in test_v536) */
+const shapeOk=async()=>true;
+const marked=async r=>r;
 let netResolve; const netPromise=new Promise(r=>netResolve=r);
 global.fetch=()=>netPromise; // network hangs: cached copy must win instantly
 const oldHit={ok:true,headers:{get:()=>null},clone(){return this}};

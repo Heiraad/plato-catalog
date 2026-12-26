@@ -8,6 +8,9 @@
    and byte caps; data falls back to cache (then a JSON 503) when offline.
    Only responses with the expected content type are ever stored, so an
    HTML error page served with status 200 cannot poison a JSON/image slot.
+   Data/manifest JSON must also pass its shape check before any store
+   (v536 G2): a shape-invalid 200 is served uncached, never overwrites a
+   good cached copy, and a shape-invalid legacy entry is evicted.
    Navigations: the home shell is a fallback only for the home path itself
    (scope root or its index.html). Category/other pages are network-first,
    fall back to their exact cached page offline, and otherwise get a
@@ -16,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v535';
+const VERSION='v536';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -59,6 +62,86 @@ function expectedType(u,r){
   if(u.endsWith('.woff2'))return type.includes('font')||type.includes('woff');
   return isImage(r);
 }
+/* v536 audit G2: content-type alone let a shape-invalid 200 JSON
+   (corrupt deploy / JSON error payload) into the cache, where
+   stale-while-revalidate replayed it on every load and the app's
+   v531 validator could only fail closed against the same poisoned
+   copy; retry could never recover while validators stayed put.
+   Every data/manifest store is shape-checked first. A shape-invalid
+   network copy is returned uncached (the app fails closed and a
+   later retry can succeed) and never overwrites a good cached copy.
+   Valid stored copies carry x-platodex-shape so the 1.1MB items
+   parse is not repeated on every SWR hit; the mark is trusted only
+   on copies read back from a cache, never on a network response.
+   Unmarked legacy copies are checked once, then rewritten marked
+   (or evicted when invalid). Items bounds mirror validateItemsData
+   in app.js; bump both together. */
+const SHAPE_MARK='x-platodex-shape';
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const SAFE_URI_RE=/^[A-Za-z0-9][A-Za-z0-9_.-]*(\/[A-Za-z0-9][A-Za-z0-9_.-]*)*$/;
+function itemsShapeOk(d){
+  if(!isObj(d)||!isObj(d.meta)||!Array.isArray(d.types)||!Array.isArray(d.hues)
+    ||!Array.isArray(d.items)||typeof d.meta.image_base!=='string'
+    ||!d.meta.image_base.startsWith('https://')
+    ||typeof d.meta.audio_base!=='string'
+    ||!d.meta.audio_base.startsWith('https://'))return false;
+  const {types,hues,items,meta}=d;
+  if(!types.length||!hues.length||!items.length)return false;
+  if(!types.every(x=>typeof x==='string'&&x)||new Set(types).size!==types.length)return false;
+  if(!hues.every(x=>typeof x==='string'&&x)||new Set(hues).size!==hues.length)return false;
+  if(meta.count!==items.length)return false;
+  const seen=new Set();
+  for(const i of items){
+    if(!Array.isArray(i)||(i.length!==9&&i.length!==10))return false;
+    if(typeof i[0]!=='string'||!/^\d{1,12}$/.test(i[0])||seen.has(i[0]))return false;
+    seen.add(i[0]);
+    if(typeof i[1]!=='string'||!i[1]||i[1].length>200)return false;
+    if(!Number.isInteger(i[2])||i[2]<0||i[2]>=types.length)return false;
+    if(!Number.isInteger(i[3])||i[3]<0||i[3]>100000000)return false;
+    if(i[4]!==0&&i[4]!==1)return false;
+    if(!Number.isInteger(i[5])||i[5]<0||i[5]>=64)return false;
+    if(i[6]!==''&&(typeof i[6]!=='string'||i[6].length>300||i[6].includes('..')||!SAFE_URI_RE.test(i[6])))return false;
+    if(!Number.isInteger(i[7])||i[7]<0||i[7]>=hues.length)return false;
+    if(i[8]!==0&&i[8]!==1)return false;
+    if(i.length===10&&(i[4]!==0||!Number.isInteger(i[9])||i[9]<0||i[9]>100000000))return false;
+  }
+  for(const k of ['discounts','price999','bundleParents'])
+    if(meta[k]!==undefined&&!isObj(meta[k]))return false;
+  return true;
+}
+function dataShapeOk(path,d){
+  const base=String(path).split('/').pop().split('?')[0];
+  if(base==='items.json')return itemsShapeOk(d);
+  if(base==='events.json')return isObj(d)&&Array.isArray(d.events)
+    &&d.events.every(e=>isObj(e)&&typeof e.title==='string'&&!!e.title
+      &&/^\d{4}-\d{2}-\d{2}$/.test(e.date||''));
+  if(base==='profile-assets.json')return isObj(d)
+    &&['banner','frame','bubble','badge'].every(k=>isObj(d[k]));
+  if(base==='id-colors.json')return Array.isArray(d)&&d.length>0
+    &&d.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&!!x[0]
+      &&/^#[0-9a-f]{6}$/i.test(x[1]||''));
+  if(base==='details.json'||/(^|\/)details\/\d\d\.json$/.test(path))
+    return isObj(d)&&Object.values(d).every(v=>typeof v==='string'
+      ||(Array.isArray(v)&&typeof v[0]==='string'
+        &&(v[1]===undefined||Array.isArray(v[1]))));
+  if(base==='manifest.webmanifest')return isObj(d)
+    &&((typeof d.name==='string'&&!!d.name)
+      ||(typeof d.short_name==='string'&&!!d.short_name))
+    &&Array.isArray(d.icons)&&d.icons.length>0;
+  return isObj(d)||Array.isArray(d); /* unknown data file: real JSON structure, not a scalar/error string */
+}
+const isShapePath=p=>/\.json($|\?)/.test(p)||/\.webmanifest($|\?)/.test(p);
+async function shapeOk(path,r,trustMark){
+  if(!isShapePath(path))return true;
+  if(trustMark&&r.headers.get(SHAPE_MARK))return true;
+  try{return dataShapeOk(path,await r.clone().json())}catch(err){return false}
+}
+async function marked(r){
+  const headers=new Headers(r.headers);headers.set(SHAPE_MARK,'1');
+  return new Response(await r.clone().blob(),
+    {status:r.status,statusText:r.statusText,headers});
+}
+const storeCopy=async(path,r)=>isShapePath(path)?marked(r):r.clone();
 const trimLocks=new Map(),trimPending=new Set();
 function trim(cacheName,cap){ /* merge concurrent trims: one run + at most one rerun */
   if(trimLocks.has(cacheName)){trimPending.add(cacheName+'|'+cap);return trimLocks.get(cacheName)}
@@ -133,15 +216,31 @@ self.addEventListener('install',e=>{
          no old copy exists it is fetched, so first install is complete. */
       const fresh=new Set([...REQUIRED.slice(0,5),'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']);
       const staged=await Promise.all(REQUIRED.map(async u=>{
-        if(!fresh.has(u)){
-          const old=await caches.match(u,{ignoreSearch:true});
-          if(old&&expectedType(u,old))return [u,old.clone()];
+        /* v536 G2: items/manifest are soft at install. A shape-invalid
+           (or unreachable) copy must neither be cached nor block the
+           new shell: with no valid copy anywhere there is nothing
+           usable to lose, data() retries online, and the app fails
+           closed meanwhile. A valid old copy is kept as fallback. */
+        const soft=u==='data/items.json'||u==='manifest.webmanifest';
+        let oldCopy,oldChecked=false;
+        const validOld=async()=>{
+          if(!oldChecked){oldChecked=true;
+            const old=await caches.match(u,{ignoreSearch:true});
+            if(old&&expectedType(u,old)&&await shapeOk(u,old,true))
+              oldCopy=await storeCopy(u,old);}
+          return oldCopy||null;
+        };
+        if(!fresh.has(u)){const old=await validOld();if(old)return [u,old];}
+        let r;
+        try{r=await fetch(new Request(u,{cache:'no-cache'}))} /* revalidate, not reload: page just downloaded these, unchanged bytes come back 304 */
+        catch(err){if(soft)return [u,await validOld()];throw err}
+        if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))){
+          if(soft)return [u,await validOld()];
+          throw new Error(u+' '+r.status+' '+typeOf(r));
         }
-        const r=await fetch(new Request(u,{cache:'no-cache'})); /* revalidate, not reload: page just downloaded these, unchanged bytes come back 304 */
-        if(!r.ok||!expectedType(u,r))throw new Error(u+' '+r.status+' '+typeOf(r));
-        return [u,r];
+        return [u,isShapePath(u)?await marked(r):r];
       }));
-      for(const [u,r] of staged)await cache.put(u,r);
+      for(const [u,r] of staged)if(r)await cache.put(u,r);
     }catch(err){
       /* A half-stored brand-new cache must not linger and shadow the
          retry; a pre-existing cache of this version is left alone. */
@@ -158,16 +257,19 @@ self.addEventListener('install',e=>{
    activation/fetch handling. Data Saver: message handler returns early. */
 async function preserveOptional(cache,u){
   const cur=await cache.match(u);
-  if(cur&&expectedType(u,cur))return;
-  if(cur)await cache.delete(u).catch(()=>{});
+  if(cur&&expectedType(u,cur)&&await shapeOk(u,cur,true))return;
+  if(cur)await cache.delete(u).catch(()=>{}); /* wrong type/shape: never preserved */
   const old=await caches.match(u,{ignoreSearch:true});
-  if(old&&expectedType(u,old))await cache.put(u,old.clone()).catch(()=>{});
+  if(old&&expectedType(u,old)&&await shapeOk(u,old,true))
+    await cache.put(u,await storeCopy(u,old)).catch(()=>{});
 }
 async function warmOptional(cache,u){
   await preserveOptional(cache,u);
   const cur=await cache.match(u);
-  if(cur&&expectedType(u,cur))return;
-  try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok||!expectedType(u,r))throw new Error(r.status);await cache.put(u,r);}
+  if(cur&&expectedType(u,cur)&&await shapeOk(u,cur,true))return;
+  try{const r=await fetch(u,{cache:'no-cache'});
+    if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r)))throw new Error(r.status);
+    await cache.put(u,isShapePath(u)?await marked(r):r);}
   catch(err){await preserveOptional(cache,u);}
 }
 self.addEventListener('activate',e=>{
@@ -343,7 +445,19 @@ async function data(e){
      below still refreshes into the current cache. profile-assets
      stays network-first: an old copy is only its offline fallback. */
   if(!cached)cached=await caches.match(key.href).catch(()=>undefined);
-  const hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
+  let hit=cached&&isJson(cached)?cached:null; /* poisoned entry: refetch */
+  /* v536 G2: a cached copy is only a hit when its shape is valid.
+     Marked copies were checked before storing; an unmarked legacy
+     copy is checked once here (valid: rewritten marked below, in
+     the same chain that decides the final store, so no race with a
+     newer network copy; invalid: evicted from every cache so the
+     previous-version fallback cannot resurrect it). */
+  let legacyHit=false;
+  if((cached&&!hit)||(hit&&!(await shapeOk(key.pathname,hit,true)))){
+    hit=null;
+    for(const name of await caches.keys())
+      await (await caches.open(name)).delete(key.href).catch(()=>{});
+  }else if(hit&&!hit.headers.get(SHAPE_MARK))legacyHit=true;
   /* v477: profile-assets must never pair stale with fresh items.json.
      SWR let a weekly refresh update items first, then the first
      Profile Builder open served the old asset map, so new frames
@@ -356,18 +470,32 @@ async function data(e){
      revalidates in the background; no-cache sends validators, so an
      unchanged file costs a 304, not the full download. The cache is
      only rewritten when validators/length actually changed. */
+  let netShapeInvalid=false;
+  const legacyCopy=legacyHit?hit.clone():null; /* clone before the page consumes hit */
+  const markLegacy=async()=>{if(legacyCopy)
+    await cache.put(key.href,await marked(legacyCopy)).then(()=>trim(C,140)).catch(()=>{})};
   const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{
     if(r.ok&&isJson(r)){
       const hasVal=r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length');
       const changed=!hit||!hasVal||r.headers.get('etag')!==hit.headers.get('etag')
         ||r.headers.get('last-modified')!==hit.headers.get('last-modified')
         ||r.headers.get('content-length')!==hit.headers.get('content-length');
-      if(changed)await cache.put(key.href,r.clone()).then(()=>trim(C,140)).catch(()=>{});
-    }
+      if(changed){
+        /* v536 G2: shape-invalid network data is never stored and
+           never overwrites the good hit; it is only returned (when
+           there is no hit to prefer) so the app fails closed. */
+        if(await shapeOk(key.pathname,r))
+          await cache.put(key.href,await marked(r)).then(()=>trim(C,140)).catch(()=>{});
+        else{netShapeInvalid=true;await markLegacy();}
+      }else await markLegacy(); /* unchanged validators: same valid body */
+    }else await markLegacy();
     return r;
   });
+  if(legacyHit)e.waitUntil(net.catch(()=>markLegacy()));
   if(hit&&!networkFirst){e.waitUntil(net.catch(()=>{}));return hit;}
-  try{const r=await net;if(networkFirst&&!(r.ok&&isJson(r))&&hit)return hit;return r;}
+  try{const r=await net;
+    if(hit&&(!(r.ok&&isJson(r))||netShapeInvalid))return hit; /* good cache beats bad network */
+    return r;}
   catch(err){
     if(hit)return hit;
     return new Response(JSON.stringify({error:'offline'}),
@@ -431,7 +559,10 @@ self.addEventListener('fetch',e=>{
          are fetched fresh at install instead. */
       if(revalidate){
         e.waitUntil(fetch(e.request,{cache:'no-cache'}).then(async r=>{
-          if(r.ok&&r.status===200&&expectedType(rel,r))await cache.put(e.request,r);
+          if(r.ok&&r.status===200&&expectedType(rel,r)&&await shapeOk(rel,r))
+            await cache.put(e.request,isShapePath(rel)?await marked(r):r);
+          else if(!(await shapeOk(rel,hit,true)))
+            await cache.delete(e.request).catch(()=>{}); /* v536 G2: legacy shape-invalid manifest evicted, never kept */
         }).catch(()=>{}));
       }
       return hit;
@@ -441,8 +572,9 @@ self.addEventListener('fetch',e=>{
       const storable=rel.startsWith('assets/')||rel.startsWith('categories/')
         ||['index.html','manifest.webmanifest','robots.txt','sitemap.xml',
            'styles.css','app.js'].includes(rel);
-      if(r.ok&&r.status===200&&storable&&expectedType(rel,r)){
-        const cl=r.clone();
+      if(r.ok&&r.status===200&&storable&&expectedType(rel,r)
+         &&await shapeOk(rel,r)){ /* v536 G2: no cache shape-invalid */
+        const cl=isShapePath(rel)?await marked(r):r.clone();
         e.waitUntil(cache.put(e.request,cl).then(()=>trim(C,140)).catch(()=>{}));
       }
       return r;

@@ -2788,7 +2788,7 @@ function bind(){initUx316();
     finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
   });
   $('#pbUndo')?.addEventListener('click',pbUndo);$('#pbRedo')?.addEventListener('click',pbRedo);
-  $('#pbAddSetCart')?.addEventListener('click',()=>{const beforeSet=latestCart();cart=[...beforeSet];const ids=[...PB_SLOTS.map(([k])=>profile[k]),skinItemId()].filter(id=>id&&byId.has(id));let added=0,skippedFull=0;
+  $('#pbAddSetCart')?.addEventListener('click',()=>{const beforeSet=latestCart();cart=[...beforeSet];const ids=[...new Set([...PB_SLOTS.map(([k])=>profile[k]),skinItemId()].filter(id=>id&&byId.has(id)).map(canonicalId))];let added=0,skippedFull=0; /* v536 G3: profile ids canonical before cart compare/count */
     for(const id of ids){if(cart.includes(id))continue;if(cart.length>=CART_MAX){skippedFull++;continue}cart.push(id);added++}
     if(added&&!saveCart()){cart=beforeSet;renderCart();syncCartBtn();syncQuickAdd();toast(t('saveFailed'));return} /* v425 */
     renderCart();syncCartBtn();syncQuickAdd();

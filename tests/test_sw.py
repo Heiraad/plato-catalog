@@ -69,6 +69,7 @@ class FakeResponse {
     });
   }
   async text() { return this._blob?await this._blob.text():this._body; }
+  async json() { return JSON.parse(await this.text()); }
   async blob() { return this._blob||new Blob([this._body]); }
   static error() {
     const r = new FakeResponse('', { status: 0 });
@@ -79,6 +80,20 @@ const html = (body, init = {}) => new FakeResponse(body, {
   headers: { 'content-type': 'text/html; charset=utf-8' }, ...init,
 });
 const opaque = body => new FakeResponse(body, { status: 0, type: 'opaque' });
+/* v536 G2: harness bodies for JSON slots must be shape-valid, like the
+   real data files, or the SW correctly refuses to cache them. */
+const ITEMS_JSON = JSON.stringify({meta:{count:1,image_base:'https://x/',
+  audio_base:'https://x/'},types:['Badge'],hues:['red'],
+  items:[['1','One',0,0,0,0,'',0,0]]});
+const jsonBodyFor = u =>
+  u.endsWith('data/items.json') ? ITEMS_JSON
+  : u.endsWith('data/events.json') ? '{"events":[]}'
+  : u.endsWith('data/profile-assets.json')
+    ? '{"banner":{},"frame":{},"bubble":{},"badge":{}}'
+  : u.endsWith('data/id-colors.json') ? '[["Red","#ff0000"]]'
+  : u.endsWith('manifest.webmanifest')
+    ? '{"name":"PlatoDex","icons":[{"src":"assets/logo-icon-192.png"}]}'
+  : '{}';
 const typedOk = req => {
   const u = req.url;
   const type = u.endsWith('.css') || u.includes('.css?') ? 'text/css'
@@ -87,7 +102,9 @@ const typedOk = req => {
     : u.endsWith('.woff2') ? 'font/woff2'
     : /\.(?:png|jpe?g|webp)$/.test(u) ? 'image/png'
     : 'text/html; charset=utf-8';
-  return new FakeResponse('OK', { headers: { 'content-type': type } });
+  const body = (u.endsWith('.json') || u.endsWith('.webmanifest'))
+    ? jsonBodyFor(u) : 'OK';
+  return new FakeResponse(body, { headers: { 'content-type': type } });
 };
 const corsImg = (body, init = {}) => new FakeResponse(body, {
   type: 'cors', headers: { 'content-type': 'image/png' }, ...init,
@@ -304,13 +321,13 @@ const offline = () => { throw new Error('offline'); };
   /* --- data and assets keep their existing behaviour --- */
   {
     const env = makeEnv(
-      { [CORE]: { 'data/items.json': new FakeResponse('{"items":[]}',
+      { [CORE]: { 'data/items.json': new FakeResponse(ITEMS_JSON,
           { headers: { 'content-type': 'application/json' } }),
                   'assets/logo-icon-192.png': corsImg('LOGO') } },
       { fn: offline });
     let e = await env.fetchEvent(SCOPE + 'data/items.json',
       { mode: 'cors', destination: '' });
-    await bodyIs(e.response, '{"items":[]}', 'cached data served offline');
+    await bodyIs(e.response, ITEMS_JSON, 'cached data served offline');
     e = await env.fetchEvent(SCOPE + 'data/details.json',
       { mode: 'cors', destination: '' });
     ok(e.response.status === 503, 'uncached data offline -> 503');
@@ -442,11 +459,11 @@ const offline = () => { throw new Error('offline'); };
     /* pre-poisoned cache entry is ignored and refetched */
     const env = makeEnv(
       { [CORE]: { 'data/items.json': html('POISON') } },
-      { fn: () => new FakeResponse('{"ok":1}',
+      { fn: () => new FakeResponse(ITEMS_JSON,
           { headers: { 'content-type': 'application/json' } }) });
     const e = await env.fetchEvent(SCOPE + 'data/items.json',
       { mode: 'cors', destination: '' });
-    await bodyIs(e.response, '{"ok":1}', 'poisoned cached data is refetched');
+    await bodyIs(e.response, ITEMS_JSON, 'poisoned cached data is refetched');
   }
   {
     const h = { fn: () => new FakeResponse('NOT AN IMAGE',
@@ -507,16 +524,16 @@ const offline = () => { throw new Error('offline'); };
   {
     const old = {};
     for (const u of REQUIRED) old[u] = typedOk(new FakeRequest(u));
-    old['manifest.webmanifest'] = new FakeResponse('OLD-MANIFEST',
+    old['manifest.webmanifest'] = new FakeResponse('{"name":"OLD-MANIFEST","icons":[{}]}',
       { headers: { 'content-type': 'application/manifest+json' } });
     const h = { fn: req => req.url.endsWith('manifest.webmanifest')
-      ? new FakeResponse('NEW-MANIFEST',
+      ? new FakeResponse('{"name":"NEW-MANIFEST","icons":[{}]}',
           { headers: { 'content-type': 'application/manifest+json' } })
       : typedOk(req) };
     const env = makeEnv({ 'plato-catalog-v0-old': old }, h);
     await env.lifecycle('install');
     const stored = env.stores.get(CORE).get(SCOPE + 'manifest.webmanifest');
-    ok(stored && (await stored.text()) === 'NEW-MANIFEST',
+    ok(stored && (await stored.text()) === '{"name":"NEW-MANIFEST","icons":[{}]}',
        'install fetches a fresh manifest (stale copy never shadows it)');
     ok(env.fetchCalls.some(u => u.endsWith('manifest.webmanifest')),
        'manifest was actually requested at install');

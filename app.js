@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v535';
+const SITE_VERSION='v536';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -1280,7 +1280,13 @@ const CART_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stro
 function syncQuickAdd(onlyId){
   refreshCartSet();const btns=onlyId?document.querySelectorAll('.quick-add[data-id="'+onlyId+'"]'):$$('.quick-add');btns.forEach(b=>{const inC=cartSet.has(b.dataset.id);if(b.classList.contains('in-cart')===inC&&b.dataset.syncedLang===lang)return;b.classList.toggle('in-cart',inC);b.innerHTML=inC?'✓':CART_SVG;b.setAttribute('aria-pressed',String(inC));const it=byId.get(b.dataset.id);b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+(it?': '+it[1]:''));b.dataset.syncedLang=lang});
 }
-function latestCart(){return [...new Set(arrStore('plato-cart'))].slice(0,CART_MAX)}
+/* v536 audit G3: every storage re-read canonicalizes aliases, not
+   just first load/hash import. latestCart feeds toggle, remove/undo,
+   clear/undo, share, import-merge, profile-set add and the storage
+   event; without this an alias id written by an old tab/version
+   re-entered beside its canonical id (byId resolves both to the same
+   item, so count/totals doubled and toggle removed only one). */
+function latestCart(){return [...new Set(arrStore('plato-cart').map(canonicalId))].slice(0,CART_MAX)}
 function toggleCart(it){
   const before=latestCart(); cart=[...before]; /* another tab may have changed it since this tab loaded */
   refreshCartSet();
@@ -2107,7 +2113,10 @@ function closeDrawer(){
 }
 
 /* ---------- cart ---------- */
-function saveCart(){refreshCartSet();return store.set('plato-cart',cart)}
+/* v536 G3: save is the canonical choke point too, so no caller
+   (profile-set ids, undo merges) can persist an alias or a
+   canonical+alias duplicate even if it built cart by hand. */
+function saveCart(){cart=[...new Set(cart.map(canonicalId))].slice(0,CART_MAX);refreshCartSet();return store.set('plato-cart',cart)}
 function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;refreshCartSet();const inC=cartSet.has(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+current[1])}
 function cartItems(){return cart.map(id=>byId.get(id)).filter(Boolean)}
 function syncCartCount(){

@@ -5,8 +5,16 @@ SW_HARNESS = r"""
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const code=fs.readFileSync(process.argv[1],'utf8');
 const ORIGIN='https://heiraad.github.io',SCOPE=ORIGIN+'/plato-catalog/';
-class Resp{constructor(body,ct){this._b=body;this.status=200;this.ok=true;this.headers=new Headers({'content-type':ct});this.type='basic';this.redirected=false}
- clone(){return new Resp(this._b,this.headers.get('content-type'))} async text(){return this._b}
+const CORE='plato-catalog-'+(code.match(/const VERSION='([^']+)'/)||[])[1];
+class Resp{constructor(body,ct){this._blob=(typeof Blob!=='undefined'&&body instanceof Blob)?body:null;
+ this._b=this._blob?'':String(body??'');
+ if(ct&&typeof ct==='object'){this.status=ct.status??200;this.headers=new Headers(ct.headers||{})}
+ else{this.status=200;this.headers=new Headers({'content-type':ct})}
+ this.ok=this.status>=200&&this.status<300;this.type='basic';this.redirected=false}
+ clone(){const r=new Resp(this._blob||this._b,{status:this.status,headers:Object.fromEntries(this.headers.entries())});return r}
+ async text(){return this._blob?await this._blob.text():this._b}
+ async json(){return JSON.parse(await this.text())}
+ async blob(){return this._blob||new Blob([this._b])}
  static error(){const r=new Resp('','text/plain');r.status=0;r.ok=false;return r}}
 const key=u=>typeof u==='string'?new URL(u,SCOPE).href:u.url;
 class Cache{constructor(){this.m=new Map()}
@@ -27,7 +35,8 @@ const fetchMock=async u=>{const url=key(u);fetchCalls.push(url);
  if(fetchMode==='hang-optional'&&(url.includes('logo-maskable')||url.includes('events.json')))return new Promise(()=>{});
  if(fetchMode==='offline')throw new Error('offline');
  const ct=url.endsWith('.js')?'text/javascript':url.endsWith('.css')?'text/css':url.endsWith('.json')?'application/json':'image/png';
- return new Resp('NET:'+url.split('/').pop(),ct)};
+ const body=url.endsWith('events.json')?'{"events":[]}':'NET:'+url.split('/').pop();
+ return new Resp(body,ct)};
 const ctx={self,location:self.location,navigator:self.navigator,caches,fetch:fetchMock,URL,Headers,Response:Resp,console,setTimeout,clearTimeout,Promise,AbortController};
 ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(code,ctx);
 const ev=data=>{let p;return{data,waitUntil(x){p=x},get done(){return p}}};
@@ -36,8 +45,8 @@ const ev=data=>{let p;return{data,waitUntil(x){p=x},get done(){return p}}};
  const old=await caches.open('plato-catalog-v453');
  await old.put(SCOPE+'app.js?v=453',new Resp('OLD-APP','text/javascript'));
  await old.put(SCOPE+'styles.css?v=453',new Resp('OLD-CSS','text/css'));
- await old.put(SCOPE+'data/events.json',new Resp('{"old":1}','application/json'));
- await caches.open('plato-catalog-v535');
+ await old.put(SCOPE+'data/events.json',new Resp('{"events":[]}','application/json') /* v536 G2: shape-valid */);
+ await caches.open(CORE);
  // 1) activate must finish + claim even though OPTIONAL fetch would hang
  let e=ev();listeners.activate(e);
  const raced=await Promise.race([e.done.then(()=>'done'),new Promise(r=>setTimeout(()=>r('timeout'),1500))]);
@@ -45,7 +54,7 @@ const ev=data=>{let p;return{data,waitUntil(x){p=x},get done(){return p}}};
  assert(claimed,'clients.claim not called');
  assert(!fetchCalls.some(u=>u.includes('logo-maskable')||u.includes('events.json')),'optional fetched during activate: '+fetchCalls);
  // preserved old events copy present in new cache (no network)
- const cur=await caches.open('plato-catalog-v535');
+ const cur=await caches.open(CORE);
  assert(await cur.match('data/events.json'),'old events not preserved');
  // 2) old tab exact versioned asset served from previous cache while offline
  fetchMode='offline';
@@ -99,8 +108,8 @@ class V454Tests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
     def test_version(self):
-        self.assertIn("?v=535", (R/"index.html").read_text())
-        self.assertIn("VERSION='v535'", (R/"sw.js").read_text())
+        self.assertIn("?v=536", (R/"index.html").read_text())
+        self.assertIn("VERSION='v536'", (R/"sw.js").read_text())
     def test_sw_lifecycle_behavioral(self):
         self.assertIn("SW-OK", self.run_node(SW_HARNESS, "sw.js"))
     def test_anim_stale_callback_behavioral(self):
