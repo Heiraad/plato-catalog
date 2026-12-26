@@ -2014,7 +2014,34 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    off both states return to their exact pre-v545 geometry. */
 @media(max-width:860px){
  body.pb-compact #view-profile .pb-bar{
-  top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + var(--pb-bar-y,0px))!important}
+  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important} /* v547: follow moved to translate below */
  body.pb-compact #view-profile .pb2-summary-card{margin-top:-13px}
  body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-editor,
  body.pb-compact.pb-keyboard #view-profile .pb2-editor{padding-top:0}}
+/* v547 compact bar jitter/jump/ghost (owner, v546): the follow offset
+   no longer rides `top` (layout, JS rAF, whole-px steps, blur repaint
+   trailing the panel). It rides the independent `translate`
+   property, driven by a compositor scroll timeline between the
+   JS-published pin range vars, so bar and panel move in the same
+   frame at sub-pixel precision. `transform` stays owned by the
+   v393 hide/show transition; the two compose instead of lagging.
+   Fill backwards only: past the pin the animation lets go, so
+   hide/show and morph transforms are never overridden. Search-open,
+   keyboard and instant reveals put the bar back in flow and must
+   carry no follow offset. Fallback (no scroll timeline): the same
+   translate from the JS var, still sub-pixel, still no layout. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{
+  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
+  translate:0 var(--pb-bar-y,0px);
+  will-change:translate}
+ @supports (animation-timeline: scroll()){
+  body.pb-compact #view-profile .pb-bar{
+   animation:pbBarFollow linear backwards!important;
+   animation-timeline:scroll(root block)!important;
+   animation-range:var(--pb-bar-start,0px) var(--pb-bar-end,1px)!important}
+  @keyframes pbBarFollow{from{translate:0 var(--pb-bar-from,0px)}to{translate:0 0}}}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar,
+ body.pb-compact.pb-keyboard #view-profile .pb-bar,
+ body.pb-compact.pb-bar-instant #view-profile .pb-bar{
+  animation:none!important;translate:none!important}}

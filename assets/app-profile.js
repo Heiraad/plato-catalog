@@ -279,7 +279,7 @@ function cancelPbGhostAnimations(){
   clearTimeout(pbAnimTimer);document.body.classList.remove('pb-animating','pb-morphing');
   document.querySelectorAll('.pb-bar,.pb-bar *,.pb2-panel,#pbSummary,#pbSummary *').forEach(el=>{
     if(el.classList&&el.classList.contains('pb-pill'))return; /* v330: pill slide survives, retargeted below */
-    if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel());
+    if(el.getAnimations)el.getAnimations().forEach(a=>{if(a.animationName!=='pbBarFollow')a.cancel()}); /* v547: scroll-driven follow is position, never a ghost */
   });
   const pill=document.querySelector('.pb-pill');
   if(pill)pill.style.opacity='1'
@@ -660,7 +660,8 @@ function syncPbBar(){
    the short Identity/Your set editor bottom can never push it back
    over the bio at max scroll. Offset is a var on the bar itself,
    written only when it changes (pinned scrolling writes nothing). */
-let pbBarY=-1;
+let pbBarY=-1,pbBarPin=-1;
+const pbBarScrollTimeline=typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('animation-timeline: scroll()');
 function syncPbBarTop(){
   const bar=document.querySelector('.pb-bar'); if(!bar)return;
   if(!pbCompact||state.view!=='profile'||innerWidth>860){
@@ -668,8 +669,30 @@ function syncPbBarTop(){
   }
   const wrap=document.querySelector('.pb2-preview-wrap'),ed=document.querySelector('.pb2-editor');
   if(!wrap||!ed)return;
-  const y=Math.max(0,Math.round(ed.getBoundingClientRect().top-wrap.offsetHeight));
-  if(y!==pbBarY){pbBarY=y;bar.style.setProperty('--pb-bar-y',y+'px')}
+  /* v547 jitter/jump/ghost (owner, v546): JS rewrote the fixed bar's
+     `top` (a layout property) from a scroll rAF, rounded to whole
+     px, so the bar trailed the panel by a frame and stepped 1px at
+     a time while its backdrop blur repainted. Now the follow is a
+     compositor scroll-driven animation on the independent
+     `translate` property (the v393 hide/show transition owns
+     `transform`, so the two never fight or lag each other): JS only
+     publishes the pin range when layout actually moves it, and the
+     browser tracks scroll 1:1 with no per-frame JS. Browsers
+     without scroll timelines keep the rAF path, but sub-pixel on
+     `translate`, never rounded `top`. */
+  const pin=ed.getBoundingClientRect().top+scrollY-wrap.offsetHeight;
+  if(pbBarScrollTimeline){
+    if(Math.abs(pin-pbBarPin)>.5){
+      pbBarPin=pin;
+      const start=Math.max(0,pin-72);
+      bar.style.setProperty('--pb-bar-from',(pin-start)+'px');
+      bar.style.setProperty('--pb-bar-start',start+'px');
+      bar.style.setProperty('--pb-bar-end',Math.max(start+1,pin)+'px');
+    }
+    return;
+  }
+  const y=Math.max(0,pin-scrollY);
+  if(Math.abs(y-pbBarY)>.01){pbBarY=y;bar.style.setProperty('--pb-bar-y',y+'px')}
 }
 function updatePbCompact(){
   if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */

@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V465PickerKeyboardEmptySpaceTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=546", read("index.html"))
-        self.assertIn("VERSION='v546'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v546'", read("app.js"))
+        self.assertIn("?v=547", read("index.html"))
+        self.assertIn("VERSION='v547'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v547'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=546", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=547", page.read_text(encoding="utf-8"))
     def test_no_keyboard_pad_any_field(self):
         views=read("assets/app-views.js"); css=read("assets/styles-views.css")
         # owner v465: Banner search "Gold", two cards, then giant empty
