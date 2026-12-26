@@ -28,27 +28,57 @@ let pbSharedView=false, pbSharedLeft=false, pbOwnBackup=null; /* viewing someone
   leaving to the catalog and coming back restores their own set */
 let pbBubbleCanvas=null, pbBubbleCanvasSrc='', pbBubblePaintedSrc='';
 let pbCompact=false,pbKeyboard=false;
-let profileLoaded=false,profileLoadPromise=null;
+let profileLoaded=false,profileLoadPromise=null,profileJsOk=false,profileCssOk=false;
+/* v543: a part that already landed is never fetched again (re-running
+   app-profile.js dies on duplicate let/const), a failed/timed-out part
+   is removed and retried once cache-busted, and success needs BOTH
+   parts - v539 resolved on whichever error came first and left the
+   other half running, so refresh could render the builder unstyled
+   or with the sticky tabs on the 340px fallback over the bio. */
+function loadProfilePart(kind,retry){
+  return new Promise(res=>{
+    if(kind==='js'&&(profileJsOk||window.__pbJsLoaded)){profileJsOk=true;res(true);return}
+    if(kind==='css'&&profileCssOk){res(true);return}
+    const el=document.createElement(kind==='js'?'script':'link');
+    let done=false;
+    const fin=ok=>{if(done)return;done=true;clearTimeout(timer);
+      if(ok){if(kind==='js')profileJsOk=true;else profileCssOk=true}
+      else el.remove();
+      res(ok)};
+    const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
+    if(kind==='js'){el.src='assets/app-profile.js?v=543'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=543'+(retry?'&r=1':'')}
+    el.onload=()=>fin(true);
+    el.onerror=()=>fin(false);
+    document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
+  });
+}
 function loadProfile(){
   if(profileLoaded)return Promise.resolve(true);
   if(profileLoadPromise)return profileLoadPromise;
-  profileLoadPromise=new Promise(res=>{
-    let jsOk=false,cssOk=false,done=false;
-    const fin=ok=>{if(done)return;if(!ok){done=true;profileLoadPromise=null;res(false);return}
-      if(jsOk&&cssOk){done=true;profileLoaded=true;try{initAvatarEditor()}catch(e){}res(true)}};
-    const css=document.createElement('link');
-    css.rel='stylesheet';css.href='assets/styles-profile.css?v=539';
-    css.onload=()=>{cssOk=true;fin(true)};
-    css.onerror=()=>fin(false);
-    document.head.appendChild(css); /* after styles-views: profile rules keep winning ties as before */
-    const s=document.createElement('script');
-    s.src='assets/app-profile.js?v=539';
-    s.onload=()=>{jsOk=true;fin(true)};
-    s.onerror=()=>fin(false);
-    document.head.appendChild(s);
-  });
+  profileLoadPromise=(async()=>{
+    await Promise.all([loadProfilePart('css'),loadProfilePart('js')]);
+    if(!profileCssOk)await loadProfilePart('css',true);
+    if(!profileJsOk)await loadProfilePart('js',true);
+    const ok=profileCssOk&&profileJsOk;
+    if(ok){profileLoaded=true;try{initAvatarEditor()}catch(e){}}
+    else profileLoadPromise=null;
+    return ok;
+  })();
   return profileLoadPromise;
 }
+/* v543: measure the sticky preview eagerly, before any data/profile
+   load can fail. The tabs stick at var(--pb-preview-h,340px); when
+   watchPbPreview (lazy builder code) never ran, 340px sat over the
+   bio bubble on taller phones. RO fires again when the view shows. */
+(function(){
+  const wrap=document.querySelector('.pb2-preview-wrap'),tabs=document.querySelector('.pb2-tabs');
+  if(!wrap||typeof ResizeObserver==='undefined')return;
+  const set=()=>{const h=wrap.offsetHeight;if(h>0)document.documentElement.style.setProperty('--pb-preview-h',h+'px');
+    if(tabs&&!pbCompact&&tabs.offsetHeight>0){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
+      document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
+  set();const ro=new ResizeObserver(set);ro.observe(wrap);if(tabs)ro.observe(tabs);
+})();
 const pbStub=name=>(...a)=>loadProfile().then(ok=>{
   if(!ok){toast(t('loadFailed'));return}
   const f=window[name]; /* replaced by the real declaration on load */
@@ -1363,6 +1393,9 @@ async function init(){
     document.body.classList.add('data-ready'); $('#mainContent')?.setAttribute('aria-busy','false');
   }catch(err){
     $('#mainContent')?.setAttribute('aria-busy','false');
+    /* v543: data arrived but a later render threw - that is not a
+       connection failure, so no red load card over a working page. */
+    if(DATA){document.body.classList.add('data-ready');toast(t('loadFailed'));console.error(err);dbg('BOOT RENDER FAIL '+(err&&err.stack||err));return}
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');
     const grid=$('#grid'); if(grid)grid.innerHTML='';

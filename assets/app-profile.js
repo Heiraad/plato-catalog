@@ -1,4 +1,5 @@
 'use strict';
+window.__pbJsLoaded=true; /* v543: loadProfile must never execute this file twice */
 /* v538 lazy split: Profile Builder code, loaded on first profile open
    (or idle prefetch, never on the catalog cold path). Shared state and
    stubs live in assets/app-views.js; function declarations here replace

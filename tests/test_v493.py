@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V493Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=539',read('index.html'));self.assertIn("VERSION='v539'",read('sw.js'));self.assertIn("SITE_VERSION='v539'",read('app.js'))
+  self.assertIn('?v=543',read('index.html'));self.assertIn("VERSION='v543'",read('sw.js'));self.assertIn("SITE_VERSION='v543'",read('app.js'))
  def test_desktop_old_price_only(self):
   css=read('assets/styles-views.css')
   self.assertIn('@media(min-width:861px){.card .old-price{font-size:.96em;text-decoration-thickness:1px}}',css)
