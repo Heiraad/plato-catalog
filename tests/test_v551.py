@@ -19,5 +19,5 @@ class V551(unittest.TestCase):
   js=read('assets/app-profile.js')
   for k in ('innerHeight=','vv.height=','vv.offsetTop=','scrollY=','bioBottom=','identityBottom='):self.assertIn(k,js)
   self.assertIn("location.search.includes('debug')",js)
-  self.assertIn("SITE_VERSION='v560'",read('app.js'))
+  self.assertIn("SITE_VERSION='v561'",read('app.js'))
 if __name__=='__main__':unittest.main()

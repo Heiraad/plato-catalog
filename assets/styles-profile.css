@@ -2063,3 +2063,17 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 [dir="rtl"] #pb-panel-set .pb2-history-btn svg{transform:scaleX(-1)}
 #pb-panel-set .pb2-actions button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 @media(max-width:380px){#pb-panel-set .pb2-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 44px!important;gap:8px!important}#pb-panel-set .pb2-history-btn{width:44px}#downloadProfile,#pbAddSetCart{padding-inline:8px!important;font-size:12.5px}}
+
+/* v561 Your set polish only: download/trash icons beside labels,
+   muted-red Clear, optically centred Copy label, title breathing
+   room, and no extra empty gap above the panel in expanded state
+   (compact geometry unchanged). */
+#pb-panel-set{margin-top:0}
+#pb-panel-set>h3{margin:2px 2px 12px;line-height:1.2}
+#pb-panel-set .pb2-action-icon{width:18px;height:18px;display:block;flex:none}
+#downloadProfile,#clearProfile{gap:8px}
+#downloadProfile>span,#clearProfile>span,#shareProfile>span{min-width:0;text-align:center;text-wrap:balance}
+#shareProfile{padding-block:0!important}
+#shareProfile>span{display:block;line-height:1;transform:translateY(-.5px)}
+#clearProfile{color:#ff8f8f!important;border-color:rgba(255,92,92,.42)!important;background:rgba(255,70,70,.07)!important;opacity:1}
+@media(max-width:380px){#pb-panel-set .pb2-action-icon{width:16px;height:16px}#downloadProfile,#clearProfile{gap:6px}}

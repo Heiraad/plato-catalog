@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V492Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=560',read('index.html'));self.assertIn("VERSION='v560'",read('sw.js'));self.assertIn("SITE_VERSION='v560'",read('app.js'))
+  self.assertIn('?v=561',read('index.html'));self.assertIn("VERSION='v561'",read('sw.js'));self.assertIn("SITE_VERSION='v561'",read('app.js'))
  def test_fit_price_ignores_discount_line(self):
   js=read('app.js')
   # fit must measure current price only, not old+percent (v491 shrank whole price)

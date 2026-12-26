@@ -3,9 +3,9 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V554(unittest.TestCase):
  def test_version_and_kept_fixes(self):
-  self.assertIn("SITE_VERSION='v560'",read('app.js'))
-  self.assertIn("VERSION='v560'",read('sw.js'))
-  self.assertIn('?v=560',read('index.html'))
+  self.assertIn("SITE_VERSION='v561'",read('app.js'))
+  self.assertIn("VERSION='v561'",read('sw.js'))
+  self.assertIn('?v=561',read('index.html'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
   js=read('assets/app-profile.js')
   self.assertNotIn('pbByFinger=false;f.blur()',js)  # v558 native focus retained

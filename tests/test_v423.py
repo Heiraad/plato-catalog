@@ -3,9 +3,9 @@ R=pathlib.Path(__file__).resolve().parent.parent
 class V423HeaderTextTests(unittest.TestCase):
  def test_wordmark_bigger(self):
   html=(R/'index.html').read_text(encoding='utf-8')
-  self.assertIn('?v=560',html)
-  self.assertIn('assets/social-preview.png?v=560',html)
-  self.assertIn("VERSION='v560'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=561',html)
+  self.assertIn('assets/social-preview.png?v=561',html)
+  self.assertIn("VERSION='v561'",(R/'sw.js').read_text(encoding='utf-8'))
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertIn('.topbar .brand h1{font-size:29px!important}',css)
   self.assertIn('@media(min-width:861px) and (max-width:1100px){.topbar .brand h1{font-size:20px!important}}',css)
