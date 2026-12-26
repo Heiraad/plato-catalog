@@ -9,6 +9,6 @@ class V353(unittest.TestCase):
   self.assertIn('.pb2-label{display:grid;gap:8px;color:#9a9aa3',css)
   self.assertIn('.pb2-id-section h3.pb2-username-label{color:#9a9aa3}',css)
  def test_version(self):
-  self.assertIn('?v=548',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v548'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=550',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v550'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
