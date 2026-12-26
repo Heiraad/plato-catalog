@@ -34,16 +34,26 @@ function loadProfile(){
   if(profileLoadPromise)return profileLoadPromise;
   profileLoadPromise=new Promise(res=>{
     let jsOk=false,cssOk=false,done=false;
-    const fin=ok=>{if(done)return;if(!ok){done=true;profileLoadPromise=null;res(false);return}
-      if(jsOk&&cssOk){done=true;profileLoaded=true;try{initAvatarEditor()}catch(e){}res(true)}};
     const css=document.createElement('link');
-    css.rel='stylesheet';css.href='assets/styles-profile.css?v=540';
+    const s=document.createElement('script');
+    /* v541: a hung lazy fetch (flaky mobile network) must not leave
+       the profile blank forever, and a failed attempt must clean up
+       its elements: retrying used to append a second copy of the
+       script, whose let/const redeclarations throw. Success also
+       requires the executed marker, not just the load event, which
+       fires even when the script body threw. */
+    const timer=setTimeout(()=>fin(false),15000);
+    const fin=ok=>{if(done)return;
+      if(!ok){done=true;clearTimeout(timer);css.remove();s.remove();
+        profileLoadPromise=null;res(false);return}
+      if(jsOk&&cssOk){done=true;clearTimeout(timer);profileLoaded=true;
+        try{initAvatarEditor()}catch(e){}res(true)}};
+    css.rel='stylesheet';css.href='assets/styles-profile.css?v=541';
     css.onload=()=>{cssOk=true;fin(true)};
     css.onerror=()=>fin(false);
     document.head.appendChild(css); /* after styles-views: profile rules keep winning ties as before */
-    const s=document.createElement('script');
-    s.src='assets/app-profile.js?v=540';
-    s.onload=()=>{jsOk=true;fin(true)};
+    s.src='assets/app-profile.js?v=541';
+    s.onload=()=>{if(window.__pbLoaded){jsOk=true;fin(true)}else fin(false)};
     s.onerror=()=>fin(false);
     document.head.appendChild(s);
   });
@@ -1312,7 +1322,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
   addEventListener('resize',close);
 })();
 
-let bindDone=false, initRunning=false;
+let bindDone=false, initRunning=false, initFailedOnce=false; /* v541 */
 async function init(){
   if(initRunning)return; initRunning=true;
   dbg('init start');
@@ -1322,9 +1332,21 @@ async function init(){
   if(state.view==='events')renderEvents(); /* v430 audit: 682B calendar must not wait on / die with items.json */
   if(location.hash==='#profile'||location.hash.startsWith('#profile?'))loadProfile(); /* v538 direct entry: builder code downloads beside items.json, awaited by applyHash guard */
   try{
-    let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:undefined);if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status); /* v430: a hung fetch must not blank the page forever */
-    DATA=await res.json();
-    validateItemsData(DATA); /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
+    /* v541: after a failed load the Retry button must not re-read
+       the same cached copy that just failed (SW stale-while-
+       revalidate returned it forever); cache:'reload' makes the
+       worker go network-first. A shape-invalid cached copy also
+       gets one automatic fresh refetch before the error shows. */
+    const fetchItems=async fresh=>{
+      let res; for(let i=0;i<3;i++){try{const o={};if(fresh)o.cache='reload';
+        if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)o.signal=AbortSignal.timeout(20000);
+        res=await fetch('data/items.json',o);if(res.ok)break}catch(e){if(i===2)throw e}
+        await new Promise(r=>setTimeout(r,600))}
+      if(!res||!res.ok)throw new Error(res&&res.status);
+      return res.json()};
+    try{DATA=await fetchItems(initFailedOnce);validateItemsData(DATA)}
+    catch(e){if(initFailedOnce)throw e;DATA=await fetchItems(true);validateItemsData(DATA)}
+    /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
     dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); await buildNormCache(); /* v526: sliced, yields between 2,000-item chunks */ /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;
@@ -1361,12 +1383,12 @@ async function init(){
     }
     if(location.hash&&!bootHandled)applyHash(); else if(state.view==='profile')switchView('profile',true); else if(state.view==='events')renderEvents(); else if(!filtered.length)applyFilters(true);
     document.body.classList.add('data-ready'); $('#mainContent')?.setAttribute('aria-busy','false');
-  }catch(err){
+  }catch(err){initFailedOnce=true; /* v541 next init (Retry) bypasses cache */
     $('#mainContent')?.setAttribute('aria-busy','false');
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');
     const grid=$('#grid'); if(grid)grid.innerHTML='';
-    if(state.view!=='events'){const retry2=$('#loadRetry'); if(retry2){retry2.hidden=false;retry2.textContent=t('retry');retry2.focus({preventScroll:true})} const le2=$('#loadError'); if(le2){le2.hidden=false;le2.textContent=t('loadFailed')}} /* events keep their own retry */
+    if(state.view!=='events'){const retry2=$('#loadRetry'); if(retry2){retry2.hidden=false;retry2.textContent=t('retry');retry2.focus({preventScroll:true})} const le2=$('#loadError'); if(le2){le2.hidden=false;const lt=$('#loadErrorText');if(lt)lt.textContent=t('loadFailed');else le2.textContent=t('loadFailed')}} /* events keep their own retry */
     console.error(err); dbg('INIT FAIL '+(err&&err.stack||err));
   }finally{initRunning=false;viewBooted=true;setTimeout(()=>scheduleAnim(),120)}
 }

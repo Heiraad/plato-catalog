@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="PlatoDex">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://heiraad.github.io/plato-catalog/">
-<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=540">
+<meta property="og:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=541">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -32,16 +32,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PlatoDex">
 <meta name="twitter:description" content="Browse 12,313 Plato items, build your in-game profile and track upcoming events.">
-<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=540">
+<meta name="twitter:image" content="https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=541">
 <meta name="twitter:image:alt" content="PlatoDex">
 <title>PlatoDex — Items, Profile Builder & Events</title>
 <meta name="description" content="Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=540"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://heiraad.github.io/plato-catalog/#website","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","description":"Browse 12,313 Plato items with instant search and Coins/Pips filters, build your in-game profile and track events. Fan-made, data via Platopedia.","inLanguage":["en","fa","ar","es","fr"],"author":{"@type":"Person","name":"Heiraad"}},{"@type":"WebPage","@id":"https://heiraad.github.io/plato-catalog/#webpage","url":"https://heiraad.github.io/plato-catalog/","name":"PlatoDex","isPartOf":{"@id":"https://heiraad.github.io/plato-catalog/#website"},"primaryImageOfPage":"https://heiraad.github.io/plato-catalog/assets/social-preview.png?v=541"},{"@type":"WebApplication","name":"PlatoDex","url":"https://heiraad.github.io/plato-catalog/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","fa","ar","es","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <link rel="preload" href="data/items.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="stylesheet" fetchpriority="high" href="styles.css?v=540">
-<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=540">
+<link rel="stylesheet" fetchpriority="high" href="styles.css?v=541">
+<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=541">
 <!-- v527 (audit P1-01/F2): defer scripts live in head so their download
      starts with the CSS instead of after the whole body parses; defer
      still executes them in order after parsing, before DOMContentLoaded.
@@ -49,8 +49,8 @@
      rules/code (topbar, cards, init/bind/filters). v538 split the
      Profile Builder JS/CSS out of them into lazy app-profile.js /
      styles-profile.css, loaded on first profile open or idle prefetch. -->
-<script defer fetchpriority="low" src="app.js?v=540"></script>
-<script defer fetchpriority="low" src="assets/app-views.js?v=540"></script>
+<script defer fetchpriority="low" src="app.js?v=541"></script>
+<script defer fetchpriority="low" src="assets/app-views.js?v=541"></script>
 </head>
 <body data-view="catalog" class="semantic-badges">
 <script>document.body.dataset.view=document.documentElement.dataset.bootView||'catalog';try{if(JSON.parse(localStorage.getItem('plato-desktop-filters-hidden'))===true)document.body.classList.add('desktop-filters-hidden')}catch(e){}</script>
@@ -105,7 +105,7 @@
   <div id="scrim" hidden aria-hidden="true"></div>
 
   <main id="mainContent" tabindex="-1" aria-busy="true">
-    <p id="loadError" class="warn load-error" role="alert" hidden>Could not load the catalog. Check your connection and try again.</p>
+    <p id="loadError" class="warn load-error" role="alert" hidden><svg class="load-error-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><span id="loadErrorText">Could not load the catalog. Check your connection and try again.</span></p>
     <button id="loadRetry" class="primary load-retry" type="button" hidden>Retry</button>
     <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog">
       <section id="newWeek" class="new-week" hidden aria-labelledby="newWeekTitle">
@@ -183,8 +183,8 @@
             <div class="pb2-actions">
               <button type="button" id="shareProfile" class="primary" data-i18n="copyProfile">Copy profile link</button>
               <button id="downloadProfile" class="ghost" type="button" aria-busy="false" data-i18n="downloadPng">Download PNG</button>
-              <button type="button" id="pbAddSetCart" class="ghost" data-i18n="addSetCart">Add whole set to cart</button><button type="button" id="pbUndo" class="ghost" data-i18n="undo" disabled>Undo</button><button type="button" id="pbRedo" class="ghost" data-i18n="redo" disabled>Redo</button>
-              <button type="button" id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button>
+              <button type="button" id="pbAddSetCart" class="ghost" data-i18n="addSetCart">Add whole set to cart</button>
+              <div class="pb2-actions-minor"><button type="button" id="pbUndo" class="ghost pb2-icon-btn" data-i18n-aria="undo" aria-label="Undo" title="Undo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="pbRedo" class="ghost pb2-icon-btn" data-i18n-aria="redo" aria-label="Redo" title="Redo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button type="button" id="clearProfile" class="ghost" data-i18n="clearSet">Clear set</button></div>
             </div>
             <p class="hint" data-i18n="liveHint">Live preview. Your set auto-saves on this device and in the share link.</p>
           </section>

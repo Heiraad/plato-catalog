@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v540';
+const SITE_VERSION='v541';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -500,7 +500,7 @@ function applyLang(saveChoice,deferCatalog){
   $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
   {const sr=$('#search');sr.placeholder=t('search',{n:fmt(DATA?DATA.meta.count:Number(sr.dataset.count)||0)});}
   $$('button[data-close],button[data-cart-close]').forEach(el=>el.setAttribute('aria-label',t('close'))); const db=$('#dBack'); if(db)db.setAttribute('aria-label',t('back'));
-  const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')}
+  const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')} const ub=$('#pbUndo'),db2=$('#pbRedo'); if(ub)ub.title=t('undo'); if(db2)db2.title=t('redo'); /* v541 icon buttons */
   const sel=$('#langSel'); if(sel)sel.value=lang;
   const bioIn2=$('#pbBio'); if(bioIn2)bioIn2.placeholder=sampleBio(); const bt=$('#pbBioText'); if(bt&&!profile.bio)bt.textContent=sampleBio();
   const pMin=$('#priceMin'),pMax=$('#priceMax'); if(pMin){pMin.value=formatPrice(state.min);pMin.setAttribute('aria-label',t('price')+' '+t('min'))} if(pMax){pMax.value=formatPrice(state.max);pMax.setAttribute('aria-label',t('price')+' '+t('max'))}

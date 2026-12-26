@@ -6,7 +6,7 @@ def read(p):
 class V500Tests(unittest.TestCase):
  def test_source_sort_note_wording(self):
   app=read('app.js');html=read('index.html')
-  self.assertIn('?v=540',html);self.assertIn("VERSION='v540'",read('sw.js'));self.assertIn("SITE_VERSION='v540'",app)
+  self.assertIn('?v=541',html);self.assertIn("VERSION='v541'",read('sw.js'));self.assertIn("SITE_VERSION='v541'",app)
   self.assertIn('"sourceSortNote":"Sort by prices listed on Platopedia, including items not for sale. Coin and Pip amounts are compared by their listed numbers, without currency conversion. Price and currency filters only include valid prices."',app)
   self.assertEqual(app.count('"sourceSortNote"'),5)
   for phrase in ('حتی برای آیتم‌های غیرقابل فروش','بدون تبدیل واحد به یکدیگر','فیلترهای قیمت و نوع ارز فقط قیمت‌های معتبر را در نظر میگیرند',

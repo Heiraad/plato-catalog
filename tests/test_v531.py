@@ -6,8 +6,8 @@ def read(p):
 class V531Tests(unittest.TestCase):
  def test_validator_wired_before_byid(self):
   v=read('assets/app-views.js')
-  self.assertIn('validateItemsData(DATA);',v)
-  self.assertLess(v.index('validateItemsData(DATA);'),v.index('byId=new Map'))
+  self.assertIn('validateItemsData(DATA)}',v)  # v541 fresh-refetch wiring
+  self.assertLess(v.index('validateItemsData(DATA)}'),v.index('byId=new Map'))
   a=read('app.js');self.assertIn('function validateItemsData(d){',a)
  def test_validator_behavior(self):
   script="""
@@ -24,8 +24,8 @@ console.log('VALIDATOR-OK')"""
   r=subprocess.run(['node','-e',script],cwd=R,capture_output=True,text=True)
   self.assertIn('VALIDATOR-OK',r.stdout,r.stdout+r.stderr)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v540'",read('app.js'))
-  self.assertIn('?v=540',read('index.html'))
-  self.assertIn("VERSION='v540'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v541'",read('app.js'))
+  self.assertIn('?v=541',read('index.html'))
+  self.assertIn("VERSION='v541'",read('sw.js'))
   self.assertIn('v531: audit P2-03',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

@@ -10,11 +10,11 @@ def read(rel):
 
 class V431OperaFilterCloseTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=540", read("index.html"))
-        self.assertIn("VERSION='v540'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=540", read("README.md"))
+        self.assertIn("?v=541", read("index.html"))
+        self.assertIn("VERSION='v541'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=541", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=540",
+            self.assertIn("assets/social-preview.png?v=541",
                           p.read_text(encoding="utf-8"))
 
     def test_desktop_hide_collapses_without_transition(self):

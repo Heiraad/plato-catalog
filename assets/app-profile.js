@@ -1875,3 +1875,4 @@ async function downloadProfilePng(){
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
   }catch(e){dbg('PNG FAIL '+(e&&e.message));cv.width=0;cv.height=0;return{ok:false,missing:''}}
 }
+window.__pbLoaded=true; /* v541 loadProfile success marker */
