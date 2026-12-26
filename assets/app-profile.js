@@ -684,8 +684,8 @@ function syncPbBarTop(){
   if(pbBarScrollTimeline){
     if(Math.abs(pin-pbBarPin)>.5){
       pbBarPin=pin;
-      const start=Math.max(0,pin-72);
-      bar.style.setProperty('--pb-bar-from',(pin-start)+'px');
+      const start=0; /* v551: shared bar can push pin far past 72; never clamp follow range */
+      bar.style.setProperty('--pb-bar-from',Math.max(0,pin)+'px');
       bar.style.setProperty('--pb-bar-start',start+'px');
       bar.style.setProperty('--pb-bar-end',Math.max(start+1,pin)+'px');
     }
@@ -843,7 +843,7 @@ let pbKbSeenOpen=false,pbLastField=null;
    v300: restore glides smooth with the keyboard slide, and the
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null,pbKbTouchMoveAt=0;
-let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0,pbIdentityAlignedField=null; /* v550 one-shot per Identity field per keyboard session */
+let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0,pbIdentityAligned=false; /* v551 one-shot per keyboard session, survives field switch */
 /* v405: Chrome native IME scroll still moved the page after
    preventScroll focus, dropping the compact search bar to the
    middle/bottom while the keyboard rose (owner video). Hold the
@@ -889,10 +889,10 @@ function alignPbField(el,pinBottom){
      just above the keyboard once, so that field and its preview
      text stay visible; later resizes/typing never re-align. */
   if(pbIdentityField(el)){
-    if(!pinBottom||pbIdentityAlignedField===el||pbUserScrolledInKb)return;
+    if(!pinBottom||pbIdentityAligned||pbUserScrolledInKb)return;
     const anchor=el.closest('.pb2-label')||el;
     const delta=(anchor.getBoundingClientRect().bottom-vOff)-(vh-8);
-    pbIdentityAlignedField=el;
+    pbIdentityAligned=true;
     if(Math.abs(delta)<3)return;
     pbAligningUntil=performance.now()+160;
     scrollTo({top:Math.max(0,Math.round(scrollY+delta)),behavior:'auto'});
@@ -912,7 +912,7 @@ function alignPbField(el,pinBottom){
   scrollTo({top:targetY,behavior:'auto'});
 }
 function schedulePbAlign(el,pinBottom,delay){
-  if(pbIdentityField(el)&&(pbIdentityAlignedField===el||pbUserScrolledInKb)){cancelPbAlign();return}
+  if(pbIdentityField(el)&&(pbIdentityAligned||pbUserScrolledInKb)){cancelPbAlign();return}
   if(pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el)){cancelPbAlign();return}
   clearTimeout(pbAlignTimer);
   pbAlignTimer=setTimeout(()=>{pbAlignTimer=0;
@@ -970,7 +970,7 @@ function setPbKeyboard(on){
   if(on){
     pbBaseVH=pbFullVH();
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
-    pbUserScrolledInKb=false;pbKbManualField=null;pbIdentityAlignedField=null;pbKbSeenOpen=false;pbKeyboard=true;
+    pbUserScrolledInKb=false;pbKbManualField=null;pbIdentityAligned=false;pbKbSeenOpen=false;pbKeyboard=true;
     clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
@@ -990,7 +990,7 @@ function setPbKeyboard(on){
   const compactSearch=!!(pbLastField&&pbLastField.classList&&pbLastField.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&pbLastField.closest('.pb-bar .pb2-picker-tools.search-open'));
   const restoreY=null; /* v448: closing keyboard never pulls scroll back in any tab */
   const reveal=false;const keepScroll=compactSearch||pbUserScrolledInKb;
-  pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;pbIdentityAlignedField=null;
+  pbPreKbScrollY=null;pbUserScrolledInKb=false;pbKbManualField=null;pbIdentityAligned=false;
   if(restoreY!==null&&Math.abs(scrollY-restoreY)>2){
     /* v304 instant restore: smooth glide ghosted doubled text. */
     scrollTo(0,restoreY);finishPbKeyboardClose(false,false);
@@ -1001,7 +1001,7 @@ function setPbKeyboard(on){
    color/star lists is not page scrolling and does not count.
    A touch during the close glide settles it at once. */
 addEventListener('touchstart',e=>{
-  if(!(pbKeyboard&&pbIdentityField(document.activeElement)&&pbIdentityAlignedField!==document.activeElement&&!pbUserScrolledInKb))cancelPbAlign();
+  cancelPbAlign(); /* v551: any touch wins immediately */
   if(pbKbClosing)finishPbKeyboardClose(false);
   if(!pbKeyboard||!e.touches||!e.touches.length)return;
   if(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop'))return;
@@ -1024,7 +1024,6 @@ addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
 addEventListener('scroll',()=>{
   if(pbSearchHoldY!==null&&performance.now()<=pbSearchHoldUntil&&!pbUserScrolledInKb){pbHoldCompactSearch();return}
   if(!pbKeyboard||!pbKbSeenOpen||performance.now()<pbAligningUntil)return;
-  if(performance.now()-pbFocusAt<700&&performance.now()-pbKbTouchMoveAt>1500)return; /* native focus scroll is not manual; a real finger scroll is, even right after focus */
   if(pbTextField(document.activeElement)){
     pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
   }
@@ -1052,7 +1051,7 @@ document.addEventListener('input',e=>{
   /* v331: typing never re-aligns and cancels any pending align,
      so a resize timer queued before the keystroke cannot pull
      the page down after a manual scroll up. */
-  if(pbTextField(e.target)){if(!(pbIdentityField(e.target)&&pbIdentityAlignedField!==e.target&&!pbUserScrolledInKb))cancelPbAlign();if(pbUserScrolledInKb)pbKbManualField=e.target}
+  if(pbTextField(e.target)){cancelPbAlign();if(pbUserScrolledInKb)pbKbManualField=e.target}
 });
 document.addEventListener('click',e=>{
   /* v331: tapping the already focused field to place the cursor
@@ -1068,7 +1067,9 @@ const pbFocusOut=e=>{
 };
 document.addEventListener('focusout',pbFocusOut);
 document.addEventListener('blur',pbFocusOut,true); /* v383: some Android/headless blurs skip focusout */
+function pbDebugKb(){if(!(location.search.includes('debug')||location.hash.includes('debug')))return;const vv=window.visualViewport,bio=document.querySelector('#pbBio'),panel=document.querySelector('#pb-panel-identity');dbg('kb innerHeight='+innerHeight+' vv.height='+(vv?vv.height:'n/a')+' vv.offsetTop='+(vv?vv.offsetTop:'n/a')+' scrollY='+scrollY+' bioBottom='+(bio?bio.getBoundingClientRect().bottom:'n/a')+' identityBottom='+(panel?panel.getBoundingClientRect().bottom:'n/a'))}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
+  pbDebugKb();
   const vh=visualViewport.height,fullH=pbFullVH();
   if(!pbKeyboard){if(vh>=innerHeight-40)pbBaseVH=Math.max(innerHeight,vh);return}
   const ae=document.activeElement;
