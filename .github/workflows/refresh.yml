@@ -43,6 +43,8 @@ jobs:
       index_html_sha256: ${{ steps.final_fingerprints.outputs.index_html_sha256 }}
       app_views_js_sha256: ${{ steps.final_fingerprints.outputs.app_views_js_sha256 }}
       styles_views_css_sha256: ${{ steps.final_fingerprints.outputs.styles_views_css_sha256 }}
+      app_profile_js_sha256: ${{ steps.final_fingerprints.outputs.app_profile_js_sha256 }}
+      styles_profile_css_sha256: ${{ steps.final_fingerprints.outputs.styles_profile_css_sha256 }}
       sw_js_sha256: ${{ steps.final_fingerprints.outputs.sw_js_sha256 }}
       profile_fingerprint: ${{ steps.final_fingerprints.outputs.profile_fingerprint }}
       tested_sha: ${{ steps.final_fingerprints.outputs.tested_sha }}
@@ -86,6 +88,7 @@ jobs:
         run: |
           node --check app.js
           node --check assets/app-views.js
+          node --check assets/app-profile.js
           node --check sw.js
           python tests/e2e_smoke.py
 
@@ -113,6 +116,7 @@ jobs:
           python -m unittest discover -s tests -v
           node --check app.js
           node --check assets/app-views.js
+          node --check assets/app-profile.js
           node --check sw.js
           python tests/e2e_smoke.py
 
@@ -125,7 +129,7 @@ jobs:
             if git push; then exit 0; fi
             git pull --rebase origin main
             python -m unittest discover -s tests -v
-            node --check app.js && node --check assets/app-views.js && node --check sw.js
+            node --check app.js && node --check assets/app-views.js && node --check assets/app-profile.js && node --check sw.js
             python tests/e2e_smoke.py
           done
           git push
@@ -148,7 +152,7 @@ jobs:
               tested = subprocess.check_output(
                   ["git", "rev-parse", "HEAD"], text=True).strip()
               f.write(f"tested_sha={tested}\n")
-              for name, key in (("app.js","app_js_sha256"),("styles.css","styles_css_sha256"),("index.html","index_html_sha256"),("assets/app-views.js","app_views_js_sha256"),("assets/styles-views.css","styles_views_css_sha256"),("sw.js","sw_js_sha256")):
+              for name, key in (("app.js","app_js_sha256"),("styles.css","styles_css_sha256"),("index.html","index_html_sha256"),("assets/app-views.js","app_views_js_sha256"),("assets/styles-views.css","styles_views_css_sha256"), ("assets/app-profile.js", "app_profile_js_sha256"), ("assets/styles-profile.css", "styles_profile_css_sha256"),("sw.js","sw_js_sha256")):
                   f.write(f"{key}={hashlib.sha256(open(name,'rb').read()).hexdigest()}\n")
           PY
 
@@ -260,6 +264,8 @@ jobs:
             --expect-index-html-sha256 "${{ needs.refresh.outputs.index_html_sha256 }}" \
             --expect-app-views-js-sha256 "${{ needs.refresh.outputs.app_views_js_sha256 }}" \
             --expect-styles-views-css-sha256 "${{ needs.refresh.outputs.styles_views_css_sha256 }}" \
+            --expect-app-profile-js-sha256 "${{ needs.refresh.outputs.app_profile_js_sha256 }}" \
+            --expect-styles-profile-css-sha256 "${{ needs.refresh.outputs.styles_profile_css_sha256 }}" \
             --expect-sw-js-sha256 "${{ needs.refresh.outputs.sw_js_sha256 }}" \
             --verify-attempts 30 --verify-delay 10
 
