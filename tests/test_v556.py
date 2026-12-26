@@ -3,9 +3,9 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V556(unittest.TestCase):
  def test_version(self):
-  self.assertIn("SITE_VERSION='v557'",read('app.js'))
-  self.assertIn("VERSION='v557'",read('sw.js'))
-  self.assertIn('?v=557',read('index.html'))
+  self.assertIn("SITE_VERSION='v556'",read('app.js'))
+  self.assertIn("VERSION='v556'",read('sw.js'))
+  self.assertIn('?v=556',read('index.html'))
  def test_toast_touch_pause_resume(self):
   js=read('app.js');css=read('assets/styles-views.css')
   self.assertIn('toastTouch=false',js)

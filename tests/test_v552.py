@@ -6,8 +6,8 @@ class V552(unittest.TestCase):
   idx=read('index.html')
   self.assertIn('interactive-widget=resizes-content',idx)
   self.assertNotIn('interactive-widget=resizes-visual',idx)
-  self.assertIn("SITE_VERSION='v557'",read('app.js'))
-  self.assertIn("VERSION='v557'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v556'",read('app.js'))
+  self.assertIn("VERSION='v556'",read('sw.js'))
  def test_identity_no_programmatic_scroll(self):
   js=read('assets/app-profile.js')
   self.assertIn('if(pbIdentityField(el))return; /* v552',js)

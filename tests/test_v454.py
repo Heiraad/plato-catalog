@@ -108,8 +108,8 @@ class V454Tests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
     def test_version(self):
-        self.assertIn("?v=557", (R/"index.html").read_text())
-        self.assertIn("VERSION='v557'", (R/"sw.js").read_text())
+        self.assertIn("?v=556", (R/"index.html").read_text())
+        self.assertIn("VERSION='v556'", (R/"sw.js").read_text())
     def test_sw_lifecycle_behavioral(self):
         self.assertIn("SW-OK", self.run_node(SW_HARNESS, "sw.js"))
     def test_anim_stale_callback_behavioral(self):

@@ -3,13 +3,15 @@ R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V553(unittest.TestCase):
  def test_version_and_resizes_content(self):
-  self.assertIn("SITE_VERSION='v557'",read('app.js'))
-  self.assertIn("VERSION='v557'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v556'",read('app.js'))
+  self.assertIn("VERSION='v556'",read('sw.js'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
  def test_blur_when_finger_scrolled_out(self):
   js=read('assets/app-profile.js')
-  self.assertNotIn('pbByFinger',js)  # v557: blur-on-scroll removed
-  self.assertNotIn('r.top>=v.offsetTop+v.height||r.bottom<=v.offsetTop',js)
+  self.assertIn('let pbByFinger=false',js)
+  self.assertIn("f.matches('#pbUsername,#pbBio')",js)
+  self.assertIn('r.top>=v.offsetTop+v.height||r.bottom<=v.offsetTop',js)
+  self.assertIn('pbByFinger=false;f.blur()',js)
  def test_shared_bar_sticky_geometry(self):
   css=read('assets/styles-profile.css')
   # v554: sticky generalized to all profiles, shared restriction gone
