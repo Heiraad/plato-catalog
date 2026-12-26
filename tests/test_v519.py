@@ -25,5 +25,5 @@ class V519Tests(unittest.TestCase):
   self.assertIn('.lang-menu{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;position:fixed;top:64px;inset-inline-end:14px;z-index:200',css)
   self.assertIn('.lang-menu{overflow-y:auto',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v553'",read('app.js'));self.assertIn('?v=553',read('index.html'));self.assertIn("VERSION='v553'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v554'",read('app.js'));self.assertIn('?v=554',read('index.html'));self.assertIn("VERSION='v554'",read('sw.js'))
 if __name__=='__main__':unittest.main()

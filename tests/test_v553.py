@@ -3,8 +3,8 @@ R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V553(unittest.TestCase):
  def test_version_and_resizes_content(self):
-  self.assertIn("SITE_VERSION='v553'",read('app.js'))
-  self.assertIn("VERSION='v553'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v554'",read('app.js'))
+  self.assertIn("VERSION='v554'",read('sw.js'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
  def test_blur_when_finger_scrolled_out(self):
   js=read('assets/app-profile.js')
@@ -14,8 +14,9 @@ class V553(unittest.TestCase):
   self.assertIn('pbByFinger=false;f.blur()',js)
  def test_shared_bar_sticky_geometry(self):
   css=read('assets/styles-profile.css')
-  self.assertIn('body:has(#pbSharedBar:not([hidden])) #view-profile .pb-bar',css)
-  self.assertIn('position:sticky!important',css.split('v553 fix-plan S3')[1])
+  # v554: sticky generalized to all profiles, shared restriction gone
+  self.assertNotIn('#pbSharedBar:not([hidden])) #view-profile .pb-bar',css)
+  self.assertIn('position:sticky!important',css.split('v554 compact bar')[1])
   # Geometry model: shared bar 56 + title 40 push preview doc top to
   # 180, preview h 353 (bottom doc 533), editor/bar natural doc top
   # 546 (13 gap), bar h 48, editor bottom doc 546+900. Sticky top

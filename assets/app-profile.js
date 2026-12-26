@@ -105,7 +105,6 @@ function renderSharedBar(){
   bar.hidden=!pbSharedView;
   if(pbSharedView){$('#pbSharedText').textContent=t('sharedView');$('#pbCopyEdit').textContent=t('copyEdit')}
   syncSharedReadonly();
-  requestAnimationFrame(()=>syncPbBarTop()); /* v552: shared-bar height (e.g. language switch) moves the pin */
 }
 /* Shared view is read-only in the UI itself, not just guarded on edit:
    username/bio are readonly (still selectable), every identity control is
@@ -280,7 +279,7 @@ function cancelPbGhostAnimations(){
   clearTimeout(pbAnimTimer);document.body.classList.remove('pb-animating','pb-morphing');
   document.querySelectorAll('.pb-bar,.pb-bar *,.pb2-panel,#pbSummary,#pbSummary *').forEach(el=>{
     if(el.classList&&el.classList.contains('pb-pill'))return; /* v330: pill slide survives, retargeted below */
-    if(el.getAnimations)el.getAnimations().forEach(a=>{if(a.animationName!=='pbBarFollow')a.cancel()}); /* v547: scroll-driven follow is position, never a ghost */
+    if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel());
   });
   const pill=document.querySelector('.pb-pill');
   if(pill)pill.style.opacity='1'
@@ -649,52 +648,6 @@ function syncPbBar(){
   });
   if(pbCompact&&active&&active.parentElement!==bar)bar.appendChild(active);
 }
-/* v546 empty gaps around the compact bar (owner screenshots, every
-   section): v545 fixed the bar at the preview bottom for the whole
-   compact range, but compact stays on down to scrollY 71 while the
-   editor flow top only reaches that pin at scrollY ~122. In between
-   the fixed bar overlapped the card/bio by up to 37px and left up
-   to 56px of empty space above the panel (78px in Your set). The
-   bar now follows its natural flow top (editor top, 13px under the
-   card, panel 5px below it) until that reaches the preview bottom,
-   then pins there exactly as v545: sticky geometry, but fixed, so
-   the short Identity/Your set editor bottom can never push it back
-   over the bio at max scroll. Offset is a var on the bar itself,
-   written only when it changes (pinned scrolling writes nothing). */
-let pbBarY=-1,pbBarPin=-1;
-const pbBarScrollTimeline=typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('animation-timeline: scroll()');
-function syncPbBarTop(){
-  const bar=document.querySelector('.pb-bar'); if(!bar)return;
-  if(!pbCompact||state.view!=='profile'||innerWidth>860){
-    if(pbBarY!==0){pbBarY=0;bar.style.removeProperty('--pb-bar-y')} return;
-  }
-  const wrap=document.querySelector('.pb2-preview-wrap'),ed=document.querySelector('.pb2-editor');
-  if(!wrap||!ed)return;
-  /* v547 jitter/jump/ghost (owner, v546): JS rewrote the fixed bar's
-     `top` (a layout property) from a scroll rAF, rounded to whole
-     px, so the bar trailed the panel by a frame and stepped 1px at
-     a time while its backdrop blur repainted. Now the follow is a
-     compositor scroll-driven animation on the independent
-     `translate` property (the v393 hide/show transition owns
-     `transform`, so the two never fight or lag each other): JS only
-     publishes the pin range when layout actually moves it, and the
-     browser tracks scroll 1:1 with no per-frame JS. Browsers
-     without scroll timelines keep the rAF path, but sub-pixel on
-     `translate`, never rounded `top`. */
-  const pin=ed.getBoundingClientRect().top+scrollY-wrap.offsetHeight;
-  if(pbBarScrollTimeline){
-    if(Math.abs(pin-pbBarPin)>.5){
-      pbBarPin=pin;
-      const start=0; /* v551: shared bar can push pin far past 72; never clamp follow range */
-      bar.style.setProperty('--pb-bar-from',Math.max(0,pin)+'px');
-      bar.style.setProperty('--pb-bar-start',start+'px');
-      bar.style.setProperty('--pb-bar-end',Math.max(start+1,pin)+'px');
-    }
-    return;
-  }
-  const y=Math.max(0,pin-scrollY);
-  if(Math.abs(y-pbBarY)>.01){pbBarY=y;bar.style.setProperty('--pb-bar-y',y+'px')}
-}
 function updatePbCompact(){
   if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
   /* v326 flip-flop root fix (owner video): toggling compact moves
@@ -758,10 +711,9 @@ function updatePbCompact(){
     .map(el=>({el,r:el.getBoundingClientRect(),active:el.classList.contains('active')}));
   document.body.classList.add('pb-morphing'); /* v544: blur off before layout flip, not after first frame */
   pbCompactLockUntil=performance.now()+360;
-  pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();syncPbBarTop();
+  pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
     if(Math.abs(shift)>.5)scrollBy(0,Math.round(shift))} /* v448: anchor compensation only keeps content stationary */
-  syncPbBarTop(); /* v546: FLIP targets measure the final bar top */
   if(!on)$$('.pb2-picker-tools.search-open').forEach(x=>x.classList.remove('search-open'));
   if(on)scrollActivePbTab(true); /* instant: a smooth strip scroll was a second clock */
   movePbPill(true);
@@ -796,7 +748,7 @@ function updatePbCompact(){
     }else document.body.classList.remove('pb-morphing');
   }else document.body.classList.remove('pb-morphing');
 }
-addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact();syncPbBarTop()})},{passive:true});
+addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
 /* v393/v396: compact toolbar only hides on a deliberate scroll
    down in the item picker tabs (Banner, Frame, Bubble, Badge)
    and returns on scroll up. Identity and Your set never hide it.
@@ -1103,48 +1055,7 @@ addEventListener('scroll',()=>{
     if(coverBottom>0&&ae.getBoundingClientRect().top<coverBottom+4)ae.blur();
   });
 },{passive:true});
-addEventListener('resize',()=>requestAnimationFrame(()=>{updatePbCompact();syncPbBarTop()}),{passive:true});
-/* Header pill (owner fast-switch check): motion starts in the same
-   frame as the tap, from wherever the pill visually is right now,
-   transform-only WAAPI at 260ms. Rapid taps retarget from the
-   current frame instead of queueing behind a .38s CSS transition
-   that started after the heavy view render, so the pill never sits
-   on the wrong tab. v253: the pill is a plain white layer and
-   each tab label exists exactly once, inverted by difference
-   blending where the pill passes under it. No duplicate dark
-   label layer, so no outlined double can appear in any frame. */
-function moveTopPill(){
-  const nav=document.querySelector('.topbar .tabs'),act=nav&&nav.querySelector('.tab.active');
-  if(!nav||!act||!act.offsetWidth)return;
-  let ov=nav.querySelector('.top-pill-text');
-  if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');nav.appendChild(ov)}
-  if(ov.firstChild)ov.textContent='';
-  const oldPill=nav.querySelector('.top-pill');if(oldPill)oldPill.remove();
-  const navRect=nav.getBoundingClientRect();
-  const nr=navRect,ar=act.getBoundingClientRect();
-  const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
-  const w=act.offsetWidth,h=act.offsetHeight,navW=nav.clientWidth,navH=nav.clientHeight;
-  if(w<40||h<20)return;
-  const target=[y,navW-(x+w),navH-(y+h),x].map(n=>Math.max(0,n));
-  const targetKey=target.map(n=>Math.round(n*10)/10).join(',');
-  if(ov._topAnim&&ov.dataset.target===targetKey)return;
-  const first=!ov.dataset.ready;
-  const clip=a=>`inset(${a[0]}px ${a[1]}px ${a[2]}px ${a[3]}px round 999px)`;
-  let from=target;
-  if(!first){const nums=(getComputedStyle(ov).clipPath.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=4)from=nums.slice(0,4)}
-  if(ov._topAnim){ov._topAnim.cancel();ov._topAnim=null}
-  ov.dataset.target=targetKey;ov.dataset.ready='1';
-  ov.style.width=navW+'px';ov.style.height=navH+'px';ov.style.transform='none';
-  ov.style.clipPath=clip(target);document.body.classList.add('top-pill-ready');
-  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!ov.animate)return;
-  if(from.every((n,i)=>Math.abs(n-target[i])<.5))return;
-  ov._topAnim=ov.animate([{clipPath:clip(from)},{clipPath:clip(target)}],
-    {duration:420,easing:'cubic-bezier(.25,.1,.25,1)'});
-  const done=()=>{if(ov._topAnim)ov._topAnim=null};
-  ov._topAnim.onfinish=done;ov._topAnim.oncancel=done;
-}
-addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));
+addEventListener('resize',()=>requestAnimationFrame(()=>{updatePbCompact()}),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.view==='profile')requestAnimationFrame(movePbPill)});
 function syncPbTabs(){
   const syncGen=++pbTabSyncGen;
@@ -1210,7 +1121,6 @@ function syncPbTabs(){
       if(delta<-2)scrollBy({top:delta,behavior:'auto'});
     }
   }
-  syncPbBarTop(); /* v546: tab switch scroll lands connected */
 }
 /* v446 preload: same conservative preload for Profile Builder
    picker tiles (Banner/Frame/Chat Bubble/Badge). Prices are local
@@ -1752,7 +1662,6 @@ function watchPbPreview(){
   const wrap=$('.pb2-preview-wrap'); if(!wrap||pbPreviewRO)return;
   const tabs=$('.pb2-tabs');
   const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',wrap.offsetHeight+'px'); /* v545 exact, see app-views */
-    syncPbBarTop(); /* v546: pin point moved with the preview */
     if(tabs&&!pbCompact){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
       document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
   set(); pbPreviewRO=new ResizeObserver(set); pbPreviewRO.observe(wrap);

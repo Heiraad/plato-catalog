@@ -1970,112 +1970,33 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    username group stays optically centred in every state/language. */
 #view-profile .pb2-stars:empty,#view-profile .pb2-stars[data-count="0"]{width:0!important;margin-inline-start:0!important}
 #view-profile #pbBadgeArt.pb-reserve,#view-profile #pbMiniBubble.pb-reserve{display:block!important;width:4.75cqw!important;height:4.75cqw!important;flex:none}
-/* v545 compact bar connected + never pushed over the bio (owner
-   screenshots 2026-12-26, Identity / Your set only). Root: the bar
-   was sticky inside .pb2-editor, so on the short Identity/Your set
-   panels the editor bottom reached the bar at max scroll and sticky
-   pushed it up over the bio bubble (measured 412x640: bar top 339
-   vs preview bottom 376, gap -16; picker panels are tall, so their
-   editor bottom never arrives). Fixed positioning has no parent
-   bottom to obey: the bar pins exactly at the preview bottom
-   (--pb-preview-h is now the exact wrap height, no +13 empty gap),
-   connected to the card. Editor padding-top preserves the exact
-   flow height (48 bar + 13 gap), so panel position, doc height and
-   the compact morph anchor math are unchanged. Keyboard search
-   focus still wins top:0 (higher specificity), search-open keeps
-   the same top. Fallback matches the measured card ratio
-   (height = width*.938, width = min(520px,100vw-20px), +8 pad)
-   so even before JS measures, the bar cannot sit on the bio. */
+/* v554 compact bar back in flow for ALL profiles (owner screenshots
+   1000581400/1000581404, normal profile bio-edge overlap). v553 only
+   unstuck the shared view; normal profiles kept the v545-v547 fixed
+   bar + 61px editor spacer + scroll-timeline follow, and
+   pb-bar-instant killed animation/translate on compact entry,
+   snapping the fixed bar over the bio bubble bottom while the
+   Profile Builder heading was still visible, with the 61px spacer
+   left as an empty gap below it. The whole fixed mechanism is gone:
+   no fixed positioning, no 61px spacer, no translate
+   follow, no pbBarFollow keyframes, no v552 absolute override.
+   Tall picker tabs (Banner/Frame/Chat Bubble/Badge): in-flow sticky
+   at the exact preview bottom (--pb-preview-h is the measured wrap
+   height), natural spot 13px under the card, sticks connected under
+   the preview, never above it; the tall editor bottom never pushes
+   it back up. Short tabs (Identity/Your set): plain static in flow
+   below the preview, so max-scroll can never push it over the bio;
+   it scrolls under the opaque sticky preview (z-index below it)
+   and returns with the expanded tabs. Your set keeps its -13px
+   summary pull-up so its panel connects like the rest. */
 @media(max-width:860px){
  body.pb-compact #view-profile .pb-bar{
-  position:fixed!important;
-  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
-  left:10px;right:10px;width:auto;z-index:35}
- body.pb-compact #view-profile .pb2-editor{padding-top:61px}}
-/* v546 empty gaps around the compact bar, every section (owner
-   screenshots 2026-12-26, Banner arrows + Identity/Frame/Chat
-   Bubble/Badge/Your set). v545 pinned the fixed bar at the preview
-   bottom for the whole compact range, but compact stays on down to
-   scrollY 71 while the editor flow top reaches that pin only at
-   scrollY ~122 (412px). Between them the bar overlapped the
-   card/bio by up to 37px and left up to 56px empty above the panel
-   (measured gapBelow at scrollY 71/90/110: 56/37/17px in Identity
-   and every picker, 79/60/40px in Your set). JS syncPbBarTop now
-   feeds --pb-bar-y = max(0, editor flow top - preview height), so
-   the bar rides its natural flow spot (13px under the card, panel
-   5px below it) until the pin, then stays fixed at the preview
-   bottom: exact pre-v545 sticky geometry with no parent bottom to
-   push it over the bio on short panels. Your set also carried an
-   extra 23px (10px margin + 13px editor grid gap) no other panel
-   has; compact removes it so its panel connects like the rest.
-   Search-open and keyboard put the bar back in flow (sticky/static
-   rules win over fixed), so the 61px fixed-bar spacer must come
-   off there or it reopens a 61px empty gap above the bar; with it
-   off both states return to their exact pre-v545 geometry. */
-@media(max-width:860px){
- body.pb-compact #view-profile .pb-bar{
-  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important} /* v547: follow moved to translate below */
- body.pb-compact #view-profile .pb2-summary-card{margin-top:-13px}
- body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-editor,
- body.pb-compact.pb-keyboard #view-profile .pb2-editor{padding-top:0}}
-/* v547 compact bar jitter/jump/ghost (owner, v546): the follow offset
-   no longer rides `top` (layout, JS rAF, whole-px steps, blur repaint
-   trailing the panel). It rides the independent `translate`
-   property, driven by a compositor scroll timeline between the
-   JS-published pin range vars, so bar and panel move in the same
-   frame at sub-pixel precision. `transform` stays owned by the
-   v393 hide/show transition; the two compose instead of lagging.
-   Fill backwards only: past the pin the animation lets go, so
-   hide/show and morph transforms are never overridden. Search-open,
-   keyboard and instant reveals put the bar back in flow and must
-   carry no follow offset. Fallback (no scroll timeline): the same
-   translate from the JS var, still sub-pixel, still no layout. */
-@media(max-width:860px){
- body.pb-compact #view-profile .pb-bar{
-  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
-  translate:0 var(--pb-bar-y,0px);
-  will-change:translate}
- @supports (animation-timeline: scroll()){
-  body.pb-compact #view-profile .pb-bar{
-   animation:pbBarFollow linear backwards!important;
-   animation-timeline:scroll(root block)!important;
-   animation-range:var(--pb-bar-start,0px) var(--pb-bar-end,1px)!important}
-  @keyframes pbBarFollow{from{translate:0 var(--pb-bar-from,0px)}to{translate:0 0}}}
- body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar,
- body.pb-compact.pb-keyboard #view-profile .pb-bar,
- body.pb-compact.pb-bar-instant #view-profile .pb-bar{
-  animation:none!important;translate:none!important}}
-/* v552 Identity keyboard 61px jump: compact editor padding-top:61px
-   is the fixed-bar spacer (48 bar + 13 gap). pb-keyboard used to
-   drop it to 0 while the bar switched fixed->static into flow, so
-   the panel/bar geometry swapped in one frame. On Identity focus
-   the spacer now stays and the bar is absolute at the editor top
-   (same doc spot the static bar occupied, out of flow), so panel
-   position and doc height never move when the keyboard opens.
-   Search/other tabs keep the v546 padding-top:0 in-flow bar. */
-@media(max-width:860px){
- body.pb-compact.pb-keyboard:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-editor{
-  position:relative;padding-top:61px!important}
- body.pb-compact.pb-keyboard:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb-bar{
-  position:absolute!important;top:0!important;left:0;right:0;width:auto;
-  animation:none!important;translate:none!important}}
-
-/* v553 fix-plan S3: shared profile tab bar leaves the fixed hack.
-   #pbSharedBar (hidden attribute confirmed in renderSharedBar)
-   pushes the preview down and the fixed follow bar could render
-   over the avatar. In shared view the bar is in-flow sticky at
-   the preview bottom: natural spot 13px under the card, sticks
-   connected under the preview, never above it. Editor spacer
-   (61px fixed-bar reserve) comes off, bar occupies flow height.
-   Copy-and-edit hides #pbSharedBar, normal fixed bar returns. */
-@media(max-width:860px){
- body:has(#pbSharedBar:not([hidden])) #view-profile .pb-bar{
   position:sticky!important;
   top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
   left:auto;right:auto;width:auto;
   animation:none!important;translate:none!important}
- body.pb-compact:has(#pbSharedBar:not([hidden])) #view-profile .pb2-editor{padding-top:0}
- body.pb-compact.pb-keyboard:has(#pbSharedBar:not([hidden])):has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-editor{padding-top:0!important}
- body.pb-compact.pb-keyboard:has(#pbSharedBar:not([hidden])):has(#pbUsername:focus,#pbBio:focus) #view-profile .pb-bar{
-  position:sticky!important;
-  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important}}
+ body.pb-compact #view-profile .pb2-editor{padding-top:0}
+ body.pb-compact #view-profile .pb2-summary-card{margin-top:-13px}
+ body.pb-compact:has([data-pb-panel="identity"]:not([hidden])) #view-profile .pb-bar,
+ body.pb-compact:has([data-pb-panel="set"]:not([hidden])) #view-profile .pb-bar{
+  position:static!important;top:auto!important;z-index:1!important}}

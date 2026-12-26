@@ -6,8 +6,8 @@ class V552(unittest.TestCase):
   idx=read('index.html')
   self.assertIn('interactive-widget=resizes-content',idx)
   self.assertNotIn('interactive-widget=resizes-visual',idx)
-  self.assertIn("SITE_VERSION='v553'",read('app.js'))
-  self.assertIn("VERSION='v553'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v554'",read('app.js'))
+  self.assertIn("VERSION='v554'",read('sw.js'))
  def test_identity_no_programmatic_scroll(self):
   js=read('assets/app-profile.js')
   self.assertIn('if(pbIdentityField(el))return; /* v552',js)
@@ -18,10 +18,11 @@ class V552(unittest.TestCase):
   self.assertNotIn('revealFieldAfterKeyboard',js)
   self.assertNotIn('scrollTo(0,restoreY)',js)
   self.assertIn('function pbDebugKb()',js)  # debug readout kept
-  self.assertIn('requestAnimationFrame(()=>syncPbBarTop())',js)  # shared-bar height refresh
+  self.assertNotIn('syncPbBarTop',js)  # v554 in-flow bar needs no pin refresh
  def test_scroll_margins_and_no_61_jump(self):
   css=read('assets/styles-profile.css')
   self.assertIn('scroll-margin-top:16px;scroll-margin-bottom:24px',css)
-  self.assertIn('body.pb-compact.pb-keyboard:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb2-editor{\n  position:relative;padding-top:61px!important}',css)
-  self.assertIn('body.pb-compact.pb-keyboard:has(#pbUsername:focus,#pbBio:focus) #view-profile .pb-bar{\n  position:absolute!important;top:0!important',css)
+  # v554: 61px spacer + absolute override removed with the fixed bar
+  self.assertNotIn('padding-top:61px',css)
+  self.assertIn('body.pb-compact #view-profile .pb2-editor{padding-top:0}',css)
 if __name__=='__main__':unittest.main()

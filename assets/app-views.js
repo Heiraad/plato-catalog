@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=553'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=553'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=554'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=554'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -292,6 +292,47 @@ const viewScroll={catalog:0,profile:0,events:0};
 let viewBooted=false;
 let viewRenderToken=0;let morphAnims=[];let switchGuardTimer=0;
 let searchDeb=0; /* v425: a pending search debounce must not yank the user back to Catalog after a view switch */
+/* Header pill (owner fast-switch check): motion starts in the same
+   frame as the tap, from wherever the pill visually is right now,
+   transform-only WAAPI at 260ms. Rapid taps retarget from the
+   current frame instead of queueing behind a .38s CSS transition
+   that started after the heavy view render, so the pill never sits
+   on the wrong tab. v253: the pill is a plain white layer and
+   each tab label exists exactly once, inverted by difference
+   blending where the pill passes under it. No duplicate dark
+   label layer, so no outlined double can appear in any frame. */
+function moveTopPill(){
+  const nav=document.querySelector('.topbar .tabs'),act=nav&&nav.querySelector('.tab.active');
+  if(!nav||!act||!act.offsetWidth)return;
+  let ov=nav.querySelector('.top-pill-text');
+  if(!ov){ov=document.createElement('span');ov.className='top-pill-text';ov.setAttribute('aria-hidden','true');nav.appendChild(ov)}
+  if(ov.firstChild)ov.textContent='';
+  const oldPill=nav.querySelector('.top-pill');if(oldPill)oldPill.remove();
+  const navRect=nav.getBoundingClientRect();
+  const nr=navRect,ar=act.getBoundingClientRect();
+  const x=ar.left-nr.left-nav.clientLeft+nav.scrollLeft,y=act.offsetTop;
+  const w=act.offsetWidth,h=act.offsetHeight,navW=nav.clientWidth,navH=nav.clientHeight;
+  if(w<40||h<20)return;
+  const target=[y,navW-(x+w),navH-(y+h),x].map(n=>Math.max(0,n));
+  const targetKey=target.map(n=>Math.round(n*10)/10).join(',');
+  if(ov._topAnim&&ov.dataset.target===targetKey)return;
+  const first=!ov.dataset.ready;
+  const clip=a=>`inset(${a[0]}px ${a[1]}px ${a[2]}px ${a[3]}px round 999px)`;
+  let from=target;
+  if(!first){const nums=(getComputedStyle(ov).clipPath.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=4)from=nums.slice(0,4)}
+  if(ov._topAnim){ov._topAnim.cancel();ov._topAnim=null}
+  ov.dataset.target=targetKey;ov.dataset.ready='1';
+  ov.style.width=navW+'px';ov.style.height=navH+'px';ov.style.transform='none';
+  ov.style.clipPath=clip(target);document.body.classList.add('top-pill-ready');
+  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches||!ov.animate)return;
+  if(from.every((n,i)=>Math.abs(n-target[i])<.5))return;
+  ov._topAnim=ov.animate([{clipPath:clip(from)},{clipPath:clip(target)}],
+    {duration:420,easing:'cubic-bezier(.25,.1,.25,1)'});
+  const done=()=>{if(ov._topAnim)ov._topAnim=null};
+  ov._topAnim.onfinish=done;ov._topAnim.oncancel=done;
+}
+addEventListener('resize',()=>requestAnimationFrame(moveTopPill),{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(moveTopPill));
 function switchView(v,fromHistory){
   if(!['profile','events'].includes(v))v='catalog';
   const prevView=state.view;
