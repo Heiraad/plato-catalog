@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V448ProfileGapForcedScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=556", read("index.html"))
-        self.assertIn("VERSION='v556'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v556'", read("app.js"))
+        self.assertIn("?v=557", read("index.html"))
+        self.assertIn("VERSION='v557'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v557'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=556", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=557", page.read_text(encoding="utf-8"))
     def test_no_empty_gap_no_forced_scroll(self):
         css=read("assets/styles-views.css"); views=read("assets/app-views.js")
         self.assertNotIn("pb-tabs-full-h,89px) - 56px", css)

@@ -6,7 +6,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V483Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=556',read('index.html'));self.assertIn("VERSION='v556'",read('sw.js'));self.assertIn("SITE_VERSION='v556'",read('app.js'))
+  self.assertIn('?v=557',read('index.html'));self.assertIn("VERSION='v557'",read('sw.js'));self.assertIn("SITE_VERSION='v557'",read('app.js'))
  def test_seeded_previous_prices_from_history(self):
   d=json.loads(read('data/items.json'))
   self.assertEqual(d['meta']['discounts'],{'2044':[2500,0],'4259':[500,0],'8108':[2000,0],'19197':[2500,0],'20318':[1000,0],'29327':[1500,0]})

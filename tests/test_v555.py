@@ -3,12 +3,12 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V555(unittest.TestCase):
  def test_version_and_kept_fixes(self):
-  self.assertIn("SITE_VERSION='v556'",read('app.js'))
-  self.assertIn("VERSION='v556'",read('sw.js'))
-  self.assertIn('?v=556',read('index.html'))
+  self.assertIn("SITE_VERSION='v557'",read('app.js'))
+  self.assertIn("VERSION='v557'",read('sw.js'))
+  self.assertIn('?v=557',read('index.html'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
   self.assertIn('function moveTopPill(',read('assets/app-views.js'))
-  self.assertIn('pbByFinger=false;f.blur()',read('assets/app-profile.js'))
+  self.assertNotIn('pbByFinger',read('assets/app-profile.js'))  # v557 removed
  def test_neutral_bar_no_warm_no_saturate150(self):
   css=read('assets/styles-profile.css')
   self.assertNotIn('rgba(18,15,9',css)
