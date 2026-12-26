@@ -71,7 +71,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
       dark-on-dark mid-glide. */
 @media(max-width:860px){
  #view-profile .pb2-preview-wrap{top:0;width:min(420px,100%,calc(36svh/.917))!important}
- #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,340px)}
+ #view-profile .pb2-editor .pb2-tabs{top:calc(var(--pb-preview-h,340px) + 13px)}
  #view-profile .pb2-editor .pb2-tabs button{min-height:36px;height:36px;padding-block:4px}}
 #view-profile .pb2-bubble{height:15.4cqw;min-height:15.4cqw;max-height:15.4cqw;background:#232329}
 #view-profile .pb2-bubble.has-art{background:#232329}
@@ -110,7 +110,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 @media(max-width:860px){
  #view-profile .pb2-preview-wrap{width:100%!important;max-width:100%!important;top:0!important;padding-top:8px;background:var(--bg);box-shadow:-14px 0 0 0 var(--bg),14px 0 0 0 var(--bg)}
  #view-profile .pb2-card{width:100%!important;max-width:100%!important}
- #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,352px)}}
+ #view-profile .pb2-editor .pb2-tabs{top:calc(var(--pb-preview-h,352px) + 13px)}}
 #view-profile .pb2-banner>span{position:relative;z-index:1}
 .pb2-setvalue-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
 
@@ -137,7 +137,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 @media(min-width:861px){
  .pb2-picker-tools{top:calc(82px + var(--pb-tabs-h,50px) + 8px)}}
 @media(max-width:860px){
- .pb2-picker-tools{top:calc(var(--pb-preview-h,352px) + var(--pb-tabs-h,92px) + 8px);margin:-14px -14px 0;padding:10px 14px 8px;flex-wrap:nowrap;gap:6px}
+ .pb2-picker-tools{top:calc(var(--pb-preview-h,352px) + 13px + var(--pb-tabs-h,92px) + 8px);margin:-14px -14px 0;padding:10px 14px 8px;flex-wrap:nowrap;gap:6px}
  .pb2-picker-tools .pb2-search{flex:1 1 110px;min-width:0;padding-inline-start:32px!important}
  .pb2-picker-tools .pb2-sort{flex:0 1 112px;min-width:0;padding-inline:12px 28px!important}
  .pb2-picker-tools .pb2-shuffle{flex:none;padding-inline:12px}}
@@ -1970,3 +1970,25 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    username group stays optically centred in every state/language. */
 #view-profile .pb2-stars:empty,#view-profile .pb2-stars[data-count="0"]{width:0!important;margin-inline-start:0!important}
 #view-profile #pbBadgeArt.pb-reserve,#view-profile #pbMiniBubble.pb-reserve{display:block!important;width:4.75cqw!important;height:4.75cqw!important;flex:none}
+/* v545 compact bar connected + never pushed over the bio (owner
+   screenshots 2026-12-26, Identity / Your set only). Root: the bar
+   was sticky inside .pb2-editor, so on the short Identity/Your set
+   panels the editor bottom reached the bar at max scroll and sticky
+   pushed it up over the bio bubble (measured 412x640: bar top 339
+   vs preview bottom 376, gap -16; picker panels are tall, so their
+   editor bottom never arrives). Fixed positioning has no parent
+   bottom to obey: the bar pins exactly at the preview bottom
+   (--pb-preview-h is now the exact wrap height, no +13 empty gap),
+   connected to the card. Editor padding-top preserves the exact
+   flow height (48 bar + 13 gap), so panel position, doc height and
+   the compact morph anchor math are unchanged. Keyboard search
+   focus still wins top:0 (higher specificity), search-open keeps
+   the same top. Fallback matches the measured card ratio
+   (height = width*.938, width = min(520px,100vw-20px), +8 pad)
+   so even before JS measures, the bar cannot sit on the bio. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{
+  position:fixed!important;
+  top:var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px))!important;
+  left:10px;right:10px;width:auto;z-index:35}
+ body.pb-compact #view-profile .pb2-editor{padding-top:61px}}

@@ -1708,7 +1708,7 @@ let pbPreviewRO=null;
 function watchPbPreview(){
   const wrap=$('.pb2-preview-wrap'); if(!wrap||pbPreviewRO)return;
   const tabs=$('.pb2-tabs');
-  const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',(wrap.offsetHeight+13)+'px'); /* v544 gap */
+  const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',wrap.offsetHeight+'px'); /* v545 exact, see app-views */
     if(tabs&&!pbCompact){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
       document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
   set(); pbPreviewRO=new ResizeObserver(set); pbPreviewRO.observe(wrap);

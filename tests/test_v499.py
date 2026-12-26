@@ -6,7 +6,7 @@ def read(p):
 class V499Tests(unittest.TestCase):
  def test_short_source_sort_titles(self):
   app=read('app.js');html=read('index.html')
-  self.assertIn('?v=544',html);self.assertIn("VERSION='v544'",read('sw.js'));self.assertIn("SITE_VERSION='v544'",app)
+  self.assertIn('?v=545',html);self.assertIn("VERSION='v545'",read('sw.js'));self.assertIn("SITE_VERSION='v545'",app)
   self.assertEqual(app.count('"sortSourceDesc":"Source (raw) ↓"'),5)
   self.assertEqual(app.count('"sortSourceAsc":"Source (raw) ↑"'),5)
   self.assertIn('>Source (raw) ↓</option>',html);self.assertIn('>Source (raw) ↑</option>',html)

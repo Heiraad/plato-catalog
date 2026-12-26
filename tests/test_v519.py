@@ -9,7 +9,7 @@ class V519Tests(unittest.TestCase):
   # Direction chosen by available space on both sides, menu capped
   # to that space and scrollable instead of clipping off-screen.
   self.assertIn('const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14',js)
-  self.assertIn('const openUp=spaceBelow<Math.min(mh,180)&&spaceAbove>spaceBelow',js)
+  self.assertIn('const openUp=spaceBelow<Math.min(mh,132)&&spaceAbove>spaceBelow+40',js)
   self.assertIn("menu.style.maxHeight=",js)
   self.assertIn("menu.classList.toggle('open-up',openUp)",js)
   self.assertIn('.sort-menu{overflow-y:auto',css)
@@ -25,5 +25,5 @@ class V519Tests(unittest.TestCase):
   self.assertIn('.lang-menu{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;position:fixed;top:64px;inset-inline-end:14px;z-index:200',css)
   self.assertIn('.lang-menu{overflow-y:auto',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v544'",read('app.js'));self.assertIn('?v=544',read('index.html'));self.assertIn("VERSION='v544'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v545'",read('app.js'));self.assertIn('?v=545',read('index.html'));self.assertIn("VERSION='v545'",read('sw.js'))
 if __name__=='__main__':unittest.main()

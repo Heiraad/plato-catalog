@@ -5,7 +5,7 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V453DocsA11yTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=544", read("index.html")); self.assertIn("VERSION='v544'", read("sw.js"))
+        self.assertIn("?v=545", read("index.html")); self.assertIn("VERSION='v545'", read("sw.js"))
     def test_readme_architecture_current(self):
         md=read("README.md")
         self.assertNotIn("exact top/bottom spacers", md)

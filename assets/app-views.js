@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=544'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=544'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=545'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=545'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -74,7 +74,7 @@ function loadProfile(){
 (function(){
   const wrap=document.querySelector('.pb2-preview-wrap'),tabs=document.querySelector('.pb2-tabs');
   if(!wrap||typeof ResizeObserver==='undefined')return;
-  const set=()=>{const h=wrap.offsetHeight;if(h>0)document.documentElement.style.setProperty('--pb-preview-h',(h+13)+'px'); /* v544: +13 editor gap, tabs sat on bio */
+  const set=()=>{const h=wrap.offsetHeight;if(h>0)document.documentElement.style.setProperty('--pb-preview-h',h+'px'); /* v545: exact wrap bottom; compact bar connects, expanded tabs add the 13px gap in CSS */
     if(tabs&&!pbCompact&&tabs.offsetHeight>0){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
       document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
   set();const ro=new ResizeObserver(set);ro.observe(wrap);if(tabs)ro.observe(tabs);
@@ -610,7 +610,7 @@ function initUx316(){
      in Profile Builder it clipped to the first item (FA only).
      Portal to body and anchor to the button, adaptive up/down. */
   document.body.appendChild(menu); guardMenuTap(menu); /* v520 */
-  const placeLangMenu=()=>{const r=btn.getBoundingClientRect();const vh=(window.visualViewport?visualViewport.height:innerHeight);menu.style.maxHeight='';const mh=menu.offsetHeight,mw=menu.offsetWidth;const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;const openUp=spaceBelow<Math.min(mh,180)&&spaceAbove>spaceBelow;const avail=Math.max(120,openUp?spaceAbove:spaceBelow);menu.style.maxHeight=avail+'px';menu.classList.toggle('open-up',openUp);menu.style.top=(openUp?Math.max(8,r.top-6-Math.min(mh,avail)):r.bottom+6)+'px';let left=document.documentElement.dir==='rtl'?r.left:r.right-mw;left=Math.max(8,Math.min(innerWidth-mw-8,left));menu.style.left=left+'px';menu.style.right='auto'};
+  const placeLangMenu=()=>{const r=btn.getBoundingClientRect();const vh=(window.visualViewport?visualViewport.height:innerHeight);menu.style.maxHeight='';const mh=menu.offsetHeight,mw=menu.offsetWidth;const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;const openUp=spaceBelow<Math.min(mh,132)&&spaceAbove>spaceBelow+40; /* v545: below is the expected direction; flip only when below fits under ~3 rows and above is clearly roomier (was 180: opened upward over the preview with usable space below) */const avail=Math.max(120,openUp?spaceAbove:spaceBelow);menu.style.maxHeight=avail+'px';menu.classList.toggle('open-up',openUp);menu.style.top=(openUp?Math.max(8,r.top-6-Math.min(mh,avail)):r.bottom+6)+'px';let left=document.documentElement.dir==='rtl'?r.left:r.right-mw;left=Math.max(8,Math.min(innerWidth-mw-8,left));menu.style.left=left+'px';menu.style.right='auto'};
   const openMenu=()=>{menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();placeLangMenu()};
   const closeMenu=focusBtn=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focusBtn)btn.focus({preventScroll:true})};
   btn.onclick=e=>{e.stopPropagation();if(menu.hidden)openMenu();else closeMenu(false)};
@@ -1321,7 +1321,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     const vh=(window.visualViewport?visualViewport.height:innerHeight);
     const mh=menu.offsetHeight;
     const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;
-    const openUp=spaceBelow<Math.min(mh,180)&&spaceAbove>spaceBelow;
+    const openUp=spaceBelow<Math.min(mh,132)&&spaceAbove>spaceBelow+40; /* v545: below is the expected direction; flip only when below fits under ~3 rows and above is clearly roomier (was 180: opened upward over the preview with usable space below) */
     const avail=Math.max(120,openUp?spaceAbove:spaceBelow);
     menu.style.maxHeight=avail+'px';
     menu.classList.toggle('open-up',openUp);
