@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V492Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=554',read('index.html'));self.assertIn("VERSION='v554'",read('sw.js'))
+  self.assertIn('?v=555',read('index.html'));self.assertIn("VERSION='v555'",read('sw.js'))
  def test_v490_reverted_to_v489_visuals(self):
   css=read('assets/styles-views.css')
   # star/frame white plate + centering clip removed; badge plates untouched

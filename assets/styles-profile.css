@@ -1757,7 +1757,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 @media(max-width:860px){
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar,
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
-  background:linear-gradient(135deg,rgba(6,7,11,.78),rgba(8,9,14,.62) 42%,rgba(20,17,10,.68))!important;
+  background:linear-gradient(135deg,rgba(6,7,11,.78),rgba(8,9,14,.62) 42%,rgba(9,10,15,.92))!important;
   border:1px solid rgba(255,255,255,.14)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.50)!important}
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
@@ -1801,9 +1801,9 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
  html[data-liquid-glass="on"] body.pb-compact.pb-keyboard #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
  html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
-  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(18,15,9,.84))!important;
-  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
-  backdrop-filter:blur(18px) saturate(150%)!important;
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(9,10,15,.92))!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+  backdrop-filter:blur(18px)!important;
   border:1px solid rgba(255,255,255,.14)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.50)!important;
   transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease!important}
@@ -1855,7 +1855,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    animation and search-open surface are untouched. */
 @media(max-width:860px){
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
-  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(18,15,9,.84))!important;
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(9,10,15,.92))!important;
   -webkit-backdrop-filter:blur(18px) saturate(115%)!important;
   backdrop-filter:blur(18px) saturate(115%)!important}
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
@@ -1940,7 +1940,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
   width:min(var(--sort-w,88px),42vw)!important}}
 
 /* v524 compact bar brown end + New w breathing (owner screenshot):
-   the liquid-glass gradient ended in warm rgba(18,15,9,.84) since
+   the liquid-glass gradient ended in warm end stop since
    v405/v408, so the trailing end of the compact capsule (behind
    the New sort) tinted brown against the cool black rest. End stop
    is now the same cool black family, alpha/blur/geometry unchanged.
@@ -2000,3 +2000,25 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
  body.pb-compact:has([data-pb-panel="identity"]:not([hidden])) #view-profile .pb-bar,
  body.pb-compact:has([data-pb-panel="set"]:not([hidden])) #view-profile .pb-bar{
   position:static!important;top:auto!important;z-index:1!important}}
+
+/* v555: neutral compact bar/search pill on every picker tab (warm
+   gradient end + saturate tinted New/X/border brown over warm cards);
+   stable preview geometry while search is open regardless of keyboard
+   state; keyboard-only compositor layer for results/Identity (removed
+   on close, idle RAM unchanged); one single-row tab strip in both
+   expanded and compact states so compact toggle never jumps height. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar,
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#0f1015!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-color:rgba(255,255,255,.12)!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap,
+ body.pb-kb-settle.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{
+  position:static!important;top:auto!important}
+ body.pb-keyboard #view-profile .pb2-results,
+ body.pb-keyboard #pb-panel-identity{transform:translateZ(0)}
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  display:flex!important;flex-wrap:nowrap;overflow-x:auto}}

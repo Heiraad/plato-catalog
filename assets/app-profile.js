@@ -149,11 +149,11 @@ function pbTrimHistory(){
   pbPruneAvatarRegistry(); syncUndoBtn();
 }
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbRedoStack.length=0;pbTrimHistory()}
-function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(pbCleanText(s.pbUser),PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
+function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
 function pbRedo(){const next=pbRedoStack.pop();if(!next)return;pbHistory.push(pbSnapshot());pbApplySnapshot(next)}
 function pbUndo(){
   const prev=pbHistory.pop(); if(!prev)return; pbRedoStack.push(pbSnapshot());
-  try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbClip(pbCleanText(s.pbUser),PB_USERNAME_MAX)):pbUser);pbSharedView=false;pbSharedLeft=false;
+  try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;
     if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}
     else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return}
   pbPruneAvatarRegistry();
@@ -180,7 +180,7 @@ function pbSetSlot(slot,id,announce=true){
 }
 function pbParams(shared){
   const o=shared?{share:1}:{}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
-  if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbClip(pbUser,PB_USERNAME_MAX);
+  if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbCleanUsername(pbUser);
   if(profile.stars!==0)o.stars=profile.stars; /* v534: 0 is the share-link default */
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.bio)o.bio=pbClip(profile.bio,PB_BIO_MAX);
@@ -621,7 +621,7 @@ addEventListener('resize',()=>{if(state.view==='profile')requestAnimationFrame(m
    once scrolled, full layout returns near the top. Hysteresis stops
    flicker at the threshold; CSS compensates flow heights so content
    below never jumps. */
-let pbCompactTick=false,pbCompactLockUntil=0,pbCompactRecheck=0,pbAnimTimer=0,pbKeyboardTimer=0,pbKbClosing=false;
+let pbCompactTick=false,pbCompactLockUntil=0,pbCompactRecheck=0,pbAnimTimer=0,pbKeyboardTimer=0,pbKbClosing=false,pbCompactKbTimer=0;
 let pbBarLastY=Math.max(0,scrollY),pbBarAcc=0,pbBarTick=false; /* v402 scroll-hide state, reset on compact toggle */
 function scrollActivePbTab(instant){
   const nav=$('.pb2-tabs'),act=nav&&nav.querySelector('[data-pb-tab].active');
@@ -650,6 +650,16 @@ function syncPbBar(){
 }
 function updatePbCompact(){
   if(pbKeyboard||pbKbClosing)return; /* v286/v300: freeze compact while keyboard open or closing */
+  /* v555: batch compact toggle until keyboard-close resize settles
+     (pb-kb-settle 450ms), then one rAF; blur-on-scroll +
+     resizes-content expand + compact flip never share a frame.
+     pb-kb-settle itself only kills transitions/backdrop, and the
+     v555 translateZ layer is pb-keyboard-only, so close has no
+     second repaint from either. */
+  if(document.body.classList.contains('pb-kb-settle')){
+    if(!pbCompactKbTimer)pbCompactKbTimer=setTimeout(()=>{pbCompactKbTimer=0;requestAnimationFrame(()=>updatePbCompact())},470);
+    return;
+  }
   /* v326 flip-flop root fix (owner video): toggling compact moves
      the anchor and this function scrollBy()s to compensate. That
      programmatic scroll fired the scroll listener, crossed the

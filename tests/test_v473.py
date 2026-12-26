@@ -5,9 +5,9 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V473HeroTitleUpTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=554", read("index.html"))
-        self.assertIn("VERSION='v554'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v554'", read("app.js"))
+        self.assertIn("?v=555", read("index.html"))
+        self.assertIn("VERSION='v555'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v555'", read("app.js"))
     def test_title_and_date_move_up_pill_stays_all_languages(self):
         # Final cascade in styles-views.css (loads last) wins everywhere.
         views=read("assets/styles-views.css")
