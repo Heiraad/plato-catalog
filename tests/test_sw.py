@@ -591,7 +591,7 @@ const offline = () => { throw new Error('offline'); };
           { headers: { 'content-type': 'font/woff2' } }) } },
       { fn: typedOk });
     await env.message({ type: 'WARM_OPTIONAL', lang: 'fa' });
-    ok(env.fetchCalls.length === 3 && /* v543: OPTIONAL is logo+events only */
+    ok(env.fetchCalls.length === 3 && /* v544: OPTIONAL is logo+events only */
        env.fetchCalls.includes(SCOPE + fa[1]),
        'WARM_OPTIONAL fa fetches OPTIONAL files + uncached fa font (v454)');
     ok(env.stores.get(CORE).has(SCOPE + fa[1]), 'warmed fa font stored');

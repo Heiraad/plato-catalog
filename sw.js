@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v543';
+const VERSION='v544';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -31,7 +31,7 @@ const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-vie
    cache at activation if present, network-warmed only on idle via
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
-const OPTIONAL=['assets/logo-maskable-512.png','data/events.json']; /* v543: lazy profile code/styles are REQUIRED+fresh below, never OPTIONAL: preserveOptional copies by ignoreSearch, so a version change (or the v539 revert) stored the previous version's profile JS/CSS under the new ?v= key and warmOptional then saw a valid copy and never fetched the real one - mismatched builder code on refresh, tabs over the bio. */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
+const OPTIONAL=['assets/logo-maskable-512.png','data/events.json']; /* v544: lazy profile code/styles are REQUIRED+fresh below, never OPTIONAL: preserveOptional copies by ignoreSearch, so a version change (or the v539 revert) stored the previous version's profile JS/CSS under the new ?v= key and warmOptional then saw a valid copy and never fetched the real one - mismatched builder code on refresh, tabs over the bio. */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
 const DEFERRED=['assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
 const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:[]};
 
@@ -264,8 +264,12 @@ self.addEventListener('install',e=>{
          are fetched fresh: copying those forward meant a manifest or
          icon change never shipped, however many versions passed. If
          no old copy exists it is fetched, so first install is complete. */
-      const fresh=new Set([...REQUIRED.slice(0,7), /* v543: profile JS/CSS fresh like all code, never copied from an old cache */'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']);
-      const staged=await Promise.all(REQUIRED.map(async u=>{
+      const fresh=new Set([...REQUIRED.slice(0,7), /* v544: profile JS/CSS fresh like all code, never copied from an old cache */'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']);
+      /* v544: stage in batches of 4 and consume every body. Fourteen
+         parallel fetches with unconsumed bodies deadlocked install
+         on HTTP/1.1 (6 sockets/host, bodies held the sockets), so
+         the new worker never activated and refresh kept old code. */
+      const stageOne=async u=>{
         /* v536 G2: items/manifest are soft at install. A shape-invalid
            (or unreachable) copy must neither be cached nor block the
            new shell: with no valid copy anywhere there is nothing
@@ -277,7 +281,7 @@ self.addEventListener('install',e=>{
           if(!oldChecked){oldChecked=true;
             const old=await caches.match(u,{ignoreSearch:true});
             if(old&&expectedType(u,old)&&await shapeOk(u,old,true))
-              oldCopy=await storeCopy(u,old);}
+              oldCopy=await storeCopy(u,new Response(await old.blob(),{status:old.status,statusText:old.statusText,headers:old.headers}));}
           return oldCopy||null;
         };
         if(!fresh.has(u)){const old=await validOld();if(old)return [u,old];}
@@ -288,8 +292,13 @@ self.addEventListener('install',e=>{
           if(soft)return [u,await validOld()];
           throw new Error(u+' '+r.status+' '+typeOf(r));
         }
-        return [u,isShapePath(u)?await marked(r):r];
-      }));
+        const body=await r.blob();
+        const resp=new Response(body,{status:r.status,statusText:r.statusText,headers:r.headers});
+        return [u,isShapePath(u)?await marked(resp):resp];
+      };
+      const staged=[];
+      for(let i=0;i<REQUIRED.length;i+=4)
+        staged.push(...await Promise.all(REQUIRED.slice(i,i+4).map(stageOne)));
       for(const [u,r] of staged)if(r)await cache.put(u,r);
     }catch(err){
       /* A half-stored brand-new cache must not linger and shadow the
@@ -577,6 +586,7 @@ self.addEventListener('fetch',e=>{
     return; /* everything else cross-origin: plain browser handling */
   }
 
+  if(url.pathname===SCOPE_PATH+'sw.js')return; /* v544: update checks must never get a cached worker script */
   if(e.request.mode==='navigate'){e.respondWith(navigation(e,url));return;}
   if(url.pathname.startsWith(SCOPE_PATH+'data/')){e.respondWith(data(e));return;}
 

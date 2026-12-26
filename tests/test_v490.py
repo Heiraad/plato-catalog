@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V490Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=543',read('index.html'));self.assertIn("VERSION='v543'",read('sw.js'))
+  self.assertIn('?v=544',read('index.html'));self.assertIn("VERSION='v544'",read('sw.js'))
  def test_star_frame_plate_hidden_centered_cards_only(self):
   css=read('assets/styles-views.css')
   self.assertNotIn('.card.type-star-skins .thumb img,.card.type-frame .thumb img{clip-path',css)  # reverted v492

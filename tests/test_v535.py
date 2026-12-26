@@ -47,8 +47,8 @@ class V535Tests(unittest.TestCase):
   # aria-busy while a run is pending/active
   self.assertIn("g.setAttribute('aria-busy',String(!!on))",js)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v543'",read('app.js'))
-  self.assertIn('?v=543',read('index.html'))
-  self.assertIn("VERSION='v543'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v544'",read('app.js'))
+  self.assertIn('?v=544',read('index.html'))
+  self.assertIn("VERSION='v544'",read('sw.js'))
   self.assertIn('v535: audit G1 chunked sort/filter',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

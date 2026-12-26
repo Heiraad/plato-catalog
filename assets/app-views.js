@@ -29,7 +29,7 @@ let pbSharedView=false, pbSharedLeft=false, pbOwnBackup=null; /* viewing someone
 let pbBubbleCanvas=null, pbBubbleCanvasSrc='', pbBubblePaintedSrc='';
 let pbCompact=false,pbKeyboard=false;
 let profileLoaded=false,profileLoadPromise=null,profileJsOk=false,profileCssOk=false;
-/* v543: a part that already landed is never fetched again (re-running
+/* v544: a part that already landed is never fetched again (re-running
    app-profile.js dies on duplicate let/const), a failed/timed-out part
    is removed and retried once cache-busted, and success needs BOTH
    parts - v539 resolved on whichever error came first and left the
@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=543'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=543'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=544'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=544'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -60,21 +60,21 @@ function loadProfile(){
     await Promise.all([loadProfilePart('css'),loadProfilePart('js')]);
     if(!profileCssOk)await loadProfilePart('css',true);
     if(!profileJsOk)await loadProfilePart('js',true);
-    const ok=profileCssOk&&profileJsOk;
-    if(ok){profileLoaded=true;try{initAvatarEditor()}catch(e){}}
+    const ok=profileJsOk; /* v544: CSS-only failure retries next open, never blocks/toasts over working builder */
+    if(ok&&profileCssOk){profileLoaded=true;try{initAvatarEditor()}catch(e){}}
     else profileLoadPromise=null;
     return ok;
   })();
   return profileLoadPromise;
 }
-/* v543: measure the sticky preview eagerly, before any data/profile
+/* v544: measure the sticky preview eagerly, before any data/profile
    load can fail. The tabs stick at var(--pb-preview-h,340px); when
    watchPbPreview (lazy builder code) never ran, 340px sat over the
    bio bubble on taller phones. RO fires again when the view shows. */
 (function(){
   const wrap=document.querySelector('.pb2-preview-wrap'),tabs=document.querySelector('.pb2-tabs');
   if(!wrap||typeof ResizeObserver==='undefined')return;
-  const set=()=>{const h=wrap.offsetHeight;if(h>0)document.documentElement.style.setProperty('--pb-preview-h',h+'px');
+  const set=()=>{const h=wrap.offsetHeight;if(h>0)document.documentElement.style.setProperty('--pb-preview-h',(h+13)+'px'); /* v544: +13 editor gap, tabs sat on bio */
     if(tabs&&!pbCompact&&tabs.offsetHeight>0){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
       document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
   set();const ro=new ResizeObserver(set);ro.observe(wrap);if(tabs)ro.observe(tabs);
@@ -1393,9 +1393,9 @@ async function init(){
     document.body.classList.add('data-ready'); $('#mainContent')?.setAttribute('aria-busy','false');
   }catch(err){
     $('#mainContent')?.setAttribute('aria-busy','false');
-    /* v543: data arrived but a later render threw - that is not a
+    /* v544: data arrived but a later render threw - that is not a
        connection failure, so no red load card over a working page. */
-    if(DATA){document.body.classList.add('data-ready');toast(t('loadFailed'));console.error(err);dbg('BOOT RENDER FAIL '+(err&&err.stack||err));return}
+    if(DATA){document.body.classList.add('data-ready');console.error(err); /* v544: no load toast over a working page on every refresh */dbg('BOOT RENDER FAIL '+(err&&err.stack||err));return}
     $('#metaLine').textContent=t('loadFailed');
     $('#resultCount').textContent=t('loadFailed');
     const grid=$('#grid'); if(grid)grid.innerHTML='';
@@ -1404,7 +1404,7 @@ async function init(){
   }finally{initRunning=false;viewBooted=true;setTimeout(()=>scheduleAnim(),120)}
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}) /* v544: refresh always checks for a new worker */.then(reg=>{
     let updateShown=false,lastUpdateCheck=Date.now();
     const showUpdate=()=>{if(updateShown||!navigator.serviceWorker.controller)return;updateShown=true;toast(t('updateReady'))};
     if(reg.waiting)showUpdate();

@@ -1,5 +1,5 @@
 'use strict';
-window.__pbJsLoaded=true; /* v543: loadProfile must never execute this file twice */
+window.__pbJsLoaded=true; /* v544: loadProfile must never execute this file twice */
 /* v538 lazy split: Profile Builder code, loaded on first profile open
    (or idle prefetch, never on the catalog cold path). Shared state and
    stubs live in assets/app-views.js; function declarations here replace
@@ -709,6 +709,7 @@ function updatePbCompact(){
     document.querySelector(`.pb2-picker-tools [data-slot="${pbActiveTab}"]`)?.closest('.pb2-picker-tools')]
     .filter(el=>el&&el.offsetParent!==null)
     .map(el=>({el,r:el.getBoundingClientRect(),active:el.classList.contains('active')}));
+  document.body.classList.add('pb-morphing'); /* v544: blur off before layout flip, not after first frame */
   pbCompactLockUntil=performance.now()+360;
   pbCompact=on;document.body.classList.toggle('pb-compact',on);pbBarAcc=0;pbBarLastY=Math.max(0,scrollY);revealPbBarInstant();syncPbBar();
   if(anchorTop!==null){const shift=anchor.getBoundingClientRect().top-anchorTop;
@@ -741,12 +742,11 @@ function updatePbCompact(){
       }
     }
     if(anims.length){
-      document.body.classList.add('pb-morphing');
       let left=anims.length;
       const settle=()=>{if(--left<=0)document.body.classList.remove('pb-morphing')};
       anims.forEach(a=>{a.onfinish=settle;a.oncancel=settle});
-    }
-  }
+    }else document.body.classList.remove('pb-morphing');
+  }else document.body.classList.remove('pb-morphing');
 }
 addEventListener('scroll',()=>{if(pbCompactTick)return;pbCompactTick=true;requestAnimationFrame(()=>{pbCompactTick=false;updatePbCompact()})},{passive:true});
 /* v393/v396: compact toolbar only hides on a deliberate scroll
@@ -1708,7 +1708,7 @@ let pbPreviewRO=null;
 function watchPbPreview(){
   const wrap=$('.pb2-preview-wrap'); if(!wrap||pbPreviewRO)return;
   const tabs=$('.pb2-tabs');
-  const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',wrap.offsetHeight+'px');
+  const set=()=>{document.documentElement.style.setProperty('--pb-preview-h',(wrap.offsetHeight+13)+'px'); /* v544 gap */
     if(tabs&&!pbCompact){document.documentElement.style.setProperty('--pb-tabs-h',tabs.offsetHeight+'px');
       document.documentElement.style.setProperty('--pb-tabs-full-h',tabs.offsetHeight+'px')}};
   set(); pbPreviewRO=new ResizeObserver(set); pbPreviewRO.observe(wrap);

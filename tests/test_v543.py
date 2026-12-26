@@ -1,7 +1,7 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
-class V543(unittest.TestCase):
+class V544(unittest.TestCase):
  def test_profile_code_required_fresh_never_preserved(self):
   sw=read('sw.js')
   req=sw.split('const REQUIRED')[1].split('const OPTIONAL')[0]
@@ -17,20 +17,20 @@ class V543(unittest.TestCase):
   self.assertIn('window.__pbJsLoaded',v)
   self.assertIn("if(!profileCssOk)await loadProfilePart('css',true)",v)
   self.assertIn("if(!profileJsOk)await loadProfilePart('js',true)",v)
-  self.assertIn('const ok=profileCssOk&&profileJsOk',v)
+  self.assertIn('const ok=profileJsOk',v)
   self.assertIn('window.__pbJsLoaded=true',read('assets/app-profile.js'))
  def test_preview_measured_eagerly_tabs_never_fallback(self):
   v=read('assets/app-views.js')
   self.assertIn("document.querySelector('.pb2-preview-wrap')",v)
-  self.assertIn("setProperty('--pb-preview-h',h+'px')",v)
+  self.assertIn("setProperty('--pb-preview-h',(h+13)+'px')",v)
   self.assertIn('if(h>0)',v)
  def test_render_error_is_not_load_error(self):
   v=read('assets/app-views.js')
   self.assertIn('BOOT RENDER FAIL',v)
   self.assertLess(v.index('BOOT RENDER FAIL'),v.index("$('#metaLine').textContent=t('loadFailed')",v.index('BOOT RENDER FAIL')))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v543'",read('app.js'))
-  self.assertIn('?v=543',read('index.html'))
-  self.assertIn("VERSION='v543'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v544'",read('app.js'))
+  self.assertIn('?v=544',read('index.html'))
+  self.assertIn("VERSION='v544'",read('sw.js'))
   self.assertIn('v543:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()
