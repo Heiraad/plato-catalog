@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V468ObserverCleanupTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=558", read("index.html"))
-        self.assertIn("VERSION='v558'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v558'", read("app.js"))
+        self.assertIn("?v=559", read("index.html"))
+        self.assertIn("VERSION='v559'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v559'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=558", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=559", page.read_text(encoding="utf-8"))
     def test_unwatch_releases_deferred_observer(self):
         app=read("app.js")
         s=app.index("let pdxQueueTimer=0;"); e=app.index("function applyFilters(",s)
