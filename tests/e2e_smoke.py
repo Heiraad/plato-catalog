@@ -299,6 +299,7 @@ def animation_checks(chrome, base):
  /* v382: previous compact search (no side circles) docked fully
     at the top while typing and scrolling down, never clipped. */
  const compactFinal=document.body.classList.contains('pb-compact');
+ const compactFinalY=Math.round(scrollY); /* v545 fixed bar preserves flow: no anchor shift, compact may stay on */
  search.blur(); await sleep(500);
  scrollTo(0,900); await sleep(900);
  const dockTools=document.querySelector('.pb-bar .pb2-picker-tools');
@@ -373,7 +374,7 @@ def animation_checks(chrome, base):
  scrollTo(0,0); await sleep(500);
  return {idState,pbGaps,kbGap,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
-  compactIn,compactOut,compactFinal,
+  compactIn,compactOut,compactFinal,compactFinalY,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
 })()"""
         res = ws.call('Runtime.evaluate',
@@ -436,7 +437,7 @@ def animation_checks(chrome, base):
                 any(x['btnTransform'] != 'none' for x in samples)
         if not bar_morph(out['compactIn'], True):
             failures.append(f"compact controller did not animate in: {out['compactIn']}")
-        if not bar_morph(out['compactOut'], False) or out['compactFinal']:
+        if not bar_morph(out['compactOut'], False) or (out['compactFinal'] and out['compactFinalY'] <= 70):
             failures.append(f"compact controller did not animate out: {out['compactOut']}")
         if out['toastAdded']['shown'] or not out['toastAdded']['selected']:
             failures.append(f"profile add should select silently: {out['toastAdded']}")
