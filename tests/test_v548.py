@@ -5,7 +5,7 @@ class V548(unittest.TestCase):
  def test_identity_framing(self):
   js=read('assets/app-profile.js')
   self.assertIn("anchor.getBoundingClientRect().bottom-vOff)-(vh-8)",js)
-  self.assertIn("schedulePbAlign(ae,true,90)",js)
+  self.assertIn("schedulePbAlign(ae,true,pbIdentityField(ae)?180:90)",js)
   self.assertIn("schedulePbAlign(e.target,true,70)",js)
   self.assertNotIn("pinBottom=false; /* v447",js)
  def test_manual_scroll_wins(self):
@@ -13,8 +13,8 @@ class V548(unittest.TestCase):
   self.assertIn("pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign()",js)
   self.assertIn("if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return}",js)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v548'",read('app.js'))
-  self.assertIn("VERSION='v548'",read('sw.js'))
-  self.assertIn('?v=548',read('index.html'))
-  self.assertIn('v548:',read('CHANGELOG.md'))
+  self.assertIn("SITE_VERSION='v549'",read('app.js'))
+  self.assertIn("VERSION='v549'",read('sw.js'))
+  self.assertIn('?v=549',read('index.html'))
+  self.assertIn('v549:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

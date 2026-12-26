@@ -844,6 +844,15 @@ let pbKbSeenOpen=false,pbLastField=null;
    pb-keyboard class plus pad come off only after it settles. */
 let pbPreKbScrollY=null,pbUserScrolledInKb=false,pbKbTouchY=null,pbKbManualField=null,pbKbTouchMoveAt=0;
 let pbKbSettleTimer=0,pbAlignTimer=0,pbFocusAt=0,pbKbSettleClassTimer=0,pbAligningUntil=0;
+/* v549: Identity framing is ONE-SHOT per keyboard session. v549
+   re-aligned on every visualViewport resize, so URL-bar /
+   suggestion-bar height changes while typing pulled a manual
+   scroll back down; and input/touchstart cancelled the pending
+   first align, leaving Chrome native overshoot (black gap above
+   the keyboard) uncorrected. Now: frame once after the keyboard
+   settles, verify once against late native focus scroll, then
+   never align again this session. Manual scroll always wins. */
+let pbKbIdentityAligned=false,pbKbVerifyDone=false,pbKbVerifyTimer=0,pbKbTouchActive=false,pbKbTouchStartAt=0;
 /* v405: Chrome native IME scroll still moved the page after
    preventScroll focus, dropping the compact search bar to the
    middle/bottom while the keyboard rose (owner video). Hold the
@@ -867,7 +876,7 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    name/bio preview stay visible; input only fixes real clipping;
    touch cancels pending align so manual scroll is never fought.
    Coordinates subtract visualViewport.offsetTop. */
-function alignPbField(el,pinBottom){
+function alignPbField(el,pinBottom,verify){
   if(innerWidth>1100)return; /* desktop: no keyboard align */
   if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el))return; /* v397: manual scroll to the card wins, typing never pulls back down */
   const vv=window.visualViewport;
@@ -885,19 +894,25 @@ function alignPbField(el,pinBottom){
      never align it at all. */
   if(el.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&el.closest('.pb-bar .pb2-picker-tools.search-open'))return;
   const padBot=22,padTop=12;
-  /* v548 owner framing: Identity typing seats the Bio label just
+  /* v549 owner framing: Identity typing seats the Bio label just
      above the keyboard, which puts the preview bubble and tabs
      back in view and removes the empty black gap Chrome's native
      focus scroll left above the keyboard. Manual scroll still
      wins forever for the session (guards above/below). */
   if(pbIdentityField(el)){
-    if(!pinBottom)return;
+    if(!pinBottom||pbKbTouchActive)return;
+    if(pbKbIdentityAligned&&!verify)return;
     const bio=document.querySelector('#pbBio');
     const anchor=(bio&&bio.closest('.pb2-label'))||el;
     const delta=(anchor.getBoundingClientRect().bottom-vOff)-(vh-8);
-    if(Math.abs(delta)<3)return;
+    if(Math.abs(delta)<3){if(!pbKbIdentityAligned){pbKbIdentityAligned=true;pbKbVerifyDone=true}return}
     pbAligningUntil=performance.now()+500;
     scrollTo({top:Math.max(0,Math.round(scrollY+delta)),behavior:'auto'});
+    if(!pbKbIdentityAligned){pbKbIdentityAligned=true;
+      clearTimeout(pbKbVerifyTimer);
+      pbKbVerifyTimer=setTimeout(()=>{pbKbVerifyDone=true;
+        const ae=document.activeElement;
+        if(pbKeyboard&&pbIdentityField(ae)&&!pbUserScrolledInKb&&!pbKbTouchActive)alignPbField(ae,true,true)},550)}
     return;
   }
   const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
@@ -971,7 +986,7 @@ function setPbKeyboard(on){
   if(on){
     pbBaseVH=pbFullVH();
     if(pbPreKbScrollY===null)pbPreKbScrollY=scrollY;
-    pbUserScrolledInKb=false;pbKbManualField=null;pbKbSeenOpen=false;pbKeyboard=true;
+    pbUserScrolledInKb=false;pbKbManualField=null;pbKbSeenOpen=false;pbKeyboard=true;pbKbIdentityAligned=false;pbKbVerifyDone=false;clearTimeout(pbKbVerifyTimer);
     clearTimeout(pbKbSettleClassTimer);document.body.classList.remove('pb-kb-settle');
     document.body.classList.add('pb-keyboard');
     document.body.classList.remove('pb-animating');
@@ -983,7 +998,7 @@ function setPbKeyboard(on){
        the field once the keyboard is really opening. */
     return;
   }
-  pbKeyboard=false;pbKbSeenOpen=false;
+  pbKeyboard=false;pbKbSeenOpen=false;pbKbIdentityAligned=false;pbKbVerifyDone=false;clearTimeout(pbKbVerifyTimer);
   /* v383 owner model: Android Back/keyboard-down in compact search
      only closes the keyboard. It never restores the pre-keyboard
      pixel, toggles compact, or pulls the page back up; the docked
@@ -1002,7 +1017,8 @@ function setPbKeyboard(on){
    color/star lists is not page scrolling and does not count.
    A touch during the close glide settles it at once. */
 addEventListener('touchstart',e=>{
-  cancelPbAlign();
+  pbKbTouchActive=true;pbKbTouchStartAt=performance.now();
+  if(pbKbIdentityAligned||pbUserScrolledInKb)cancelPbAlign();
   if(pbKbClosing)finishPbKeyboardClose(false);
   if(!pbKeyboard||!e.touches||!e.touches.length)return;
   if(e.target&&e.target.closest&&e.target.closest('#pbColors,#pbStarSkinPop'))return;
@@ -1010,7 +1026,7 @@ addEventListener('touchstart',e=>{
 },{passive:true});
 addEventListener('touchmove',e=>{
   if(!pbKeyboard||pbKbTouchY===null||!e.touches||!e.touches.length)return;
-  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>8){pbKbTouchMoveAt=performance.now();
+  if(Math.abs(e.touches[0].clientY-pbKbTouchY)>(pbKbTouchStartAt<pbFocusAt+400?24:8)){pbKbTouchMoveAt=performance.now();
     /* v318: manual scroll wins for this field and keyboard
        session. Cancel pending align and never let typing or a
        viewport resize pull the page back down. Only a new tap
@@ -1018,13 +1034,19 @@ addEventListener('touchmove',e=>{
     pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();pbSearchHoldY=null;
   }
 },{passive:true});
-addEventListener('touchend',()=>{pbKbTouchY=null},{passive:true});
+addEventListener('touchend',()=>{pbKbTouchY=null;pbKbTouchActive=false;
+  /* tap that cancelled nothing: if first framing is still pending
+     and the user did not scroll, run it now the finger is up */
+  const ae=document.activeElement;
+  if(pbKeyboard&&pbIdentityField(ae)&&!pbKbIdentityAligned&&!pbUserScrolledInKb)schedulePbAlign(ae,true,120)},{passive:true});
+addEventListener('touchcancel',()=>{pbKbTouchY=null;pbKbTouchActive=false},{passive:true});
 /* v331: momentum scroll after the finger lifts counts too. Any
    page scroll while the keyboard is open that our own align did
    not cause (160ms guard) locks manual mode for the session. */
 addEventListener('scroll',()=>{
   if(pbSearchHoldY!==null&&performance.now()<=pbSearchHoldUntil&&!pbUserScrolledInKb){pbHoldCompactSearch();return}
   if(!pbKeyboard||!pbKbSeenOpen||performance.now()<pbAligningUntil)return;
+  if(pbIdentityField(document.activeElement)&&!pbKbVerifyDone)return; /* v549: native focus scroll before one-shot framing settles is not manual */
   if(performance.now()-pbFocusAt<700&&performance.now()-pbKbTouchMoveAt>1500)return; /* native focus scroll is not manual; a real finger scroll is, even right after focus */
   if(pbTextField(document.activeElement)){
     pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign();
@@ -1047,13 +1069,13 @@ document.addEventListener('focusin',e=>{
   /* First tap: defer to visualViewport resize so the IME is not
      cancelled. Direct Username to Bio switch with keyboard
      already open: glide the new field into place. */
-  if(alreadyOpen)schedulePbAlign(e.target,true,70);
+  if(alreadyOpen&&!(pbIdentityField(e.target)&&pbKbIdentityAligned))schedulePbAlign(e.target,true,70);
 });
 document.addEventListener('input',e=>{
   /* v331: typing never re-aligns and cancels any pending align,
      so a resize timer queued before the keystroke cannot pull
      the page down after a manual scroll up. */
-  if(pbTextField(e.target)){cancelPbAlign();if(pbUserScrolledInKb)pbKbManualField=e.target}
+  if(pbTextField(e.target)){if(pbKbIdentityAligned||pbUserScrolledInKb||!pbIdentityField(e.target))cancelPbAlign();if(pbUserScrolledInKb)pbKbManualField=e.target}
 });
 document.addEventListener('click',e=>{
   /* v331: tapping the already focused field to place the cursor
@@ -1090,7 +1112,8 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
        match. Footer follows the results directly. */
     document.documentElement.style.removeProperty('--pb-kb-pad');
     if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
-    schedulePbAlign(ae,true,90)}
+    if(pbIdentityField(ae)&&pbKbIdentityAligned){cancelPbAlign();return} /* v549: URL/suggestion bar resizes never pull typing scroll back */
+    schedulePbAlign(ae,true,pbIdentityField(ae)?180:90)}
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
