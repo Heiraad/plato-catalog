@@ -2056,6 +2056,7 @@ function switchView(v,fromHistory){
     const qv=$('#search')?.value??''; if(qv!==state.q){state.q=qv;catalogStale=true}}
   if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
+  if(prevView==='catalog'&&v!=='catalog'&&typeof cancelApplyFilters==='function'&&cancelApplyFilters())catalogStale=true; /* v535: pending sort/filter rebuilds on return, never renders hidden */
   if(prevView!==v&&typeof cancelCatalogPreload==='function')cancelCatalogPreload(); /* v444 experiment: tab change cancels preload */
   if(prevView!==v&&typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v446 preload: view change cancels picker preload */
   /* v250 rapid-switch ghost root: a morph still in flight left the
@@ -2212,7 +2213,7 @@ async function buildFiltersChunked(){
 function* buildFiltersGen(){
   if(!DATA)return; filtersBuilt=true;
   const typeCounts=new Map(), hueCounts=new Map(), flagCounts=new Map();
-  for(const it of ITEMS){typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);hueCounts.set(it[7],(hueCounts.get(it[7])||0)+1);for(const [bit] of FLAG_DEFS)if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1)}
+  {const slice={t:performance.now()};for(let i=0;i<ITEMS.length;i++){const it=ITEMS[i];typeCounts.set(it[2],(typeCounts.get(it[2])||0)+1);hueCounts.set(it[7],(hueCounts.get(it[7])||0)+1);for(const [bit] of FLAG_DEFS)if(it[5]&bit)flagCounts.set(bit,(flagCounts.get(bit)||0)+1);if((i&255)===255)yield* sliceTick(slice)}} /* v535: counts sliced */
   yield; /* v526 slice: counts done, type list next */
   const idx=name=>DATA.types.indexOf(name);
   const row=name=>{const i=idx(name);return i<0?'':`<label class="check"><input type="checkbox" data-type="${i}" ${state.types.has(i)?'checked':''}> ${esc(typeLabel(name).replace(/^Game - /,''))}<span class="n">${fmt(typeCounts.get(i)||0)}</span></label>`};
@@ -2344,11 +2345,11 @@ function* buildFiltersGen(){
     `<label class="check"><input type="checkbox" data-flag="${bit}" ${state.flags.has(bit)?'checked':''}> ${t('flag'+label)}<span class="n">${fmt(flagCounts.get(bit)||0)}</span></label>`).join('');
   $('#hueList').innerHTML=DATA.hues.map((h,i)=>
     `<button type="button" class="hue ${state.hues.has(i)?'active':''}" data-hue="${i}" aria-pressed="${state.hues.has(i)}" title="${esc(hueLabel(h))} (${fmt(hueCounts.get(i)||0)})" aria-label="${esc(hueLabel(h))} (${fmt(hueCounts.get(i)||0)})" style="background:${HUE_COLORS[h]||'#888'}"></button>`).join('');
-  $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);applyFilters()}));
-  $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);applyFilters()}));
-  $$('#hueList .hue').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.hue;state.hues.has(i)?state.hues.delete(i):state.hues.add(i);el.classList.toggle('active',state.hues.has(i));el.setAttribute('aria-pressed',String(state.hues.has(i)));applyFilters()}));
+  $$('#typeList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.types.add(+el.dataset.type):state.types.delete(+el.dataset.type);scheduleApplyFilters()}));
+  $$('#flagList input').forEach(el=>el.addEventListener('change',()=>{el.checked?state.flags.add(+el.dataset.flag):state.flags.delete(+el.dataset.flag);scheduleApplyFilters()}));
+  $$('#hueList .hue').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.hue;state.hues.has(i)?state.hues.delete(i):state.hues.add(i);el.classList.toggle('active',state.hues.has(i));el.setAttribute('aria-pressed',String(state.hues.has(i)));scheduleApplyFilters()}));
   yield; /* v526 slice: lists done, facet counts next */
-  updateFacetCounts();
+  yield* updateFacetCountsGen();
 }
 
 function syncHueSelected(){const el=$('#hueSelected');if(!el||!DATA)return;const names=[...state.hues].map(i=>hueLabel(DATA.hues[i]));el.textContent=names.length?t('selectedColors')+': '+names.join(', '):''}
@@ -2441,6 +2442,7 @@ function bind(){initUx316();
     anim.onfinish=done; anim.oncancel=done;
   });
   $('#newWeekAll')?.addEventListener('click',()=>{
+    cancelApplyFilters(); /* v535: See-all transition owns the grid */
     const sec=$('#newWeek');
     if(sec&&sec.dataset.leaving)return;
     state.flags=new Set([1]);
@@ -2483,7 +2485,7 @@ function bind(){initUx316();
       $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
       const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
       const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
-      af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);applyFilters();$('#resultCount')?.focus({preventScroll:true})};
+      af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);scheduleApplyFilters(false,24,()=>$('#resultCount')?.focus({preventScroll:true}))};
       const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
       facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
       if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
@@ -2505,8 +2507,8 @@ function bind(){initUx316();
     const step=()=>{if(filtered!==genFiltered||shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
     setTimeout(()=>requestAnimationFrame(step),360);
   });
-  $('#search').addEventListener('input',e=>{clearTimeout(searchDeb); /* detail shard only on drawer open */searchDeb=setTimeout(()=>{searchDeb=0;state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)applyFilters()},120)});
-  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
+  $('#search').addEventListener('input',e=>{clearTimeout(searchDeb); /* detail shard only on drawer open */searchDeb=setTimeout(()=>{searchDeb=0;state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)scheduleApplyFilters(false,0)},120)}); /* v535: 120ms typing debounce, then chunked */
+  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;cancelApplyFilters();syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
   requestAnimationFrame(()=>syncCurrencyThumb(true));
   for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
     $(id).addEventListener('input',e=>{
@@ -2517,16 +2519,16 @@ function bind(){initUx316();
       let pos=0,seen=0;
       while(pos<el.value.length&&seen<digitsBefore){if(/\d|[۰-۹]|[٠-٩]/.test(el.value[pos]))seen++;pos++}
       try{el.setSelectionRange(pos,pos)}catch{}
-      clearTimeout(el._deb);el._deb=setTimeout(()=>applyFilters(),150);
+      clearTimeout(el._deb);el._deb=setTimeout(()=>scheduleApplyFilters(false,0),150); /* v535: price debounce, then chunked */
     });
-  $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;applyFilters()});
+  $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;scheduleApplyFilters()});
   const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','source-asc','source-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
-  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();applyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
+  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();scheduleApplyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
   $('#reverseSort')?.addEventListener('click',()=>{
     const pair={'price-asc':'price-desc','price-desc':'price-asc','source-asc':'source-desc','source-desc':'source-asc','name':'name-desc','name-desc':'name'};
     if(pair[state.sort]){state.sort=pair[state.sort];state.sortRev=false;$('#sort').value=state.sort}
     else state.sortRev=!state.sortRev;
-    syncReverseBtn();syncSortNote();applyFilters();
+    syncReverseBtn();syncSortNote();scheduleApplyFilters();
   });
   $('#clearFilters').addEventListener('click',()=>{
     Object.assign(state,{q:'',currency:'',min:'',max:'',animated:false,sort:'new',sortRev:false});syncReverseBtn();
@@ -2535,7 +2537,7 @@ function bind(){initUx316();
     $$('#sidebar input[type=checkbox]').forEach(el=>el.checked=false);
     $$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')});
     $$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote();
-    syncHueSelected();applyFilters(); /* v513: no Filters-cleared Undo toast (owner) */
+    syncHueSelected();scheduleApplyFilters(); /* v513: no Filters-cleared Undo toast (owner) */
   });
   $('#loadMore').addEventListener('click',e=>{renderMore();if(e.currentTarget.hidden)$('#resultCount')?.focus({preventScroll:true})});
   $('#emptyClear')?.addEventListener('click',()=>{$('#clearFilters')?.click();$('#resultCount')?.focus({preventScroll:true})});
@@ -2548,7 +2550,7 @@ function bind(){initUx316();
     const idx=DATA.types.indexOf(a.dataset.category); if(idx<0)return;
     state.types=new Set([idx]);
     $$('#typeList input').forEach(el=>el.checked=+el.dataset.type===idx);
-    switchView('catalog'); applyFilters();
+    switchView('catalog'); scheduleApplyFilters();
   }));
   $('#langSel').addEventListener('change',e=>{if(!['en','fa','es','fr','ar'].includes(e.target.value))return;lang=e.target.value;applyLang(true);requestAnimationFrame(()=>syncCurrencyThumb(true))}); /* v512: language change is visible in UI, no toast */
   /* v203 owner: EN ring only. Tapping anywhere outside the language

@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v534';
+const SITE_VERSION='v535';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -476,7 +476,7 @@ function applyLang(saveChoice,deferCatalog){
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){renderMetaLine();if(state.view==='profile'){catalogStale=true;renderProfile()}else if(state.view==='events'){catalogStale=true;renderEvents()}else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events; v526 boot defers catalog to the chunked first render in init, still before .data-ready paint */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){cancelApplyFilters();catalogStale=true;renderProfile()}else if(state.view==='events'){cancelApplyFilters();catalogStale=true;renderEvents()}else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events; v526 boot defers catalog to the chunked first render in init, still before .data-ready paint */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0,toastGen=0,toastLastMsg='',toastAnim=null,toastProgressAnim=null,toastExitAnim=null,toastDeadline=0,toastRemaining=0,toastHover=false,toastFocus=false,toastRingObserver=null;
@@ -706,6 +706,7 @@ function syncCurrencyThumb(instant){
 let curGridToken=0;
 function cancelCurrencyGrid(){curGridToken++;for(const el of [$('#grid'),$('#newWeek')])el?.getAnimations?.().forEach(a=>a.cancel())}
 function animateCurrencyGrid(){
+  cancelApplyFilters(); /* v535: the fade rebuild below is the only filter run */
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(state.view!=='catalog')return;
@@ -826,20 +827,51 @@ const detailCache=new Map();
 function detailFor(it){const d=detailCache.get(it[0]);if(d){detailCache.delete(it[0]);detailCache.set(it[0],d)}return d||null}
 const COLLATOR=new Intl.Collator('en',{sensitivity:'base'});
 const nameCmp=(a,b)=>nameRankReady?NAME_RANK[a._i]-NAME_RANK[b._i]:a._i-b._i;
-function ensureNameRank(){
+/* v535 (G1): stable bottom-up merge sort in ~4ms slices. Native
+   Array.sort cannot yield, so a 12k sort (and the collator name-rank
+   build) was one long task. Stability + the same comparator keep
+   the exact order native sort produced, ties included. Sync drivers
+   ignore the yields and get byte-identical results. */
+function* sliceTick(slice){if(performance.now()-slice.t>=4){yield;slice.t=performance.now()}}
+function* sortChunkedGen(arr,cmp,shouldContinue){
+  const n=arr.length; if(n<2)return true;
+  let src=arr,dst=new Array(n),ops=0; const slice={t:performance.now()};
+  for(let width=1;width<n;width*=2){
+    for(let lo=0;lo<n;lo+=2*width){
+      const mid=Math.min(lo+width,n),hi=Math.min(lo+2*width,n);
+      let i=lo,j=mid,k=lo;
+      while(i<mid&&j<hi){dst[k++]=cmp(src[i],src[j])<=0?src[i++]:src[j++];
+        if((++ops&255)===0){if(shouldContinue&&!shouldContinue())return false;yield* sliceTick(slice)}}
+      while(i<mid){dst[k++]=src[i++];
+        if((++ops&255)===0){if(shouldContinue&&!shouldContinue())return false;yield* sliceTick(slice)}}
+      while(j<hi){dst[k++]=src[j++];
+        if((++ops&255)===0){if(shouldContinue&&!shouldContinue())return false;yield* sliceTick(slice)}}
+    }
+    const tmp=src;src=dst;dst=tmp;
+  }
+  if(src!==arr)for(let i=0;i<n;i++){arr[i]=src[i];if((i&255)===255)yield* sliceTick(slice)}
+  return true;
+}
+let nameRankBuildGen=0;
+function* ensureNameRankGen(){
   if(nameRankReady||!ITEMS.length)return;
+  const gen=++nameRankBuildGen; /* a newer build (sync or async) supersedes this one */
   const order=new Int32Array(ITEMS.length);
   for(let i=0;i<ITEMS.length;i++)order[i]=i;
-  order.sort((a,b)=>COLLATOR.compare(ITEMS[a][1],ITEMS[b][1]));
+  const ok=yield* sortChunkedGen(order,(a,b)=>COLLATOR.compare(ITEMS[a][1],ITEMS[b][1]),()=>gen===nameRankBuildGen);
+  if(!ok||gen!==nameRankBuildGen)return; /* superseded build writes nothing */
   for(let r=0;r<order.length;r++)NAME_RANK[order[r]]=r;
   nameRankReady=true;
 }
+function ensureNameRank(){const g=ensureNameRankGen();let r=g.next();while(!r.done)r=g.next()}
+async function ensureNameRankChunked(){const g=ensureNameRankGen();let r=g.next();while(!r.done){await yieldTask();r=g.next()}}
 /* v526 (audit P1-03/F3): yield between first-render slices so the
    boot chain is many short tasks, not one 0.65-0.78s long task
    (measured 390px, 4x CPU). scheduler.yield keeps the continuation
    ahead of timers; setTimeout fallback elsewhere. Only the boot
-   path yields: every later applyFilters/renderMore drives the same
-   generator synchronously, byte-for-byte the old order. */
+   path yields. v535 (G1) extends the yielded drive to every user
+   sort/filter/search run; sync drivers remain for paths that must
+   land in the same task (currency fade, language, view return). */
 const yieldTask=()=>(window.scheduler&&scheduler.yield)?scheduler.yield():new Promise(r=>setTimeout(r,0));
 let normReady=false;
 async function buildNormCache(){
@@ -850,7 +882,7 @@ async function buildNormCache(){
   HUE_CLEAN=(DATA.hues||[]).map(h=>h.replace(/-/g,''));
   HUE_PARTS=(DATA.hues||[]).map(h=>h.includes('-')?h.split('-'):null);
   const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
-  NAME_RANK=new Int32Array(n); nameRankReady=false; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
+  NAME_RANK=new Int32Array(n); nameRankReady=false; nameRankBuildGen++; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
   BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); detailCache.clear(); detailShardCache.clear();
   ITEM_RANK=new Uint8Array(n);
   const PT=new Set(['Banner','Frame','Chat','Badge']);
@@ -859,8 +891,8 @@ async function buildNormCache(){
   normReady=true;
   /* Alphabetical rank is only a tie-break on first paint; build it in idle
      time instead of blocking the first grid. Name sorts force it sync. */
-  if('requestIdleCallback' in window)requestIdleCallback(ensureNameRank,{timeout:2500});
-  else setTimeout(ensureNameRank,800);
+  if('requestIdleCallback' in window)requestIdleCallback(()=>ensureNameRankChunked(),{timeout:2500});
+  else setTimeout(ensureNameRankChunked,800);
 }
 let parsedQKey=null,parsedQ=null;
 function parseQuery(q){ /* split once per query, not once per item (12k) */
@@ -1000,15 +1032,38 @@ function scheduleImageQueuePriority(){
     if(performance.now()<gridFastUntil){scheduleImageQueuePriority();return}
     pdxPrioritizeVisibleImages()},220);
 }
-let filterGen=0; /* v526: any sync filter run supersedes a chunked boot render still yielding */
-function applyFilters(keepScroll,fromCurrency){filterGen++;const g=applyFiltersGen(keepScroll,fromCurrency);let r=g.next();while(!r.done)r=g.next()}
-async function applyFiltersChunked(keepScroll){
-  const gen=++filterGen,g=applyFiltersGen(keepScroll);
-  let r=g.next();
-  while(!r.done){await yieldTask();
-    if(gen!==filterGen)return false; /* user searched/filtered/switched language mid-boot: that sync render already won, abandon this one */
-    r=g.next()}
-  return true;
+let filterGen=0,filterDebTimer=0,filterDebArgs=null,filterActive=false;
+/* v535 (G1): user sort/filter/search runs are debounced, chunked and
+   cancellable. Scheduling bumps filterGen immediately (state already
+   changed), so an in-flight run abandons at its next slice instead
+   of rendering a mixed old/new state; only the latest run lands.
+   Sync applyFilters stays for same-task paths (currency fade,
+   language, view return, See all, hash) and cancels pending work. */
+function setFilterBusy(on){const g=$('#grid');if(g)g.setAttribute('aria-busy',String(!!on))}
+function cancelApplyFilters(){
+  const had=!!filterDebTimer||filterActive;
+  filterGen++; if(filterDebTimer)clearTimeout(filterDebTimer);
+  filterDebTimer=0; filterDebArgs=null; filterActive=false; setFilterBusy(false);
+  return had;
+}
+function applyFilters(keepScroll,fromCurrency){cancelApplyFilters();const g=applyFiltersGen(keepScroll,fromCurrency);let r=g.next();while(!r.done)r=g.next();setFilterBusy(false)}
+async function applyFiltersChunked(keepScroll,fromCurrency){
+  const gen=++filterGen,g=applyFiltersGen(keepScroll,fromCurrency);
+  filterActive=true; setFilterBusy(true);
+  try{
+    let r=g.next();
+    while(!r.done){await yieldTask();
+      if(gen!==filterGen)return false; /* superseded: the newer run owns the grid */
+      r=g.next()}
+    return true;
+  }finally{if(gen===filterGen){filterActive=false;setFilterBusy(false)}}
+}
+function scheduleApplyFilters(keepScroll,delay=24,onDone){
+  filterGen++; filterActive=false; /* cancel in-flight now, not at debounce fire */
+  if(filterDebTimer)clearTimeout(filterDebTimer);
+  filterDebArgs={keepScroll,onDone}; setFilterBusy(true);
+  filterDebTimer=setTimeout(()=>{filterDebTimer=0;const a=filterDebArgs;filterDebArgs=null;
+    applyFiltersChunked(a.keepScroll).then(ok=>{if(ok&&a.onDone)a.onDone()})},delay);
 }
 function* applyFiltersGen(keepScroll,fromCurrency){
   cancelCatalogPreload(); /* filter/search change cancels stale preload */
@@ -1044,19 +1099,19 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     const p=parts(it);
     return (ignore==='types'||p.type)&&p.rest&&(ignore==='flags'||p.flags)&&(!extraFlag||!!(it[5]&extraFlag));
   };
-  const run=allowSub=>{
-  const out=[];
-  for(const it of ITEMS){
-    if(!matches(it))continue;
-    const sc=scoreCached(it,q,allowSub); if(sc<0)continue;
-    out.push([sc,it]);
+  const run=function*(allowSub){ /* v535: 12k scan in ~4ms slices, ITEMS order kept */
+  const out=[],slice={t:performance.now()};
+  for(let i=0;i<ITEMS.length;i++){
+    const it=ITEMS[i];
+    if(matches(it)){const sc=scoreCached(it,q,allowSub); if(sc>=0)out.push([sc,it])}
+    if((i&255)===255)yield* sliceTick(slice);
   }
   return out;};
   let allowSub=false;
   const exactId=/^\d+$/.test(q)?byId.get(q):null;
   let out;
   if(exactId)out=matches(exactId)?[[1000,exactId]]:[]; /* exact ID: no 12k scan */
-  else{out=run(false);if(q&&out.length<10){allowSub=true;out=run(true)}} /* v425: stopword-only query (color/de/رنگ) normalises to empty = no query, never zero results */
+  else{out=yield* run(false);if(q&&out.length<10){allowSub=true;out=yield* run(true)}} /* v425: stopword-only query (color/de/رنگ) normalises to empty = no query, never zero results */
   facetCtx={q,allowSub,parts,emptyQuery:false,exactId:exactId||null};
   yield; /* v526 slice: 12k scan done, rail next */
   /* v525 search CLS (audit P1-02): hiding/showing the New-week rail
@@ -1085,8 +1140,10 @@ function* applyFiltersGen(keepScroll,fromCurrency){
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
   const val=it=>isSourceSort(state.sort)?sourceSortValue(it,state.currency):state.currency!==''?priceForCurrency(it,+state.currency):priceValue(it);
-  if(state.sort==='price-asc'||state.sort==='price-desc'||isSourceSort(state.sort))
-    for(const x of out)x[2]=val(x[1]); /* price key once, not per comparison */
+  if(state.sort==='price-asc'||state.sort==='price-desc'||isSourceSort(state.sort)){
+    const slice={t:performance.now()};
+    for(let i=0;i<out.length;i++){out[i][2]=val(out[i][1]);if((i&255)===255)yield* sliceTick(slice)} /* price key once, not per comparison */
+  }
   const priceCmp=(dir)=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
   const rank=it=>dedupRail&&railIds.has(it[0])?4:(ITEM_RANK[it._i]||0); /* rail items not repeated at grid top */
   const by={ 'price-asc':priceCmp(1),
@@ -1096,14 +1153,12 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||(DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0)||nameCmp(a[1],b[1])}; /* v508: Hype denominations ascending in default category/search order; user sorts untouched */
-  if(state.sort==='name'||state.sort==='name-desc')ensureNameRank(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
-  out.sort(by[state.sort]||by.new);
+  if(state.sort==='name'||state.sort==='name-desc')yield* ensureNameRankGen(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
+  yield* sortChunkedGen(out,by[state.sort]||by.new); /* v535: stable, same order as native sort */
   if(state.sortRev)out.reverse();
   filtered=out.map(x=>x[1]); shown=0; gridStart=0; const _g=$('#grid'); if(_g)_g.style.paddingTop='0px';
   $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
-  yield; /* v526 slice: sort done, facet counts next */
-  updateFacetCounts();
-  yield; /* v526 slice: facet counts done, chips/grid next */
+  yield; /* v535 slice: sort done, chips/grid next (facet counts after paint) */
   const bits=[]; /* [kind,label]: removal by kind, never label matching */
   if(state.q)bits.push(['q',`“${state.q}”`]);
   if(state.currency!=='')bits.push(['currency',state.currency==='1'?t('pips'):t('coins')]);
@@ -1123,9 +1178,11 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     else if(kind==='types'){state.types.clear();$$('#typeList input').forEach(el=>el.checked=false)}
     else if(kind==='flags'){state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false)}
     else if(kind==='hues'){state.hues.clear();$$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')})}
-    const chipIndex=+ch.dataset.chip;applyFilters();
-    const chips=$$('#activeFilters .filter-chip');const next=chips[Math.min(chipIndex,chips.length-1)];
-    if(next)next.focus({preventScroll:true});else $('#resultCount')?.focus({preventScroll:true});
+    const chipIndex=+ch.dataset.chip;
+    scheduleApplyFilters(false,24,()=>{ /* focus lands after the chunked rebuild */
+      const chips=$$('#activeFilters .filter-chip');const next=chips[Math.min(chipIndex,chips.length-1)];
+      if(next)next.focus({preventScroll:true});else $('#resultCount')?.focus({preventScroll:true});
+    });
   });
   const fb=$('#filterBtn'); if(fb){fb.dataset.active=bits.length||'';fb.classList.toggle('has-filters',bits.length>0);fb.setAttribute('aria-label',t('filtersBtn')+(bits.length?' ('+fmt(bits.length)+')':''))} /* v410: count in accessible name, not CSS only */
   const dt=$('#desktopFilterToggle'); if(dt){dt.dataset.active=bits.length||'';dt.classList.toggle('has-filters',bits.length>0);const dc=dt.querySelector('.desktop-filter-count');if(dc){dc.textContent=bits.length?fmt(bits.length):'';dc.hidden=!bits.length}dt.setAttribute('aria-label',t(document.body.classList.contains('desktop-filters-hidden')?'showFilters':'hideFilters')+(bits.length?' ('+fmt(bits.length)+')':''))} const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
@@ -1140,6 +1197,7 @@ function* applyFiltersGen(keepScroll,fromCurrency){
       el.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
     }
   }
+  yield* updateFacetCountsGen(); /* v535: sidebar counts last, chunked, never delay the grid */
 }
 /* New this week: this week's drop (flag New) as a horizontal rail above
    the catalog, default view only. Capped at 16 cards for RAM; See all
@@ -1178,7 +1236,8 @@ function renderNewWeek(){
   return new Set(fresh.slice(0,16).map(x=>x[0]));
 }
 let facetCtx=null;
-function updateFacetCounts(){
+function updateFacetCounts(){const g=updateFacetCountsGen();let r=g.next();while(!r.done)r=g.next()}
+function* updateFacetCountsGen(){
   if(!filtersBuilt)return; /* sidebar DOM deferred until idle/open; counts rebuild then */
   /* Faceted counts in ONE pass: each dimension counts items matching
      every other active filter, ignoring only its own selection.
@@ -1187,8 +1246,9 @@ function updateFacetCounts(){
      scores come from the cache applyFilters just filled. */
   const typeCounts=new Map(), flagCounts=new Map();
   let animatedCount=0;
-  const ctx=facetCtx;
-  for(const it of ITEMS){
+  const ctx=facetCtx,slice={t:performance.now()};
+  for(let i=0;i<ITEMS.length;i++){const it=ITEMS[i];
+    if((i&255)===255)yield* sliceTick(slice); /* v535: facet scan sliced like the filter scan */
     if(ctx){
       if(ctx.emptyQuery)continue;
       if(ctx.exactId){if(it!==ctx.exactId)continue} /* v425: facet counts match the exact-ID result, not fuzzy digit hits */

@@ -14,8 +14,8 @@ class V526Tests(unittest.TestCase):
   # applyFilters/renderMore/buildFilters are generators: sync drive for
   # every later interaction, yielded drive only for catalog boot
   self.assertIn("function* applyFiltersGen(keepScroll,fromCurrency){",js)
-  self.assertIn("function applyFilters(keepScroll,fromCurrency){filterGen++;",js)
-  self.assertIn("async function applyFiltersChunked(keepScroll){",js)
+  self.assertIn("function applyFilters(keepScroll,fromCurrency){cancelApplyFilters();",js)
+  self.assertIn("async function applyFiltersChunked(keepScroll,fromCurrency){",js)
   self.assertIn("if(gen!==filterGen)return false;",js)
   self.assertIn("yield* renderMoreGen();",js)
   self.assertIn("function* renderMoreGen(fillDepth=0){",js)
@@ -33,8 +33,8 @@ class V526Tests(unittest.TestCase):
   self.assertLess(init.index("await applyFiltersChunked(true)"),
                   init.index("document.body.classList.add('data-ready')"))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v534'",read('app.js'))
-  self.assertIn('?v=534',read('index.html'))
-  self.assertIn("VERSION='v534'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v535'",read('app.js'))
+  self.assertIn('?v=535',read('index.html'))
+  self.assertIn("VERSION='v535'",read('sw.js'))
   self.assertIn('v526: chunked first render',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

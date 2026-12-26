@@ -14,17 +14,17 @@ def read(rel):
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=534", read("index.html"))
-        self.assertIn("VERSION='v534'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=534", read("README.md"))
+        self.assertIn("?v=535", read("index.html"))
+        self.assertIn("VERSION='v535'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=535", read("README.md"))
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=534", text)
+            self.assertIn("assets/social-preview.png?v=535", text)
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
         self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "534")
+        self.assertEqual(build_seo.site_version(), "535")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
             ["Badge"], "https://cdn.example/", 1, version="999")
@@ -87,7 +87,7 @@ class V425JsRegressionTests(unittest.TestCase):
         self.assertIn("rowLoading=cartRowIndex++<20?'eager':'lazy'", self.app)
 
     def test_filter_undo_and_debounce_and_redo_key(self):
-        self.assertIn("syncHueSelected();applyFilters(); /* v513: no Filters-cleared Undo toast (owner) */", self.views)  # v513: filter Undo toast removed
+        self.assertIn("syncHueSelected();scheduleApplyFilters(); /* v513: no Filters-cleared Undo toast (owner) */", self.views)  # v513: filter Undo toast removed
         self.assertIn("if(prevView!==v&&searchDeb){clearTimeout(searchDeb);searchDeb=0;", self.views)  # v430 flush, not drop
         self.assertIn("if(e.shiftKey)pbRedo();else pbUndo()", self.views)
 
@@ -129,7 +129,7 @@ class V425JsRegressionTests(unittest.TestCase):
         self.assertIn('rel="preconnect" href="https://profile.platocdn.com" crossorigin', self.index)
         self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', self.index)
         self.assertIn('<span class="sr-only"> ${t(\'coins\')}</span>', self.app)
-        self.assertIn("state.sort==='name'||state.sort==='name-desc')ensureNameRank()", self.app)
+        self.assertIn("state.sort==='name'||state.sort==='name-desc')yield* ensureNameRankGen()", self.app)
         self.assertNotIn("state.sort==='new')ensureNameRank()", self.app)
         sw = read("sw.js")
         self.assertIn("const IMG_CAP=200;", sw)
