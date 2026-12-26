@@ -3,7 +3,7 @@ from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V330(unittest.TestCase):
  def test_pill_slide_mobile_transform_only(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn('movePbPill(false)',js)
   self.assertNotIn('movePbPill(pbTabRapid||innerWidth<=860)',js)
   pill=js[js.index('function movePbPill'):js.index("addEventListener('resize'",js.index('function movePbPill'))]
@@ -12,15 +12,15 @@ class V330(unittest.TestCase):
   self.assertIn('opacity:1',pill)
   self.assertNotIn('opacity:0',pill)
  def test_content_slide_no_ghost(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   seg=js[js.index('v330 content transition'):js.index('v330 content transition')+700]
   self.assertIn('translate3d(${pbTabDir*18}px,0,0)',seg)
   self.assertIn('opacity:1',seg)
   self.assertNotIn('opacity:0',seg)
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertNotIn('transform:none!important;isolation:isolate',css)
  def test_equal_cells_total_copy(self):
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v330 profile tab grid'):]
   self.assertIn('grid-template-columns:repeat(3,minmax(0,1fr))!important',tail)
   self.assertIn('flex:0 0 92px!important',tail)
@@ -28,6 +28,6 @@ class V330(unittest.TestCase):
   self.assertIn('padding:10px 4px!important',tail)
   self.assertIn('#shareProfile{height:46px!important',tail)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

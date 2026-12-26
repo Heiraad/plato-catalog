@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 HARNESS=r"""
 const fs=require('fs'),assert=require('assert');
 const sw=fs.readFileSync(process.argv[1],'utf8'),app=fs.readFileSync(process.argv[2],'utf8'),
-      views=fs.readFileSync(process.argv[3],'utf8');
+      views=fs.readFileSync(process.argv[3],'utf8')+fs.readFileSync(process.argv[4],'utf8'); /* v538 lazy split */
 // SW: clone must happen before response returned/consumed
 const s=sw.indexOf('async function runtimeCacheFirst'),e=sw.indexOf('\nasync function navigation',s);
 assert(s>=0&&e>s);
@@ -50,7 +50,7 @@ const runtimeCacheFirst=new Function('caches','fetch','Headers','Response','isIm
 """
 class V461(unittest.TestCase):
     def test_gemini_phase1(self):
-        p=subprocess.run(['node','-e',HARNESS,str(R/'sw.js'),str(R/'app.js'),str(R/'assets/app-views.js')],
+        p=subprocess.run(['node','-e',HARNESS,str(R/'sw.js'),str(R/'app.js'),str(R/'assets/app-profile.js'),str(R/'assets/app-views.js')],
                          capture_output=True,text=True,timeout=15)
         self.assertEqual(p.returncode,0,p.stdout+p.stderr);self.assertIn('V461-OK',p.stdout)
     def test_build_seo_python311_syntax(self):

@@ -5,7 +5,12 @@ from html.parser import HTMLParser
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,ROOT)
 import build_data
 def read(n):
- with open(os.path.join(ROOT,n),encoding='utf-8') as f:return f.read()
+ with open(os.path.join(ROOT,n),encoding='utf-8') as f:s=f.read()
+ if n=='assets/app-views.js':
+  with open(os.path.join(ROOT,'assets/app-profile.js'),encoding='utf-8') as f:s+=f.read()
+ if n=='assets/styles-views.css':
+  with open(os.path.join(ROOT,'assets/styles-profile.css'),encoding='utf-8') as f:s+=f.read()
+ return s
 class Inline(HTMLParser):
  def __init__(self):
   super().__init__(convert_charrefs=False);self.blocks=[];self.current=None

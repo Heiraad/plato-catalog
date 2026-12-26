@@ -1,8 +1,8 @@
 """v302: pinch/pan on picker, 44px keyboard clearance."""
 import pathlib, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
-JS = (ROOT / "assets/app-views.js").read_text(encoding="utf-8")
+CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"assets/styles-views.css").read_text(encoding="utf-8"))
+JS = ((ROOT/"assets/app-profile.js").read_text(encoding="utf-8")+(ROOT/"assets/app-views.js").read_text(encoding="utf-8"))
 
 class TouchAction(unittest.TestCase):
     def test_picker_pinch_pan(self):

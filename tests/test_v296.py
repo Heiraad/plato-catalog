@@ -1,8 +1,8 @@
 """v296: keyboard unstick + caret guard, Identity dropdown anchoring."""
 import pathlib, re, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
-JS = (ROOT / "assets/app-views.js").read_text(encoding="utf-8")
+CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"assets/styles-views.css").read_text(encoding="utf-8"))
+JS = ((ROOT/"assets/app-profile.js").read_text(encoding="utf-8")+(ROOT/"assets/app-views.js").read_text(encoding="utf-8"))
 
 class KeyboardUnstick(unittest.TestCase):
     def test_last_block_unsticks_all_incl_compact(self):

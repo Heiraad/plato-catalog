@@ -1,7 +1,9 @@
 import pathlib,unittest
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 class V310(unittest.TestCase):
- def read(self,p):return (ROOT/p).read_text(encoding='utf-8')
+ def read(self,p):
+  s=(ROOT/p).read_text(encoding='utf-8')
+  return (ROOT/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (ROOT/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
  def test_profile_refresh_boot(self):
   js=self.read('assets/app-views.js')
   self.assertIn("else if(state.view==='profile')switchView('profile',true)",js)

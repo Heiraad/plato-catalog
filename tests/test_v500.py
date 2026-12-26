@@ -1,10 +1,12 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V500Tests(unittest.TestCase):
  def test_source_sort_note_wording(self):
   app=read('app.js');html=read('index.html')
-  self.assertIn('?v=537',html);self.assertIn("VERSION='v537'",read('sw.js'));self.assertIn("SITE_VERSION='v537'",app)
+  self.assertIn('?v=538',html);self.assertIn("VERSION='v538'",read('sw.js'));self.assertIn("SITE_VERSION='v538'",app)
   self.assertIn('"sourceSortNote":"Sort by prices listed on Platopedia, including items not for sale. Coin and Pip amounts are compared by their listed numbers, without currency conversion. Price and currency filters only include valid prices."',app)
   self.assertEqual(app.count('"sourceSortNote"'),5)
   for phrase in ('حتی برای آیتم‌های غیرقابل فروش','بدون تبدیل واحد به یکدیگر','فیلترهای قیمت و نوع ارز فقط قیمت‌های معتبر را در نظر میگیرند',

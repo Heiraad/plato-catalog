@@ -43,7 +43,7 @@ const str=s=>[...s].map(c=>c.charCodeAt(0));
 """
 class V458(unittest.TestCase):
     def test_avatar_and_preview_token(self):
-        p=subprocess.run(['node','-e',HARNESS,str(R/'assets/app-views.js')],
+        p=subprocess.run(['node','-e',HARNESS,str(R/'assets/app-profile.js')],
                          capture_output=True,text=True,timeout=10)
         self.assertEqual(p.returncode,0,p.stdout+p.stderr)
         self.assertIn('V458-OK',p.stdout)

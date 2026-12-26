@@ -2,7 +2,7 @@ import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V278(unittest.TestCase):
  def test_filter_design_reverted_scroll_kept(self):
-  index=(R/'index.html').read_text(encoding='utf-8');css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  index=(R/'index.html').read_text(encoding='utf-8');css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertNotIn('--dm-target',index+css)
   self.assertNotIn('html.dm-touch #sidebar .check{min-height:',css)
   self.assertNotIn('html.dm-touch #sidebar .hue{width:',css)

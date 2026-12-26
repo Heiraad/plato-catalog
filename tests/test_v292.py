@@ -15,13 +15,18 @@ import update_catalog
 
 def read(name):
     with open(os.path.join(ROOT, name), encoding="utf-8") as f:
-        return f.read()
+        s=f.read()
+    if name=='assets/app-views.js':
+        with open(os.path.join(ROOT,'assets/app-profile.js'),encoding='utf-8') as f:s=f.read()+s
+    if name=='assets/styles-views.css':
+        with open(os.path.join(ROOT,'assets/styles-profile.css'),encoding='utf-8') as f:s=f.read()+s
+    return s
 
 
 class DetailFallbackTests(unittest.TestCase):
     def test_simultaneous_items_and_retry_after_failure(self):
         views = read("assets/app-views.js")
-        helper = views[views.index("function fetchJsonTimeout"):views.index("const PB_SLOTS=")]
+        helper = views[views.index("function fetchJsonTimeout"):views.index("/* ---------- Events")]
         seg = helper + views[views.index("function applyDetail"):
                     views.index("function applyHash")]
         harness = """

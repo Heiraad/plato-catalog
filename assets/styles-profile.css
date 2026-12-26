@@ -1,0 +1,1972 @@
+/* v538 lazy split: Profile Builder styles, loaded with
+   assets/app-profile.js on first profile open (or idle prefetch).
+   Rules keep their original relative order; this sheet is inserted
+   after styles-views.css. Catalog/events rules stay eager. */
+
+
+/* F34: reduced motion, from the OS or JS setting html[data-motion="reduced"] */
+@media(prefers-reduced-motion:reduce){
+ #downloadProfile[aria-busy="true"]::after{animation:none!important}}
+html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!important}
+.pb2-label input[readonly],.pb2-label textarea[readonly]{opacity:.75;cursor:default} /* no pointer-events:none: the copy-edit title hint must still show */
+#pbColorSearch:disabled,.pb2-color-toggle:disabled{opacity:.45;cursor:not-allowed}
+#pbAvatar{font-size:16px}
+/* Identity tools: real 2-col grid (v129 flex !important squeezed 3 buttons) */
+.pb2-identity-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.pb2-identity-tools>*{flex:none!important;width:100%!important;height:auto!important;min-height:46px!important;white-space:normal!important;line-height:1.25!important}
+@media(min-width:861px){
+ /* topbar is 78px (55 logo + 22 pad + 1 border): sticky clears it */
+ #view-profile .pb2-preview-wrap,#view-profile .pb2-editor .pb2-tabs{top:82px!important}}
+/* Mobile tab pill: slower, calmer glide (owner request) */
+@media(max-width:860px){
+ .pb-pill{transition:transform .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1)}}
+/* tablet/desktop-mode: header stays sticky in profile, no 82px black gap */
+@media(min-width:861px){
+ body[data-view="profile"] .topbar{position:sticky!important;top:0!important}}
+
+/* v165: Profile Builder mobile sticky tabs fully isolated (solid bg, no
+   half-card peeking above/behind, no shadow leak between tab rows) and
+   picker prices pinned to card bottom so 1-line and 2-line names align. */
+@media(max-width:860px){
+ #view-profile .pb2-editor .pb2-tabs{top:0;z-index:35;background:#0a0a0c;isolation:isolate;box-shadow:0 -12px 0 0 #0a0a0c,0 12px 24px #0a0a0c}
+ #view-profile .pb2-picker,#view-profile .pb2-results{overflow:visible}}
+.pb2-item{display:flex;flex-direction:column;height:100%}
+.pb2-item .pb2-thumb{flex:none}
+.pb2-item-price{margin-top:auto}
+.pb2-item .pb2-new,.pb2-item-price{align-self:flex-start}
+
+/* v166: same sticky-tab isolation on desktop/tablet. The tab bar sticks
+   below the header, so scrolling cards showed through the gap above it
+   and faintly behind its translucent shadow. Solid background plus an
+   opaque shadow band above (across the header gap) and below hides them;
+   header z-index stays above, layout unchanged. */
+@media(min-width:861px){
+ #view-profile .pb2-editor .pb2-tabs{background:#0a0a0c;isolation:isolate;box-shadow:0 -20px 0 0 #0a0a0c,0 12px 0 0 #0a0a0c,0 24px 24px #0a0a0c}}
+
+/* v306: v167 desktop profile topbar opaque rule removed; owner
+   finalized normal glass top header in every tab (v261), and the
+   opaque override defeated it on desktop profile only. */
+
+/* v172 Gemini video review fixes (each verified in code + headless
+   mobile/desktop before changing):
+   1. Mobile sticky overlap: v165 set the profile tabs top:0, so at
+      scroll they sat ON the sticky preview (tabs 0-97px over the card,
+      cutting the avatar). Tabs now stick exactly under the preview.
+   2. Mobile preview height: preview+tabs took ~51% of an 844px phone.
+      Preview width is capped by stable svh (no dvh resize jank) and
+      tab buttons compact, so the sticky stack stays near 45%.
+   3. Bubble layout shift: bubble height is fixed, text clamps to two
+      lines, so art/bio changes never resize the sticky card or move
+      the tabs/list below it.
+   4. Shuffle flicker: profile art no longer fades from opacity 0
+      (JS preloads+decodes before swapping, see pbSwapArt).
+   5. Desktop stars: count was already 5 both widths; name row is
+      pinned nowrap so a long name ellipsizes instead of wrapping the
+      stars onto a second line where they look missing.
+   6. Events footer CLS: events view reserves height before its data
+      arrives, footer cannot jump up under the title.
+   7. Black flash: view entrance no longer fades from opacity 0.
+   8. Header pill text: tab colour change is delayed until the white
+      pill has mostly arrived, so text is never white-on-white or
+      dark-on-dark mid-glide. */
+@media(max-width:860px){
+ #view-profile .pb2-preview-wrap{top:0;width:min(420px,100%,calc(36svh/.917))!important}
+ #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,340px)}
+ #view-profile .pb2-editor .pb2-tabs button{min-height:36px;height:36px;padding-block:4px}}
+#view-profile .pb2-bubble{height:15.4cqw;min-height:15.4cqw;max-height:15.4cqw;background:#232329}
+#view-profile .pb2-bubble.has-art{background:#232329}
+#view-profile .pb2-bubble b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view-profile .pb2-bubble:not(.has-art) b{display:-webkit-box}
+#pbBanner img,#pbFrame img,#pbBadgeArt img,#pbMiniBubble img{animation:none!important}
+#view-profile .pb2-name-row{flex-wrap:nowrap!important}
+#view-profile #pbName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-profile .pb2-stars{flex:none}
+#view-profile .pb2-editor .pb2-tabs button{transition:color .18s ease .16s}
+
+/* v172b second QA pass */
+@media(max-width:860px){
+ #view-profile .pb2-preview-wrap{width:min(420px,100%,calc(33svh/.917))!important}}
+.pb2-panel:not([hidden]){animation:viewSoft2 .24s cubic-bezier(.22,1,.36,1) both}
+#view-profile .pb2-frame{filter:drop-shadow(0 0 14px rgba(255,255,255,.16))}
+#view-profile .pb2-body{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.055),transparent 70%)}
+.pb2-count{min-height:20px}
+.pb2-results{min-height:220px}
+.pb2-sort{height:44px}
+@media(prefers-reduced-motion:reduce){.pb2-panel{animation:none!important}}
+#view-profile .pb2-bubble.has-art b{padding-block:3cqw}
+/* Star skins sit clean on the card, with no halo behind them. */
+#view-profile .pb2-starskin-img{background:transparent;border-radius:0;box-shadow:none}
+
+/* v173 profile sticky + view ghost fixes (owner screenshots 2026-12-19):
+   1. v172 capped mobile preview width by svh, so on shorter phones the
+      sticky card floated narrow (252px on 390px) with picker cards
+      showing on both sides and the Set value pill clipping the Banner
+      label. Preview is full container width again, opaque, with side
+      bands covering the layout gutters while stuck.
+   2. Rapid tab switching ghosted the previous view over the new one
+      (sticky preview + entrance transform compositing on Android).
+      Views no longer animate on entry, hidden views are hard-hidden,
+      and switchView cancels animations inside the view being hidden. */
+@media(max-width:860px){
+ #view-profile .pb2-preview-wrap{width:100%!important;max-width:100%!important;top:0!important;padding-top:8px;background:var(--bg);box-shadow:-14px 0 0 0 var(--bg),14px 0 0 0 var(--bg)}
+ #view-profile .pb2-card{width:100%!important;max-width:100%!important}
+ #view-profile .pb2-editor .pb2-tabs{top:var(--pb-preview-h,352px)}}
+#view-profile .pb2-banner>span{position:relative;z-index:1}
+.pb2-setvalue-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
+
+/* v174 owner order 2026-12-19: glass slot tabs + sticky picker tools.
+   1. Slot tab bar is translucent glass (blur + saturate) so picker cards
+      scrolling behind it stay visible; active gold pill stays opaque,
+      inactive labels brightened with a soft shadow for contrast.
+      Blur lives only on this bar and the tools bar below it.
+   2. Search + sort + Shuffle stick directly under the tabs as one unit
+      (top offset = measured preview/tabs heights), so the user never
+      scrolls back up to reach them. Picker overflow visible at every
+      width or sticky tools cannot travel on desktop.
+   3. Picker default sort is New (JS), label localized. */
+#view-profile .pb2-editor .pb2-tabs{background:rgba(14,14,18,.45)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+#view-profile .pb2-editor .pb2-tabs button{color:#ececf2;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#view-profile .pb2-editor .pb2-tabs button:hover{background:rgba(255,255,255,.09)!important;color:#fff}
+#view-profile .pb2-editor .pb2-tabs button.active{text-shadow:none}
+#view-profile .pb2-picker{overflow:visible}
+.pb2-picker-tools{position:sticky;z-index:33;margin:-21px -21px 0;padding:14px 21px 10px;background:rgba(14,14,18,.48);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.10);border-radius:21px 21px 18px 18px;box-shadow:0 14px 28px rgba(0,0,0,.35)}
+.pb2-picker-tools .pb2-search{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.20);color:#fff}
+.pb2-picker-tools .pb2-search::placeholder{color:#c9c9d4}
+.pb2-picker-tools .pb2-sort{background-color:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.20);color:#fff}
+.pb2-picker-tools .pb2-shuffle{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.20);color:#fff}
+@media(min-width:861px){
+ .pb2-picker-tools{top:calc(82px + var(--pb-tabs-h,50px) + 8px)}}
+@media(max-width:860px){
+ .pb2-picker-tools{top:calc(var(--pb-preview-h,352px) + var(--pb-tabs-h,92px) + 8px);margin:-14px -14px 0;padding:10px 14px 8px;flex-wrap:nowrap;gap:6px}
+ .pb2-picker-tools .pb2-search{flex:1 1 110px;min-width:0;padding-inline-start:32px!important}
+ .pb2-picker-tools .pb2-sort{flex:0 1 112px;min-width:0;padding-inline:12px 28px!important}
+ .pb2-picker-tools .pb2-shuffle{flex:none;padding-inline:12px}}
+/* short viewport (keyboard open): preview + tabs already unstick, tools too */
+@media(max-width:1100px) and (max-height:560px){
+ .pb2-picker-tools{position:static}}
+/* no blur support / reduced transparency / data saver: opaque, still readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools{background:rgba(14,14,18,.94)!important}}
+@media(prefers-reduced-transparency:reduce){
+ #view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools{background:#0e0e12!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] .pb2-picker-tools{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,14,18,.94)!important}
+/* v174 width guard: nowrap tools must never widen the editor column */
+#view-profile .pb2-editor{grid-template-columns:minmax(0,1fr)}
+.pb2-picker-tools{box-sizing:border-box;min-width:0}
+@media(max-width:860px){
+ .pb2-picker-tools .pb2-search{flex:1 1 0;width:0}}
+
+/* v175 compact sticky experiment + animation restore (owner 2026-12-19).
+   Chess-engine check: (A) shrink in flow = layout jump, rejected.
+   (B) fixed overlay bar = escapes view, ghosts on tab switch, rejected.
+   (C) chosen: same sticky elements collapse in place, flow heights
+   compensated with margins, tools overlay the tab row. No DOM move,
+   no ghost, no jump, RTL via logical properties.
+   Pill: (A) delayed text colour = unreadable frames, rejected.
+   (B) chosen: real pill + mix-blend-mode:difference text, readable
+   at every frame by construction. View: incoming-only fade/slide,
+   outgoing hidden instantly, opacity never reaches 0 (no black). */
+.pb2-search-toggle,.pb2-search-close{display:none}
+.pb2-shuffle-icon{display:none}
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  height:56px;padding:6px;padding-inline-end:202px;gap:6px;border-radius:18px;
+  margin-bottom:0; /* v448: no compensation empty gap under compact bar, editor gap alone */
+  transition:height .28s cubic-bezier(.22,1,.36,1),padding .28s cubic-bezier(.22,1,.36,1),border-radius .28s cubic-bezier(.22,1,.36,1)}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs::-webkit-scrollbar{display:none}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs button{
+  flex:0 0 auto;width:auto;height:42px;min-height:42px;padding:0 14px;border-radius:12px}
+ body.pb-compact .pb2-picker{animation:none!important}
+ body.pb-compact .pb2-picker-tools{
+  top:calc(var(--pb-preview-h,345px) + 4px);z-index:36;
+  width:188px;height:48px;margin-inline-start:auto;margin-inline-end:-8px;margin-top:-76px;
+  padding:2px;background:rgba(14,14,18,.72);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:14px;gap:6px;flex-wrap:nowrap;align-items:center;box-sizing:border-box}
+ body.pb-compact .pb2-search-toggle{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
+ body.pb-compact .pb2-picker-tools .pb2-search{display:none}
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  flex:none;width:84px;height:42px!important;min-height:42px;padding-inline:10px 22px!important;border-radius:12px}
+ body.pb-compact .pb2-picker-tools .pb2-shuffle{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px}
+ body.pb-compact .pb2-shuffle-label{display:none}
+ body.pb-compact .pb2-shuffle-icon{display:grid;place-items:center}
+ /* expanded search covers the whole slim bar, same height */
+ body.pb-compact .pb2-picker-tools.search-open{
+  width:calc(100% + 16px);margin-inline-start:-8px;margin-inline-end:0;padding:2px 6px;height:48px;
+  background:rgba(14,14,18,.94);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);border-radius:14px;box-sizing:border-box}
+ body.pb-compact .pb2-picker-tools.search-open .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools.search-open .pb2-sort,
+ body.pb-compact .pb2-picker-tools.search-open .pb2-shuffle{display:none}
+ body.pb-compact .pb2-picker-tools.search-open .pb2-search{
+  display:block;flex:1 1 auto;width:0;min-width:0;height:42px;min-height:42px;border-radius:10px}
+ body.pb-compact .pb2-picker-tools.search-open .pb2-search-close{
+  display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:15px}}
+@media(prefers-reduced-motion:reduce){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{transition:none}}
+.pb2-panel:not([hidden]){animation:panelIn175 .26s cubic-bezier(.22,1,.36,1) both!important}
+
+/* v176 compact bar polish (owner screenshot 2026-12-19): no Shuffle in
+   scrolled bar, sort text/chevron centered, tabs fade cleanly before
+   the opaque controls so no clipped tab text bleeds behind them. */
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools .pb2-shuffle{display:none!important}
+ body.pb-compact .pb2-picker-tools{width:142px;background:rgba(14,14,18,.94)}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:156px;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 168px),transparent calc(100% - 146px))!important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 168px),transparent calc(100% - 146px))!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 168px),transparent calc(100% - 146px))!important;
+  mask-image:linear-gradient(to left,#000 calc(100% - 168px),transparent calc(100% - 146px))!important}
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  display:flex;align-items:center;line-height:42px;padding-block:0!important;
+  background-position:right 10px center!important}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 10px center!important}}
+@media(max-width:860px){
+ /* Identity / Your set: no picker controls, compact bar is tabs only */
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  padding-inline-end:6px;-webkit-mask-image:none!important;mask-image:none!important}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs button{flex:1 0 auto}}
+@media(max-width:860px){
+ /* v176 top picker row polish: equal heights, centered text */
+ body:not(.pb-compact) .pb2-picker-tools{align-items:center}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search,
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort,
+ body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{
+  height:44px;min-height:44px;border-radius:14px;box-sizing:border-box}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{flex:1 1 0;width:0;line-height:44px;padding-block:0}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 96px;line-height:44px;padding-block:0!important;padding-inline:14px 26px!important;
+  text-align:center;text-align-last:center;background-position:right 9px center!important}
+ [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{
+  flex:0 0 44px;width:44px;padding:0;display:grid;place-items:center}
+ body:not(.pb-compact) .pb2-shuffle-label{display:none}
+ body:not(.pb-compact) .pb2-shuffle-icon{display:grid;place-items:center}}
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{flex-basis:82px}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{flex:1 1 auto}}
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  background-color:rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+ body.pb-compact .pb2-picker-tools .pb2-sort{width:92px;text-align:center;text-align-last:center}
+ body.pb-compact .pb2-picker-tools{width:150px}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:164px}}
+/* v520 dropdown drag scrolls, tap selects */
+#pbStarSkinPop,#pbColorPop,#pbColors{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#pbStarSkinPop button,#pbColorPop button{touch-action:pan-y}
+@media(max-width:860px){
+ /* v182 true glass compact controls, contained in bar */
+ body.pb-compact .pb2-picker-tools{
+  margin-inline-end:0;width:148px;background:rgba(14,14,18,.42);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  background-color:rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}}
+
+/* v183 compact bar root fix (owner screenshot 2026-12-19).
+   Chess check: (A) more mask/padding tweaks on the overlay design =
+   repeated failure, text still lives under controls. Rejected.
+   (B) chosen: tab scroll viewport physically ends before controls
+   (width calc), fade mask only at its own edge, controls are a
+   separate true-glass pill contained in the same row. No text can
+   ever render behind search/sort, in LTR or RTL. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  width:calc(100% - 169px);box-sizing:border-box;padding:6px;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent 100%)!important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent 100%)!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%)!important;
+  mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%)!important}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs button{padding:0 11px;font-size:12.5px}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  width:100%;-webkit-mask-image:none!important;mask-image:none!important}
+ body.pb-compact .pb2-picker-tools{
+  width:148px;margin-inline-start:auto;margin-inline-end:0;padding:3px;gap:6px;
+  background:rgba(18,18,26,.30);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle{
+  width:40px;height:40px;border-radius:11px;
+  background-color:rgba(255,255,255,.08)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid rgba(255,255,255,.24)}
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  width:90px;height:40px!important;min-height:40px;border-radius:11px;
+  font-size:14.5px!important;font-weight:650;line-height:40px;
+  padding-inline:18px!important;text-align:center;text-align-last:center;
+  background-color:rgba(255,255,255,.08)!important;
+  background-position:right 8px center!important;
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid rgba(255,255,255,.24)}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 8px center!important}
+ body.pb-compact .pb2-picker-tools.search-open{
+  width:100%;margin-inline-start:0;margin-inline-end:0;
+  background:rgba(18,18,26,.55)}}
+
+/* v183 integrated compact bar (owner: controls felt superglued on).
+   One glass surface: tabs and tools share height, background, border
+   and outer radius; only a hairline divider between them, controls
+   inset borderless. Logical radii keep RTL mirrored. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  width:calc(100% - 148px);height:56px;
+  background:rgba(18,18,26,.34)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.20);border-inline-end:0;
+  border-start-end-radius:0;border-end-end-radius:0;
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+ body.pb-compact .pb2-picker-tools{
+  width:148px;height:56px;padding:7px 6px;gap:6px;margin-inline-end:-15px;
+  background:rgba(18,18,26,.34);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.20);border-inline-start:1px solid rgba(255,255,255,.10);
+  border-radius:18px;border-start-start-radius:0;border-end-start-radius:0;
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  height:40px;background-color:rgba(255,255,255,.06)!important;
+  border:1px solid transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  width:100%;border-inline-end:1px solid rgba(255,255,255,.20);
+  border-start-end-radius:18px;border-end-end-radius:18px}}
+
+/* v186 single unified capsule (external solution verified against v185:
+   two glass boxes, two backdrop-filters, mask on the tab box itself
+   punching a hole in its background, tools protruding -15px, no start
+   fade were all real. Sort-menu clipping was not: menu is position
+   fixed. Adapted to real classes: the capsule is one sticky pseudo
+   surface behind tabs+tools, exactly one backdrop-filter, tabs rail
+   and tools fully transparent, mask fades only tab text. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb2-editor::before{
+  content:"";display:block;position:sticky;top:var(--pb-preview-h,340px);z-index:33;
+  height:56px;margin-bottom:-56px;border-radius:999px;pointer-events:none;
+  background:rgba(16,16,20,.82);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5);box-sizing:border-box}
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  width:calc(100% - 148px);height:56px;padding:6px 20px 6px 12px;box-sizing:border-box;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:999px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important;
+  mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb2-editor .pb2-tabs{
+  padding:6px 12px 6px 20px;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important;
+  mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important}
+ body.pb-compact .pb2-picker-tools{
+  width:148px;height:56px;margin-inline-end:0;padding:7px 6px;gap:6px;box-sizing:border-box;
+  background:transparent!important;border:0!important;border-inline-start:1px solid rgba(255,255,255,.10)!important;
+  border-radius:0;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-compact .pb2-picker-tools .pb2-search-toggle,
+ body.pb-compact .pb2-picker-tools .pb2-sort{
+  height:40px;background-color:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(255,255,255,.08);box-shadow:none;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
+  width:100%;border:0!important;border-radius:999px}
+ body.pb-compact .pb2-picker-tools.search-open{
+  width:100%;background:transparent!important;border-inline-start:0!important}
+ html[data-saver="on"] body.pb-compact #view-profile .pb2-editor::before{
+  background:rgba(16,16,20,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+ html[data-saver="on"] body.pb-compact #view-profile .pb2-editor .pb2-tabs,
+ html[data-saver="on"] body.pb-compact .pb2-picker-tools{background:transparent!important}
+ @media(prefers-reduced-transparency:reduce){
+  body.pb-compact #view-profile .pb2-editor::before{background:#0e0e12;-webkit-backdrop-filter:none;backdrop-filter:none}}}
+@media(max-width:860px){
+ /* align tools exactly with capsule end, same top as tabs */
+ body.pb-compact .pb2-picker-tools{transform:translateX(15px);margin-top:-80px}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools{transform:translateX(-15px)}
+ body.pb-compact .pb2-picker-tools.search-open{transform:none}}
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools{top:var(--pb-preview-h,340px)}}
+@media(max-width:860px){
+ body.pb-compact .pb2-picker-tools{border-inline-start:0!important;
+  background-image:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10))!important;
+  background-size:1px calc(100% - 16px);background-position:left center;background-repeat:no-repeat}
+ [dir="rtl"] body.pb-compact .pb2-picker-tools{background-position:right center}}
+
+/* v187 real single capsule (owner screenshot: tools grey box offset).
+   Root: tabs, pseudo capsule and tools were three separate sticky
+   boxes with transform/margin hacks, so they desynced while scrolling.
+   Now JS moves the active tools into .pb-bar with the tabs: one DOM
+   box, one sticky, one glass surface. No transforms, no offsets. */
+.pb-bar{display:contents}
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  display:flex;align-items:center;position:sticky;top:var(--pb-preview-h,340px);z-index:35;
+  height:56px;padding:4px;box-sizing:border-box;border-radius:999px;
+  margin-bottom:0; /* v448: no compensation empty gap under compact bar, editor gap alone */
+  background:rgba(16,16,20,.86);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+ body.pb-compact #view-profile .pb2-editor::before{display:none!important;content:none!important}
+ body.pb-compact .pb-bar .pb2-tabs{
+  position:relative!important;top:auto!important;flex:1 1 auto;min-width:0;width:auto!important;height:48px!important;
+  margin:0!important;padding:3px 18px 3px 8px!important;box-sizing:border-box;
+  display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:999px;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%)!important;
+  mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%)!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-tabs{padding:3px 8px 3px 18px!important;
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 20px),transparent 100%)!important;
+  mask-image:linear-gradient(to left,#000 calc(100% - 20px),transparent 100%)!important}
+ body.pb-compact .pb-bar .pb2-tabs button{flex:0 0 auto;width:auto;height:42px;min-height:42px;padding:0 12px;border-radius:999px}
+ body.pb-compact .pb-bar .pb2-picker-tools{
+  position:static!important;transform:none!important;flex:0 0 auto;width:148px;height:48px;
+  margin:0!important;padding:4px 2px 4px 8px;gap:6px;box-sizing:border-box;align-items:center;flex-wrap:nowrap;
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-inline-start:1px solid rgba(255,255,255,.10)!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools{padding:4px 8px 4px 2px}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{width:42px;height:40px;flex:none;border-radius:999px}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{width:88px;height:40px!important;min-height:40px;flex:none;border-radius:999px;text-align:center;text-align-last:center}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-shuffle{display:none!important}
+ body.pb-compact .pb-bar:has(.search-open) .pb2-tabs{display:none!important}
+ body.pb-compact .pb-bar .pb2-picker-tools.search-open{flex:1 1 auto;width:auto;border-inline-start:0!important}
+ body.pb-compact.pb-no-tools .pb-bar .pb2-tabs{flex:1 1 auto}
+ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(16,16,20,.97);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* v191 sort pill full label (owner screenshot 2026-12-19).
+   Measured at 390px before: picker sort width 82px, padding 14+26,
+   content box 42px, but Name A-Z text is 76px at 16px font, so A
+   and Z clipped under the chevron. Sort is now 118px (136px in
+   Spanish, Nombre A-Z), label starts 10px in, chevron 9px from the
+   end, so text+chevron group is centred with no overlap. Compact
+   bar tools widen by the same amount, tabs keep the rest. */
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 112px!important;width:112px!important;
+  padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
+  background-position:right 9px center!important}
+ [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ html[lang="es"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{flex-basis:130px!important;width:130px!important}
+ body.pb-compact .pb-bar .pb2-picker-tools{width:170px}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  width:112px!important;flex:none!important;
+  padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
+  background-position:right 9px center!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools{width:188px}
+ html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{width:130px!important}}
+@media(max-width:860px){
+ /* keep Search banners placeholder full beside wider sort */
+ body:not(.pb-compact) .pb2-picker-tools{padding-inline:10px!important;gap:4px!important}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{padding-inline-start:30px!important}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{flex-basis:40px!important;width:40px!important}}
+
+/* v193 exact circle search + true glass capsule (owner screenshot).
+   Search was 42x40, an oval. Now 42x42 aspect-ratio 1, icon centred
+   optically. Capsule alpha .86 hid everything behind it; now .46
+   with blur+saturate so colourful cards read through the glass,
+   one surface only, text stays white on a dark tint. */
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:rgba(14,15,22,.46)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.55)!important;
+  backdrop-filter:blur(18px) saturate(1.55)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.06)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools{padding-block:3px!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  aspect-ratio:1/1!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  background-color:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle svg{
+  display:block!important;width:19px!important;height:19px!important;margin:0!important;
+  transform:translate(.5px,0)}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  height:42px!important;min-height:42px!important;line-height:42px!important;
+  background-color:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-close{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  aspect-ratio:1/1!important;flex:0 0 42px!important;border-radius:50%!important;padding:0!important}
+ html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ @media(prefers-reduced-transparency:reduce){
+  body.pb-compact .pb-bar{background:#0e0e12!important;
+   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}}
+@media(max-width:860px){
+ /* v193 New pill balance: pill shrinks to its label so text+chevron
+    group is centred with equal 10px outer padding and 8px gap,
+    instead of short text stranded left in a 112px pill. */
+ body.pb-compact .pb-bar .pb2-picker-tools{width:fit-content!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  padding-inline:11px 30px!important;text-align:start!important;text-align-last:start!important;
+  line-height:40px!important;padding-block:0!important;
+  background-position:right 9px center!important}
+ [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:80px!important}
+ html[lang="fa"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:94px!important}
+ html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:94px!important}
+ html[lang="fr"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:126px!important}
+ html[lang="ar"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:90px!important}}
+
+/* v195 RTL bubble text optical centre (owner: FA/AR text sits too
+   high). Root: the v172 line-clamp rule set display:-webkit-box,
+   which killed the flex centring from the base rule, so text hung
+   from the top padding and RTL font metrics pushed it higher.
+   Flex centring restored, clamp kept via max-height, FA/AR get a
+   taller line-height and a small optical drop. */
+#view-profile .pb2-bubble b{
+ display:flex!important;align-items:center;justify-content:center;
+ text-align:center;max-height:100%}
+#view-profile .pb2-bubble.has-art b{padding-block:1.2cqw}
+html[lang="fa"] #view-profile .pb2-bubble b,
+html[lang="ar"] #view-profile .pb2-bubble b{
+ line-height:1.55;transform:translateY(.07em)}
+@media(prefers-reduced-motion:reduce){
+ html[lang="fa"] #view-profile .pb2-bubble b,
+ html[lang="ar"] #view-profile .pb2-bubble b{transform:translateY(.07em)}}
+.pb2-item-name{line-height:1.32;height:calc(2.64em + 5px);min-height:calc(2.64em + 5px);padding-bottom:4px}
+html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.5;height:calc(3em + 5px);min-height:calc(3em + 5px)}
+.pb2-item-name{line-height:1.35;height:2.7em;min-height:2.7em;max-height:2.7em;padding-bottom:0;overflow:hidden}
+html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.55;height:3.1em;min-height:3.1em;max-height:3.1em}
+.pb2-item-name{font-size:min(12px,var(--fit,12px));line-height:1.3;
+ height:36px;min-height:36px;max-height:36px;padding-bottom:0;
+ -webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
+ height:40px;min-height:40px;max-height:40px}
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 var(--sort-w,112px)!important;width:var(--sort-w,112px)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
+  width:var(--sort-w,88px)!important}
+ body.pb-compact .pb-bar .pb2-picker-tools{width:fit-content!important}}
+@media(min-width:861px){
+ .pb2-picker-tools .pb2-sort{
+  flex:0 0 var(--sort-w,170px);width:var(--sort-w,170px)}}
+@media(min-width:601px) and (max-width:1100px){
+ #pbUsername,#pbBio{font-size:16px!important}}
+@media(max-width:860px){#view-profile>.resultbar .view-title{font-size:19px}}
+
+/* Set value pill as true glass over the banner (owner finalized
+   v237). Translucent dark tint + blur + saturate so the banner
+   colours read through it, white text kept readable with a soft
+   shadow. Balanced: same height rhythm, equal inline padding,
+   icons optically centred. */
+.pb2-setvalue-pill{transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
+.pb2-setvalue-pill{
+ background:rgba(10,12,18,.40);
+ -webkit-backdrop-filter:blur(16px) saturate(1.6);
+ backdrop-filter:blur(16px) saturate(1.6);
+ border:1px solid rgba(255,255,255,.30);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.28);
+ color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);
+ padding:7px 12px;line-height:1}
+.pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+@media(forced-colors:active){
+ .pb2-setvalue-pill{background:Canvas;color:CanvasText;border-color:CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}}
+
+/* v219 smooth star selection (owner video): the picker buttons now
+   stay in the DOM, so the selected fill, border, glow and star
+   preview ease between states. Transform/opacity only for motion,
+   no layout change, no jump. Preview stars in the active button
+   lift in sequence; profile stars fade/scale in with a stagger. */
+#view-profile .pb2-star-btn{
+ transition:background-color .32s ease,border-color .32s ease,box-shadow .32s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+#view-profile .pb2-star-btn:active{transform:scale(.97)}
+#view-profile .pb2-star-btn.active{
+ background:#1b1b20;border-color:rgba(238,214,136,.55);
+ box-shadow:inset 0 0 0 1px rgba(238,214,136,.22),0 6px 18px rgba(0,0,0,.28)}
+#view-profile .pb2-star-preview img{
+ transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease,filter .18s ease;
+ transition-delay:calc(var(--i,0)*10ms)}
+#view-profile .pb2-star-btn:not(.active) .pb2-star-preview img{opacity:.34;filter:grayscale(1) brightness(1.15)}
+#view-profile .pb2-star-btn.active .pb2-star-preview img{transform:translateY(-1px) scale(1.12);opacity:1;filter:none}
+#view-profile .pb2-star-count{transition:color .3s ease}
+@media(prefers-reduced-motion:reduce){
+ #view-profile .pb2-star-btn,#view-profile .pb2-star-preview img{transition:none!important}
+ .pb2-setvalue-pill{transition:none!important}}
+
+/* v220: no yellow halo or tint behind any star skin, preview or picker. */
+#view-profile .pb2-starskin-img,#view-profile .pb2-star-preview img,#view-profile .pb2-starskin-btn img{background:transparent!important;box-shadow:none!important}
+
+/* v224 star count, same elegant model as v223 but calmer (owner:
+   v223 was too fast). Username + star group recentre as one unit
+   while only the group width eases for 360ms in app.js. Changed
+   stars fade and scale in place for 320ms with a 10ms stagger.
+   No rotation, no per-star width animation, no ghost copy.
+   Username width locks
+   during the move so letters never squeeze or overlap. */
+#view-profile .pb2-stars{position:relative;flex:none}
+#view-profile .pb2-stars.pb2-stars-animating{overflow:hidden;will-change:width}
+#view-profile .pb2-starskin-img{
+ flex:none;transition:opacity .32s ease,transform .32s cubic-bezier(.22,1,.36,1);
+ transition-delay:var(--d,0ms);transform-origin:center}
+#view-profile .pb2-starskin-img.pb2-star-off{
+ opacity:0;transform:translateY(1px) scale(.55);pointer-events:none}
+#view-profile .pb2-stars:not(.pb2-stars-animating) .pb2-starskin-img.pb2-star-off{
+ position:absolute;width:0!important;height:0!important;visibility:hidden}
+#view-profile #pbName.pb2-name-locked{flex:none!important}
+#view-profile .pb2-stars.pb2-stars-init .pb2-starskin-img{transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ #view-profile .pb2-starskin-img{transition:none!important}}
+#view-profile .pb2-stars[data-count="0"]{margin-inline-start:0!important}
+
+/* v225 root fix (owner videos): username letters overlapped during
+   star animation and profile tab panels ghosted. Star recentring is
+   now a rigid transform of the whole name row in app.js; no width,
+   margin or flex animation touches the username. Removed stars are
+   an absolute fading overlay in their old slots. Tab panels switch
+   hard with no opacity/transform entrance layer, and the tab pill
+   moves by transform only. */
+#view-profile .pb2-name-row{isolation:isolate}
+#view-profile .pb2-name-row.pb2-name-row-animating{will-change:transform}
+#view-profile #pbName{transition:none!important}
+#view-profile .pb2-stars.pb2-stars-animating{overflow:visible!important;will-change:auto}
+#view-profile .pb2-stars.pb2-stars-animating .pb2-starskin-img.pb2-star-off{
+ position:absolute;top:0;visibility:visible;pointer-events:none}
+#view-profile .pb2-panel:not([hidden]){
+ animation:none!important;opacity:1!important;isolation:isolate}
+#view-profile .pb2-panel[hidden]{display:none!important;visibility:hidden!important}
+#view-profile .pb-bar{isolation:isolate}
+#view-profile .pb2-editor .pb2-tabs{
+ transform:translateZ(0);backface-visibility:hidden;isolation:isolate}
+#view-profile .pb-pill{
+ transition:none!important;transform-origin:0 0;will-change:transform;
+ backface-visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ #view-profile .pb2-name-row.pb2-name-row-animating{will-change:auto}}
+/* v225 single-star slot: explicit reserved width for every count,
+   derived from the same star size and gap. One star always owns a
+   full 4.75cqw slot and can never be half-clipped by the username,
+   badge, or an animating neighbour. */
+#view-profile .pb2-stars{
+ --pb-star-size:4.75cqw;--pb-star-gap:.25cqw;
+ width:calc(var(--pb-star-size)*5 + var(--pb-star-gap)*4);
+ height:var(--pb-star-size);overflow:visible!important}
+#view-profile .pb2-stars[data-count="0"]{width:0}
+#view-profile .pb2-stars[data-count="1"]{width:var(--pb-star-size)}
+#view-profile .pb2-stars[data-count="2"]{width:calc(var(--pb-star-size)*2 + var(--pb-star-gap))}
+#view-profile .pb2-stars[data-count="3"]{width:calc(var(--pb-star-size)*3 + var(--pb-star-gap)*2)}
+#view-profile .pb2-stars[data-count="4"]{width:calc(var(--pb-star-size)*4 + var(--pb-star-gap)*3)}
+#view-profile .pb2-stars[data-count="5"]{width:calc(var(--pb-star-size)*5 + var(--pb-star-gap)*4)}
+#view-profile .pb2-starskin-img{
+ width:var(--pb-star-size)!important;height:var(--pb-star-size)!important;flex:none}
+#view-profile .pb2-name-row{overflow:visible}
+#view-profile .pb2-editor .pb2-tabs button{transition:color .18s ease!important}
+
+/* v238 compact text jitter root fix: the tab strip layout switches
+   instantly and only the FLIP transform animates, so label glyphs
+   are never re-rasterised by a height/padding transition running
+   under the transform. */
+@media(max-width:860px){
+ #view-profile .pb2-editor .pb2-tabs,
+ body.pb-compact #view-profile .pb2-editor .pb2-tabs{transition:none!important}}
+
+/* v238 label FLIP: label is its own layer so its centre can travel
+   the full distance while the button box travels its own; overflow
+   visible so the travelling label is never clipped by its button. */
+.pb-tab-label{display:inline-block;pointer-events:none}
+#view-profile .pb2-editor .pb2-tabs button{overflow:visible}
+
+/* v249 compact ghost + clipped count + toast overlap (owner video).
+   Root: glass alpha .45-.48 let card art and the item count read
+   through the sticky tabs/tools/capsule as a ghost layer, and the
+   count rested half-clipped under the capsule edge. Glass stays,
+   but at .82-.90 alpha with blur so colour hints through and text
+   behind never reads. Count hides only in compact, where it was
+   the clipped line; it returns in the expanded layout. Capsule
+   clips its FLIP travellers to the pill. Toast is a smaller pill
+   and the offline pill stacks above it instead of under it. */
+#view-profile .pb2-editor .pb2-tabs{background:rgba(14,14,18,.82)!important}
+.pb2-picker-tools{background:rgba(14,14,18,.82)!important}
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:rgba(14,15,22,.90)!important;overflow:hidden}
+ body.pb-compact .pb2-count{display:none}
+ body.pb-compact .pb2-results{margin-top:10px}}
+@media(prefers-reduced-transparency:reduce){
+ #view-profile .pb2-editor .pb2-tabs,.pb2-picker-tools{background:#0e0e12!important}
+ body.pb-compact .pb-bar{background:#0e0e12!important}}
+@media(max-width:860px){
+ /* Focus on a sticky tab/tool must not scroll the page to the top:
+    the browser aligns the focused control below the sticky preview
+    and capsule instead of at viewport top, which expanded compact. */
+ #view-profile .pb2-tabs button,
+ #view-profile .pb-bar .pb2-picker-tools button,
+ #view-profile .pb-bar .pb2-picker-tools select,
+ #view-profile .pb-bar .pb2-picker-tools input{
+  scroll-margin-top:calc(var(--pb-preview-h,345px) + 66px)}}
+/* v249: browser scroll anchoring fought the manual compact anchor
+   when a picker panel swapped, snapping scroll to top and expanding
+   the compact bar on tab switch. Manual anchoring owns this view. */
+#view-profile,#view-profile *{overflow-anchor:none}
+
+/* v249 profile entry scale (owner: zoomed, header clipped, huge
+   controls). Root: the 561-860px band reused the phone layout at
+   full width, so header tabs stretched to 640-732px, the preview
+   card to 742-834px, and every control looked zoomed. Cap the
+   header control group and the profile column at phone-plus scale
+   and centre them; phone and desktop layouts are untouched. */
+@media(min-width:561px) and (max-width:860px){
+ body[data-view="profile"] .layout{max-width:560px!important}
+ #view-profile .pb2-preview-wrap{width:100%!important;max-width:520px!important;margin-inline:auto!important}}
+@media(min-width:561px) and (max-width:860px){
+ #view-profile .pb2-results{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-height:500px) and (max-width:860px){
+ #view-profile .pb2-preview-wrap{width:min(300px,100%)!important;margin-inline:auto!important}}
+
+/* v250 refresh reserve: badge/mini slots keep exact width before art
+   loads so the username never jumps sideways on refresh. */
+#pbBadgeArt.pb-reserve,#pbMiniBubble.pb-reserve{width:4.75cqw;height:4.75cqw;flex:none}
+#pbBanner img[data-boot-art]{width:100%;height:100%;object-fit:cover;display:block}
+
+/* v254 compact bar glass restored (owner screenshot: no longer
+   glassy). v249 raised the capsule alpha to .90 to stop card text
+   reading through, which killed the glass. Alpha back to .70 so
+   colourful cards show through, blur raised to 20px so text behind
+   smears unreadable instead of ghosting, saturate keeps the colour
+   alive. Saver and reduced-transparency overrides stay opaque. */
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:rgba(14,15,22,.70)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.5)!important;
+  backdrop-filter:blur(20px) saturate(1.5)!important}}
+
+/* v256 profile header glass more transparent (owner: more glass
+   transparency). Profile surfaces drop from .68-.82 alpha to
+   a .50 to .66 gradient and blur rises to 26-28px, so colour
+   behind shows clearly at the top and the darker lower edge
+   keeps card text behind from reading through as a ghost
+   while card text still smears unreadable and white labels stay
+   readable on the dark tint. Catalog header keeps v255 values.
+   Compact stays one capsule: tabs and tools inside it remain
+   transparent, only the capsule itself carries the glass. */
+/* v261: top header is normal glass in every tab, profile too.
+   It keeps the v255 recipe above; only profile controls below
+   carry the stronger glass, and Liquid black when enabled. */
+body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+body:not(.pb-compact) #view-profile .pb2-picker-tools{
+ background:linear-gradient(180deg,rgba(14,15,22,.50),rgba(14,15,22,.64))!important;
+ -webkit-backdrop-filter:blur(26px) saturate(1.6)!important;
+ backdrop-filter:blur(26px) saturate(1.6)!important;
+ border-color:rgba(255,255,255,.16)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.24)!important}
+body:not(.pb-compact) #view-profile .pb2-search,
+body:not(.pb-compact) #view-profile .pb2-sort,
+body:not(.pb-compact) #view-profile .pb2-shuffle{
+ background-color:rgba(255,255,255,.07)!important;
+ border-color:rgba(255,255,255,.15)!important;color:#fff!important}
+body:not(.pb-compact) #view-profile .pb2-search::placeholder{
+ color:rgba(238,238,244,.76)!important;opacity:1}
+@media(max-width:860px){
+ body.pb-compact .pb-bar{
+  background:linear-gradient(180deg,rgba(14,15,22,.52),rgba(14,15,22,.68))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.6)!important;
+  backdrop-filter:blur(28px) saturate(1.6)!important;
+  border-color:rgba(255,255,255,.20)!important}
+ body.pb-compact #view-profile .pb-bar .pb2-tabs,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools{background:rgba(14,15,22,.96)!important}}
+@media(prefers-reduced-transparency:reduce){
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body.pb-compact .pb-bar{background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(prefers-reduced-data:reduce){
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}}
+html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+html[data-saver="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+html[data-saver="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(forced-colors:active){
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body.pb-compact .pb-bar{background:Canvas!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}}
+
+/* v257 Liquid Glass experiment. v261 scope (owner): top header
+   normal glass in all tabs, Liquid black only on profile
+   controls, Set value pill back to its old finalized glass.
+   Finalized by owner v264, Previous toggle removed.
+   Material recipe v260: black tint, not white (owner). No white
+   specular wash and no brightness lift; a black gradient rides
+   over the blur, edges keep only a faint light line.
+   Dark tint deepens toward the lower edge so card art and text
+   scrolling under the header smear out instead of ghosting
+   through it. Icon controls keep their own background image:
+   the liquid layer there is colour and shadow only, never a
+   background-image that would erase the search or chevron icon
+   gives the liquid refraction feel. One blur per surface, inner
+   controls are translucent layers with no nested blur. */
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+html[data-liquid-glass="on"] body.pb-compact .pb-bar{
+ background:linear-gradient(135deg,rgba(0,0,0,.30),rgba(0,0,0,.14) 38%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(5,5,8,.62),rgba(5,5,8,.80))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
+ backdrop-filter:blur(24px) saturate(1.5)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(0,0,0,.30),inset 0 -1px 0 rgba(0,0,0,.40),0 16px 40px rgba(0,0,0,.34)!important}
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-shuffle{
+ background-image:linear-gradient(135deg,rgba(0,0,0,.36),rgba(0,0,0,.20) 48%,rgba(0,0,0,.30))!important;
+ background-color:rgba(0,0,0,.22)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.26)!important}
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-search,
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-sort{
+ background-color:rgba(0,0,0,.22)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.26)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}}
+@media(prefers-reduced-transparency:reduce){
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(prefers-reduced-data:reduce){
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:rgba(14,15,22,.96)!important}}
+@media(forced-colors:active){
+  html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ html[data-liquid-glass="on"] body.pb-compact .pb-bar{background:Canvas!important;color:CanvasText!important;
+  border-color:CanvasText!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v262 controls ghost overlap root fix (owner: Banner/Badge/search
+   in compact). The compact tab strip asked for overflow-x:auto,
+   but an older ID rule in styles.css set overflow:visible on the
+   same element and won on specificity, so FLIP-travelling tab
+   buttons painted straight over the search/sort tools. The strip
+   now really clips, the capsule clips during the toggle, and the
+   expanded grid clips while buttons travel back. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{overflow:hidden}
+ body.pb-compact #view-profile .pb-bar .pb2-tabs{
+  overflow-x:auto!important;overflow-y:hidden!important}
+ body.pb-animating #view-profile .pb2-editor .pb2-tabs{
+  overflow:hidden!important}
+ body.pb-animating #view-profile .pb-bar .pb2-picker-tools{
+  position:relative;z-index:2}
+ /* same specificity trap: search-open must hide the tab strip,
+    else the input is squeezed over the sort control */
+ body.pb-compact #view-profile .pb-bar:has(.search-open) .pb2-tabs{
+  display:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{
+  flex:1 1 auto;width:auto;min-width:0}}
+
+/* v263 white line + label clip root (owner video frame): during
+   the compact toggle the capsule kept backdrop sampling plus a
+   transitioning inset white highlight, so one frame its outline
+   flashed as a bright white line, and overflow:hidden cut the
+   travelling Identity/Banner labels at the capsule edge. While
+   animating: near-opaque, no backdrop, no inset highlight, no
+   surface transition, clip horizontally only so labels can never
+   paint over the tools yet are never cut vertically. Glass and
+   the faint edge return when the toggle settles. */
+@media(max-width:860px){
+ body.pb-compact.pb-animating #view-profile .pb-bar{
+  overflow-x:clip!important;overflow-y:visible!important;
+  background:rgba(14,15,22,.94)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-color:rgba(255,255,255,.12)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.38)!important;
+  transition:none!important}
+ body.pb-animating #view-profile .pb2-editor .pb2-tabs,
+ body.pb-compact.pb-animating #view-profile .pb-bar .pb2-tabs{
+  overflow-x:clip!important;overflow-y:visible!important}}
+
+/* v264 control ghost root: the near-opaque no-backdrop surface
+   during the compact toggle only covered the compact direction.
+   Expanding kept sampling the backdrop, so preview text and cards
+   ghosted readable through the capsule mid-toggle. Both directions
+   now go near-opaque with no backdrop sampling while animating;
+   Liquid Glass returns the moment the toggle settles. */
+@media(max-width:860px){
+ body.pb-animating #view-profile .pb-bar,
+ body.pb-animating #view-profile .pb2-editor .pb2-tabs,
+ body.pb-animating #view-profile .pb2-picker-tools{
+  background:rgba(14,15,22,.96)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:none!important}}
+
+/* v288 profile keyboard avatar overlap root fix (owner screenshots
+   after v287). v286 kept the preview sticky at top:0 while the
+   tabs unstuck, so opening the keyboard scrolled the Identity bar
+   up over the pinned card: it painted across the avatar with the
+   Username ghosting through, because the Liquid Glass rule also
+   outranked the opaque keyboard surface. While editing expanded,
+   nothing sticks: preview, tabs and tools stay in flow at their
+   exact size, the page scrolls naturally, the lower preview stays
+   visible above the bar, and no layer can paint over another.
+   Compact keeps its sticky preview plus bar stack, in place, so
+   picker scroll is never lost. Both states are solid, no blur,
+   no animation, with specificity that beats Liquid Glass. */
+@media(max-width:1100px){
+ body.pb-keyboard:not(.pb-compact) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+ body.pb-keyboard.pb-compact #view-profile .pb2-preview-wrap{position:sticky!important;top:0!important}
+ body.pb-keyboard:not(.pb-compact) #view-profile .pb-bar,
+ body.pb-keyboard:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard:not(.pb-compact) #view-profile .pb2-picker-tools{position:static!important;top:auto!important}
+ body.pb-keyboard.pb-compact #view-profile .pb-bar{position:sticky!important;top:var(--pb-preview-h,345px)!important}
+/* v293 audit geometry: compact + keyboard + picker search focused,
+   the sticky preview (345px) plus bar left 13px of the 42px search
+   field visible above the keyboard. While that search is focused
+   the preview unsticks and the bar pins to the top instead. */
+body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!important}
+ html[data-liquid-glass] body.pb-keyboard #view-profile .pb-bar,
+ html[data-liquid-glass] body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass] body.pb-keyboard #view-profile .pb2-picker-tools,
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard #view-profile .pb2-picker-tools{background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;transition:none!important}
+ html[data-liquid-glass] body.pb-keyboard.pb-compact #view-profile .pb-bar .pb2-tabs,
+ html[data-liquid-glass] body.pb-keyboard.pb-compact #view-profile .pb-bar .pb2-picker-tools,
+ body.pb-keyboard.pb-compact #view-profile .pb-bar .pb2-tabs,
+ body.pb-keyboard.pb-compact #view-profile .pb-bar .pb2-picker-tools{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+ body.pb-keyboard #view-profile .pb2-tabs button,
+ body.pb-keyboard #view-profile .pb-pill{animation:none!important;transition:none!important}
+ body.pb-keyboard:not(.pb-compact) #pbUsername,body.pb-keyboard:not(.pb-compact) #pbBio,
+ body.pb-keyboard:not(.pb-compact) #pbColorSearch,body.pb-keyboard:not(.pb-compact) .pb2-search{scroll-margin-top:18px;scroll-margin-bottom:18px}
+ body.pb-keyboard.pb-compact #pbUsername,body.pb-keyboard.pb-compact #pbBio,
+ body.pb-keyboard.pb-compact #pbColorSearch,body.pb-keyboard.pb-compact .pb2-search{scroll-margin-top:calc(var(--pb-preview-h,345px) + 74px);scroll-margin-bottom:18px}}
+/* v295: Username/Bio are single-line textareas. Android Chrome
+   manual filling (key/card/location bar) never attaches to textarea,
+   unlike text/search inputs. Exact same pill look as the old inputs:
+   44px tall, one line, no resize handle, no visible scrollbar. */
+#pbUsername,#pbBio{height:44px;min-height:44px;line-height:20px;resize:none;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;font-family:inherit}
+#pbUsername::-webkit-scrollbar,#pbBio::-webkit-scrollbar{display:none}
+/* Keyboard resize can trip the short-height landscape cap and
+   shrink the card mid-edit. Editing keeps the exact phone width. */
+@media(max-width:560px){
+ body.pb-keyboard #view-profile .pb2-preview-wrap{width:100%!important;max-width:100%!important}}
+
+/* v296: keyboard open on mobile, NOTHING sticks. v288 kept the
+   compact preview+bar stack sticky, so preview (~330px) plus tabs
+   (~56px) filled all space above the keyboard, Username/Bio were
+   buried behind them, and the Android caret handle (native layer,
+   above every z-index) floated over banner/avatar/Identity.
+   Static in flow means zero layout shift, overlap geometrically
+   impossible, field frames above keyboard with live name/bio in
+   view. Last block wins over v286/v288/v293 compact rules. */
+@media(max-width:1100px){
+ body.pb-keyboard #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact #view-profile .pb2-preview-wrap,
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-keyboard.pb-compact #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard.pb-compact #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard #view-profile .pb2-picker-tools,
+ body.pb-keyboard.pb-compact #view-profile .pb2-picker-tools{
+  position:static!important;top:auto!important;z-index:auto!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  animation:none!important;transition:none!important}
+ body.pb-keyboard #view-profile .pb2-preview-wrap{width:100%!important;max-width:520px!important;margin-inline:auto!important}
+ body.pb-keyboard #pbUsername,body.pb-keyboard #pbBio,
+ body.pb-keyboard #pbColorSearch,body.pb-keyboard .pb2-search{
+  scroll-margin-top:16px;scroll-margin-bottom:24px}}
+#pbStarSkinPop{max-height:var(--pb-pop-max,min(44svh,320px))!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pbColorPop{max-height:var(--pb-pop-max,min(50svh,420px))!important;overscroll-behavior:contain}
+@media(max-width:1100px){
+ body.pb-keyboard #pbColorPop{max-height:min(44svh,280px)!important}}
+
+/* v298: borderless color drawer + floating Liquid Glass search
+   pill. Color cards scroll behind the glass (blur+saturate), soft
+   top mask so no clipped edge pokes above the pill. Replaces the
+   v297 fixed-header block; search stays visible, only #pbColors
+   scrolls, no bleed around rounded corners. */
+#pbColorPop:not([hidden]){
+ position:relative!important;display:block!important;
+ padding:0!important;margin-top:10px!important;
+ background:transparent!important;border:0!important;
+ border-radius:18px!important;overflow:hidden!important;
+ max-height:var(--pb-pop-max,min(52svh,420px))!important}
+#pbColorPop #pbColorSearch{
+ position:absolute!important;top:6px!important;inset-inline:2px!important;
+ z-index:4!important;width:calc(100% - 4px)!important;margin:0!important;
+ color:#fff!important;background-color:transparent!important;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d8d8e2' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"),
+  linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 44%,rgba(0,0,0,.18)),
+  linear-gradient(180deg,rgba(8,9,14,.52),rgba(8,9,14,.72))!important;
+ background-repeat:no-repeat,no-repeat,no-repeat!important;
+ background-size:16px 16px,100% 100%,100% 100%!important;
+ background-position:left 14px center,0 0,0 0!important;
+ padding-inline-start:38px!important;
+ -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+ backdrop-filter:blur(22px) saturate(175%)!important;
+ border:1px solid rgba(255,255,255,.22)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),
+  inset 1px 0 0 rgba(255,255,255,.08),
+  inset 0 -1px 0 rgba(0,0,0,.38),
+  0 10px 26px rgba(0,0,0,.42)!important}
+[dir="rtl"] #pbColorPop #pbColorSearch{
+ background-position:right 14px center,0 0,0 0!important}
+#pbColorPop #pbColorSearch::placeholder{
+ color:rgba(236,236,244,.78)!important;opacity:1}
+#pbColorPop #pbColorSearch:focus{
+ border-color:rgba(216,198,144,.65)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+  0 0 0 2px rgba(201,162,39,.28),
+  0 10px 26px rgba(0,0,0,.46)!important}
+#pbColorPop #pbColors{
+ max-height:var(--pb-pop-max,min(52svh,420px))!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ padding:60px 2px 16px!important;border-top:0!important;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ touch-action:pan-y;scrollbar-width:thin;
+ scrollbar-color:#3a3a42 transparent;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 14px),transparent 100%);
+ mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 14px),transparent 100%)}
+#pbColorPop #pbColors::-webkit-scrollbar{width:6px}
+#pbColorPop #pbColors::-webkit-scrollbar-thumb{background:#3a3a42;border-radius:999px}
+#pbColorPop .pb2-color{
+ background:#17171d!important;border-color:rgba(255,255,255,.08)!important}
+#pbColorPop .pb2-color.active{border-color:var(--gold2)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #pbColorPop #pbColorSearch{background-color:rgba(14,15,22,.95)!important}}
+@media(prefers-reduced-transparency:reduce),(prefers-reduced-data:reduce){
+ #pbColorPop #pbColorSearch{
+  background-color:rgba(14,15,22,.96)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] #pbColorPop #pbColorSearch{
+ background-color:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(forced-colors:active){
+ #pbColorPop #pbColorSearch{
+  background:Canvas!important;color:CanvasText!important;
+  border-color:CanvasText!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v299: allow scroll chaining from ID color and Star Skin lists
+   to the page. overscroll-behavior contain (v296/v298) trapped
+   the finger at the list top (DEFAULT) so pulling down could
+   never reach the page top. overflow clip on the pop keeps the
+   rounded corners without creating a scroll container. */
+#pbColorPop:not([hidden]){overflow:hidden!important;overflow:clip!important}
+#pbColorPop #pbColorSearch{touch-action:pan-y}
+#pbColorPop #pbColors,#pbStarSkinPop{
+ overscroll-behavior:auto!important;overscroll-behavior-y:auto!important;
+ touch-action:pan-y}
+
+/* v302: pinch zoom and horizontal pan unlocked over picker
+   cards and Identity popups. Tap selection stays fast.
+   Overscroll chaining on color/star lists is untouched. */
+#view-profile .pb2-results,#view-profile .pb2-item,
+#pbColorPop,#pbColorSearch,#pbColors,#pbStarSkinPop{
+ touch-action:pan-x pan-y pinch-zoom}
+
+/* v304 ghost-free keyboard transitions: while keyboard is open
+   and briefly after close (pb-kb-settle), preview/tabs/editor/
+   fields paint opaque with no transition, animation or backdrop
+   layer. Smooth scroll was removed in JS for the same reason. */
+@media(max-width:1100px){
+ body.pb-keyboard #view-profile .pb2-preview-wrap,
+ body.pb-kb-settle #view-profile .pb2-preview-wrap,
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-kb-settle #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb2-editor,
+ body.pb-kb-settle #view-profile .pb2-editor,
+ body.pb-keyboard #view-profile .pb2-editor .pb2-tabs,
+ body.pb-kb-settle #view-profile .pb2-editor .pb2-tabs,
+ body.pb-keyboard #view-profile .pb2-picker-tools,
+ body.pb-kb-settle #view-profile .pb2-picker-tools,
+ body.pb-keyboard #pbUsername,body.pb-kb-settle #pbUsername,
+ body.pb-keyboard #pbBio,body.pb-kb-settle #pbBio{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  animation:none!important;transition:none!important;will-change:auto!important}
+ body.pb-keyboard #view-profile .pb2-editor button,
+ body.pb-kb-settle #view-profile .pb2-editor button{
+  animation:none!important;transition:none!important}}
+
+/* v306 specificity: Liquid Glass selectors outranked the
+   view-switching anti-ghost rule for .pb-bar, so backdrop sampling
+   stayed on during tab switches. Same values, winning selector. */
+html[data-liquid-glass] body.view-switching .pb-bar,
+html[data-liquid-glass] body.view-switching #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass] body.view-switching #view-profile .pb2-picker-tools{
+ background:linear-gradient(180deg,rgba(14,15,22,.94),rgba(14,15,22,.97))!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ transition:none!important}
+
+/* v308 specificity coverage: v257 Liquid Glass selectors also
+   outranked pb-animating, pb-keyboard and pb-kb-settle anti-ghost
+   rules, not only view-switching (v306). Same near-opaque values,
+   selectors that win in every transition state. Settled glass and
+   desktop opaque filter are untouched. */
+html[data-liquid-glass="on"] body.pb-animating[data-view] #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body.pb-animating[data-view] #view-profile .pb2-picker-tools,
+html[data-liquid-glass="on"] body.pb-keyboard[data-view] #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body.pb-keyboard[data-view] #view-profile .pb2-picker-tools,
+html[data-liquid-glass="on"] body.pb-kb-settle[data-view] #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body.pb-kb-settle[data-view] #view-profile .pb2-picker-tools{
+ background:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ transition:none!important}
+html[data-liquid-glass="on"] body.pb-compact.pb-animating[data-view] .pb-bar,
+html[data-liquid-glass="on"] body.pb-compact.pb-keyboard[data-view] .pb-bar,
+html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle[data-view] .pb-bar{
+ background:rgba(14,15,22,.96)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ transition:none!important}
+
+/* v310 urgent desktop QA: sticky profile subtabs/tools let grid
+   cards read through as a ghost strip while scrolling. Same glass,
+   deeper tint so colour hints through and cards never read.
+   Header stat line never wraps to two lines at narrow widths. */
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools{
+ background:linear-gradient(180deg,rgba(10,10,14,.94),rgba(10,10,14,.96))!important}
+.pb2-summary-row{grid-template-columns:44px 76px 1fr auto 34px!important;cursor:pointer}
+.pb2-summary-thumb{width:44px;height:34px;border-radius:8px;overflow:hidden;background:#1a1a20;display:grid;place-items:center}
+.pb2-summary-thumb img{width:100%;height:100%;object-fit:cover}
+.pb2-tabs button.has-slot .pb-tab-label::after{content:'';display:inline-block;width:6px;height:6px;margin-inline-start:5px;border-radius:50%;background:#d9a62e;vertical-align:middle}
+@media(max-width:560px){.pb2-summary-row{grid-template-columns:38px 58px 1fr auto 32px!important}.pb2-summary-thumb{width:38px;height:30px}}
+
+/* v325 profile ghost root fix (owner video): the compact toggle
+   faded every tab/tool from opacity 0 over a translucent backdrop
+   blur, so Android kept the old Identity/Undo/Search/New layer
+   painted over Chat Bubble/Badge/Your set while scrolling, and the
+   same stale layer doubled the Your set rows. Mobile profile bar
+   is now one opaque surface in both layouts, no backdrop sampling,
+   no opacity/transform transition on the bar or panels, and JS
+   cancels every bar/panel animation on switch and toggle. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
+ body #view-profile .pb-bar,
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs,
+ body:not(.pb-compact) #view-profile .pb2-picker-tools{
+  background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  opacity:1!important;transition:none!important;animation:none!important}
+ body.pb-compact #view-profile .pb-bar{overflow:hidden!important;isolation:isolate}
+ body #view-profile .pb-bar *,
+ body #view-profile .pb2-panel,
+ body #view-profile .pb2-panel *{
+  transition:none!important;animation:none!important}
+ body #view-profile .pb2-panel:not([hidden]){
+  opacity:1!important;transform:none!important;background:#111114}
+ body #view-profile .pb2-panel[hidden]{display:none!important;visibility:hidden!important}
+ body.pb-compact.pb-no-tools .pb-bar .pb2-picker-tools{display:none!important}
+ /* Your set is plain normal flow: no absolute rows, no transforms,
+    no fading copy of Banner/Frame/Chat Bubble/Badge/Total. */
+ #pbSummary{display:grid;gap:0}
+ #pbSummary .pb2-summary-row{
+  position:static!important;transform:none!important;opacity:1!important;
+  min-height:52px;box-sizing:border-box}}
+
+/* v326 compact flip-flop + Undo/Redo overlap (owner video): in
+   compact state the history tools leave the bar entirely instead
+   of painting over Identity/search, and the bar never restarts an
+   opacity animation on toggle. Expanded layout keeps Undo/Redo. */
+@media(max-width:860px){
+ body #view-profile .pb-bar{opacity:1!important;animation:none!important;transition:none!important}}
+
+/* v327: no permanent Undo/Redo row on the profile tabs or in
+   compact (owner) - they live in Your set only, plus short toasts.
+   Identity tools are one full-width upload button, splitting into
+   two equal columns only while Remove avatar is visible. */
+.pb2-identity-tools{grid-template-columns:1fr!important}
+.pb2-identity-tools:has(#pbAvatarClear:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* v329 Your set total labels fit one line beside the icons. */
+.pb2-summary-row.total>span:last-of-type{white-space:nowrap;font-size:12.5px}
+.pb2-summary-row.total .curIcon{width:16px;height:16px;vertical-align:-3px}
+
+/* v330 profile tab grid: equal cells, equal padding, pill centred
+   in its cell and sliding between cells. Expanded is a 3x2 grid of
+   identical cells; compact keeps the scroll strip with equal-width
+   cells so the pill travel rhythm never changes. */
+@media(max-width:860px){
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;padding:6px!important;overflow:visible!important}
+ body:not(.pb-compact) #view-profile .pb2-editor .pb2-tabs button{
+  width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+  padding:0 6px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;border-radius:999px!important}
+ body.pb-compact .pb-bar .pb2-tabs button{
+  flex:0 0 92px!important;width:92px!important;min-width:92px!important;
+  padding:0 6px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important}
+ #view-profile .pb-pill{border-radius:999px!important}
+ /* v330 Your set Total row balance: Total at the start edge, the
+    coin/pips values grouped close at the end edge, equal padding
+    both sides, no stranded empty columns. Copy button compact. */
+ #pbSummary .pb2-summary-row.total{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;padding:10px 4px!important;min-height:44px;box-sizing:border-box}
+ #pbSummary .pb2-summary-row.total>span:first-child,
+ #pbSummary .pb2-summary-row.total>strong,
+ #pbSummary .pb2-summary-row.total>span:last-child{display:none!important}
+ #pbSummary .pb2-summary-row.total>span:nth-child(2){flex:none;text-align:start}
+ #pbSummary .pb2-summary-row.total>span:nth-child(4){
+  display:inline-flex!important;align-items:center;gap:5px;margin-inline-start:auto;text-align:end}
+ .pb2-actions button{height:44px!important;min-height:44px!important;padding-block:0!important}
+ #shareProfile{height:46px!important;min-height:46px!important}}
+
+/* v332 chevron rotate + color selection transition. These win over
+   the v325 panel transition kill for these two controls only. */
+#pbColorToggle .chev,#pbStarSkinToggle .chev{
+ transition:transform .22s cubic-bezier(.22,1,.36,1)!important}
+#pbColorToggle[aria-expanded="true"] .chev,
+#pbStarSkinToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#pbColorPop .pb2-color{
+ transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop .pb2-color-dot{transition:transform .18s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop .pb2-color.active .pb2-color-dot{transform:scale(1.14)}
+#pbColorPop .pb2-color:active{transform:scale(.96)}
+.pb2-starskin-btn{transition:border-color .18s ease,background-color .18s ease,transform .18s cubic-bezier(.22,1,.36,1)!important}
+.pb2-starskin-btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){
+ #pbColorToggle .chev,#pbStarSkinToggle .chev,#pbColorPop .pb2-color,
+ #pbColorPop .pb2-color-dot,.pb2-starskin-btn{transition:none!important}}
+
+/* v335 Set value pill never clips (owner screenshot): the old 58%
+   cap cut "0 Pips" at the pill edge. The pill may use the full
+   card width minus its 10px inset on both sides, and the type
+   scales down on narrow phones so long labels (es/fr) and large
+   totals stay whole in every language. */
+.pb2-setvalue-pill{max-width:calc(100% - 20px);overflow:visible;text-overflow:clip;gap:4px;padding:6px 10px;font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em}
+.pb2-setvalue-pill .curIcon{width:14px!important;height:14px!important;max-width:14px!important;flex:none}
+
+/* v335 selected picker card: thin elegant gold ring (owner: the
+   old 1px border + 2px hard shadow read as a thick ugly frame).
+   1px border + 0.5px hairline = 1.5px total, soft glow only,
+   no layout shift. Colour cards get the same treatment. */
+.pb2-item.selected{border-color:rgba(238,214,136,.85);box-shadow:0 0 0 .5px rgba(238,214,136,.85),0 0 14px rgba(201,162,39,.18)}
+#pbColorPop .pb2-color.active,.pb2-color.active{border-color:rgba(238,214,136,.85)!important;box-shadow:0 0 0 .5px rgba(238,214,136,.85),0 0 12px rgba(201,162,39,.16)}
+
+/* v336 Star Skin / ID color menus: visible expand and collapse.
+   JS animates height+opacity+translate; these rules give the
+   chevron the same duration and make a colour tap visibly move
+   the gold ring, dot and name from the old card to the new one. */
+body #view-profile .pb2-panel #pbColorToggle .chev,
+body #view-profile .pb2-panel #pbStarSkinToggle .chev{
+ transition:transform .34s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
+#pbColorPop,#pbStarSkinPop{transform-origin:50% 0}
+body #view-profile .pb2-panel #pbColorPop .pb2-color{
+ transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.22,1,.36,1)!important}
+body #view-profile .pb2-panel #pbColorPop .pb2-color-dot{
+ transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease!important}
+#pbColorPop .pb2-color.active .pb2-color-dot{
+ transform:scale(1.18);box-shadow:0 0 0 1.5px rgba(238,214,136,.55),0 4px 12px rgba(0,0,0,.35)}
+body #view-profile .pb2-panel #pbColorPop .pb2-color-name{transition:color .28s ease!important}
+body #view-profile .pb2-panel .pb2-starskin-btn{
+ transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.22,1,.36,1)!important}
+.pb2-starskin-btn.active{box-shadow:0 0 0 .5px rgba(238,214,136,.55),0 0 12px rgba(201,162,39,.14)}
+@media(prefers-reduced-motion:reduce){
+ body #view-profile .pb2-panel #pbColorToggle .chev,
+ body #view-profile .pb2-panel #pbStarSkinToggle .chev,
+ body #view-profile .pb2-panel #pbColorPop .pb2-color,
+ body #view-profile .pb2-panel #pbColorPop .pb2-color-dot,
+ body #view-profile .pb2-panel #pbColorPop .pb2-color-name,
+ body #view-profile .pb2-panel .pb2-starskin-btn{transition:none!important}}
+
+/* v336 profile tab item dot: label and dot are one centred inline
+   group. The dot can never wrap under the label, in the expanded
+   grid or the compact strip, in LTR or RTL. */
+#view-profile .pb2-tabs button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important}
+#view-profile .pb2-tabs .pb-tab-label{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-width:0;max-width:100%;white-space:nowrap;line-height:1}
+#view-profile .pb2-tabs button.has-slot .pb-tab-label::after{
+ content:'';flex:0 0 6px;width:6px;height:6px;margin:0;border-radius:50%;
+ background:#d9a62e;vertical-align:middle}
+
+/* v337 Your set Total row: one compact centred line. Equal top
+   and bottom padding, equal icon-to-text gaps in both currency
+   groups, and the separator dot centred between them. */
+#pbSummary .pb2-summary-row.total{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:9px 2px!important;min-height:38px!important;
+ box-sizing:border-box;line-height:1!important}
+#pbSummary .pb2-summary-row.total>span:first-child,
+#pbSummary .pb2-summary-row.total>strong,
+#pbSummary .pb2-summary-row.total>span:last-child{display:none!important}
+#pbSummary .pb2-summary-row.total>span:nth-child(2){
+ flex:none;line-height:1;text-align:start}
+#pbSummary .pb2-total-value{
+ display:inline-flex!important;align-items:center;gap:7px;margin-inline-start:auto;
+ white-space:nowrap;font-size:12.5px;line-height:1;text-align:end}
+#pbSummary .pb2-total-part{display:inline-flex;align-items:center;gap:5px;line-height:1}
+#pbSummary .pb2-total-part .curIcon{
+ display:block;width:16px!important;height:16px!important;max-width:16px!important;
+ flex:none;margin:0!important;vertical-align:baseline;transform:none!important}
+#pbSummary .pb2-total-dot{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:7px;height:16px;flex:none;line-height:1}
+
+/* v339 compact morph height, subtle sort focus, one-line toast */
+body.pb-compact .pb-bar .pb2-tabs.pb-morphing{height:auto!important}
+
+/* v341 compact morph flex stretch, focus rings, quick cart ring */
+body.pb-compact .pb-bar .pb2-tabs.pb-morphing{
+ height:auto!important;align-self:flex-start!important}
+
+/* v342 colour swatch has no gold ring; only the card border is
+   subtle gold. Sort focus ring wins over the no-ring rule. */
+body #view-profile .pb2-panel #pbColorPop .pb2-color.active .pb2-color-dot{
+ box-shadow:none!important}
+
+/* v344 Download PNG matches the Your set dark liquid family:
+   neutral black glass, soft top rim, no blue-grey fill. */
+#downloadProfile{
+ background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 42%,rgba(0,0,0,.16)),linear-gradient(180deg,rgba(18,18,22,.92),rgba(10,10,13,.96))!important;
+ border:1px solid rgba(255,255,255,.11)!important;color:#f2f0e6!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.035),inset 0 -1px 0 rgba(0,0,0,.42),0 8px 20px rgba(0,0,0,.22)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+@media(hover:hover){#downloadProfile:hover{border-color:rgba(255,255,255,.18)!important}}
+#downloadProfile:active{transform:scale(.985)}
+@media(prefers-reduced-transparency:reduce){#downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* v345 frame scale matches Platopedia reference: frame art is
+   28.7% of card width (112/390), centred on the same avatar axis,
+   fully contained inside the card. Decorations such as the Feesh
+   frame no longer protrude past the avatar/card bounds. */
+#view-profile .pb2-card{overflow:hidden}
+#view-profile .pb2-frame{
+ width:28.7cqw!important;height:28.7cqw!important;
+ margin-top:-11.35cqw!important;margin-bottom:2.15cqw!important;
+ max-width:100%;filter:none!important}
+#view-profile .pb2-frameImg{
+ inset:0!important;width:100%!important;height:100%!important;
+ max-width:100%;max-height:100%;object-fit:contain!important;
+ object-position:center!important;transform:none!important}
+
+/* v346 Star Skin / ID colour accordion without ghost or jump:
+   grid rows 0fr-1fr, inner clip min-height:0, static padding
+   inside, opaque surface, no opacity/transform on the pop. */
+#pbColorPop.pb-pop-grid,#pbStarSkinPop.pb-pop-grid{
+ display:grid!important;grid-template-rows:0fr!important;
+ margin-top:0!important;padding:0!important;border:0!important;
+ background:#0a0a0c!important;opacity:1!important;transform:none!important;
+ overflow:hidden!important;overflow:clip!important;isolation:isolate;
+ transition:grid-template-rows .25s cubic-bezier(.22,1,.36,1),margin-top .25s cubic-bezier(.22,1,.36,1)!important}
+#pbColorPop.pb-pop-grid.is-open,#pbStarSkinPop.pb-pop-grid.is-open{
+ grid-template-rows:1fr!important;margin-top:10px!important}
+#pbColorPop.pb-pop-grid>#pbColors,
+#pbStarSkinPop.pb-pop-grid>.pb2-starskin-picker{
+ min-height:0!important;overflow:hidden!important}
+#pbColorPop.pb-pop-grid.is-open>#pbColors{overflow-y:auto!important;overflow-x:hidden!important}
+#pbStarSkinPop.pb-pop-grid>.pb2-starskin-picker{
+ padding:12px;background:#0a0a0c;border:1px solid #2a2a30;border-radius:14px}
+@media(prefers-reduced-motion:reduce){
+ #pbColorPop.pb-pop-grid,#pbStarSkinPop.pb-pop-grid{transition:none!important}}
+#pbStarSkinPop.pb-pop-grid.is-open{overflow-y:auto!important;overflow-x:hidden!important}
+
+/* v347 owner revert: profile frame returns to its previous
+   33cqw size and position. Frame protrusion is intentional. */
+#view-profile .pb2-frame{
+ width:33cqw!important;height:33cqw!important;
+ margin-top:-13.5cqw!important;margin-bottom:0!important;
+ max-width:none;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
+
+/* v354 Plato screenshot proportions: pfp 26.00cqw, frame keeps
+   the 112/78 ratio at 37.33cqw, same centre, and the visible
+   pfp-to-username gap is 6.34cqw. */
+#view-profile .pb2-frame{
+ width:37.33cqw!important;height:37.33cqw!important;
+ margin-top:-15.66cqw!important;margin-bottom:-2.07cqw!important;
+ max-width:100%;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
+#view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}
+.pb2-identity-tools:has(#pbAvatarEdit:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pb2-identity-tools:has(#pbAvatarEdit:not([hidden]))>*{font-size:13px!important;padding-inline:6px!important}
+
+/* v348 accordion clip wrapper: padding/max-height live on the
+   inner content, wrapper is the grid item that can reach 0. */
+#pbColorPop.pb-pop-grid>.pb-pop-inner,
+#pbStarSkinPop.pb-pop-grid>.pb-pop-inner{
+ position:relative;min-height:0!important;overflow:hidden!important}
+#pbColorPop.pb-pop-grid.is-open>.pb-pop-inner{overflow:visible!important}
+#pbStarSkinPop.pb-pop-grid.is-open{overflow:hidden!important;overflow:clip!important}
+#pbStarSkinPop.pb-pop-grid.is-open>.pb-pop-inner{overflow-y:auto!important;overflow-x:hidden!important;max-height:var(--pb-pop-max,min(44svh,320px))}
+
+/* v348 local avatar editor: mobile bottom sheet, circular crop. */
+.avatar-editor{position:fixed;inset:0;z-index:120;display:grid;align-items:end;justify-items:center}
+.avatar-editor[hidden]{display:none!important}
+.avatar-editor-scrim{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.avatar-editor-sheet{position:relative;width:min(100%,520px);max-height:94dvh;overflow-y:auto;box-sizing:border-box;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(24,24,30,.98),rgba(10,10,14,.99));border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 -18px 50px rgba(0,0,0,.55);animation:avatarSheetIn .28s cubic-bezier(.22,1,.36,1)}
+@keyframes avatarSheetIn{from{transform:translateY(28px)}to{transform:none}}
+@media(min-width:700px){.avatar-editor{align-items:center;padding:20px}.avatar-editor-sheet{border-radius:24px;border-bottom:1px solid rgba(255,255,255,.12)}}
+.avatar-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.avatar-editor-head h2{margin:0;font-size:19px;line-height:1.2}
+.avatar-stage{position:relative;width:min(100%,420px);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:20px;background:#050507;touch-action:none;cursor:grab;outline:none}
+.avatar-stage:active{cursor:grabbing}
+.avatar-stage:focus-visible{box-shadow:0 0 0 2px rgba(201,162,39,.65)}
+.avatar-stage img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:transform}
+.avatar-crop-ring{position:absolute;left:50%;top:50%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.92);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.58),inset 0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.avatar-editor-hint{margin:10px 0 4px;text-align:center;color:#b9b9c4;font-size:13px;line-height:1.45}
+.avatar-zoom{display:grid;grid-template-columns:auto 1fr 52px;align-items:center;gap:12px;margin:8px 2px 12px;font-weight:600}
+.avatar-zoom-value{min-width:52px;text-align:end;font-variant-numeric:tabular-nums;color:#d8c690}
+.avatar-zoom input{width:100%;accent-color:#c9a227}
+.avatar-editor-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.avatar-editor-tools button{min-height:58px;padding:8px 6px;font-size:13px;line-height:1.25}
+.avatar-tool-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.avatar-tool-icon{width:19px;height:19px;flex:none}
+.avatar-action-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.avatar-keep-gif{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.035)}
+.avatar-keep-gif[hidden]{display:none!important}
+.avatar-keep-gif input{width:20px;height:20px;margin:1px 0 0;accent-color:#c9a227;flex:none}
+.avatar-keep-gif strong,.avatar-keep-gif small{display:block}
+.avatar-keep-gif small{margin-top:3px;color:#b9b9c4;line-height:1.45}
+.avatar-editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.avatar-editor-actions button{min-height:50px}
+@media(prefers-reduced-motion:reduce){.avatar-editor-sheet{animation:none}}
+
+/* v357 Plato screenshot: pfp height 26.00cqw, pfp-to-username
+   gap 5.46cqw, username-to-bubble visible gap 3.90cqw and
+   bubble height 15.61cqw. Name-row slack accounts for 0.40cqw
+   of the bubble gap, hence margin-top 3.50cqw. */
+#view-profile .pb2-bubble{height:15.61cqw!important;min-height:15.61cqw!important;max-height:15.61cqw!important;margin-top:3.50cqw!important}
+#view-profile .pb2-bubble canvas{height:15.61cqw!important}
+
+/* v359 Undo/Redo state clarity: enabled is bright white with a
+   gold accent border; disabled stays clearly muted. */
+#pbUndo:not(:disabled),#pbRedo:not(:disabled){color:#fff!important;border-color:rgba(216,198,144,.72)!important;background:rgba(216,198,144,.10)!important;opacity:1!important}
+#pbUndo:disabled,#pbRedo:disabled{color:#777984!important;border-color:rgba(255,255,255,.08)!important;background:transparent!important;opacity:.58!important}
+
+/* v360 exact Plato ratios: pfp diameter 26.00cqw;
+   pfp-to-username gap 22.86% of diameter = 5.94cqw;
+   username-to-bubble gap 15.84% of diameter = 4.12cqw.
+   Name-row slack is 0.40cqw, so bubble margin-top is 3.72cqw. */
+#view-profile .pb2-bubble{margin-top:3.72cqw!important}
+
+/* v361 full Plato ratios, card-width basis: banner height
+   31.10cqw, pfp 26.13cqw centred on banner edge, frame
+   37.52cqw, pfp-to-username gap 6.00cqw, username-to-bubble
+   gap 4.13cqw, bubble 77.30% x 12.50cqw. */
+#view-profile .pb2-banner{height:31.10cqw!important}
+#view-profile .pb2-frame{width:37.52cqw!important;height:37.52cqw!important;margin-top:-18.76cqw!important;margin-bottom:0.31cqw!important}
+#view-profile .pb2-avatarImg{width:69.64%!important;height:69.64%!important}
+#view-profile .pb2-bubble{width:77.30%!important;height:12.50cqw!important;min-height:12.50cqw!important;max-height:12.50cqw!important;margin-top:3.73cqw!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:12.50cqw!important}
+
+/* v362 optical centre: screenshot gaps were 50px above Username
+   and 36px below it on a 1021px card. Move only the rigid name
+   unit up half the difference (7px = 0.69cqw); pfp and bubble
+   stay fixed, so bubble margin absorbs the same 0.69cqw.
+   Horizontally the whole username+stars+badge+mini unit is a
+   max-content flex row centred by auto margins in every language;
+   empty slots own no width or margin and cannot shift it. */
+#view-profile .pb2-name-row{width:max-content;max-width:100%;margin-top:1.31cqw!important;margin-inline:auto!important;justify-content:center!important}
+#view-profile #pbName{letter-spacing:0!important;text-align:center}
+#view-profile #pbBadgeArt:empty,#view-profile #pbMiniBubble:empty{display:none!important;width:0!important;margin-inline-start:0!important}
+#view-profile .pb2-bubble{margin-top:4.42cqw!important}
+
+/* v363 exact Plato chat bubble: screenshot bubble 782x186 on a
+   1045px screen (74.83% x 17.80% of screen). Our card is 94.5%
+   of the phone screen, hence 79.20% x 18.84cqw on the card.
+   Text and inline padding use the same screen-to-card ratio. */
+#view-profile .pb2-bubble{width:79.20%!important;height:18.84cqw!important;min-height:18.84cqw!important;max-height:18.84cqw!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:18.84cqw!important}
+#view-profile .pb2-bubble b{font-size:5.00cqw!important;line-height:1.22!important;padding-inline:8.50cqw!important}
+#view-profile .pb2-bubble:not(.has-art) b{padding-block:2.20cqw!important}
+
+/* v364 owner-measured Plato bubble: width 78.53% of card,
+   aspect 4.24 (height 18.52cqw), two text lines. Roboto is
+   local/system only, no webfont download. */
+#view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important}
+#view-profile .pb2-bubble b{font-family:Roboto,"Roboto Light",Arial,sans-serif!important;font-weight:400!important}
+
+/* v365 Plato bubble text: Roboto 400, 18px on 392px card
+   (4.59cqw), 24px line (1.333), optical offset right 1.5px
+   and down 3.25px at 392px (0.38cqw / 0.83cqw). */
+#view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;transform:translate(.38cqw,.83cqw)}
+html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:translate(.38cqw,.83cqw)}
+
+/* v366 Plato pfp/banner overlap: 30.4% of the 26.13cqw pfp
+   sits on the banner and 69.6% below it. Centre is 5.12cqw
+   below the banner edge; frame size and all gaps stay fixed,
+   so margin-top moves from -18.76cqw to -13.64cqw. */
+#view-profile .pb2-frame{margin-top:-13.64cqw!important}
+
+/* v368 bubble balance: balanced line breaks, no legacy two-line
+   clamp, no hidden overflow on the text itself. */
+#view-profile .pb2-bubble b{text-wrap:balance;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important}
+
+/* v369 bubble art has no grey plate: the 9-slice art sits directly
+   on the card. Only the no-art default bubble keeps its dark fill. */
+#view-profile .pb2-bubble.has-art{background:transparent!important;background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}
+#view-profile .pb2-bubble.has-art canvas{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}
+
+
+/* v370 fixed Plato bubble always: adaptive width/height/font removed.
+   Exact owner-measured size, no resize transition, text stays inside. */
+#view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important;transition:none!important}
+#view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important;transition:none!important}
+#view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;padding-inline:10.8%!important;transition:none!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-overflow:ellipsis}
+
+/* v371 bubble closer to username: margin-top 4.42cqw -> 3.32cqw,
+   a 25% smaller gap; bubble size and username stay fixed. */
+#view-profile .pb2-bubble{margin-top:3.32cqw!important}
+
+/* v371 bubble text true optical centre: the old right/down
+   offset is removed in every language. */
+#view-profile .pb2-bubble b,html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:none!important}
+
+/* v372 Plato profile proportions: wider fixed bubble (88% of card),
+   taller banner space behind the pfp (36cqw), and bubble closer to
+   the username (margin-top 3.32cqw -> 2.49cqw). PFP size, frame
+   ratio and the 30.4/69.6 banner overlap stay unchanged. */
+#view-profile .pb2-banner{height:36cqw!important}
+#view-profile .pb2-bubble{width:88%!important;margin-top:2.49cqw!important}
+
+/* v373 bubble text exact optical centre: -webkit-box is kept for the
+   two-line clamp, but the full-height text box now packs its line boxes
+   in the centre instead of hanging from the top padding. Equal inline
+   padding, balanced wraps and a hair of baseline drop compensate Roboto
+   metrics; FA/AR keep a taller line box for their glyphs. */
+#view-profile .pb2-bubble{padding:0!important}
+#view-profile .pb2-bubble b{position:absolute!important;inset:0!important;width:auto!important;height:100%!important;box-sizing:border-box!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-box-pack:center!important;-webkit-line-clamp:2!important;justify-content:center!important;align-content:center!important;text-align:center!important;text-wrap:balance!important;padding-block:0!important;padding-inline:9.5%!important;line-height:1.28!important;transform:translateY(.10cqw)!important}
+html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{line-height:1.45!important;transform:translateY(.16cqw)!important}
+
+/* v374 username and bubble closer to pfp: shift the whole name unit
+   up 1cqw (name margin-top 1.31cqw -> 0.31cqw). Bubble margin and
+   every v373 bubble-text centring rule stay untouched, so the bubble
+   follows by the same 1cqw and its text remains exactly centred. */
+#view-profile .pb2-name-row{margin-top:.31cqw!important}
+
+/* v376 username and bubble a bit higher again: name margin-top
+   .31cqw -> -.39cqw (another .7cqw toward pfp). Bubble follows,
+   v373 bubble-text centring untouched. */
+#view-profile .pb2-name-row{margin-top:-.39cqw!important}
+
+/* v381 dock fix only: v296 unstuck the whole stack while the
+   keyboard is open, so scrolling down with compact search expanded
+   carried the bar off the top of the viewport and clipped it.
+   While that search is focused the preview stays static and the
+   bar alone docks fully visible at the top; design unchanged. */
+@media(max-width:860px){
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}}
+
+/* v382 owner-confirmed previous compact search model: no side
+   circles. Opening search hides the magnifier toggle, the field
+   takes the width, and close is the old 38px rounded square. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-toggle{display:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important;border-radius:10px!important;aspect-ratio:auto!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important;border-radius:10px!important}}
+
+
+/* v383 owner model: sort stays beside X while compact search is
+   open, and the search bar stays docked after Android Back closes
+   the keyboard. Keeping the same sticky geometry before and after
+   keyboard close prevents the jump/ghost from the bar unsticking
+   and resticking in successive frames. */
+@media(max-width:860px){
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important;width:min(var(--sort-w,88px),42vw)!important;min-width:0!important;height:42px!important;min-height:42px!important;border-radius:999px!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-shuffle{display:none!important}}
+
+
+/* v383 Concept A adaptive toolbar (mobile): opening compact
+   search hides the Identity/Banner tab strip, the field expands
+   into the freed width, X stays next to it, and sort stays beside
+   X. One opaque docked bar, no travelling labels or ghost. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open) .pb2-tabs{display:none!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{flex:1 1 auto!important;width:auto!important;min-width:0!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important}}
+
+/* v393: compact toolbar hide/show on scroll direction. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility 0s linear 0s!important}
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar{transform:translate3d(0,calc(-100% - 16px),0);opacity:0;visibility:hidden;pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility 0s linear .3s!important}}
+@media(prefers-reduced-motion:reduce){
+ body.pb-compact #view-profile .pb-bar{transition:none!important}}
+
+/* v393 New/sort pill optical balance: text + 7px gap + chevron
+   form one centred group with equal 15px outer padding. Width
+   grows 8px to fund the padding, so no label is clipped. */
+@media(max-width:860px){
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort{
+  width:calc(var(--sort-w,88px) + 8px)!important;
+  padding-inline:15px 34px!important;
+  background-position:right 15px center!important}
+ [dir="rtl"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 15px center!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:88px!important}
+ html[lang="fa"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:102px!important}
+ html[lang="es"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:102px!important}
+ html[lang="fr"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:134px!important}
+ html[lang="ar"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:98px!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  flex:0 0 min(calc(var(--sort-w,88px) + 8px),42vw)!important;
+  width:min(calc(var(--sort-w,88px) + 8px),42vw)!important}}
+
+
+/* v397 ghost root fix (owner videos): the v393 hide rule lost its
+   opacity to the older opacity:1!important anti-ghost rules, so the
+   bar slid as a fully opaque stale layer over the cards, and its
+   transition also outranked the keyboard/settle transition kill
+   (same specificity, later in file), doubling preview/tabs/fields
+   while typing in Identity. Hide now truly fades, keyboard and
+   instant reveals paint one opaque frame with no transition,
+   animation or backdrop layer, and Identity never hides. */
+@media(max-width:860px){
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar{opacity:0!important}
+ body.pb-bar-instant #view-profile .pb-bar,
+ body.pb-keyboard #view-profile .pb-bar,
+ body.pb-kb-settle #view-profile .pb-bar{
+  transform:none!important;opacity:1!important;visibility:visible!important;
+  transition:none!important;animation:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-keyboard #view-profile .pb2-preview-wrap,
+ body.pb-kb-settle #view-profile .pb2-preview-wrap,
+ body.pb-keyboard #view-profile .pb2-editor,
+ body.pb-kb-settle #view-profile .pb2-editor,
+ body.pb-keyboard #view-profile .pb2-panel,
+ body.pb-kb-settle #view-profile .pb2-panel,
+ body.pb-keyboard #pbUsername,body.pb-kb-settle #pbUsername,
+ body.pb-keyboard #pbBio,body.pb-kb-settle #pbBio{
+  opacity:1!important;transition:none!important;animation:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#0e0f16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v399 compact toolbar Liquid Glass (experimental, owner request)
+   + search-tap ghost/jump root fix.
+   Jump root: v381/v383 moved the sticky bar from under the preview
+   (top:var(--pb-preview-h)) to top:8px and unstuck the preview the
+   moment compact search opened, so the bar, preview and cards all
+   jumped up in one frame and Android painted the old layer over
+   the new one (ghost). Search now opens in place: preview and bar
+   keep the exact closed-state sticky geometry before, during and
+   after keyboard open/close, so nothing moves. The field sits
+   under the preview, above the keyboard, and stays docked while
+   scrolling because both sticky layers stay stuck.
+   Liquid Glass is the resting surface only: while the bar hides,
+   while search is open, while the keyboard is up and during the
+   instant open/close frame it paints opaque with no backdrop
+   sampling, which is what kept stale layers off Android. */
+@media(max-width:860px){
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb2-preview-wrap{
+  position:sticky!important;top:0!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{
+  position:sticky!important;top:var(--pb-preview-h,340px)!important;z-index:60!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 42%,rgba(216,198,144,.10))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(165%)!important;
+  backdrop-filter:blur(16px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.42)!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-tabs,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools{
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-sort{
+  background-color:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important}
+ body.pb-compact.pb-bar-hide #view-profile .pb-bar,
+ body.pb-compact.pb-bar-instant #view-profile .pb-bar,
+ body.pb-compact.pb-keyboard #view-profile .pb-bar,
+ body.pb-compact.pb-kb-settle #view-profile .pb-bar,
+ body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:rgba(14,15,22,.97)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(max-width:860px) and (prefers-reduced-transparency:reduce){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
+  background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] body.pb-compact #view-profile .pb-bar{
+ background:rgba(14,15,22,.97)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v400 expanded compact search is Liquid Glass too (owner request).
+   The v399 opaque search-open surface becomes the same resting
+   glass as the closed toolbar, including field, close and sort.
+   Only the first instant open/close frame and the hidden state
+   stay opaque with no backdrop sampling, so the tap itself can
+   never composite a stale ghost layer; the glass fades in after
+   the keyboard slide settles. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 42%,rgba(216,198,144,.10))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(165%)!important;
+  backdrop-filter:blur(16px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.42)!important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,background-color .3s ease .18s,-webkit-backdrop-filter .3s ease .18s,backdrop-filter .3s ease .18s!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  background-color:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important}
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-instant #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-hide #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:rgba(14,15,22,.97)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:none!important}}
+@media(max-width:860px) and (prefers-reduced-transparency:reduce){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+ background:rgba(14,15,22,.97)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v401 bubble a few px lower relative to username (owner request):
+   margin-top 2.49cqw -> 3.29cqw, about 3px on a phone card.
+   Bubble size and every text-centring rule stay untouched, so the
+   text remains exactly centred; PNG export shifts by the same
+   0.80cqw. Also the v381 keyboard rule outranked the v399 in-place
+   search geometry (one extra class), so the bar still jumped to
+   top:8px while the keyboard was up and back under the preview
+   when it closed. Same-specificity later rule keeps one geometry. */
+#view-profile .pb2-bubble{margin-top:3.29cqw!important}
+@media(max-width:860px){
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{
+  position:sticky!important;top:var(--pb-preview-h,340px)!important;z-index:60!important}
+ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{
+  top:var(--pb-preview-h,340px)!important}}
+
+/* v403 darker black Liquid Glass tint (owner request): same blur,
+   geometry and ghost guards as v399/v400, only the resting glass
+   surface and its inner controls become black-tinted instead of
+   milky white, so colourful cards behind stay dimmed. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:linear-gradient(135deg,rgba(6,7,11,.78),rgba(8,9,14,.62) 42%,rgba(20,17,10,.68))!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.50)!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-sort,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  background-color:rgba(0,0,0,.34)!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}}
+
+/* v404 search/keyboard ghost root fix (owner video): while search
+   is open or the keyboard is up, the compact bar paints fully
+   opaque black with no backdrop sampling and no background
+   transition, so cards/preview behind can never bleed through as
+   a red ghost strip or double layer. Resting closed toolbar keeps
+   the darker black glass. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
+ html[data-liquid-glass="on"] body.pb-compact.pb-keyboard #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle #view-profile .pb-bar{
+  background:#07080c!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  background-color:#101218!important}}
+
+/* v405 expanded search bar is dark Liquid Glass too (owner
+   screenshot: the open Search/X/New bar itself). v404 made it
+   fully opaque to kill the ghost; the owner wants glass, so the
+   surface becomes black-tinted glass with real backdrop blur,
+   dark enough that colourful cards behind stay dimmed and cannot
+   bleed through as a ghost strip. No background/backdrop
+   transition, so the surface swaps in one frame and Android
+   cannot composite a stale double layer. Only the first instant
+   open/close frame, the hidden state, saver and reduced
+   transparency stay opaque. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
+ html[data-liquid-glass="on"] body.pb-compact.pb-keyboard #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
+ html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(18,15,9,.84))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.50)!important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  background-color:rgba(0,0,0,.38)!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-instant #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-hide #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#07080c!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:none!important}}
+@media(max-width:860px) and (prefers-reduced-transparency:reduce){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:#07080c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+ background:#07080c!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v406 owner screenshots: compact search still sat in the middle /
+   just above the keyboard. Root cause was geometry, not scroll:
+   v399-v405 kept the open search bar sticky at
+   top:var(--pb-preview-h) (about 340px), under the sticky preview.
+   With the keyboard up that offset is the middle/bottom of the
+   visible screen. Open compact search now docks at the very top
+   and the preview unsticks, so the bar can never drop there.
+   Closed toolbar geometry is untouched; Android Back only closes
+   the keyboard and search stays docked at the top. */
+@media(max-width:860px){
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap,
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{
+  position:static!important;top:auto!important}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar,
+ body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar,
+ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{
+  position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{
+  scroll-margin-top:calc(8px + env(safe-area-inset-top))!important;scroll-margin-bottom:18px!important}}
+
+/* v408 Banner scroll ghost (owner video: sort Price high, scroll
+   to Avarice): the closed compact bar still used the v403 tint
+   (alpha .62-.78, saturate 165%), so colourful/animated cards
+   bled through it as a teal/gold ghost double while scrolling,
+   unlike the v405 search bar. Closed bar now matches the search
+   bar black glass (alpha .80-.88) with gentler saturation, so
+   cards behind stay dimmed and unreadable; geometry, hide/show
+   animation and search-open surface are untouched. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(18,15,9,.84))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(115%)!important;
+  backdrop-filter:blur(18px) saturate(115%)!important}
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-sort{
+  background-color:rgba(0,0,0,.38)!important}
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-hide #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact.pb-bar-instant #view-profile .pb-bar{
+  background:#07080c!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v410 exhaustive audit: contrast/focus/touch/forced-colors only,
+   painted geometry and finalized design unchanged. */
+.pb2-setvalue-pill{background:rgba(5,6,10,.62)!important}
+.pb2-summary-row .pb2-clear-slot,.pb2-summary-row .pb2-clear-skin{position:relative}
+.pb2-summary-row .pb2-clear-slot::after,.pb2-summary-row .pb2-clear-skin::after{
+ content:'';position:absolute;inset:-5px}
+
+/* v479 in-app notice. Only renders in real in-app webviews. */
+.pb-inapp{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border:1px solid rgba(242,193,78,.45);border-radius:16px;background:rgba(242,193,78,.08)}
+.pb-inapp[hidden]{display:none}
+.pb-inapp-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pb-inapp-text strong{font-size:14px;line-height:1.3}
+.pb-inapp-text span{font-size:12.5px;line-height:1.45;opacity:.85}
+.pb-inapp-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:15px;cursor:pointer}
+
+/* v501 Profile Builder parity with catalog: no-real-price cards show
+   status line 1 + Source raw line 2; only those cards grow, valid-price
+   rows keep their height, grid rows stay equal. Raw never enters total. */
+.pb2-item-price:has(.source-line){flex-direction:column;align-items:flex-start;gap:2px}
+.pb2-item .price-status{line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.pb2-item .source-line{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;letter-spacing:-.01em;line-height:1.15;font-weight:600;color:var(--muted,#a3a3ad);unicode-bidi:isolate}
+.pb2-item .source-raw{display:inline-flex;align-items:center;gap:4px;unicode-bidi:isolate}
+.pb2-item .source-raw img.curIcon{width:14px!important;height:14px!important;max-width:14px!important;margin-inline-end:0!important;flex:none}
+.pb2-sort-note{margin:8px 2px 0;color:var(--muted,#a3a3ad);font-size:12px;line-height:1.5}
+.pb2-sort-note[hidden]{display:none}
+
+/* v522 smooth compact morph: during the 280ms transform-only flight
+   the capsule paints opaque with no backdrop blur (blur sampling
+   over scrolling cards cost frames and ghosted), tab buttons may
+   travel vertically into/out of the strip while horizontal clip
+   keeps them inside the nav box, and only transform/opacity move. */
+@media(max-width:860px){
+ body.pb-morphing #view-profile .pb-bar{
+  background:#0b0c11!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.pb-morphing #view-profile .pb2-tabs{
+  overflow:visible!important;
+  clip-path:inset(-72px 0 -72px 0);
+  -webkit-mask-image:none!important;mask-image:none!important}
+ body.pb-morphing #view-profile .pb2-tabs [data-pb-tab],
+ body.pb-morphing #view-profile .pb-bar .pb2-picker-tools{will-change:transform}}
+@media(prefers-reduced-motion:reduce){
+ body.pb-morphing #view-profile .pb2-tabs{clip-path:none}}
+
+
+/* v523 sort + audio selector optical balance (owner New screenshot
+   and Start 1 selector): profile sort text starts 14px in, chevron
+   sits 14px from the end, 8px gap funded by --sort-w (label+48 in
+   syncSortWidths) in classic, compact and desktop, every label and
+   language; old 8/9px outer pads stranded short labels like New
+   with a 17px void before the chevron. Catalog sort gets the same
+   equal 14px outer pads. Audio sample chevron was a text glyph
+   (⌄) whose ink sat off the label baseline; now the same centred
+   SVG chevron as every other selector. */
+#view-profile .pb2-picker-tools .pb2-sort{
+ padding-inline:14px 34px!important;text-align:start!important;text-align-last:start!important;
+ background-position:right 14px center!important}
+[dir="rtl"] #view-profile .pb2-picker-tools .pb2-sort{background-position:left 14px center!important}
+@media(max-width:860px){
+ body:not(.pb-compact) .pb2-picker-tools .pb2-sort,
+ html[lang="es"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
+  flex:0 0 var(--sort-w,112px)!important;width:var(--sort-w,112px)!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort,
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="fa"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="es"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="fr"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked),
+ html[lang="ar"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){
+  width:var(--sort-w,88px)!important}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
+  flex:0 0 min(var(--sort-w,88px),42vw)!important;
+  width:min(var(--sort-w,88px),42vw)!important}}
+
+/* v524 compact bar brown end + New w breathing (owner screenshot):
+   the liquid-glass gradient ended in warm rgba(18,15,9,.84) since
+   v405/v408, so the trailing end of the compact capsule (behind
+   the New sort) tinted brown against the cool black rest. End stop
+   is now the same cool black family, alpha/blur/geometry unchanged.
+   Android native select adds its own start inset on top of the
+   v523 14px pad, pushing the label toward the chevron so the last
+   letter (w in New) looked clipped; start pad 14->11px moves the
+   label 3px back, text-to-chevron gap 8->11px, button width and
+   chevron position unchanged. */
+@media(max-width:860px){
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar,
+ html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
+  background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(9,10,15,.84))!important}}
+
+/* v530 audit P2-01: summary label is a real button, visually identical
+   to the old span cell. */
+.pb2-summary-go{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:start;cursor:pointer;min-height:0}
+.pb2-summary-go:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:6px}
+
+
+/* v534 owner screenshot: Username looked pulled off-centre and the
+   default profile carried stars. Root causes: fresh/clear/shared
+   defaults were 5 stars, and before JS ran the empty star slot still
+   owned the 5-star width, shifting the centred name unit. Default is
+   now 0 stars everywhere; an empty/0 star slot owns no width or
+   margin, and boot badge/mini reserves keep their exact slot instead
+   of being display:none'd by the empty-slot rule, so the whole
+   username group stays optically centred in every state/language. */
+#view-profile .pb2-stars:empty,#view-profile .pb2-stars[data-count="0"]{width:0!important;margin-inline-start:0!important}
+#view-profile #pbBadgeArt.pb-reserve,#view-profile #pbMiniBubble.pb-reserve{display:block!important;width:4.75cqw!important;height:4.75cqw!important;flex:none}

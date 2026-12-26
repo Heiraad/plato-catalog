@@ -1,12 +1,14 @@
 import json,pathlib,unittest
 import build_seo
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 BUNDLE={'30071','30066','19534','19542','20695','20696','20704','4598','25092','25098'}
 UNKNOWN={'63656','51000'}
 class V495Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=537',read('index.html'));self.assertIn("VERSION='v537'",read('sw.js'));self.assertIn("SITE_VERSION='v537'",read('app.js'))
+  self.assertIn('?v=538',read('index.html'));self.assertIn("VERSION='v538'",read('sw.js'));self.assertIn("SITE_VERSION='v538'",read('app.js'))
  def test_each_999_item(self):
   data=json.loads(read('data/items.json'));rows={i[0]:i for i in data['items']}
   sel={i for i,r in rows.items() if r[3]==999 and r[4]==1}

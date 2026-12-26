@@ -1,6 +1,8 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V507Tests(unittest.TestCase):
  def test_v506_hype_effect_removed(self):
   blob=read('app.js')+read('assets/app-views.js')+read('index.html')+read('assets/styles-views.css')
@@ -14,5 +16,5 @@ class V507Tests(unittest.TestCase):
   self.assertIn('.new-week.is-compact .card .price-now.dual{gap:4px}',css)
   self.assertIn('height:52px;min-height:52px',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v537'",read('app.js'));self.assertIn('?v=537',read('index.html'));self.assertIn("VERSION='v537'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v538'",read('app.js'));self.assertIn('?v=538',read('index.html'));self.assertIn("VERSION='v538'",read('sw.js'))
 if __name__=='__main__':unittest.main()

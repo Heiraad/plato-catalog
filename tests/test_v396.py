@@ -4,16 +4,16 @@ R=Path(__file__).resolve().parents[1]
 class V396(unittest.TestCase):
  def test_audio_previous_removed(self):
   app=(R/'app.js').read_text(encoding='utf-8')
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertIn("localStorage.removeItem('plato-audio-exp')",app)
   self.assertNotIn('audioExp',app)
   self.assertNotIn('audio-exp-',app+css)
   self.assertNotIn('audio-prev-head',app+css)
  def test_bar_hide_picker_tabs_only(self):
-  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn("!['banner','frame','bubble','badge'].includes(pbActiveTab)",views)
   self.assertIn('Identity/Your set bar always visible',views)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

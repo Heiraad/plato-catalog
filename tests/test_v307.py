@@ -3,7 +3,9 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 import build_seo, update_catalog
 class V307(unittest.TestCase):
- def read(self,p): return (ROOT/p).read_text(encoding='utf-8')
+ def read(self,p):
+  s=(ROOT/p).read_text(encoding='utf-8')
+  return (ROOT/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (ROOT/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
  def test_profile_fail_preserves_fingerprint(self):
   s=self.read('build_profile_assets.py')
   self.assertIn('old_fp',s);self.assertIn('entry["fingerprint"] = old_fp',s)

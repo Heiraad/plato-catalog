@@ -1,6 +1,8 @@
 import pathlib,unittest,subprocess
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p):return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V537Tests(unittest.TestCase):
  def test_g5_validator_behavior(self):
   script="""
@@ -91,8 +93,8 @@ console.log('VALIDATOR-OK')"""
   self.assertIn("||!!($('#darkConfirm')&&!$('#darkConfirm').hidden); /* v537 G4",v)
   self.assertIn('ta.readOnly=true',v)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v537'",read('app.js'))
-  self.assertIn('?v=537',read('index.html'))
-  self.assertIn("VERSION='v537'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v538'",read('app.js'))
+  self.assertIn('?v=538',read('index.html'))
+  self.assertIn("VERSION='v538'",read('sw.js'))
   self.assertIn('v537: audit G4/G5/G6',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

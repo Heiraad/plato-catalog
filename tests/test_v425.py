@@ -9,22 +9,23 @@ import update_catalog
 
 
 def read(rel):
-    return (R / rel).read_text(encoding="utf-8")
+    s=(R / rel).read_text(encoding="utf-8")
+    return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=537", read("index.html"))
-        self.assertIn("VERSION='v537'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=537", read("README.md"))
+        self.assertIn("?v=538", read("index.html"))
+        self.assertIn("VERSION='v538'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=538", read("README.md"))
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=537", text)
+            self.assertIn("assets/social-preview.png?v=538", text)
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
         self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "537")
+        self.assertEqual(build_seo.site_version(), "538")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
             ["Badge"], "https://cdn.example/", 1, version="999")

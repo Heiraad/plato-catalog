@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v537';
+const VERSION='v538';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -31,7 +31,7 @@ const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-vie
    cache at activation if present, network-warmed only on idle via
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
-const OPTIONAL=['assets/logo-maskable-512.png','data/events.json']; /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
+const OPTIONAL=['assets/logo-maskable-512.png','data/events.json','assets/app-profile.js?v='+VERSION.slice(1),'assets/styles-profile.css?v='+VERSION.slice(1)]; /* v538 lazy profile code/styles: idle-warmed, not required precache */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
 const DEFERRED=['assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
 const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:[]};
 

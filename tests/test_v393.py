@@ -3,8 +3,8 @@ from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V393(unittest.TestCase):
  def test_compact_bar_scroll_direction(self):
-  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertIn('v393/v396: compact toolbar only hides',views)
   self.assertIn('pbBarAcc>18',views);self.assertIn('pbBarAcc<-12',views)
   self.assertIn("document.querySelector('.pb-bar .search-open,.sort-menu')",views)
@@ -15,6 +15,6 @@ class V393(unittest.TestCase):
   self.assertIn('background-position:right 15px center!important',css)
   self.assertIn('width:88px!important',css)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

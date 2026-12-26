@@ -2,7 +2,7 @@ import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class DesktopModeTouchTests(unittest.TestCase):
  def test_smart_adaptive_zoom_scroll(self):
-  index=(R/'index.html').read_text(encoding='utf-8');css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  index=(R/'index.html').read_text(encoding='utf-8');css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   # v300: resizes-visual (resizes-content left a black hole on
   # keyboard close); dm-touch reads visualViewport directly
   self.assertIn('interactive-widget=resizes-visual',index)

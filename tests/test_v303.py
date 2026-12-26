@@ -1,8 +1,8 @@
 """v303: debounced absolute keyboard align, no double scroll."""
 import pathlib, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-JS = (ROOT / "assets/app-views.js").read_text(encoding="utf-8")
-CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
+JS = ((ROOT/"assets/app-profile.js").read_text(encoding="utf-8")+(ROOT/"assets/app-views.js").read_text(encoding="utf-8"))
+CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"assets/styles-views.css").read_text(encoding="utf-8"))
 
 class Align(unittest.TestCase):
     def test_pin_22_offset_top_absolute(self):

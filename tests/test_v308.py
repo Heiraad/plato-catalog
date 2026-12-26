@@ -1,7 +1,9 @@
 import pathlib,unittest
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 class V308(unittest.TestCase):
- def read(self,p):return (ROOT/p).read_text(encoding='utf-8')
+ def read(self,p):
+  s=(ROOT/p).read_text(encoding='utf-8')
+  return (ROOT/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (ROOT/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
  def test_specificity_all_states(self):
   css=self.read('assets/styles-views.css')
   for state in ('view-switching','pb-animating','pb-keyboard','pb-kb-settle'):

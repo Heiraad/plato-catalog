@@ -1,10 +1,12 @@
 import json,pathlib,unittest
 import build_seo
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V494Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=537',read('index.html'));self.assertIn("VERSION='v537'",read('sw.js'));self.assertIn("SITE_VERSION='v537'",read('app.js'))
+  self.assertIn('?v=538',read('index.html'));self.assertIn("VERSION='v538'",read('sw.js'));self.assertIn("SITE_VERSION='v538'",read('app.js'))
  def test_999_pips_placeholder_superseded_by_v498(self):
   frost=['19542','Frost Bubble',3,999,1,0,'bubbles/iap_bubble_frost_preview.webp',1,0]
   self.assertEqual(build_seo.price_label(frost,{'19542'}),'Bundle exclusive')

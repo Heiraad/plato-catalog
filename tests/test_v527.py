@@ -1,6 +1,8 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p):return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V527Tests(unittest.TestCase):
  def test_early_js_discovery(self):
   html=read('index.html')
@@ -8,15 +10,15 @@ class V527Tests(unittest.TestCase):
   # F2: both defer scripts discovered in head, in original order,
   # after the render-blocking stylesheets; defer keeps execution
   # after parsing, before DOMContentLoaded
-  self.assertIn('<script defer fetchpriority="low" src="app.js?v=537"></script>',head)
-  self.assertIn('<script defer fetchpriority="low" src="assets/app-views.js?v=537"></script>',head)
-  self.assertLess(head.index('styles-views.css?v=537'),head.index('app.js?v=537'))
-  self.assertLess(head.index('app.js?v=537'),head.index('app-views.js?v=537'))
+  self.assertIn('<script defer fetchpriority="low" src="app.js?v=538"></script>',head)
+  self.assertIn('<script defer fetchpriority="low" src="assets/app-views.js?v=538"></script>',head)
+  self.assertLess(head.index('styles-views.css?v=538'),head.index('app.js?v=538'))
+  self.assertLess(head.index('app.js?v=538'),head.index('app-views.js?v=538'))
   self.assertNotIn('app.js?v=',body)
   self.assertNotIn('app-views.js?v=',body)
   # render-blocking CSS explicitly high priority; analytics stays last
-  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="styles.css?v=537">',head)
-  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=537">',head)
+  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="styles.css?v=538">',head)
+  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=538">',head)
   self.assertIn('cloudflareinsights.com/beacon.min.js',body)
   # F1 deferred on evidence: views CSS/JS stay eager (catalog-critical
   # topbar/card rules + init/bind/filters live there), so no async CSS,
@@ -31,8 +33,8 @@ class V527Tests(unittest.TestCase):
   self.assertIn("'assets/app-views.js?v='+VERSION.slice(1)",sw)
   self.assertIn("'app.js?v='+VERSION.slice(1)",sw)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v537'",read('app.js'))
-  self.assertIn('?v=537',read('index.html'))
-  self.assertIn("VERSION='v537'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v538'",read('app.js'))
+  self.assertIn('?v=538',read('index.html'))
+  self.assertIn("VERSION='v538'",read('sw.js'))
   self.assertIn('v527: early JS discovery',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

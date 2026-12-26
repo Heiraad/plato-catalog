@@ -33,7 +33,7 @@ const load=new Function('Image','fetch','URL',loadCode+';return load;')(
 """
 class V460(unittest.TestCase):
     def test_stage_c(self):
-        p=subprocess.run(['node','-e',HARNESS,str(R/'assets/app-views.js'),str(R/'app.js')],
+        p=subprocess.run(['node','-e',HARNESS,str(R/'assets/app-profile.js'),str(R/'app.js')],
                          capture_output=True,text=True,timeout=10)
         self.assertEqual(p.returncode,0,p.stdout+p.stderr);self.assertIn('V460-OK',p.stdout)
 if __name__=='__main__':unittest.main()

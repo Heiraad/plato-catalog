@@ -3,16 +3,16 @@ from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V332(unittest.TestCase):
  def test_pop_animation_chevron_color(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn('function pbAnimatePop(pop,opening)',js)
   self.assertIn('function pbCloseIdentityPop(popId,toggleId)',js)
   self.assertIn('pbAnimatePop(pop,true)',js)
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v332 chevron'):]
   self.assertIn('[aria-expanded="true"] .chev{transform:rotate(180deg)}',tail)
   self.assertIn('#pbColorPop .pb2-color.active .pb2-color-dot{transform:scale(1.14)}',tail)
  def test_compact_flip_no_loop_ghost(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   fn=js[js.index('function updatePbCompact()'):js.index("addEventListener('scroll'",js.index('function updatePbCompact()'))]
   self.assertIn('pbCompactLockUntil=performance.now()+360',fn)
   self.assertIn('flipEls',fn)
@@ -20,6 +20,6 @@ class V332(unittest.TestCase):
   self.assertIn('opacity:1',fn)
   self.assertNotIn('opacity:0',fn)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

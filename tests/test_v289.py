@@ -1,6 +1,8 @@
 import pathlib, unittest
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V289(unittest.TestCase):
  def test_audit_invariants(self):
   app,views,seo,sw=read('app.js'),read('assets/app-views.js'),read('build_seo.py'),read('sw.js')

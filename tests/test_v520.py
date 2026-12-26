@@ -1,6 +1,8 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V520Tests(unittest.TestCase):
  def test_drag_scroll_never_selects_tap_still_selects(self):
   app=read('app.js');views=read('assets/app-views.js');css=read('assets/styles-views.css')
@@ -30,5 +32,5 @@ class V520Tests(unittest.TestCase):
                '#pbStarSkinPop button,#pbColorPop button{touch-action:pan-y}']:
    self.assertIn(rule,css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v537'",read('app.js'));self.assertIn('?v=537',read('index.html'));self.assertIn("VERSION='v537'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v538'",read('app.js'));self.assertIn('?v=538',read('index.html'));self.assertIn("VERSION='v538'",read('sw.js'))
 if __name__=='__main__':unittest.main()

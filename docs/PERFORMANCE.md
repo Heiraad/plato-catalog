@@ -37,6 +37,11 @@ Insights before quoting it publicly.
   card arrives ~250–320 ms earlier. Splitting the profile stylesheet
   out of the catalog path was deliberately not done: the styles are
   interleaved and the regression risk outweighed the gain.
+- **v538 — lazy profile split.** Profile Builder JS/CSS (~68 KB gz
+  combined) left the catalog cold path; catalog encoded transfer
+  521,418 → 457,834 B (−12.2%), FCP 2,276 → 1,708 ms in the same
+  throttled local setup (single runs). Idle prefetch keeps the first
+  profile switch instant; Data Saver skips the prefetch.
 - **v528 — duplicate images.** Duplicate and excess preloads removed;
   mobile cold transfer dropped ~29%.
 - **v529–v533 — audit remainder.** Filter sort chevron restored,

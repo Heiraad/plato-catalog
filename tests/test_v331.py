@@ -3,7 +3,7 @@ from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V331(unittest.TestCase):
  def test_manual_scroll_stays(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn('pbAligningUntil=performance.now()+160',js)
   self.assertIn('momentum scroll after the finger lifts',js)
   inp=js[js.index("document.addEventListener('input'"):js.index("document.addEventListener('click'")]
@@ -12,12 +12,12 @@ class V331(unittest.TestCase):
   self.assertNotIn('schedulePbAlign',click)
   self.assertIn('if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return}',js)
  def test_compact_disabled_keyboard_and_close(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   fn=js[js.index('function updatePbCompact()'):js.index('function updatePbCompact()')+200]
   self.assertIn('if(pbKeyboard||pbKbClosing)return',fn)
   self.assertIn('if(!keepScroll)updatePbCompact()',js)
   self.assertIn('finishPbKeyboardClose(reveal,keepScroll)',js)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

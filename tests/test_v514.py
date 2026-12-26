@@ -1,6 +1,8 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
-def read(p): return (R/p).read_text(encoding='utf-8')
+def read(p):
+ s=(R/p).read_text(encoding='utf-8')
+ return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V514Tests(unittest.TestCase):
  def test_cart_toast_centered_in_drawer(self):
   css=read('assets/styles-views.css');tail=css[css.index('/* v514 cart Undo toast'):]
@@ -9,5 +11,5 @@ class V514Tests(unittest.TestCase):
   # stays above cart totals/footer
   self.assertIn('body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-inset-bottom))!important}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v537'",read('app.js'));self.assertIn('?v=537',read('index.html'));self.assertIn("VERSION='v537'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v538'",read('app.js'));self.assertIn('?v=538',read('index.html'));self.assertIn("VERSION='v538'",read('sw.js'))
 if __name__=='__main__':unittest.main()

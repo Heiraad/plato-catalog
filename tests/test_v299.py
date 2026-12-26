@@ -1,8 +1,8 @@
 """v299: exact pre-keyboard scroll restore + scroll chaining."""
 import pathlib, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
-JS = (ROOT / "assets/app-views.js").read_text(encoding="utf-8")
+CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"assets/styles-views.css").read_text(encoding="utf-8"))
+JS = ((ROOT/"assets/app-profile.js").read_text(encoding="utf-8")+(ROOT/"assets/app-views.js").read_text(encoding="utf-8"))
 BLOCK = CSS[CSS.rindex("v299: allow scroll chaining"):]
 
 class ScrollRestore(unittest.TestCase):

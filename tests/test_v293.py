@@ -14,7 +14,12 @@ import update_catalog
 
 def read(name):
     with open(os.path.join(ROOT, name), encoding="utf-8") as f:
-        return f.read()
+        s=f.read()
+    if name=='assets/app-views.js':
+        with open(os.path.join(ROOT,'assets/app-profile.js'),encoding='utf-8') as f:s+=f.read()
+    if name=='assets/styles-views.css':
+        with open(os.path.join(ROOT,'assets/styles-profile.css'),encoding='utf-8') as f:s+=f.read()
+    return s
 
 
 def row(i, flags):

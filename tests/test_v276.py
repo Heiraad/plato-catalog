@@ -2,7 +2,7 @@ import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class DesktopModeTouchTargetTests(unittest.TestCase):
  def test_scaled_touch_targets_and_scroll_chain(self):
-  index=(R/'index.html').read_text(encoding='utf-8');css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  index=(R/'index.html').read_text(encoding='utf-8');css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertNotIn('--dm-target',index)
   self.assertNotIn('--dm-target',css)
   self.assertIn("dmUpdate",index)

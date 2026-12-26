@@ -5,8 +5,8 @@ class V379(unittest.TestCase):
  def test_experimental_lab_removed(self):
   html=(R/'index.html').read_text(encoding='utf-8')
   app=(R/'app.js').read_text(encoding='utf-8')
-  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   for s in ['id="expLab"','id="expToggle"','id="expSaveSet"','id="expCompare"','id="dSimilarTools"','data-sim-mode=']:
    self.assertNotIn(s,html)
   for s in ["plato-exp-lab","plato-saved-sets","function renderExpLab","function bindExpLab","simReasonColor"]:
@@ -14,6 +14,6 @@ class V379(unittest.TestCase):
   for s in ['.exp-compare-grid','.exp-switch','.sim-tools','.sim-reason']:
    self.assertNotIn(s,css)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

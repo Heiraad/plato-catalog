@@ -2,7 +2,7 @@ import pathlib, subprocess, unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 HARNESS=r"""
 const fs=require('fs'),assert=require('assert');
-const views=fs.readFileSync(process.argv[1],'utf8'),sw=fs.readFileSync(process.argv[2],'utf8');
+const views=fs.readFileSync(process.argv[1],'utf8')+fs.readFileSync(process.argv[3],'utf8'),sw=fs.readFileSync(process.argv[2],'utf8'); /* v538 lazy split */
 // modal guards include report + avatar (+dark confirm) in tbOnScroll and Tab reveal
 const tb=views.slice(views.indexOf('function tbOnScroll'),views.indexOf("addEventListener('scroll',tbOnScroll"));
 assert(tb.includes("$('#reportCenter')")&&tb.includes("$('#avatarEditor')"),'tbOnScroll modal guard');
@@ -37,7 +37,7 @@ function fakeFile(bytes){return{size:bytes.length,
 """
 class V462(unittest.TestCase):
     def test_followup(self):
-        p=subprocess.run(['node','-e',HARNESS,str(R/'assets/app-views.js'),str(R/'sw.js')],
+        p=subprocess.run(['node','-e',HARNESS,str(R/'assets/app-profile.js'),str(R/'sw.js'),str(R/'assets/app-views.js')],
                          capture_output=True,text=True,timeout=15)
         self.assertEqual(p.returncode,0,p.stdout+p.stderr);self.assertIn('V462-OK',p.stdout)
 if __name__=='__main__':unittest.main()

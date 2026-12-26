@@ -591,7 +591,7 @@ const offline = () => { throw new Error('offline'); };
           { headers: { 'content-type': 'font/woff2' } }) } },
       { fn: typedOk });
     await env.message({ type: 'WARM_OPTIONAL', lang: 'fa' });
-    ok(env.fetchCalls.length === 3 &&
+    ok(env.fetchCalls.length === 5 &&
        env.fetchCalls.includes(SCOPE + fa[1]),
        'WARM_OPTIONAL fa fetches OPTIONAL files + uncached fa font (v454)');
     ok(env.stores.get(CORE).has(SCOPE + fa[1]), 'warmed fa font stored');
@@ -599,7 +599,7 @@ const offline = () => { throw new Error('offline'); };
     ok((await kept.text()) === 'CACHED', 'cached fa font not refetched');
     await env.message({ type: 'WARM_OPTIONAL', lang: 'xx' });
     await env.message({ type: 'WARM_OPTIONAL', lang: 'en' });
-    ok(env.fetchCalls.length === 3,
+    ok(env.fetchCalls.length === 5,
        'WARM_OPTIONAL unknown/en language fetches nothing new (OPTIONAL cached)');
     await env.message({ type: 'SKIP_WAITING' });
     ok(env.self.skipped, 'SKIP_WAITING message skips waiting');

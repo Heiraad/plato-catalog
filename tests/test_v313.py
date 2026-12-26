@@ -1,7 +1,9 @@
 import pathlib,unittest
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 class V313(unittest.TestCase):
- def read(self,p):return (ROOT/p).read_text(encoding='utf-8')
+ def read(self,p):
+  s=(ROOT/p).read_text(encoding='utf-8')
+  return (ROOT/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (ROOT/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
  def test_shared_cart_thumbnail(self):
   js=self.read('app.js')
   self.assertIn('cart-thumb cart-import-thumb',js)

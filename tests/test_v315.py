@@ -1,7 +1,9 @@
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-def read(p): return (ROOT/p).read_text(encoding="utf-8")
+def read(p):
+ s=(ROOT/p).read_text(encoding="utf-8")
+ return (ROOT/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (ROOT/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class RemoveLiveExperimentTests(unittest.TestCase):
  def test_experiment_gone_cart_kept(self):
   html=read("index.html"); js=read("assets/app-views.js"); css=read("assets/styles-views.css")

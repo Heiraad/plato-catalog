@@ -1,7 +1,7 @@
 """v301: desktop filter opaque, mobile sheet keeps Liquid Glass."""
 import pathlib, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CSS = (ROOT / "assets/styles-views.css").read_text(encoding="utf-8")
+CSS = ((ROOT/"assets/styles-profile.css").read_text(encoding="utf-8")+(ROOT/"assets/styles-views.css").read_text(encoding="utf-8"))
 
 class DesktopFilterOpaque(unittest.TestCase):
     def test_desktop_block_restores_opaque(self):

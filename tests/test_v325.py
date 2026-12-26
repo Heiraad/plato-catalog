@@ -3,8 +3,8 @@ from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V325(unittest.TestCase):
  def test_profile_single_opaque_bar(self):
-  js=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertIn('function cancelPbGhostAnimations()',js)
   self.assertIn('if(tab===pbActiveTab)return',js)
   self.assertIn('syncGen!==pbTabSyncGen',js)
@@ -18,8 +18,8 @@ class V325(unittest.TestCase):
   self.assertNotIn('pb-history-tools',css)  # v327 removed the row entirely
  def test_catalog_toast_no_undo_fast_quick(self):
   js=(R/'app.js').read_text(encoding='utf-8')
-  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   toggle=js[js.index('function toggleCart(it)'):js.index('/* Animated WebP',js.index('function toggleCart(it)'))]
   self.assertNotIn("t('undo')",toggle)
   self.assertIn('syncCartCount()',toggle)
@@ -34,11 +34,11 @@ class V325(unittest.TestCase):
   self.assertIn("toast('✕ '+it[1],t('undo')",views)
   self.assertIn("toast(t('cartCleared'),t('undo')",views)
  def test_language_liquid_glass(self):
-  css=(R/'assets/styles-views.css').read_text(encoding='utf-8')
+  css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v325 language pill'):]
   self.assertIn('html[data-liquid-glass="on"] .topbar #langBtn',tail)
   self.assertIn('backdrop-filter:blur(24px) saturate(1.5)!important',tail)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

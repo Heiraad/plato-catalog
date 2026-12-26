@@ -4,7 +4,7 @@ R=Path(__file__).resolve().parents[1]
 class V329(unittest.TestCase):
  def test_toast_cleared_on_leave(self):
   js=(R/'app.js').read_text(encoding='utf-8')
-  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   # hideToast clears both timers and the action
   hide=js[js.index('function finishToast('):js.index('function toast(')]  # v513: finishToast owns class/content clearing
   self.assertIn('clearTimeout(toastTimer)',hide)
@@ -22,9 +22,9 @@ class V329(unittest.TestCase):
    import re
    for m in re.finditer(r'coin\.png.{0,120}?pip\.png|pip\.png.{0,120}?coin\.png',s):
     self.assertTrue(m.group(0).startswith('coin.png'),(f,m.group(0)[:60]))
-  views=(R/'assets/app-views.js').read_text(encoding='utf-8')
+  views=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn("""assets/coin.png" alt=""> ${fmt(c)} ${t('coins')} · <img class="curIcon" src="assets/pip.png" alt=""> ${fmt(p)} ${t('pips')}""",views)
  def test_version(self):
-  self.assertIn('?v=537',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v537'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=538',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v538'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
