@@ -478,7 +478,7 @@ def animation_checks(chrome, base):
                 or back['sort']['display'] == 'none':
             failures.append(f"keyboard back jumped/undocked compact search: {out['dock2']} {back}")
         tot = out['total']
-        if tot['h'] > 52 or tot['padTop'] != tot['padBottom']:  # v540 sticky Total bar is 48px
+        if tot['h'] > 42 or tot['padTop'] != tot['padBottom']:
             failures.append(f"total row not compact/balanced: {tot}")
         gaps = [g for part in tot['parts'] for g in part['gaps']]
         if not gaps or max(gaps) - min(gaps) > 1:

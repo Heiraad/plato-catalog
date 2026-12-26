@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v542';
+const SITE_VERSION='v539';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -486,12 +486,6 @@ Object.assign(I18N.fa,{redo:'جلو',addSetCart:'افزودن کل ست به س�
 Object.assign(I18N.es,{redo:'Rehacer',addSetCart:'Añadir todo el set al carrito',setAddedCart:'Set añadido al carrito',confirm:'Confirmar',cancel:'Cancelar',play:'Reproducir',pause:'Pausar',backTop:'Volver arriba',defaultWhite:'Blanco predeterminado',selectedColors:'Colores seleccionados'});
 Object.assign(I18N.fr,{redo:'Refaire',addSetCart:'Ajouter tout le set au panier',setAddedCart:'Set ajouté au panier',confirm:'Confirmer',cancel:'Annuler',play:'Lire',pause:'Pause',backTop:'Retour en haut',defaultWhite:'Blanc par défaut',selectedColors:'Couleurs sélectionnées'});
 Object.assign(I18N.ar,{redo:'إعادة',addSetCart:'إضافة المجموعة كاملة إلى السلة',setAddedCart:'أُضيفت المجموعة إلى السلة',confirm:'تأكيد',cancel:'إلغاء',play:'تشغيل',pause:'إيقاف',backTop:'العودة للأعلى',defaultWhite:'الأبيض الافتراضي',selectedColors:'الألوان المحددة'});
-/* v540 Your set experiment strings, all 5 languages */
-Object.assign(I18N.en,{change:'Change',choose:'Choose',setEmptyHint:'Nothing picked yet. Tap Choose and start with a banner.'});
-Object.assign(I18N.fa,{change:'عوض کردن',choose:'انتخاب',setEmptyHint:'هنوز چیزی انتخاب نکردی. روی انتخاب بزن و از بنر شروع کن.'});
-Object.assign(I18N.es,{change:'Cambiar',choose:'Elegir',setEmptyHint:'Aún no elegiste nada. Toca Elegir y empieza con un banner.'});
-Object.assign(I18N.fr,{change:'Changer',choose:'Choisir',setEmptyHint:'Rien de choisi pour le moment. Touchez Choisir et commencez par une bannière.'});
-Object.assign(I18N.ar,{change:'تغيير',choose:'اختيار',setEmptyHint:'لم تختر شيئًا بعد. اضغط اختيار وابدأ بالبانر.'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice,deferCatalog){
@@ -500,7 +494,7 @@ function applyLang(saveChoice,deferCatalog){
   $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
   {const sr=$('#search');sr.placeholder=t('search',{n:fmt(DATA?DATA.meta.count:Number(sr.dataset.count)||0)});}
   $$('button[data-close],button[data-cart-close]').forEach(el=>el.setAttribute('aria-label',t('close'))); const db=$('#dBack'); if(db)db.setAttribute('aria-label',t('back'));
-  const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')} const ub=$('#pbUndo'),db2=$('#pbRedo'); if(ub)ub.title=t('undo'); if(db2)db2.title=t('redo'); /* v541 icon buttons */
+  const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')}
   const sel=$('#langSel'); if(sel)sel.value=lang;
   const bioIn2=$('#pbBio'); if(bioIn2)bioIn2.placeholder=sampleBio(); const bt=$('#pbBioText'); if(bt&&!profile.bio)bt.textContent=sampleBio();
   const pMin=$('#priceMin'),pMax=$('#priceMax'); if(pMin){pMin.value=formatPrice(state.min);pMin.setAttribute('aria-label',t('price')+' '+t('min'))} if(pMax){pMax.value=formatPrice(state.max);pMax.setAttribute('aria-label',t('price')+' '+t('max'))}

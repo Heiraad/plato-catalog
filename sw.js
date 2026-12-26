@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v542';
+const VERSION='v539';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -513,8 +513,7 @@ async function data(e){
      Profile Builder open served the old asset map, so new frames
      fell back to their _preview marketing image over the avatar.
      Network-first here (143 KB, profile-open only), cache offline. */
-  const networkFirst=key.pathname.endsWith('/data/profile-assets.json')
-    ||e.request.cache==='reload'||e.request.cache==='no-store'; /* v541 Retry bypass: network-first, hit stays fallback */
+  const networkFirst=key.pathname.endsWith('/data/profile-assets.json');
   /* v250 weekly data delay root: large data was served blind for 6h
      with no network check, so a weekly refresh could reach a user
      6 hours late. Now every load serves cache instantly and
@@ -591,7 +590,7 @@ self.addEventListener('fetch',e=>{
       ?url.pathname.slice(SCOPE_PATH.length):'';
     /* Old tabs: exact versioned JS/CSS only, never ignore the query. */
     const requested=url.searchParams.get('v');
-    if(['app.js','assets/app-views.js','styles.css','assets/styles-views.css','assets/app-profile.js','assets/styles-profile.css'].includes(rel)
+    if(['app.js','assets/app-views.js','styles.css','assets/styles-views.css'].includes(rel)
        && /^\d+$/.test(requested||'') && requested!==VERSION.slice(1)){
       const oldName='plato-catalog-v'+requested;
       if((await caches.keys()).includes(oldName)){

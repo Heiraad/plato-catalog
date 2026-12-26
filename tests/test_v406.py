@@ -4,7 +4,7 @@ R=Path(__file__).resolve().parents[1]
 class V406(unittest.TestCase):
  def test_search_docks_top_not_middle(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
-  tail=css[css.rindex('v406 owner screenshots'):css.rindex('v541 typing must not scroll')]  # v541 block after it pins preview/tabs for Identity typing
+  tail=css[css.rindex('v406 owner screenshots'):]
   self.assertIn('position:static!important;top:auto!important',tail)
   self.assertIn('top:calc(8px + env(safe-area-inset-top))!important',tail)
   self.assertNotIn('top:var(--pb-preview-h,340px)!important',tail)
@@ -14,6 +14,6 @@ class V406(unittest.TestCase):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn("pbArmSearchHold();tools.classList.add('search-open')",js)
  def test_version(self):
-  self.assertIn('?v=542',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v542'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=539',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v539'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
