@@ -1837,7 +1837,3 @@ body:has(#cartDrawer:not([hidden])) .back-top{display:none!important}
 
 /* v532 audit P3: audio seek keyboard focus ring (was outline:none). */
 .audio-seek:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-/* v556 toast touch pause: shown toast receives the holding finger
-   (pan-y keeps horizontal swipe-dismiss pointermove flowing);
-   leaving state stays pointer-events:none above. */
-#toast.show{pointer-events:auto!important;touch-action:pan-y}

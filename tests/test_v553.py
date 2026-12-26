@@ -3,8 +3,8 @@ R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V553(unittest.TestCase):
  def test_version_and_resizes_content(self):
-  self.assertIn("SITE_VERSION='v556'",read('app.js'))
-  self.assertIn("VERSION='v556'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v555'",read('app.js'))
+  self.assertIn("VERSION='v555'",read('sw.js'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
  def test_blur_when_finger_scrolled_out(self):
   js=read('assets/app-profile.js')
