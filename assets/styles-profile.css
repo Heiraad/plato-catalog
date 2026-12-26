@@ -2045,3 +2045,21 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 #pbSummary .pb2-summary-change:focus-visible,#pbSummary .pb2-summary-remove:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 #pbSummary .pb2-summary-remove::after{inset:0}
 @media(max-width:560px){#pbSummary .pb2-summary-row:not(.total){grid-template-columns:60px minmax(0,1fr) auto!important;gap:10px!important;padding:9px 10px!important;min-height:94px}#pbSummary .pb2-summary-thumb{width:60px;height:46px;border-radius:10px}#pbSummary .pb2-summary-change{padding:0 11px;font-size:12.5px}#pbSummary .pb2-summary-remove{padding:0 11px!important;font-size:12px}}
+
+/* v560 Your set stage 2 only: action hierarchy. Copy stays primary;
+   Download/Add share one equal row; Clear is separated and dimmer;
+   Undo/Redo are compact icon-only controls with localized aria labels. */
+#pb-panel-set .pb2-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px!important;grid-template-areas:"copy copy copy copy" "download download add add" "clear clear undo redo"!important;gap:10px!important;align-items:stretch;margin-top:14px}
+#pb-panel-set .pb2-actions button{box-sizing:border-box;min-width:0;margin:0!important;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.18;text-wrap:balance;white-space:normal!important}
+#shareProfile{grid-area:copy;height:50px!important;min-height:50px!important;padding:0 18px!important;font-size:15px;font-weight:800}
+#downloadProfile{grid-area:download}
+#pbAddSetCart{grid-area:add}
+#downloadProfile,#pbAddSetCart{height:48px!important;min-height:48px!important;padding:0 12px!important;font-size:13.5px;font-weight:700}
+#clearProfile{grid-area:clear;height:44px!important;min-height:44px!important;margin-top:2px!important;padding:0 12px!important;color:#9a9aa4!important;border-color:rgba(255,255,255,.08)!important;background:transparent!important;font-size:13px;font-weight:600;opacity:.82}
+#pbUndo{grid-area:undo}
+#pbRedo{grid-area:redo}
+#pb-panel-set .pb2-history-btn{width:48px;height:44px!important;min-height:44px!important;margin-top:2px!important;padding:0!important;border-radius:14px!important}
+#pb-panel-set .pb2-history-btn svg{width:20px;height:20px;display:block;flex:none}
+[dir="rtl"] #pb-panel-set .pb2-history-btn svg{transform:scaleX(-1)}
+#pb-panel-set .pb2-actions button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(max-width:380px){#pb-panel-set .pb2-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 44px!important;gap:8px!important}#pb-panel-set .pb2-history-btn{width:44px}#downloadProfile,#pbAddSetCart{padding-inline:8px!important;font-size:12.5px}}

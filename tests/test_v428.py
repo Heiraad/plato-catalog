@@ -10,11 +10,11 @@ def read(rel):
 
 class V428DesktopFilterBadgeTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=559", read("index.html"))
-        self.assertIn("VERSION='v559'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=559", read("README.md"))
+        self.assertIn("?v=560", read("index.html"))
+        self.assertIn("VERSION='v560'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=560", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=559",
+            self.assertIn("assets/social-preview.png?v=560",
                           p.read_text(encoding="utf-8"))
 
     def test_count_is_real_element_not_pseudo(self):

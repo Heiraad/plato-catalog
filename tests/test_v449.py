@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V449ScrollAnchorPreloadCancelTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=559", read("index.html"))
-        self.assertIn("VERSION='v559'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v559'", read("app.js"))
+        self.assertIn("?v=560", read("index.html"))
+        self.assertIn("VERSION='v560'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v560'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=559", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=560", page.read_text(encoding="utf-8"))
     def test_overflow_anchor_global_not_desktop_only(self):
         css=read("styles.css")
         # rule must exist at top level (line starts at column 0), not only inside @media(min-width:861px)
