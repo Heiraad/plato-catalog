@@ -1833,7 +1833,7 @@ async function downloadProfilePng(){
   if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
   else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);
-  x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#F2EFE6'; /* owner: default bio text exact #F2EFE6 */
+  x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#EAE8EF'; /* owner: default bio text exact #EAE8EF */
   /* direction from the drawn text: empty bio draws the fa/ar sample */
   x.direction=firstStrongDir(bioText);
   /* Wrap on word boundaries (Persian letter joins survive); only a single

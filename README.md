@@ -72,7 +72,7 @@ Releases are published for important changes only; every version is
 listed in [CHANGELOG.md](CHANGELOG.md). On desktop, Hide/Show filters collapses
 the filter column so cards take the full width.
 
-![PlatoDex social preview](assets/social-preview.png?v=538)
+![PlatoDex social preview](assets/social-preview.png?v=539)
 
 ### Getting Started
 
