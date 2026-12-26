@@ -6,7 +6,7 @@ def read(p):
 class V498Tests(unittest.TestCase):
  def test_source_sort(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html')
-  self.assertIn('?v=541',html);self.assertIn("VERSION='v541'",read('sw.js'))
+  self.assertIn('?v=542',html);self.assertIn("VERSION='v542'",read('sw.js'))
   for v in ('source-desc','source-asc'):
    self.assertIn(f'value="{v}"',html);self.assertNotIn('const FULL',views)
   for k in ('sortSourceDesc','sortSourceAsc','sourceSortNote'): self.assertEqual(app.count('"'+k+'"'),5)

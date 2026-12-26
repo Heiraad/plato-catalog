@@ -27,8 +27,8 @@ class V541(unittest.TestCase):
   self.assertIn('body.pb-keyboard:not(.pb-compact) #view-profile .pb2-preview-wrap{position:sticky!important',prof)
   self.assertIn('#pb-panel-set{padding-bottom:84px}',prof)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v541'",read('app.js'))
-  self.assertIn('?v=541',read('index.html'))
-  self.assertIn("VERSION='v541'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v542'",read('app.js'))
+  self.assertIn('?v=542',read('index.html'))
+  self.assertIn("VERSION='v542'",read('sw.js'))
   self.assertIn('v541:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

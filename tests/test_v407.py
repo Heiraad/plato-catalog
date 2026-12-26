@@ -11,6 +11,6 @@ class V407(unittest.TestCase):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn("'pb2-clear-skin'",js)  # v540: clear class passed to pbSummaryRow
  def test_version(self):
-  self.assertIn('?v=541',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v541'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=542',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v542'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

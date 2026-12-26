@@ -27,8 +27,8 @@ class V528Tests(unittest.TestCase):
   self.assertIn('<img class="install-prompt-icon" data-src="assets/logo-icon-192.png"',html)
   self.assertIn("icon.src=icon.dataset.src;",app)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v541'",read('app.js'))
-  self.assertIn('?v=541',read('index.html'))
-  self.assertIn("VERSION='v541'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v542'",read('app.js'))
+  self.assertIn('?v=542',read('index.html'))
+  self.assertIn("VERSION='v542'",read('sw.js'))
   self.assertIn('v528: image dedupe',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

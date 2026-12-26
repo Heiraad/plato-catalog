@@ -19,8 +19,8 @@ class V540(unittest.TestCase):
   for lang in ['en','fa','es','fr','ar']:
    self.assertIn(f"I18N.{lang},{{change:",app)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v541'",read('app.js'))
-  self.assertIn('?v=541',read('index.html'))
-  self.assertIn("VERSION='v541'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v542'",read('app.js'))
+  self.assertIn('?v=542',read('index.html'))
+  self.assertIn("VERSION='v542'",read('sw.js'))
   self.assertIn('v540: Your set experiment',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

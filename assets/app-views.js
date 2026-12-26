@@ -48,11 +48,11 @@ function loadProfile(){
         profileLoadPromise=null;res(false);return}
       if(jsOk&&cssOk){done=true;clearTimeout(timer);profileLoaded=true;
         try{initAvatarEditor()}catch(e){}res(true)}};
-    css.rel='stylesheet';css.href='assets/styles-profile.css?v=541';
+    css.rel='stylesheet';css.href='assets/styles-profile.css?v=542';
     css.onload=()=>{cssOk=true;fin(true)};
     css.onerror=()=>fin(false);
     document.head.appendChild(css); /* after styles-views: profile rules keep winning ties as before */
-    s.src='assets/app-profile.js?v=541';
+    s.src='assets/app-profile.js?v=542';
     s.onload=()=>{if(window.__pbLoaded){jsOk=true;fin(true)}else fin(false)};
     s.onerror=()=>fin(false);
     document.head.appendChild(s);
@@ -60,7 +60,7 @@ function loadProfile(){
   return profileLoadPromise;
 }
 const pbStub=name=>(...a)=>loadProfile().then(ok=>{
-  if(!ok){toast(t('loadFailed'));return}
+  if(!ok){if($('#loadError')?.hidden!==false)toast(t('loadFailed'));return} /* v542: no duplicate bottom toast over the load-error card */
   const f=window[name]; /* replaced by the real declaration on load */
   if(typeof f==='function')return f(...a);
 });
