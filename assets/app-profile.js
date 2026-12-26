@@ -15,8 +15,13 @@ let PB_ASSETS=null, pbAssetsPromise=null;
 function loadPbAssets(){
   if(PB_ASSETS)return Promise.resolve(PB_ASSETS);
   if(!pbAssetsPromise)pbAssetsPromise=fetchJsonTimeout('data/profile-assets.json')
-    .then(d=>{PB_ASSETS=d&&typeof d==='object'&&!Array.isArray(d)
-      &&['banner','frame','bubble','badge'].every(k=>!d[k]||(typeof d[k]==='object'&&!Array.isArray(d[k])))?d:null;if(!PB_ASSETS)pbAssetsPromise=null;return PB_ASSETS}) /* v430 audit: invalid JSON shape cached a resolved null, Retry did nothing */
+    .then(d=>{const uriOk=u=>typeof u==='string'&&!!u&&u.length<=300&&!u.includes('..')&&SAFE_URI_RE.test(u);
+      const entryOk=v=>uriOk(v)||(Array.isArray(v)&&v.length>=1&&v.length<=3&&uriOk(v[0])
+        &&(v[1]===undefined||v[1]===''||v[1]==='u'||uriOk(v[1]))
+        &&(v[2]===undefined||v[2]===''||v[2]==='under'||v[2]==='over'||/^#[0-9a-f]{6}$/i.test(v[2]||'')));
+      PB_ASSETS=d&&typeof d==='object'&&!Array.isArray(d)
+      &&['banner','frame','bubble','badge'].every(k=>d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])
+        &&Object.entries(d[k]).every(([id,v])=>/^\d{1,12}$/.test(id)&&entryOk(v)))?d:null;if(!PB_ASSETS)pbAssetsPromise=null;return PB_ASSETS}) /* P2-05: mirror SW validator before first-visit SW control; invalid shape resets for Retry */
     .catch(e=>{pbAssetsPromise=null;dbg('profile assets fail '+(e&&e.message));return null});
   return pbAssetsPromise;
 }

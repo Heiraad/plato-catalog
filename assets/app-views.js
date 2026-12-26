@@ -1235,6 +1235,7 @@ function paintDetail(it){
     renderDrawerAudio(it);
   }
 }
+function detailsShapeOk(d){return d&&typeof d==='object'&&!Array.isArray(d)&&Object.entries(d).every(([id,v])=>/^\d{1,12}$/.test(id)&&((typeof v==='string'&&!!v&&v.length<=4000)||(Array.isArray(v)&&v.length===2&&typeof v[0]==='string'&&v[0].length<=4000&&Array.isArray(v[1])&&v[1].length>=1&&v[1].length<=40&&v[1].every(a=>Array.isArray(a)&&a.length===2&&typeof a[0]==='string'&&!!a[0]&&a[0].length<=120&&typeof a[1]==='string'&&a[1].length<=300&&!a[1].includes('..')&&SAFE_URI_RE.test(a[1])))))} /* P2-05 mirror SW */
 let detailFallbackPromise=null; /* v430 audit: concurrent shard failures shared one monolith fetch */
 function ensureDetails(it){
   if(!it||detailCache.has(it[0]))return Promise.resolve();
@@ -1249,14 +1250,14 @@ function ensureDetails(it){
     promise=(async()=>{
       let det=null,fromShard=false;
       try{const j=await fetchJsonTimeout('data/details/'+shard+'.json');
-        if(j&&typeof j==='object'&&!Array.isArray(j)){det=j;fromShard=true}}catch(e){}
+        if(detailsShapeOk(j)){det=j;fromShard=true}}catch(e){}
       if(!det){ /* deploy-transition fallback: whole file, shared
                    across concurrent shard failures; every waiting
                    item extracts its own id and nothing of the
                    monolith is retained after they settle */
         if(!detailFallbackPromise)detailFallbackPromise=(async()=>{
           try{const j=await fetchJsonTimeout('data/details.json');
-            if(j&&typeof j==='object'&&!Array.isArray(j))return j}catch(e){}
+            if(detailsShapeOk(j))return j}catch(e){}
           return null;
         })().finally(()=>{detailFallbackPromise=null});
         det=await detailFallbackPromise;
