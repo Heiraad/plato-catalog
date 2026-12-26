@@ -17,7 +17,7 @@ class V544(unittest.TestCase):
   self.assertIn('window.__pbJsLoaded',v)
   self.assertIn("if(!profileCssOk)await loadProfilePart('css',true)",v)
   self.assertIn("if(!profileJsOk)await loadProfilePart('js',true)",v)
-  self.assertIn('const ok=profileJsOk',v)
+  self.assertIn('const ok=profileJsOk&&profileCssOk',v)
   self.assertIn('window.__pbJsLoaded=true',read('assets/app-profile.js'))
  def test_preview_measured_eagerly_tabs_never_fallback(self):
   v=read('assets/app-views.js')

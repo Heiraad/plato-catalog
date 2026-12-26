@@ -509,7 +509,7 @@ function applyLang(saveChoice,deferCatalog){
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){renderMetaLine();if(state.view==='profile'){cancelApplyFilters();catalogStale=true;renderProfile()}else if(state.view==='events'){cancelApplyFilters();catalogStale=true;renderEvents()}else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events; v526 boot defers catalog to the chunked first render in init, still before .data-ready paint */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){cancelApplyFilters();catalogStale=true;if(profileLoaded)renderProfile()}else if(state.view==='events'){cancelApplyFilters();catalogStale=true;renderEvents()}else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events; v526 boot defers catalog to the chunked first render in init, still before .data-ready paint */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0,toastGen=0,toastLastMsg='',toastAnim=null,toastProgressAnim=null,toastExitAnim=null,toastDeadline=0,toastRemaining=0,toastHover=false,toastFocus=false,toastRingObserver=null;

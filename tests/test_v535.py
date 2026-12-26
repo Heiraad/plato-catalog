@@ -42,7 +42,7 @@ class V535Tests(unittest.TestCase):
    self.assertIn(frag,views)
   # leaving catalog / language off-catalog / See all cancel pending work
   self.assertIn("cancelApplyFilters())catalogStale=true;",views)
-  self.assertIn("cancelApplyFilters();catalogStale=true;renderProfile()",js)
+  self.assertIn("cancelApplyFilters();catalogStale=true;if(profileLoaded)renderProfile()",js)
   self.assertIn("cancelApplyFilters(); /* v535: See-all transition owns the grid */",views)
   # aria-busy while a run is pending/active
   self.assertIn("g.setAttribute('aria-busy',String(!!on))",js)

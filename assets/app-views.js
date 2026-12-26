@@ -60,12 +60,21 @@ function loadProfile(){
     await Promise.all([loadProfilePart('css'),loadProfilePart('js')]);
     if(!profileCssOk)await loadProfilePart('css',true);
     if(!profileJsOk)await loadProfilePart('js',true);
-    const ok=profileJsOk; /* v544: CSS-only failure retries next open, never blocks/toasts over working builder */
-    if(ok&&profileCssOk){profileLoaded=true;try{initAvatarEditor()}catch(e){}}
+    const ok=profileJsOk&&profileCssOk; /* both lazy assets are required before reporting success */
+    if(ok){profileLoaded=true;document.querySelector('#pbCodeError')?.remove();try{initAvatarEditor()}catch(e){}}
     else profileLoadPromise=null;
     return ok;
   })();
   return profileLoadPromise;
+}
+function showProfileLoadError(){
+  if(state.view!=='profile')return;
+  const host=document.querySelector('#view-profile .pb2-layout');
+  if(!host||document.querySelector('#pbCodeError'))return;
+  const alert=document.createElement('div');alert.id='pbCodeError';alert.className='empty';alert.setAttribute('role','alert');
+  alert.append(document.createTextNode(t('loadFailed')+' '));
+  const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.textContent=t('retry');alert.append(retry);host.before(alert);
+  retry.onclick=async()=>{retry.disabled=true;const ok=await loadProfile();if(ok&&DATA&&state.view==='profile'){alert.remove();if(location.hash==='#profile'||location.hash.startsWith('#profile?'))applyHash();else openProfile()}else retry.disabled=false};
 }
 /* v544: measure the sticky preview eagerly, before any data/profile
    load can fail. The tabs stick at var(--pb-preview-h,340px); when
@@ -427,7 +436,10 @@ function switchView(v,fromHistory){
   const token=++viewRenderToken;
   const render=()=>{
     if(token!==viewRenderToken||state.view!==v)return;
-    if(v==='profile')openProfile();
+    if(v==='profile'){
+      if(profileLoaded)openProfile();
+      else loadProfile().then(ok=>{if(token!==viewRenderToken||state.view!==v)return;if(ok)openProfile();else showProfileLoadError()});
+    }
     else if(v==='events')renderEvents();
     else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
     window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
@@ -1271,7 +1283,7 @@ function applyHash(bootOnly){
   }
   if(hash==='#events'){switchView('events',true);return}
   if(hash==='#profile'||hash.startsWith('#profile?')){
-    if(!profileLoaded){loadProfile().then(ok=>{if(ok&&DATA&&(location.hash==='#profile'||location.hash.startsWith('#profile?')))applyHash()});state.view='profile';return true} /* v538 shared-link parse needs the lazy builder */
+    if(!profileLoaded){loadProfile().then(ok=>{if(!DATA||(location.hash!=='#profile'&&!location.hash.startsWith('#profile?')))return;if(ok&&profileLoaded)applyHash();else showProfileLoadError()});state.view='profile';return true} /* v538 shared-link parse needs the lazy builder */
     /* Length guard: a real shared profile link is well under 1k chars
        even fully encoded. An absurd hash opens the visitor's own
        profile instead of parsing megabytes of params. */
@@ -1394,8 +1406,9 @@ async function init(){
   if(location.hash==='#profile'||location.hash.startsWith('#profile?'))loadProfile(); /* v538 direct entry: builder code downloads beside items.json, awaited by applyHash guard */
   try{
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:undefined);if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status); /* v430: a hung fetch must not blank the page forever */
-    DATA=await res.json();
-    validateItemsData(DATA); /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
+    const candidate=await res.json();
+    validateItemsData(candidate);
+    DATA=candidate; /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
     dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); await buildNormCache(); /* v526: sliced, yields between 2,000-item chunks */ /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;

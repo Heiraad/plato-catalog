@@ -6,8 +6,9 @@ def read(p):
 class V531Tests(unittest.TestCase):
  def test_validator_wired_before_byid(self):
   v=read('assets/app-views.js')
-  self.assertIn('validateItemsData(DATA);',v)
-  self.assertLess(v.index('validateItemsData(DATA);'),v.index('byId=new Map'))
+  self.assertIn('validateItemsData(candidate);',v)
+  self.assertLess(v.index('validateItemsData(candidate);'),v.index('DATA=candidate;'))
+  self.assertLess(v.index('validateItemsData(candidate);'),v.index('byId=new Map'))
   a=read('app.js');self.assertIn('function validateItemsData(d){',a)
  def test_validator_behavior(self):
   script="""
