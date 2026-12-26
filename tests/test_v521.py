@@ -20,5 +20,5 @@ class V521Tests(unittest.TestCase):
   self.assertIn('<option value="source-desc"',views);self.assertIn('<option value="source-asc"',views)
   self.assertIn("t('sourceSortNote')",views)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v539'",read('app.js'));self.assertIn('?v=539',read('index.html'));self.assertIn("VERSION='v539'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v540'",read('app.js'));self.assertIn('?v=540',read('index.html'));self.assertIn("VERSION='v540'",read('sw.js'))
 if __name__=='__main__':unittest.main()

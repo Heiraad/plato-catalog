@@ -4,8 +4,8 @@ def read(p):return (R/p).read_text(encoding='utf-8')
 class V538(unittest.TestCase):
  def test_lazy_profile_split(self):
   views,prof=read('assets/app-views.js'),read('assets/app-profile.js')
-  self.assertIn("s.src='assets/app-profile.js?v=539'",views)
-  self.assertIn("css.href='assets/styles-profile.css?v=539'",views)
+  self.assertIn("s.src='assets/app-profile.js?v=540'",views)
+  self.assertIn("css.href='assets/styles-profile.css?v=540'",views)
   self.assertIn('function loadProfile()',views)
   self.assertNotIn('function renderPbBubble()',views)
   self.assertIn('function renderPbBubble()',prof)
@@ -21,8 +21,8 @@ class V538(unittest.TestCase):
   self.assertIn('background:#26262c;color:#EAE8EF',read('styles.css'))
   self.assertIn(":'#EAE8EF'; /* owner: default bio text exact #EAE8EF */",read('assets/app-profile.js'))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v539'",read('app.js'))
-  self.assertIn('?v=539',read('index.html'))
-  self.assertIn("VERSION='v539'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v540'",read('app.js'))
+  self.assertIn('?v=540',read('index.html'))
+  self.assertIn("VERSION='v540'",read('sw.js'))
   self.assertIn('v538: lazy profile split',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

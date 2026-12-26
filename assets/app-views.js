@@ -37,12 +37,12 @@ function loadProfile(){
     const fin=ok=>{if(done)return;if(!ok){done=true;profileLoadPromise=null;res(false);return}
       if(jsOk&&cssOk){done=true;profileLoaded=true;try{initAvatarEditor()}catch(e){}res(true)}};
     const css=document.createElement('link');
-    css.rel='stylesheet';css.href='assets/styles-profile.css?v=539';
+    css.rel='stylesheet';css.href='assets/styles-profile.css?v=540';
     css.onload=()=>{cssOk=true;fin(true)};
     css.onerror=()=>fin(false);
     document.head.appendChild(css); /* after styles-views: profile rules keep winning ties as before */
     const s=document.createElement('script');
-    s.src='assets/app-profile.js?v=539';
+    s.src='assets/app-profile.js?v=540';
     s.onload=()=>{jsOk=true;fin(true)};
     s.onerror=()=>fin(false);
     document.head.appendChild(s);

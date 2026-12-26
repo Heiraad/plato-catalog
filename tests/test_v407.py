@@ -9,8 +9,8 @@ class V407(unittest.TestCase):
   self.assertIn('.pb2-clear-slot,.pb2-clear-skin{width:28px;height:28px;border-radius:50%',css)
   self.assertIn('.pb2-summary-row .pb2-clear-slot,.pb2-summary-row .pb2-clear-skin{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;align-self:center;justify-self:end;flex:none}',css)
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
-  self.assertIn('class="pb2-clear-skin"',js)
+  self.assertIn("'pb2-clear-skin'",js)  # v540: clear class passed to pbSummaryRow
  def test_version(self):
-  self.assertIn('?v=539',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v539'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=540',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v540'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

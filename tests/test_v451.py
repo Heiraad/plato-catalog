@@ -5,7 +5,7 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V451BlurGuardsTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=539", read("index.html")); self.assertIn("VERSION='v539'", read("sw.js"))
+        self.assertIn("?v=540", read("index.html")); self.assertIn("VERSION='v540'", read("sw.js"))
     def test_final_guard_block_is_last(self):
         css=read("assets/styles-views.css")
         self.assertIn("v451 final guards", css)

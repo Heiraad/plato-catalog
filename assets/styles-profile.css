@@ -1970,3 +1970,32 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    username group stays optically centred in every state/language. */
 #view-profile .pb2-stars:empty,#view-profile .pb2-stars[data-count="0"]{width:0!important;margin-inline-start:0!important}
 #view-profile #pbBadgeArt.pb-reserve,#view-profile #pbMiniBubble.pb-reserve{display:block!important;width:4.75cqw!important;height:4.75cqw!important;flex:none}
+/* v540 Your set experiment (owner: try it, revert if not liked):
+   larger thumbs, slot+name+price stacked, explicit Change/Remove
+   pills, empty-set hint, sticky Total. One self-contained block at
+   the end of the profile sheet so reverting this commit restores
+   the v539 rows exactly. */
+#pbSummary{display:grid;gap:8px}
+#pbSummary .pb2-summary-hint{margin:2px 0 4px;padding:12px 14px;border:1px dashed rgba(238,214,136,.35);border-radius:14px;background:rgba(238,214,136,.06);color:#d8d8de;font-size:13px;line-height:1.55;text-align:start}
+#pbSummary .pb2-summary-row:not(.total){display:grid!important;grid-template-columns:72px minmax(0,1fr) auto!important;gap:12px!important;align-items:center;padding:10px 12px!important;min-height:96px;border:1px solid #232329;border-radius:16px;background:#141419;cursor:pointer;box-sizing:border-box}
+#pbSummary .pb2-summary-thumb{width:72px;height:54px;border-radius:12px;overflow:hidden;background:#1d1d24;display:grid;place-items:center;flex:none}
+#pbSummary .pb2-summary-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#pbSummary .pb2-summary-row.is-empty .pb2-summary-thumb{border:1px dashed #34343e;background:#121218;box-sizing:border-box}
+#pbSummary .pb2-summary-plus{font-size:22px;line-height:1;color:#8b8b95;font-weight:600}
+#pbSummary .pb2-summary-main{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:start}
+#pbSummary .pb2-summary-slot{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cbb26a;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbSummary .pb2-summary-main strong{font-size:15px;line-height:1.3;color:#f2f0e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbSummary .pb2-summary-row.is-empty .pb2-summary-main strong{color:#8b8b95;font-weight:600}
+#pbSummary .pb2-summary-price{font-size:12.5px;line-height:1.3;color:#a9a9b2;min-height:16px;display:inline-flex;align-items:center;gap:4px}
+#pbSummary .pb2-summary-price .curIcon{width:15px;height:15px}
+#pbSummary .pb2-summary-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
+#pbSummary .pb2-summary-change{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(238,214,136,.45);background:rgba(238,214,136,.10);color:#f2e3ae;font-size:13px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;text-align:center}
+#pbSummary .pb2-summary-remove{width:100%!important;height:32px!important;min-width:0!important;min-height:32px!important;padding:0 14px!important;border-radius:999px!important;border:1px solid #2c2c34;background:transparent;color:#b9b9c1;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#pbSummary .pb2-summary-change:focus-visible,#pbSummary .pb2-summary-remove:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+#pbSummary .pb2-summary-row.total{position:sticky!important;bottom:10px;z-index:3;padding:12px 14px!important;min-height:48px!important;border:1px solid rgba(238,214,136,.30);border-radius:16px;background:rgba(16,16,20,.97);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+@media(max-width:560px){
+ #pbSummary .pb2-summary-row:not(.total){grid-template-columns:60px minmax(0,1fr) auto!important;gap:10px!important;padding:9px 10px!important;min-height:94px}
+ #pbSummary .pb2-summary-thumb{width:60px;height:46px;border-radius:10px}
+ #pbSummary .pb2-summary-change{padding:0 11px;font-size:12.5px}
+ #pbSummary .pb2-summary-remove{padding:0 11px!important;font-size:12px}}
+#pbSummary .pb2-summary-remove::after{inset:0}
