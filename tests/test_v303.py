@@ -18,8 +18,8 @@ class Align(unittest.TestCase):
         self.assertNotIn("schedulePbAlign(e.target,false,50);", JS)  # v318 typing never re-aligns
 
     def test_debounce_and_touch_cancel(self):
-        self.assertIn("schedulePbAlign(ae,!pbIdentityField(ae),90)", JS)
-        self.assertIn("schedulePbAlign(e.target,!pbIdentityField(e.target),70);", JS)
+        self.assertIn("schedulePbAlign(ae,true,90)", JS)
+        self.assertIn("schedulePbAlign(e.target,true,70);", JS)
         self.assertIn("function cancelPbAlign()", JS)
         touch = JS[JS.index("addEventListener('touchstart'"):]
         self.assertIn("cancelPbAlign();", touch[:200])

@@ -868,7 +868,6 @@ function pbFullVH(){return Math.max(innerHeight,pbBaseVH,window.visualViewport?v
    touch cancels pending align so manual scroll is never fought.
    Coordinates subtract visualViewport.offsetTop. */
 function alignPbField(el,pinBottom){
-  if(pbIdentityField(el))pinBottom=false; /* v447: only fix real clipping, never force Identity down */
   if(innerWidth>1100)return; /* desktop: no keyboard align */
   if(!el||!el.isConnected||!pbKeyboard||pbKbManualField===el||(pbUserScrolledInKb&&pbKbManualField===el))return; /* v397: manual scroll to the card wins, typing never pulls back down */
   const vv=window.visualViewport;
@@ -886,6 +885,21 @@ function alignPbField(el,pinBottom){
      never align it at all. */
   if(el.classList.contains('pb2-search')&&document.body.classList.contains('pb-compact')&&el.closest('.pb-bar .pb2-picker-tools.search-open'))return;
   const padBot=22,padTop=12;
+  /* v548 owner framing: Identity typing seats the Bio label just
+     above the keyboard, which puts the preview bubble and tabs
+     back in view and removes the empty black gap Chrome's native
+     focus scroll left above the keyboard. Manual scroll still
+     wins forever for the session (guards above/below). */
+  if(pbIdentityField(el)){
+    if(!pinBottom)return;
+    const bio=document.querySelector('#pbBio');
+    const anchor=(bio&&bio.closest('.pb2-label'))||el;
+    const delta=(anchor.getBoundingClientRect().bottom-vOff)-(vh-8);
+    if(Math.abs(delta)<3)return;
+    pbAligningUntil=performance.now()+500;
+    scrollTo({top:Math.max(0,Math.round(scrollY+delta)),behavior:'auto'});
+    return;
+  }
   const needFix=pinBottom||(visBot>vh-padBot+4)||(visTop<padTop);
   if(!needFix)return;
   let delta=visBot-(vh-padBot);
@@ -1033,7 +1047,7 @@ document.addEventListener('focusin',e=>{
   /* First tap: defer to visualViewport resize so the IME is not
      cancelled. Direct Username to Bio switch with keyboard
      already open: glide the new field into place. */
-  if(alreadyOpen)schedulePbAlign(e.target,!pbIdentityField(e.target),70);
+  if(alreadyOpen)schedulePbAlign(e.target,true,70);
 });
 document.addEventListener('input',e=>{
   /* v331: typing never re-aligns and cancels any pending align,
@@ -1076,7 +1090,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
        match. Footer follows the results directly. */
     document.documentElement.style.removeProperty('--pb-kb-pad');
     if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return} /* v331: resize never pulls a manual scroll */
-    schedulePbAlign(ae,!pbIdentityField(ae),90)}
+    schedulePbAlign(ae,true,90)}
   else if(pbKbSeenOpen&&vh>=fullH-60&&performance.now()-pbFocusAt>250){
     pbKbSeenOpen=false;ae.blur();setPbKeyboard(false)}
 },{passive:true});
