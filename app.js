@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v533';
+const SITE_VERSION='v534';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -139,7 +139,7 @@ function sanitizeProfile(v){
   const id=x=>typeof x==='string'&&/^\d{1,12}$/.test(x)?x:'';
   return {banner:id(o.banner),frame:id(o.frame),bubble:id(o.bubble),
     badge:id(o.badge),
-    stars:Number.isFinite(+o.stars)?Math.max(0,Math.min(5,Math.round(+o.stars))):5,
+    stars:Number.isFinite(+o.stars)&&o.stars!==null&&o.stars!==''?Math.max(0,Math.min(5,Math.round(+o.stars))):0, /* v534: no stars by default */
     starskin:typeof o.starskin==='string'?o.starskin.slice(0,40):'',
     color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:PB_DEFAULT_COLOR,
     colorName:typeof o.colorName==='string'?o.colorName.slice(0,60):'Default White',

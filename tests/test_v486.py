@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def read(p): return (R/p).read_text(encoding='utf-8')
 class V487Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=533',read('index.html'));self.assertIn("VERSION='v533'",read('sw.js'));self.assertIn("SITE_VERSION='v533'",read('app.js'))
+  self.assertIn('?v=534',read('index.html'));self.assertIn("VERSION='v534'",read('sw.js'));self.assertIn("SITE_VERSION='v534'",read('app.js'))
  def test_new_week_monster_not_clipped(self):
   css=read('assets/styles-views.css')
   # Bowshi min-size guard existed only for #grid; rail cards need it too

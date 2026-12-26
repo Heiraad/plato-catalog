@@ -202,7 +202,7 @@ function pbSetSlot(slot,id,announce=true){
 function pbParams(shared){
   const o=shared?{share:1}:{}; for(const [k] of PB_SLOTS) if(profile[k]&&!(k==='badge'&&profile[k]===PB_DEFAULT_BADGE))o[k]=profile[k];
   if(pbUser&&pbUser!==PB_DEFAULT_USER)o.user=pbClip(pbUser,PB_USERNAME_MAX);
-  if(profile.stars!==5)o.stars=profile.stars;
+  if(profile.stars!==0)o.stars=profile.stars; /* v534: 0 is the share-link default */
   if(profile.starskin)o.starskin=profile.starskin;
   if(profile.bio)o.bio=pbClip(profile.bio,PB_BIO_MAX);
   if(profile.color&&String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR)o.color=profile.color;
@@ -1469,7 +1469,7 @@ function appendPicker(slot){
 }
 function renderPbIdentity(){
   const ac=$('#pbAvatarClear'); if(ac)ac.hidden=!pbAvatar||pbSharedView; const ae=$('#pbAvatarEdit'); if(ae)ae.hidden=!pbAvatar||pbSharedView;
-  const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,Math.round(+profile.stars))):5; profile.stars=stars;
+  const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,Math.round(+profile.stars))):0; profile.stars=stars; /* v534: no stars by default */
   if(!/^#[0-9a-f]{6}$/i.test(profile.color||''))profile.color=PB_DEFAULT_COLOR;
   const skin=STAR_SKINS.find(([k])=>k===profile.starskin);
   const starUri=(skin&&skin[2])||PB_GOLD_STAR;
@@ -2795,11 +2795,11 @@ function bind(){initUx316();
   cardTap('#pbBanner','banner');cardTap('#pbFrame','frame');cardTap('#pbBubble','bubble');cardTap('#pbBadgeArt','badge');cardTap('#pbName','identity');cardTap('#pbStars','identity');
   $('#clearProfile').addEventListener('click',async()=>{
     if(pbGuardShared())return;
-    const dirty=PB_SLOTS.some(([k])=>profile[k])||profile.bio||profile.stars!==5||profile.starskin||String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR;
+    const dirty=PB_SLOTS.some(([k])=>profile[k])||profile.bio||profile.stars!==0||profile.starskin||String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR;
     if(!dirty)return; /* v512: nothing to clear, no fake toast */
     if(await darkConfirm(t('clearSetDetail'))){
       pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
       renderProfile(); /* v512: cleared set is visible after confirm */
     }
   });
@@ -2994,7 +2994,7 @@ function applyHash(bootOnly){
       if(!pbSharedView)pbOwnBackup=pbSnapshot();
       pbSharedView=true; pbSharedLeft=false; pbHistory.length=0; pbRedoStack.length=0; /* v425 */
       syncUndoBtn();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:5,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
+      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
       pbUser=''; /* empty field, placeholder shows; preview falls back to Username */
       for(const k of ['banner','frame','bubble','badge']){const id=toLatinDigits(q.get(k)||'');const it=byId.get(id);if(it&&slotType[k]===typeName(it))profile[k]=id}
       if(q.get('user'))pbUser=pbClip(pbCleanText(q.get('user')),PB_USERNAME_MAX);

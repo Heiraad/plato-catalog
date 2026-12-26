@@ -3924,3 +3924,15 @@ body:has(#cartDrawer:not([hidden])) .back-top{display:none!important}
 
 /* v532 audit P3: audio seek keyboard focus ring (was outline:none). */
 .audio-seek:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+
+
+/* v534 owner screenshot: Username looked pulled off-centre and the
+   default profile carried stars. Root causes: fresh/clear/shared
+   defaults were 5 stars, and before JS ran the empty star slot still
+   owned the 5-star width, shifting the centred name unit. Default is
+   now 0 stars everywhere; an empty/0 star slot owns no width or
+   margin, and boot badge/mini reserves keep their exact slot instead
+   of being display:none'd by the empty-slot rule, so the whole
+   username group stays optically centred in every state/language. */
+#view-profile .pb2-stars:empty,#view-profile .pb2-stars[data-count="0"]{width:0!important;margin-inline-start:0!important}
+#view-profile #pbBadgeArt.pb-reserve,#view-profile #pbMiniBubble.pb-reserve{display:block!important;width:4.75cqw!important;height:4.75cqw!important;flex:none}

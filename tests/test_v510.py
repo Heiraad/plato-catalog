@@ -16,5 +16,5 @@ class V510Tests(unittest.TestCase):
   self.assertIn("{duration:wasShown?200:250,",app)
   self.assertIn("#toast{transition:transform .20s cubic-bezier(.22,1,.36,1),opacity .20s ease,visibility .20s,bottom .28s",css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v533'",read('app.js'));self.assertIn('?v=533',read('index.html'));self.assertIn("VERSION='v533'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v534'",read('app.js'));self.assertIn('?v=534',read('index.html'));self.assertIn("VERSION='v534'",read('sw.js'))
 if __name__=='__main__':unittest.main()
