@@ -65,7 +65,7 @@ depending on Platopedia?
 
 Dry-run by default; `--write` to apply. Verified 2026-12-18 (historical snapshot; the current displayed
 count is generated from `data/items.json` `meta.count` and synced
-into README/index/manifest by `build_seo.py` — 12,313 at v545,
+into README/index/manifest by `build_seo.py` — 12,313 at v566,
 after the v504 Hype merge; raw Platopedia rows are 12,322):
 12,320 rows, 0 new / 0 removed / 0 changed vs current catalog,
 visual preserved for all 12,320, source fingerprint

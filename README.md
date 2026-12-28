@@ -20,9 +20,9 @@ install required — and it keeps working offline once loaded.
 
 ### ▶ [Open PlatoDex](https://heiraad.github.io/plato-catalog/)
 
-| Catalog | Profile Builder |
-|---|---|
-| ![Catalog on mobile](docs/images/catalog-mobile.jpg) | ![Profile Builder on mobile](docs/images/profile-mobile.jpg) |
+| Catalog | Profile Builder | Events |
+|---|---|---|
+| ![Catalog on mobile](docs/images/catalog-mobile.jpg) | ![Profile Builder on mobile](docs/images/profile-mobile.jpg) | ![Events on mobile](docs/images/events-mobile.jpg) |
 
 ## What you can do
 

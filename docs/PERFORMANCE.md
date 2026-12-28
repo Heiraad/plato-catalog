@@ -1,7 +1,7 @@
 # PlatoDex performance evidence
 
 Measured, not estimated. Numbers below come from the full audit of
-2026-12-25 (v524) and the staged fixes that followed it (v525–v545;
+2026-12-25 (v524) and the staged fixes that followed it (v525–v566;
 the scorecard itself is the v533 measurement, with the v538 lazy
 profile split measured separately below — no newer full scorecard has
 been run, so treat the table as dated evidence, not a current
@@ -63,17 +63,17 @@ Heap stays at ~10 MB, so the benefit of trimming is small and the
 scroll-regression risk is real. This is revisited only if heap or
 scroll jank measurably worsens on a real phone.
 
-## Architecture review (2026-12-26, updated for the v538 split)
+## Architecture review (2026-12-26, file sizes refreshed 2026-12-28 at v566)
 
 | File | Lines | Size | Role |
 |---|---|---|---|
-| `app.js` | 2,292 | 228 KB | Catalog, search, filters, cart, i18n core |
-| `assets/app-views.js` | 1,509 | 109 KB | Events, drawer, toasts, lazy-profile loader |
-| `assets/app-profile.js` | 1,872 | 120 KB | Profile Builder (lazy, v538) |
-| `styles.css` | 1,552 | 115 KB | Base + catalog styles |
-| `assets/styles-views.css` | 1,838 | 125 KB | Events/drawer styles |
-| `assets/styles-profile.css` | 1,994 | 130 KB | Profile Builder styles (lazy, v538) |
-| `index.html` | 286 | 39 KB | Shell, CSP, preloads |
+| `app.js` | 2,312 | 230 KB | Catalog, search, filters, cart, i18n core |
+| `assets/app-views.js` | 1,583 | 114 KB | Events, drawer, toasts, lazy-profile loader |
+| `assets/app-profile.js` | 1,834 | 118 KB | Profile Builder (lazy, v538) |
+| `styles.css` | 1,568 | 117 KB | Base + catalog styles |
+| `assets/styles-views.css` | 1,854 | 126 KB | Events/drawer styles |
+| `assets/styles-profile.css` | 2,098 | 140 KB | Profile Builder styles (lazy, v538) |
+| `index.html` | 287 | 41 KB | Shell, CSP, preloads |
 | `sw.js` | 647 | 36 KB | Service worker, offline core |
 
 Findings:
