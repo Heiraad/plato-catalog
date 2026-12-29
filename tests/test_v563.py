@@ -17,6 +17,6 @@ class V563(unittest.TestCase):
   css=(R/'styles.css').read_text(encoding='utf-8')
   self.assertIn('.load-error-card:has(#loadError:not([hidden]))',css)
  def test_version(self):
-  self.assertIn("VERSION='v596'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=596',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v597'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=597',(R/'index.html').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -11,12 +11,12 @@ def read(rel):
 
 class V437PersianLabelsTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=596", read("index.html"))
-        self.assertIn("VERSION='v596'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v596'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=596", read("README.md"))
+        self.assertIn("?v=597", read("index.html"))
+        self.assertIn("VERSION='v597'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v597'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=597", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=596",
+            self.assertIn("assets/social-preview.png?v=597",
                           page.read_text(encoding="utf-8"))
 
     def test_footer_category_labels_use_zwnj(self):

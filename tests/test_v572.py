@@ -19,7 +19,7 @@ class V572(unittest.TestCase):
   req=sw.split('const REQUIRED=')[1].split('];')[0]
   self.assertNotIn('app-profile',req);self.assertNotIn('styles-profile',req)
  def test_version(self):
-  self.assertIn("VERSION='v596'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=596',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("SITE_VERSION='v596'",(R/'app.js').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v597'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=597',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("SITE_VERSION='v597'",(R/'app.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
