@@ -15,9 +15,11 @@ class V327(unittest.TestCase):
  def test_lang_edge_translucent_single_backdrop(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v327 language pill edge'):]
-  self.assertIn('border:1px solid rgba(255,255,255,.07)!important',tail)
-  self.assertIn('inset 0 1px 0 rgba(255,255,255,.07)',tail)
-  self.assertEqual(tail.count('backdrop-filter:blur(18px)'),2)  # v538 split: lang pill pair in lazy profile sheet tail; search/closed-bar glass stayed eager
+  # v581 consolidation: the v327 single-selector block was provably dead
+  # (redeclared by the grouped v334 rule); assert the live winners instead.
+  self.assertIn('border:1px solid rgba(255,255,255,.22)!important',tail)
+  self.assertIn('inset 0 1px 0 rgba(255,255,255,.30)',tail)
+  self.assertEqual(tail.count('backdrop-filter:blur(18px)'),0)  # dead pair removed; v451 guard keeps lang pill backdrop none, topbar owns the blur
  def test_quick_add_clicked_and_badge_only(self):
   js=(R/'app.js').read_text(encoding='utf-8')
   toggle=js[js.index('function toggleCart(it)'):js.index('/* Animated WebP',js.index('function toggleCart(it)'))]
@@ -28,6 +30,6 @@ class V327(unittest.TestCase):
   self.assertNotIn('offsetWidth',count)
   self.assertIn("classList.add('bump')",count)
  def test_version(self):
-  self.assertIn('?v=580',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v580'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=581',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v581'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

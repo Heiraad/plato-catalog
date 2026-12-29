@@ -12,7 +12,7 @@ body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c2450 0,tran
 button,input,select,textarea{font:inherit;color:inherit}
 .topbar{display:flex;align-items:center;flex-wrap:wrap}
 .brand{display:flex;gap:10px;align-items:center}
-.brand h1{margin:0;font:900 19px/1.1 Inter,Vazirmatn,sans-serif;letter-spacing:.14em;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1{margin:0;font:900 19px/1.1 Inter,Vazirmatn,sans-serif;-webkit-background-clip:text;background-clip:text;}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .searchwrap{flex:1;display:flex;gap:8px;min-width:220px}
 #search{flex:1;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);outline:none}
@@ -90,7 +90,6 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 [dir="rtl"] .drawer .close{float:left}
 [dir="rtl"] .price,[dir="rtl"] .dmeta{direction:ltr;unicode-bidi:embed;text-align:start}
 
-.brandLogo{width:44px;height:44px;border-radius:12px;object-fit:cover}
 .curIcon{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px}
 
 ::selection{background:#c9a227;color:#111}
@@ -99,7 +98,7 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 @media(max-width:860px){
  html,body{overflow-x:hidden}
 
- .brand h1{font-size:15px}.brandLogo{width:36px;height:36px}
+ .brand h1{font-size:15px}
  .searchwrap{order:2;flex-basis:100%}
  .tabs{order:3;flex-basis:100%;display:flex;overflow-x:auto;scrollbar-width:none}
  .tabs::-webkit-scrollbar{display:none}
@@ -143,7 +142,6 @@ aside{scrollbar-width:thin}
 :root{--bg:#0a0a0c;--bg2:#111114;--card:#16161a;--card2:#1c1c21;--line:#2b2b31;--text:#ececec;--muted:#9a9aa3;--gold:#b8a15a;--gold2:#d8c690;--accent:#8a8a93}
 body{background:var(--bg)}
 
-.brand h1{background:none;color:var(--text)}
 .badge.new{background:#3a3a40;color:#d8d8de}
 body[data-view="profile"] .topbar{justify-content:space-between}
 #pbColorName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -195,7 +193,7 @@ button,input,select,textarea,.tab,.check{min-height:44px}
 .ghost.small{min-height:44px;padding:8px 13px}
 /* icon system: one scale, currency icons everywhere same size */
 .curIcon,.card img.curIcon,.price img.curIcon,button img.curIcon{width:var(--icon)!important;height:var(--icon)!important;max-width:var(--icon)!important}
-.brandLogo{width:var(--s6);height:var(--s6);border-radius:var(--r-md)}
+.brandLogo{width:var(--s6);height:var(--s6);}
 /* long ES/FR labels: wrap, never clip controls */
 .tab,.seg button,.ghost,.primary{white-space:normal;text-align:center}
 @media(max-width:860px){
@@ -699,8 +697,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  .topbar{flex-wrap:wrap!important}
  .topbar .searchwrap{order:1!important;flex:1 1 100%!important;}
 
- .topbar .tab[data-view="catalog"]{flex:0 0 auto!important}
- .topbar .tab[data-view="profile"]{flex:1 1 auto!important;min-width:0!important}
  .topbar .langSel{flex:0 0 118px!important;}
 }
 @media(max-width:420px){
@@ -768,7 +764,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .topbar #filterBtn{background:#1b1f29!important;border:1px solid rgba(255,255,255,.11)!important;}
 @media(max-width:1100px){
  .topbar{padding:8px 10px!important}
- .topbar .brand{grid-area:brand}
 
 
  .topbar .searchwrap{display:grid!important;grid-template-columns:minmax(0,1fr) 88px!important;gap:8px!important;}
@@ -799,7 +794,7 @@ button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:
 .pb2-item:hover .pb2-thumb img{transform:scale(1.05)}
 /* segmented tab slide */
 .topbar .tabs{position:relative!important}
-.topbar .tabs::before{content:"";position:absolute;top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 8px)/2);border-radius:999px;background:#F3F5F9;transition:transform .16s var(--ease);}
+.topbar .tabs::before{position:absolute;top:3px;bottom:3px;border-radius:999px;background:#F3F5F9;}
 body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(100% + 2px))}
 [dir="rtl"] body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(-100% - 2px))}
 
@@ -828,7 +823,6 @@ input,select{transition:border-color .16s ease,box-shadow .16s ease}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation:none!important;transition:none!important}
- .topbar .tabs::before{transition:none!important}
 }
 
 .topbar.hide{transition:transform .16s var(--ease),visibility 0s .16s}
@@ -851,7 +845,6 @@ body[data-view="profile"] .searchwrap,body[data-view="profile"] #sidebar{display
 @media(max-width:860px){
 
  body[data-view="profile"] .topbar{grid-template-areas:"tabs lang"!important}
- .topbar .brand{display:none!important}
 }
 
 /* v126 Gemini audit: EN optical center, price/cart row alignment */
@@ -1042,7 +1035,6 @@ img.anim-paused{transform:none!important}
 @media(min-width:861px){
  .topbar{display:flex!important;flex-wrap:nowrap!important;align-items:center;grid-template-columns:none!important;grid-template-areas:none!important}
  .topbar .brand{order:0;flex:0 1 auto;min-width:0}
- .topbar .brand>div{min-width:0}
  .topbar .searchwrap{order:1;display:flex!important;flex:1 1 auto;width:auto!important;min-width:180px;max-width:460px;grid-template-columns:none!important}
  body[data-view="profile"] .topbar .searchwrap{display:none!important}
  .topbar .tabs{order:2;}
@@ -1097,7 +1089,6 @@ img.anim-paused{transform:none!important}
 }
 
 /* v143: smooth sliding pills, catalog + profile tabs */
-.topbar .tabs::before{transition:transform .38s cubic-bezier(.22,1,.36,1)!important}
 
 #view-profile .pb2-editor .pb2-tabs{isolation:isolate}
 .pb-pill{position:absolute;left:0;top:0;z-index:0;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1);pointer-events:none}
@@ -1177,7 +1168,6 @@ button:active,.filelabel:active{transform:scale(.97)}
 
 /* v146: Events tab, 3-way sliding pill, hero countdown, past grey */
 
-.topbar .tabs::before{width:calc((100% - 10px)/3)!important}
 body[data-view="events"] .topbar .tabs::before{transform:translateX(calc(200% + 4px))}
 [dir="rtl"] body[data-view="events"] .topbar .tabs::before{transform:translateX(calc(-200% - 4px))}
 .topbar .tab{white-space:nowrap}
@@ -1291,7 +1281,6 @@ body[data-view="events"] .layout{max-width:780px}
 }
 @media(min-width:861px) and (max-width:1100px){
  .topbar .brand p{display:none!important}
- .topbar .brand h1{font-size:15px}
  .topbar .tabs,body[data-view="profile"] .topbar .tabs,body[data-view="events"] .topbar .tabs{flex:0 0 322px!important;width:322px!important;min-width:322px!important;max-width:322px!important}
  .topbar .searchwrap{min-width:100px!important}
 }

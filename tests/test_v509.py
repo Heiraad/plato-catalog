@@ -24,5 +24,5 @@ class V509Tests(unittest.TestCase):
   self.assertIn('#toast::before{content:none!important}',css)
   self.assertIn('#toast .toast-ring-progress{stroke:var(--gold2,#eed688);stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v580'",read('app.js'));self.assertIn('?v=580',read('index.html'));self.assertIn("VERSION='v580'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v581'",read('app.js'));self.assertIn('?v=581',read('index.html'));self.assertIn("VERSION='v581'",read('sw.js'))
 if __name__=='__main__':unittest.main()
