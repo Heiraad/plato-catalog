@@ -6,8 +6,8 @@ class V320(unittest.TestCase):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   self.assertIn('.audio-play{width:34px;height:34px;min-width:34px;min-height:34px',css)
   self.assertIn('.audio-player{min-height:46px;gap:10px;padding:5px 10px 5px 6px;box-shadow:none',css)
-  self.assertIn('.audio-seek{flex:1 1 auto;min-width:0;height:6px;min-height:6px',css)
-  self.assertIn('.audio-time{min-width:34px',css)
+  self.assertIn('.audio-seek{flex:1 1 auto;min-width:0;height:6px;padding:0;margin:0}',css)
+  self.assertIn('.audio-time{min-width:34px',css);self.assertIn('.audio-seek{min-height:24px}',css)
  def test_toast_and_cart(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'));app=(R/'app.js').read_text(encoding='utf-8')
   self.assertIn('#toast.has-action{pointer-events:auto!important}',css)
@@ -16,6 +16,6 @@ class V320(unittest.TestCase):
   self.assertIn('items.length===0',app)
   self.assertIn('.cart-thumb.type-star-skins img',css)
  def test_version(self):
-  self.assertIn('?v=584',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v584'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=585',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v585'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

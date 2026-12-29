@@ -76,11 +76,11 @@ class V579(unittest.TestCase):
         self.assertIn('.topbar .langSel{white-space:nowrap!important}', css)
 
     def test_version(self):
-        self.assertIn("VERSION='v584'", read('sw.js'))
-        self.assertIn('?v=584', read('index.html'))
-        self.assertIn("SITE_VERSION='v584'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=584', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=584', read('assets/app-views.js'))
+        self.assertIn("VERSION='v585'", read('sw.js'))
+        self.assertIn('?v=585', read('index.html'))
+        self.assertIn("SITE_VERSION='v585'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=585', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=585', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()
