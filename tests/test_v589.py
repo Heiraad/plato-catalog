@@ -75,11 +75,11 @@ class V589(unittest.TestCase):
 
     def test_version(self):
         read = lambda p: (R / p).read_text(encoding='utf-8')
-        self.assertIn("VERSION='v600'", read('sw.js'))
-        self.assertIn('?v=600', read('index.html'))
-        self.assertIn("SITE_VERSION='v600'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=600', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=600', read('assets/app-views.js'))
+        self.assertIn("VERSION='v601'", read('sw.js'))
+        self.assertIn('?v=601', read('index.html'))
+        self.assertIn("SITE_VERSION='v601'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=601', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=601', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()

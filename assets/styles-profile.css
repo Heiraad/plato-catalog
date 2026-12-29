@@ -131,7 +131,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
  .pb2-picker-tools{top:calc(82px + var(--pb-tabs-h,50px) + 8px)}}
 @media(max-width:860px){
  .pb2-picker-tools{top:calc(var(--pb-preview-h,352px) + 13px + var(--pb-tabs-h,92px) + 8px);margin:-14px -14px 0;padding:10px 14px 8px;flex-wrap:nowrap;gap:6px}
- .pb2-picker-tools .pb2-search{flex:1 1 110px;min-width:0;padding-inline-start:32px!important}
+ .pb2-picker-tools .pb2-search{min-width:0;padding-inline-start:32px!important}
  .pb2-picker-tools .pb2-sort{flex:0 1 112px;min-width:0;padding-inline:12px 28px!important}
  .pb2-picker-tools .pb2-shuffle{flex:none;padding-inline:12px}}
 /* short viewport (keyboard open): preview + tabs already unstick, tools too */
@@ -181,9 +181,9 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
  body.pb-compact .pb2-picker-tools .pb2-search{display:none}
  body.pb-compact .pb2-picker-tools .pb2-sort{
-  flex:none;width:84px;height:42px!important;min-height:42px;padding-inline:10px 22px!important;border-radius:12px}
+  flex:none;}
  body.pb-compact .pb2-picker-tools .pb2-shuffle{
-  display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px}
+  place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px}
  body.pb-compact .pb2-shuffle-label{display:none}
  body.pb-compact .pb2-shuffle-icon{display:grid;place-items:center}
  /* expanded search covers the whole slim bar, same height */
@@ -216,9 +216,9 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 168px),transparent calc(100% - 146px))!important;
   mask-image:linear-gradient(to left,#000 calc(100% - 168px),transparent calc(100% - 146px))!important}
  body.pb-compact .pb2-picker-tools .pb2-sort{
-  display:flex;align-items:center;line-height:42px;padding-block:0!important;
-  background-position:right 10px center!important}
- [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 10px center!important}}
+  display:flex;align-items:center;padding-block:0!important;
+  }
+ }
 @media(max-width:860px){
  /* Identity / Your set: no picker controls, compact bar is tabs only */
  body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
@@ -231,13 +231,13 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body:not(.pb-compact) .pb2-picker-tools .pb2-sort,
  body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{
   height:44px;min-height:44px;border-radius:14px;box-sizing:border-box}
- body:not(.pb-compact) .pb2-picker-tools .pb2-search{flex:1 1 0;width:0;line-height:44px;padding-block:0}
+ body:not(.pb-compact) .pb2-picker-tools .pb2-search{width:0;line-height:44px;padding-block:0}
  body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
-  flex:0 0 96px;line-height:44px;padding-block:0!important;padding-inline:14px 26px!important;
-  text-align:center;text-align-last:center;background-position:right 9px center!important}
- [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+  line-height:44px;padding-block:0!important;
+  }
+ 
  body:not(.pb-compact) .pb2-picker-tools .pb2-shuffle{
-  flex:0 0 44px;width:44px;padding:0;display:grid;place-items:center}
+  flex:0 0 44px;padding:0;display:grid;place-items:center}
  body:not(.pb-compact) .pb2-shuffle-label{display:none}
  body:not(.pb-compact) .pb2-shuffle-icon{display:grid;place-items:center}}
 @media(max-width:860px){
@@ -249,7 +249,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   background-color:rgba(255,255,255,.10)!important;
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
- body.pb-compact .pb2-picker-tools .pb2-sort{width:92px;text-align:center;text-align-last:center}
+ 
  
  body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:164px}}
 /* v520 dropdown drag scrolls, tap selects */
@@ -424,8 +424,8 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   border-inline-start:1px solid rgba(255,255,255,.10)!important}
  [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools{padding:4px 8px 4px 2px}
- body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{width:42px;height:40px;flex:none;border-radius:999px}
- body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{width:88px;height:40px!important;min-height:40px;flex:none;border-radius:999px;text-align:center;text-align-last:center}
+ 
+ body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{border-radius:999px;}
  body.pb-compact .pb-bar .pb2-picker-tools .pb2-shuffle{display:none!important}
  body.pb-compact .pb-bar:has(.search-open) .pb2-tabs{display:none!important}
  body.pb-compact .pb-bar .pb2-picker-tools.search-open{flex:1 1 auto;width:auto;border-inline-start:0!important}
@@ -441,17 +441,17 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
    bar tools widen by the same amount, tabs keep the rest. */
 @media(max-width:860px){
  body:not(.pb-compact) .pb2-picker-tools .pb2-sort{
-  flex:0 0 112px!important;width:112px!important;
+  
   padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
   background-position:right 9px center!important}
  [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
  html[lang="es"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{flex-basis:130px!important;width:130px!important}
  
  body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
-  width:112px!important;flex:none!important;
-  padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
-  background-position:right 9px center!important}
- [dir="rtl"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
+  flex:none!important;
+  
+  }
+ 
  html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools{width:188px}
  html[lang="es"] body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{width:130px!important}}
 @media(max-width:860px){
@@ -482,7 +482,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   display:block!important;width:19px!important;height:19px!important;margin:0!important;
   transform:translate(.5px,0)}
  body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
-  height:42px!important;min-height:42px!important;line-height:42px!important;
+  height:42px!important;min-height:42px!important;
   background-color:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important}
  body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-close{
   width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
@@ -1530,7 +1530,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    bar alone docks fully visible at the top; design unchanged. */
 @media(max-width:860px){
  body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
- body.pb-keyboard.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}}
+ }
 
 /* v382 owner-confirmed previous compact search model: no side
    circles. Opening search hides the magnifier toggle, the field
@@ -1538,7 +1538,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 @media(max-width:860px){
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-toggle{display:none!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search-close{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important;border-radius:10px!important;aspect-ratio:auto!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important;border-radius:10px!important}}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{border-radius:10px!important}}
 
 
 /* v383 owner model: sort stays beside X while compact search is
@@ -1548,8 +1548,8 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    and resticking in successive frames. */
 @media(max-width:860px){
  body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb2-preview-wrap{position:static!important;top:auto!important}
- body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;z-index:60!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important;width:min(var(--sort-w,88px),42vw)!important;min-width:0!important;height:42px!important;min-height:42px!important;border-radius:999px!important}
+ 
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{min-width:0!important;height:42px!important;min-height:42px!important;border-radius:999px!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-shuffle{display:none!important}}
 
 
@@ -1561,7 +1561,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open) .pb2-tabs{display:none!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{flex:1 1 auto!important;width:auto!important;min-width:0!important}
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-search{flex:1 1 auto!important;width:0!important;min-width:0!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;flex:0 0 min(var(--sort-w,88px),42vw)!important}}
+ body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{display:block!important;}}
 
 /* v393: compact toolbar hide/show on scroll direction. */
 @media(max-width:860px){
@@ -1584,9 +1584,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
  html[lang="es"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:102px!important}
  html[lang="fr"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:134px!important}
  html[lang="ar"] body.pb-compact #view-profile .pb-bar .pb2-picker-tools .pb2-sort:has(option[value="new"]:checked){width:98px!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open .pb2-sort{
-  flex:0 0 min(calc(var(--sort-w,88px) + 8px),42vw)!important;
-  width:min(calc(var(--sort-w,88px) + 8px),42vw)!important}}
+ }
 
 
 /* v397 ghost root fix (owner videos): the v393 hide rule lost its
@@ -1696,11 +1694,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar{
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   transition:none!important}}
 @media(max-width:860px) and (prefers-reduced-transparency:reduce){
- html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
-  background:#0e0f16!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
-html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
- background:rgba(14,15,22,.97)!important;
- -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ }
 
 /* v401 bubble a few px lower relative to username (owner request):
    margin-top 2.49cqw -> 3.29cqw, about 3px on a phone card.
