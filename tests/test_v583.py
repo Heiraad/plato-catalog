@@ -89,11 +89,11 @@ class V583(unittest.TestCase):
         self.assertIn('.new-week.is-compact .quick-add::after{inset:-9px}', views)
 
     def test_version(self):
-        self.assertIn("VERSION='v599'", read('sw.js'))
-        self.assertIn('?v=599', read('index.html'))
-        self.assertIn("SITE_VERSION='v599'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=599', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=599', read('assets/app-views.js'))
+        self.assertIn("VERSION='v600'", read('sw.js'))
+        self.assertIn('?v=600', read('index.html'))
+        self.assertIn("SITE_VERSION='v600'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=600', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=600', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()

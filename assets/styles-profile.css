@@ -122,7 +122,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 #view-profile .pb2-editor .pb2-tabs button:hover{background:rgba(255,255,255,.09)!important;color:#fff}
 #view-profile .pb2-editor .pb2-tabs button.active{text-shadow:none}
 #view-profile .pb2-picker{overflow:visible}
-.pb2-picker-tools{position:sticky;z-index:33;margin:-21px -21px 0;padding:14px 21px 10px;background:rgba(14,14,18,.48);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.10);border-radius:21px 21px 18px 18px;box-shadow:0 14px 28px rgba(0,0,0,.35)}
+.pb2-picker-tools{position:sticky;z-index:33;margin:-21px -21px 0;padding:14px 21px 10px;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.10);border-radius:21px 21px 18px 18px;box-shadow:0 14px 28px rgba(0,0,0,.35)}
 .pb2-picker-tools .pb2-search{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.20);color:#fff}
 .pb2-picker-tools .pb2-search::placeholder{color:#c9c9d4}
 .pb2-picker-tools .pb2-sort{background-color:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.20);color:#fff}
@@ -172,10 +172,10 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   flex:0 0 auto;width:auto;height:42px;min-height:42px;padding:0 14px;border-radius:12px}
  body.pb-compact .pb2-picker{animation:none!important}
  body.pb-compact .pb2-picker-tools{
-  top:calc(var(--pb-preview-h,345px) + 4px);z-index:36;
-  width:188px;height:48px;margin-inline-start:auto;margin-inline-end:-8px;margin-top:-76px;
-  padding:2px;background:rgba(14,14,18,.72);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
-  border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:14px;gap:6px;flex-wrap:nowrap;align-items:center;box-sizing:border-box}
+  z-index:36;
+  
+  
+  flex-wrap:nowrap;align-items:center;}
  body.pb-compact .pb2-search-toggle{
   display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;
   border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
@@ -188,8 +188,8 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact .pb2-shuffle-icon{display:grid;place-items:center}
  /* expanded search covers the whole slim bar, same height */
  body.pb-compact .pb2-picker-tools.search-open{
-  width:calc(100% + 16px);margin-inline-start:-8px;margin-inline-end:0;padding:2px 6px;height:48px;
-  background:rgba(14,14,18,.94);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  padding:2px 6px;height:48px;
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border:1px solid rgba(255,255,255,.16);border-radius:14px;box-sizing:border-box}
  body.pb-compact .pb2-picker-tools.search-open .pb2-search-toggle,
  body.pb-compact .pb2-picker-tools.search-open .pb2-sort,
@@ -208,7 +208,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
    the opaque controls so no clipped tab text bleeds behind them. */
 @media(max-width:860px){
  body.pb-compact .pb2-picker-tools .pb2-shuffle{display:none!important}
- body.pb-compact .pb2-picker-tools{width:142px;background:rgba(14,14,18,.94)}
+ 
  body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:156px;
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 168px),transparent calc(100% - 146px))!important;
   mask-image:linear-gradient(to right,#000 calc(100% - 168px),transparent calc(100% - 146px))!important}
@@ -250,16 +250,14 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
  body.pb-compact .pb2-picker-tools .pb2-sort{width:92px;text-align:center;text-align-last:center}
- body.pb-compact .pb2-picker-tools{width:150px}
+ 
  body.pb-compact #view-profile .pb2-editor .pb2-tabs{padding-inline-end:164px}}
 /* v520 dropdown drag scrolls, tap selects */
 #pbStarSkinPop,#pbColorPop,#pbColors{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #pbStarSkinPop button,#pbColorPop button{touch-action:pan-y}
 @media(max-width:860px){
  /* v182 true glass compact controls, contained in bar */
- body.pb-compact .pb2-picker-tools{
-  margin-inline-end:0;width:148px;background:rgba(14,14,18,.42);
-  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+ 
  body.pb-compact .pb2-picker-tools .pb2-search-toggle,
  body.pb-compact .pb2-picker-tools .pb2-sort{
   background-color:rgba(255,255,255,.10)!important;
@@ -284,11 +282,11 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact.pb-no-tools #view-profile .pb2-editor .pb2-tabs{
   width:100%;-webkit-mask-image:none!important;mask-image:none!important}
  body.pb-compact .pb2-picker-tools{
-  width:148px;margin-inline-start:auto;margin-inline-end:0;padding:3px;gap:6px;
-  background:rgba(18,18,26,.30);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-  border:1px solid rgba(255,255,255,.20);
-  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+  margin-inline-start:auto;
+  
+  
+  
+  }
  body.pb-compact .pb2-picker-tools .pb2-search-toggle{
   width:40px;height:40px;border-radius:11px;
   background-color:rgba(255,255,255,.08)!important;
@@ -304,8 +302,8 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   border:1px solid rgba(255,255,255,.24)}
  [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 8px center!important}
  body.pb-compact .pb2-picker-tools.search-open{
-  width:100%;margin-inline-start:0;margin-inline-end:0;
-  background:rgba(18,18,26,.55)}}
+  margin-inline-start:0;margin-inline-end:0;
+  }}
 
 /* v183 integrated compact bar (owner: controls felt superglued on).
    One glass surface: tabs and tools share height, background, border
@@ -320,12 +318,12 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   border-start-end-radius:0;border-end-end-radius:0;
   box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
  body.pb-compact .pb2-picker-tools{
-  width:148px;height:56px;padding:7px 6px;gap:6px;margin-inline-end:-15px;
-  background:rgba(18,18,26,.34);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-  border:1px solid rgba(255,255,255,.20);border-inline-start:1px solid rgba(255,255,255,.10);
-  border-radius:18px;border-start-start-radius:0;border-end-start-radius:0;
-  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+  
+  
+  
+  
+  border-start-start-radius:0;border-end-start-radius:0;
+  }
  body.pb-compact .pb2-picker-tools .pb2-search-toggle,
  body.pb-compact .pb2-picker-tools .pb2-sort{
   height:40px;background-color:rgba(255,255,255,.06)!important;
@@ -361,7 +359,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)!important}
  body.pb-compact .pb2-picker-tools{
   width:148px;height:56px;margin-inline-end:0;padding:7px 6px;gap:6px;box-sizing:border-box;
-  background:transparent!important;border:0!important;border-inline-start:1px solid rgba(255,255,255,.10)!important;
+  background:transparent!important;border:0!important;
   border-radius:0;box-shadow:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  body.pb-compact .pb2-picker-tools .pb2-search-toggle,
@@ -420,7 +418,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   mask-image:linear-gradient(to left,#000 calc(100% - 20px),transparent 100%)!important}
  body.pb-compact .pb-bar .pb2-tabs button{flex:0 0 auto;width:auto;height:42px;min-height:42px;padding:0 12px;border-radius:999px}
  body.pb-compact .pb-bar .pb2-picker-tools{
-  position:static!important;transform:none!important;flex:0 0 auto;width:148px;height:48px;
+  position:static!important;transform:none!important;flex:0 0 auto;height:48px;
   margin:0!important;padding:4px 2px 4px 8px;gap:6px;box-sizing:border-box;align-items:center;flex-wrap:nowrap;
   background:transparent!important;background-image:none!important;border:0!important;border-radius:0;
   box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
@@ -448,7 +446,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   background-position:right 9px center!important}
  [dir="rtl"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{background-position:left 9px center!important}
  html[lang="es"] body:not(.pb-compact) .pb2-picker-tools .pb2-sort{flex-basis:130px!important;width:130px!important}
- body.pb-compact .pb-bar .pb2-picker-tools{width:170px}
+ 
  body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
   width:112px!important;flex:none!important;
   padding-inline:8px 26px!important;text-align:start!important;text-align-last:start!important;
@@ -498,7 +496,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  /* v193 New pill balance: pill shrinks to its label so text+chevron
     group is centred with equal 10px outer padding and 8px gap,
     instead of short text stranded left in a 112px pill. */
- body.pb-compact .pb-bar .pb2-picker-tools{width:fit-content!important}
+ 
  body.pb-compact .pb-bar .pb2-picker-tools .pb2-sort{
   padding-inline:11px 30px!important;text-align:start!important;text-align-last:start!important;
   line-height:40px!important;padding-block:0!important;
@@ -860,8 +858,7 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-sort{
     else the input is squeezed over the sort control */
  body.pb-compact #view-profile .pb-bar:has(.search-open) .pb2-tabs{
   display:none!important}
- body.pb-compact #view-profile .pb-bar .pb2-picker-tools.search-open{
-  flex:1 1 auto;width:auto;min-width:0}}
+ }
 
 /* v263 white line + label clip root (owner video frame): during
    the compact toggle the capsule kept backdrop sampling plus a
