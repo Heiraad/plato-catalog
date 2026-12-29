@@ -12,6 +12,6 @@ class V356(unittest.TestCase):
   app=(R/'app.js').read_text(encoding='utf-8')
   self.assertIn("top.classList.add('topbar-moving')",app)
  def test_version(self):
-  self.assertIn('?v=595',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v595'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=596',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v596'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

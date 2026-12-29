@@ -11,12 +11,12 @@ def read(rel):
 
 class V438BlackFlingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=595", read("index.html"))
-        self.assertIn("VERSION='v595'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v595'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=595", read("README.md"))
+        self.assertIn("?v=596", read("index.html"))
+        self.assertIn("VERSION='v596'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v596'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=596", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=595",
+            self.assertIn("assets/social-preview.png?v=596",
                           page.read_text(encoding="utf-8"))
 
     def test_spacers_outside_grid(self):

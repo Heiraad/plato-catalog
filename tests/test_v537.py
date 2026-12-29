@@ -93,8 +93,8 @@ console.log('VALIDATOR-OK')"""
   self.assertIn("||!!($('#darkConfirm')&&!$('#darkConfirm').hidden); /* v537 G4",v)
   self.assertIn('ta.readOnly=true',v)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v595'",read('app.js'))
-  self.assertIn('?v=595',read('index.html'))
-  self.assertIn("VERSION='v595'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v596'",read('app.js'))
+  self.assertIn('?v=596',read('index.html'))
+  self.assertIn("VERSION='v596'",read('sw.js'))
   self.assertIn('v537: audit G4/G5/G6',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

@@ -12,7 +12,7 @@ class V524Tests(unittest.TestCase):
   css=read('assets/styles-views.css');tail=css[css.index('/* v524 compact'):]
   self.assertIn('padding-inline:11px 34px!important',tail)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v595'",read('app.js'))
-  self.assertIn('?v=595',read('index.html'))
-  self.assertIn("VERSION='v595'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v596'",read('app.js'))
+  self.assertIn('?v=596',read('index.html'))
+  self.assertIn("VERSION='v596'",read('sw.js'))
 if __name__=='__main__':unittest.main()

@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V477PlayIconTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=595',read('index.html'));self.assertIn("VERSION='v595'",read('sw.js'));self.assertIn("SITE_VERSION='v595'",read('app.js'))
+  self.assertIn('?v=596',read('index.html'));self.assertIn("VERSION='v596'",read('sw.js'));self.assertIn("SITE_VERSION='v596'",read('app.js'))
  def test_svg_play_pause_optically_centered(self):
   app=read('app.js');css=read('assets/styles-views.css')
   # No font glyph: glyph metrics vary by device font and sat off-center.
