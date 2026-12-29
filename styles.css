@@ -53,15 +53,14 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 .ghost{background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block}
 .ghost:hover{border-color:var(--gold)}.ghost.small{padding:5px 10px;font-size:12px}
 #loadMore{display:block;margin:22px auto}
-.drawer{position:fixed;inset:0;z-index:50}
-.drawer-scrim{position:absolute;inset:0;background:#04060cd9;backdrop-filter:blur(4px)}
-.drawer-panel{position:absolute;inset-inline-end:0;top:0;height:100dvh;width:min(480px,100vw);overflow:auto;background:var(--bg2);border-inline-start:1px solid var(--line);padding:20px;}
-.drawer .close{float:right}
+.drawer{position:fixed;inset:0;}
+.drawer-scrim{position:absolute;inset:0;background:#04060cd9;}
+.drawer-panel{position:absolute;inset-inline-end:0;top:0;height:100dvh;overflow:auto;background:var(--bg2);border-inline-start:1px solid var(--line);padding:20px;}
 .drawer-img{aspect-ratio:4/3;border-radius:var(--radius);background:radial-gradient(400px 220px at 50% 30%,#26305f,#090e1e);display:grid;place-items:center;border:1px solid var(--line)}
 .drawer-img img{max-width:100%;max-height:100%;object-fit:contain;padding:14px}
 .drawer h2{margin:16px 0 4px}.dmeta{color:var(--gold2);font-weight:700;margin:0}.dinfo{color:var(--muted)}
-.drawer-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.similar{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.drawer-actions{flex-wrap:wrap;margin:16px 0}
+.similar{display:grid;}
 .similar .card .thumb{aspect-ratio:1}
 .hint{color:var(--muted);max-width:640px}.filelabel{cursor:pointer}
 #toast{position:fixed;left:50%;border:1px solid var(--gold);color:var(--text)}
@@ -262,7 +261,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .drawer-panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .card-wrap{position:relative;}
 .quick-add{position:absolute;z-index:2;display:grid;place-items:center;cursor:pointer;padding:0;font-weight:800;}
-.drawer .close{position:sticky;top:10px;z-index:3;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:#171f3de6;margin:2px 2px 12px 12px}
+.drawer .close{top:10px;z-index:3;}
 [dir="rtl"] .drawer .close{margin:2px 12px 12px 2px}
 
 /* premium quick-add: beside price, never over artwork */
@@ -296,8 +295,6 @@ img.anim-paused{visibility:hidden}
 .drawer .close{width:44px;height:44px;min-width:44px;min-height:44px;aspect-ratio:1;flex:none;padding:0;display:grid;place-items:center;border-radius:50%;line-height:1}
 
 /* drawer back button: inline-start, arrow flips in RTL */
-#dBack{float:left;margin:2px 12px 12px 2px}
-[dir="rtl"] #dBack{float:right;margin:2px 2px 12px 12px}
 [dir="rtl"] #dBack svg{transform:scaleX(-1)}
 
 /* drawer back: right side like the old X, arrow points back to that edge */
@@ -780,9 +777,8 @@ body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(100% +
 /* view + panel entrance */
 /* drawer + cart */
 .drawer.closing{pointer-events:none}
-.drawer.closing .drawer-scrim{opacity:0;transition:opacity .22s ease}
-.drawer.closing .drawer-panel{transform:translateX(56px);opacity:0;transition:transform .22s var(--ease),opacity .22s ease}
-[dir="rtl"] .drawer.closing .drawer-panel{transform:translateX(-56px)}
+.drawer.closing .drawer-scrim{opacity:0;}
+.drawer.closing .drawer-panel{opacity:0;}
 /* cart fab + rows */
 #cartBtn.bump{animation:fabBump .55s var(--ease)}
 @keyframes fabBump{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
@@ -845,7 +841,6 @@ body[data-view="profile"] .searchwrap,body[data-view="profile"] #sidebar{display
 /* v128 palette unification: charcoal theme everywhere, no navy leftovers */
 :root{--bg:#0a0a0c;--bg2:#131318;--card:#16161c;--card2:#1c1c23;--line:#2a2a33;--muted:#a3a3ad}
 aside{background:#101014!important}
-.drawer .close{background:#1c1c23e6}
 /* RTL meta: keep natural reading order, isolate only the #id (bdi) */
 [dir="rtl"] .dmeta{direction:rtl;text-align:start}
 .dmeta bdi{unicode-bidi:isolate}
@@ -1313,7 +1308,7 @@ html{scrollbar-gutter:stable}
 .layout{grid-template-columns:272px minmax(0,1fr)}
 .layout>main{min-width:0}
 @media(min-width:861px){
- .drawer-panel{width:min(480px,100vw);will-change:transform}
+ .drawer-panel{width:min(480px,100vw);}
 }
 
 /* F24: active-filter chips cap and truncate; the remove ✕ never clips.
