@@ -1782,9 +1782,16 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
    the whole perimeter; butt caps so no dot remains when empty.
    Leaving freezes position transitions so the fade cannot jump. */
 #toast::before{content:none!important}
-#toast .toast-ring{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none} /* v570: flush with the toast border, no offset extra layer */
+/* v571 owner: the timer IS the toast border, one uniform layer. The
+   CSS border goes transparent and the ring track takes its exact old
+   colour; gold progress drains over that same 2px stroke. inset:-1px
+   is required because an absolutely positioned child is placed from
+   the padding box: inset:0 (v570) started the ring 1px inside the
+   border and its 2px stroke then read as a second inner outline. */
+#toast{border-color:transparent!important}
+#toast .toast-ring{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:hidden;pointer-events:none}
 #toast .toast-ring rect{fill:none;stroke-width:2}
-#toast .toast-ring-track{stroke:rgba(255,255,255,.13)}
+#toast .toast-ring-track{stroke:rgba(216,198,144,.22)}
 #toast .toast-ring-progress{stroke:var(--gold2,#eed688);stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt}
 #toast.toast-leaving{transition:none!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){

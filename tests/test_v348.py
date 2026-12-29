@@ -24,6 +24,6 @@ class V348(unittest.TestCase):
    self.assertIn(lang+':{',app)
   self.assertEqual(app.count('keepGif:'),5)
  def test_version(self):
-  self.assertIn('?v=570',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v570'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=571',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v571'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -11,12 +11,12 @@ def read(rel):
 
 class V444PreloadExperimentTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=570", read("index.html"))
-        self.assertIn("VERSION='v570'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v570'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=570", read("README.md"))
+        self.assertIn("?v=571", read("index.html"))
+        self.assertIn("VERSION='v571'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v571'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=571", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=570",
+            self.assertIn("assets/social-preview.png?v=571",
                           page.read_text(encoding="utf-8"))
 
     def test_preload_caps(self):
