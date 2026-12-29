@@ -9,8 +9,8 @@ class V533Tests(unittest.TestCase):
   v=read('assets/app-views.js')
   self.assertIn('if(rows._markCleanup){rows._markCleanup();rows._markCleanup=null}',v)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v577'",read('app.js'))
-  self.assertIn('?v=577',read('index.html'))
-  self.assertIn("VERSION='v577'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v578'",read('app.js'))
+  self.assertIn('?v=578',read('index.html'))
+  self.assertIn("VERSION='v578'",read('sw.js'))
   self.assertIn('v533: audit P3 listener',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

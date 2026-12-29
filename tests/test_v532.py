@@ -13,8 +13,8 @@ class V532Tests(unittest.TestCase):
   self.assertIn('else store.set(\'plato-profile-local-sig\',pbParams())',v)
   self.assertIn('.audio-seek:focus-visible{outline:2px solid var(--gold2)',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v577'",read('app.js'))
-  self.assertIn('?v=577',read('index.html'))
-  self.assertIn("VERSION='v577'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v578'",read('app.js'))
+  self.assertIn('?v=578',read('index.html'))
+  self.assertIn("VERSION='v578'",read('sw.js'))
   self.assertIn('v532: audit P3',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

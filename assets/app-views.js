@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=577'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=577'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=578'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=578'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -973,7 +973,7 @@ function bindDrawerAndCart(tabsFilters){
   $('#cartShare')?.addEventListener('click',async()=>{cart=latestCart();renderCart();syncCartBtn();syncQuickAdd();if(!cart.length)return;const link=location.origin+location.pathname+'#cart='+cart.join(',');const ok=await copy(link);if(!ok){toast(t('copyFailed'));return}toast(t('cartLinkCopied')) /* v571 owner: once-only reverted; every Copy press reports again like before v570 */});
   $('#dCopy').addEventListener('click',async()=>{if(!current)return;const ok=await copy(location.origin+location.pathname+'#item='+current[0]);toast(ok?t('itemLinkCopied'):t('copyFailed'))});
 }
-/* v577 audit stage 9 (C1/P1-2, component 4): profile share/try-on/
+/* v578 audit stage 9 (C1/P1-2, component 4): profile share/try-on/
    download/undo-redo/set-to-cart/preview shortcuts/clear, username+bio
    editing, avatar editor and identity pops extracted from bind() into
    bindProfileControls(showInAppNotice) at their original registration

@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V447IdentityKeyboardTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=577", read("index.html"))
-        self.assertIn("VERSION='v577'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v577'", read("app.js"))
+        self.assertIn("?v=578", read("index.html"))
+        self.assertIn("VERSION='v578'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v578'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=577", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=578", page.read_text(encoding="utf-8"))
     def test_identity_no_pad_no_pin_manual_wins(self):
         views=read("assets/app-views.js")
         self.assertIn("const pbIdentityField=", views)
