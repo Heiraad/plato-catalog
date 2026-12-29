@@ -14,6 +14,6 @@ class V396(unittest.TestCase):
   self.assertIn("!['banner','frame','bubble','badge','set'].includes(pbActiveTab)",views)
   self.assertIn('Identity bar always visible; Your set hides like picker tabs',views)
  def test_version(self):
-  self.assertIn('?v=593',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v593'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=594',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v594'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
