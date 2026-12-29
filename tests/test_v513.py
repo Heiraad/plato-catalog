@@ -48,8 +48,8 @@ class V513Tests(unittest.TestCase):
               "updateReady:'Nouvelle version prête. Actualisez.'",
               "updateReady:'إصدار جديد جاهز. حدّث الصفحة.'"]:
    self.assertIn(txt,app)
-  self.assertIn("el.classList.toggle('toast-oneline',String(msg)===t('updateReady')||String(msg)===t('profileLinkCopied'))",app)
+  self.assertIn("el.classList.toggle('toast-oneline',String(msg)===t('updateReady')||String(msg)===t('profileLinkCopied')||String(msg)===t('cartLinkCopied'))",app)
   self.assertIn('#toast.toast-oneline>span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v569'",read('app.js'));self.assertIn('?v=569',read('index.html'));self.assertIn("VERSION='v569'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v570'",read('app.js'));self.assertIn('?v=570',read('index.html'));self.assertIn("VERSION='v570'",read('sw.js'))
 if __name__=='__main__':unittest.main()

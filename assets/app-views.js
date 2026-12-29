@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=569'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=569'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=570'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=570'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1064,7 +1064,8 @@ function bind(){initUx316(()=>setSide(false));
       cart=[...new Set([...concurrent,...before])].slice(0,CART_MAX);
       if(!saveCart()){cart=concurrent;renderCart();syncCartBtn();syncQuickAdd();toast(t('saveFailed'));return}
       renderCart({ids:before,from:{c:0,p:0},fromCount:0});syncCartBtn();syncQuickAdd()});$('#cartDrawer .close')?.focus()});
-  $('#cartShare')?.addEventListener('click',async()=>{cart=latestCart();renderCart();syncCartBtn();syncQuickAdd();if(!cart.length)return;const ok=await copy(location.origin+location.pathname+'#cart='+cart.join(','));toast(ok?t('cartLinkCopied'):t('copyFailed'))});
+  let cartCopiedLink=''; /* v570 owner: copied toast once only; pressing Copy again for the same cart copies silently, a changed cart shows it once again */
+  $('#cartShare')?.addEventListener('click',async()=>{cart=latestCart();renderCart();syncCartBtn();syncQuickAdd();if(!cart.length)return;const link=location.origin+location.pathname+'#cart='+cart.join(',');const ok=await copy(link);if(!ok){toast(t('copyFailed'));return}if(link!==cartCopiedLink){cartCopiedLink=link;toast(t('cartLinkCopied'))}});
   $('#dCopy').addEventListener('click',async()=>{if(!current)return;const ok=await copy(location.origin+location.pathname+'#item='+current[0]);toast(ok?t('itemLinkCopied'):t('copyFailed'))});
   $('#shareProfile').addEventListener('click',async()=>{
     const q=pbParams(true);

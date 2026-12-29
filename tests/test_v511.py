@@ -14,5 +14,5 @@ class V511Tests(unittest.TestCase):
   css=read('assets/styles-views.css')
   self.assertIn('body[data-view="catalog"]:not(.desktop-filters-hidden) #toast{left:calc(50% + 145px)}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v569'",read('app.js'));self.assertIn('?v=569',read('index.html'));self.assertIn("VERSION='v569'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v570'",read('app.js'));self.assertIn('?v=570',read('index.html'));self.assertIn("VERSION='v570'",read('sw.js'))
 if __name__=='__main__':unittest.main()

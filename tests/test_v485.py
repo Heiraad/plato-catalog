@@ -5,7 +5,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V486Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=569',read('index.html'));self.assertIn("VERSION='v569'",read('sw.js'));self.assertIn("SITE_VERSION='v569'",read('app.js'))
+  self.assertIn('?v=570',read('index.html'));self.assertIn("VERSION='v570'",read('sw.js'));self.assertIn("SITE_VERSION='v570'",read('app.js'))
  def test_discount_two_lines_fixed_height(self):
   app=read('app.js');css=read('assets/styles-views.css')
   self.assertIn('class="price-now',app);self.assertIn('class="discount-line"',app)

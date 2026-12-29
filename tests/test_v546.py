@@ -14,8 +14,8 @@ class V546(unittest.TestCase):
   # bar back in flow (search-open/keyboard): fixed-bar spacer off
   self.assertIn('body.pb-compact #view-profile .pb2-editor{padding-top:0}',css) # v558 no spacer anywhere
  def test_version(self):
-  self.assertIn("SITE_VERSION='v569'",read('app.js'))
-  self.assertIn("VERSION='v569'",read('sw.js'))
-  self.assertIn('?v=569',read('index.html'))
+  self.assertIn("SITE_VERSION='v570'",read('app.js'))
+  self.assertIn("VERSION='v570'",read('sw.js'))
+  self.assertIn('?v=570',read('index.html'))
   self.assertIn('v548:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

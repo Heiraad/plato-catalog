@@ -1782,7 +1782,7 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
    the whole perimeter; butt caps so no dot remains when empty.
    Leaving freezes position transitions so the fade cannot jump. */
 #toast::before{content:none!important}
-#toast .toast-ring{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible;pointer-events:none}
+#toast .toast-ring{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none} /* v570: flush with the toast border, no offset extra layer */
 #toast .toast-ring rect{fill:none;stroke-width:2}
 #toast .toast-ring-track{stroke:rgba(255,255,255,.13)}
 #toast .toast-ring-progress{stroke:var(--gold2,#eed688);stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt}
@@ -1794,6 +1794,7 @@ body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color
    still wrap. Ellipsis is only a guard on very narrow screens. */
 #toast.toast-oneline{max-width:calc(100vw - 24px)!important}
 #toast.toast-oneline>span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#toast.toast-oneline>span{display:block;-webkit-line-clamp:1} /* v570: one line, never the two-line clamp */
 
 /* v514 cart Undo toast placement (owner desktop screenshot): while cart
    drawer is open, toast belongs to drawer, not viewport/content column.
