@@ -7,10 +7,10 @@ class V603(unittest.TestCase):
             self.assertEqual(bad, [], fn)
     def test_version(self):
         read = lambda p: (R / p).read_text(encoding='utf-8')
-        self.assertIn("VERSION='v607'", read('sw.js'))
-        self.assertIn('?v=607', read('index.html'))
-        self.assertIn("SITE_VERSION='v607'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=607', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=607', read('assets/app-views.js'))
+        self.assertIn("VERSION='v608'", read('sw.js'))
+        self.assertIn('?v=608', read('index.html'))
+        self.assertIn("SITE_VERSION='v608'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=608', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=608', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()

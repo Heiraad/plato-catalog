@@ -22,5 +22,5 @@ class V606(unittest.TestCase):
   self.assertIn('rgba(14,15,22,.68)!important',read('assets/styles-views.css'))
   self.assertIn("stroke='%23c3cad9'",read('styles.css'));self.assertIn("stroke='%23a8a8b3'",read('styles.css'))
   self.assertIn('rgba(8,9,14,.68),rgba(8,9,14,.82)',read('assets/styles-profile.css'))
- def test_version(self):self.assertIn("VERSION='v607'",read('sw.js'));self.assertIn('?v=607',read('index.html'))
+ def test_version(self):self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn('?v=608',read('index.html'))
 if __name__=='__main__':unittest.main()

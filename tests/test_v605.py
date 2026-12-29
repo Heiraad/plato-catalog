@@ -9,5 +9,5 @@ class V605(unittest.TestCase):
   v=read('assets/app-views.js');a=read('app.js')
   self.assertIn('profileVersionStale',v);self.assertIn("t('updateReady')",v);self.assertIn('location.reload()',v)
   self.assertEqual(a.count("refresh:'"),5)
- def test_version(self):self.assertIn("VERSION='v607'",read('sw.js'));self.assertIn('?v=607',read('index.html'))
+ def test_version(self):self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn('?v=608',read('index.html'))
 if __name__=='__main__':unittest.main()

@@ -2050,3 +2050,30 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 #pbSummary .pb2-summary-remove::after{content:'';position:absolute;inset:-3px 0 -9px!important}
 .pb-inapp-x{position:relative}
 .pb-inapp-x::after{content:'';position:absolute;inset:-4px}
+
+/* v608 P1-3 profile focus margins; text fields deliberately excluded,
+   keyboard states excluded so IME framing stays pixel-identical. */
+@media(min-width:861px){
+ #view-profile [data-picker] :is(.pb2-item,.pb2-loadmore){scroll-margin-top:calc(167px + var(--pb-tabs-h,50px))}
+ #view-profile :is([data-pb-panel="identity"],[data-pb-panel="set"]) :is(button,[tabindex="0"]){scroll-margin-top:calc(90px + var(--pb-tabs-h,50px))}
+ #view-profile .pb2-preview-wrap [tabindex="0"]{scroll-margin-top:86px}}
+@media(max-width:860px){
+ body:not(.pb-keyboard):not(.pb-kb-settle) #view-profile [data-picker] :is(.pb2-item,.pb2-loadmore){
+  scroll-margin-top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + 92px + var(--pb-tabs-h,92px))}
+ body:not(.pb-keyboard):not(.pb-kb-settle) #view-profile :is([data-pb-panel="identity"],[data-pb-panel="set"]) :is(button,[tabindex="0"]){
+  scroll-margin-top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + 21px + var(--pb-tabs-h,92px))}
+ body.pb-compact:not(.pb-keyboard):not(.pb-kb-settle) #view-profile [data-picker] :is(.pb2-item,.pb2-loadmore),
+ body.pb-compact:not(.pb-keyboard):not(.pb-kb-settle) #view-profile [data-pb-panel="set"] :is(button,[tabindex="0"]){
+  scroll-margin-top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + 64px)}
+ body.pb-compact:not(.pb-keyboard):not(.pb-kb-settle) #view-profile [data-pb-panel="identity"] :is(button,[tabindex="0"]){
+  scroll-margin-top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + 8px)}
+ body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile [data-picker] :is(.pb2-item,.pb2-loadmore){
+  scroll-margin-top:calc(72px + env(safe-area-inset-top))}
+ body[data-view="profile"]:not(.pb-keyboard) .footer-categories :is(a,button),
+ body[data-view="profile"]:not(.pb-keyboard) .site-footer a{
+  scroll-margin-top:calc(var(--pb-preview-h,calc(min(520px,100vw - 20px)*.938 + 8px)) + 64px)}
+ #view-profile .pb2-preview-wrap [tabindex="0"]{scroll-margin-top:8px}
+ body.pb-compact .pb-bar .pb2-tabs{scroll-padding-inline:28px}}
+#pbColors{scroll-padding-top:60px;scroll-padding-bottom:16px}
+#view-profile .pb2-loadmore,#view-profile [data-pb-panel="set"] button{
+ scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom))}

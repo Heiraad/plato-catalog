@@ -960,7 +960,7 @@ html[data-boot-view="profile"],body[data-view="profile"],body[data-view="profile
 .cart-import-list{display:flex!important;flex-direction:column;gap:6px;
  max-height:min(46dvh,360px);overflow-y:auto;overflow-x:hidden;
  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
- padding:2px;padding-inline-end:4px;scroll-padding-block:2px;box-sizing:border-box}
+ padding:2px;padding-inline-end:4px;box-sizing:border-box}
 .cart-import-row{flex:none;width:100%;min-height:58px;box-sizing:border-box;
  padding:8px 10px}
 .cart-import-row strong{flex:1 1 auto;min-width:0;
@@ -1760,3 +1760,25 @@ body:has(#installPrompt.show) #backTop{bottom:calc(96px + env(safe-area-inset-bo
 /* v568 audit touch: 40px install action reaches 44px hit area, paint unchanged */
 .install-prompt-action{position:relative}
 .install-prompt-action::after{content:'';position:absolute;inset:-2px 0}
+
+/* v608 P1-3 focus not obscured: targeted scroll-margin on non-text
+   focusables only; no root scroll-padding (additive with tuned
+   Identity/picker field margins and keyboard geometry). */
+@media(min-width:861px){
+ body[data-view="catalog"] main :is(button,a,[tabindex="0"]),
+ body[data-view="events"] main :is(button,a,[tabindex="0"]),
+ body[data-view="catalog"] #mainContent,body[data-view="events"] #mainContent,
+ body[data-view="profile"] #mainContent{scroll-margin-top:86px}}
+@media(max-width:860px){
+ body[data-view="catalog"] main :is(button,a,[tabindex="0"]),
+ body[data-view="catalog"] #mainContent{scroll-margin-top:119px}
+ body[data-view="events"] main :is(button,a,[tabindex="0"]),
+ body[data-view="events"] #mainContent{scroll-margin-top:69px}
+ body[data-view="profile"] #mainContent{scroll-margin-top:8px}}
+#loadMore,.quick-add,.filter-chip,.footer-categories :is(a,button),.site-footer a{
+ scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom))}
+.report-card{scroll-padding-top:80px}
+#sidebar .side-scroll,.cart-panel .cart-list,.drawer-panel,.avatar-editor-sheet{scroll-padding-block:8px}
+.cart-import-list{scroll-padding-block:6px}
+.sort-menu,.lang-menu{scroll-padding-block:6px}
+.new-week-row{scroll-padding-inline:8px}

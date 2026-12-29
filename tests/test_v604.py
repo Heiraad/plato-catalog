@@ -15,5 +15,5 @@ class V604(unittest.TestCase):
  def test_hit_area(self):
   c=read('assets/styles-profile.css');self.assertIn('inset:-5px 0 -3px',c);self.assertGreaterEqual(36+5+3,44);self.assertGreaterEqual(32+3+9,44);self.assertLessEqual(3+3,6)
  def test_version(self):
-  self.assertIn("VERSION='v607'",read('sw.js'));self.assertIn('?v=607',read('index.html'));self.assertIn("SITE_VERSION='v607'",read('app.js'))
+  self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn('?v=608',read('index.html'));self.assertIn("SITE_VERSION='v608'",read('app.js'))
 if __name__=='__main__':unittest.main()
