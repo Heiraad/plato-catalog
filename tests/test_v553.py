@@ -3,8 +3,8 @@ R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V553(unittest.TestCase):
  def test_version_and_resizes_content(self):
-  self.assertIn("SITE_VERSION='v590'",read('app.js'))
-  self.assertIn("VERSION='v590'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v591'",read('app.js'))
+  self.assertIn("VERSION='v591'",read('sw.js'))
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
  def test_manual_identity_scroll_does_not_blur(self):
   js=read('assets/app-profile.js')

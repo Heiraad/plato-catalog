@@ -364,8 +364,8 @@ html[lang="ar"] .new-week.is-compact .card .name{
  padding:2px 3px}
 .card .sub{text-overflow:clip}
 @media(max-width:700px){
- #view-catalog .resultbar{flex-wrap:nowrap;gap:6px;align-items:center}
- #view-catalog .resultbar strong{white-space:nowrap;font-size:17px}
+ #view-catalog .resultbar{flex-wrap:nowrap;align-items:center}
+ #view-catalog .resultbar strong{white-space:nowrap;}
  #view-catalog .data-sync{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;text-align:end}
  #view-catalog #activeFilters:empty{display:none}}
 
@@ -379,7 +379,6 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 @media(min-width:861px){
  body:not(.data-ready) #newWeek[hidden]{height:244px}
  html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:348px}}
-#view-catalog .resultbar{min-height:36px}
 @media(min-width:861px){#metaLine{min-height:23px}}
 
 /* v216 audit: tablet inputs at 16px so iOS does not zoom on focus */
@@ -477,10 +476,10 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 /* No mix-blend on header tabs (axe contrast), clipped dark
    labels ride the white pill instead. */
 
-.top-pill-text{position:absolute;inset:0;z-index:2;pointer-events:none}
+.top-pill-text{position:absolute;pointer-events:none}
 .top-pill-text span{position:absolute;display:flex;align-items:center;justify-content:center;
  background:#F3F5F9;color:#111318;border-radius:999px;white-space:nowrap;line-height:1}
-@media(forced-colors:active){.top-pill-text{display:none}}
+@media(forced-colors:active){}
 
 /* v233: view entrance is WAAPI only in switchView. The old CSS
    viewIn175 entrance fought it and made the motion nearly invisible. */
@@ -566,7 +565,7 @@ body:not([data-view="catalog"]) .topbar .searchwrap{display:none!important}}
 
 /* v240 pill text sync: dark labels are clipped by a pill-sized box
    that shares the white pill transform animation exactly. */
-.top-pill-text{inset:auto;left:0;top:0;overflow:hidden;border-radius:999px;transform-origin:0 0;will-change:transform}
+.top-pill-text{inset:auto;transform-origin:0 0;}
 
 /* v241 events footer gap: reserve height only while events are loading.
    Once rendered, footer follows the last event instead of sitting after
@@ -634,7 +633,7 @@ html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:ca
    layer, no counter-transform, no scaled text raster. */
 .top-pill{display:none!important}
 .top-pill-text{left:0;top:0;background:#F3F5F9;overflow:hidden;border-radius:0;transform:none!important;will-change:clip-path}
-@media(forced-colors:active){.top-pill-text{display:none}}
+@media(forced-colors:active){}
 /* v251 EN capsule jitter root fix: header morph used a 58px lang
    column while the settled phone header uses 60px, so EN sat 2px
    right during the morph and snapped back at cleanup. Morph now
@@ -1344,7 +1343,6 @@ img.anim-paused[data-poster="1"]{visibility:visible!important}
 .install-prompt-action:active{transform:scale(.96)}
 .install-prompt-close{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.055);color:#e8e5da;font:inherit;font-size:15px;display:grid;place-items:center;cursor:pointer}
 .install-prompt-action:focus-visible,.install-prompt-close:focus-visible{outline:2px solid rgba(232,197,106,.85);outline-offset:2px}
-body:has(#installPrompt.show) #backTop{bottom:calc(112px + env(safe-area-inset-bottom))}
 @media(max-width:380px){}
 @media(prefers-reduced-motion:reduce){.install-prompt{transition:opacity .01s ease}}
 @media(prefers-reduced-data:reduce){.install-prompt{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0b0b0e}}

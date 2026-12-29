@@ -39,10 +39,10 @@ class V576(unittest.TestCase):
         self.assertLess(body.count('\n'), 310)  # v580 shrank bind further; bound kept
         self.assertEqual(v.count('addEventListener'), 106)
     def test_version(self):
-        self.assertIn("VERSION='v590'", read('sw.js'))
-        self.assertIn('?v=590', read('index.html'))
-        self.assertIn("SITE_VERSION='v590'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=590', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=590', read('assets/app-views.js'))
+        self.assertIn("VERSION='v591'", read('sw.js'))
+        self.assertIn('?v=591', read('index.html'))
+        self.assertIn("SITE_VERSION='v591'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=591', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=591', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()

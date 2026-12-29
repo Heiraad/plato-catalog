@@ -9,8 +9,8 @@ class V539(unittest.TestCase):
  def test_bubble_art_color_preserved(self):
   self.assertIn("bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#EAE8EF'",read('assets/app-profile.js'))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v590'",read('app.js'))
-  self.assertIn('?v=590',read('index.html'))
-  self.assertIn("VERSION='v590'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v591'",read('app.js'))
+  self.assertIn('?v=591',read('index.html'))
+  self.assertIn("VERSION='v591'",read('sw.js'))
   self.assertIn('v539: default bio text #EAE8EF',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()
