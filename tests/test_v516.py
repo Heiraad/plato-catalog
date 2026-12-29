@@ -23,5 +23,5 @@ class V516Tests(unittest.TestCase):
   self.assertIn('height:52px;min-height:52px',css)
   self.assertIn('height:38px;min-height:38px',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v585'",read('app.js'));self.assertIn('?v=585',read('index.html'));self.assertIn("VERSION='v585'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v586'",read('app.js'));self.assertIn('?v=586',read('index.html'));self.assertIn("VERSION='v586'",read('sw.js'))
 if __name__=='__main__':unittest.main()

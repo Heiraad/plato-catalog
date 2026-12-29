@@ -24,7 +24,7 @@ class V522Tests(unittest.TestCase):
   seg=js[js.index('function updatePbCompact'):js.index("addEventListener('scroll'",js.index('function updatePbCompact'))]
   self.assertIn("prefers-reduced-motion: reduce",seg)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v585'",read('app.js'))
-  self.assertIn('?v=585',read('index.html'))
-  self.assertIn("VERSION='v585'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v586'",read('app.js'))
+  self.assertIn('?v=586',read('index.html'))
+  self.assertIn("VERSION='v586'",read('sw.js'))
 if __name__=='__main__':unittest.main()

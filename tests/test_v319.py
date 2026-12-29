@@ -4,7 +4,8 @@ R=Path(__file__).resolve().parents[1]
 class V319(unittest.TestCase):
  def test_cart_geometry(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
-  self.assertIn('.cart-row{display:grid;grid-template-columns:minmax(0,1fr) 44px',css)
+  # v586 consolidation: display:grid was provably dead (live winner display:block!important)
+  self.assertIn('.cart-row{grid-template-columns:minmax(0,1fr) 44px',css)
   self.assertIn('.cart-open{display:grid;grid-template-columns:64px minmax(0,1fr)',css)
   self.assertIn('.cart-totals{position:static!important;background:transparent!important',css)
   self.assertIn('.cart-actions{position:static!important;background:transparent!important',css)
@@ -17,6 +18,6 @@ class V319(unittest.TestCase):
   self.assertIn('hideToast();actionFn()',app)
   self.assertIn('#toast{padding:7px 13px!important;border-radius:999px!important',css)  # v582: live toast radius winner
  def test_version(self):
-  self.assertIn('?v=585',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v585'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=586',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v586'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
