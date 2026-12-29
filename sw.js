@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v604';
+const VERSION='v605';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -617,17 +617,29 @@ self.addEventListener('fetch',e=>{
       ?url.pathname.slice(SCOPE_PATH.length):'';
     /* Old tabs: exact versioned JS/CSS only, never ignore the query. */
     const requested=url.searchParams.get('v');
-    if(['app.js','assets/app-views.js','assets/app-profile.js','styles.css','assets/styles-views.css','assets/styles-profile.css'].includes(rel)
-       && /^\d+$/.test(requested||'') && requested!==VERSION.slice(1)){
+    const mismatched=['app.js','assets/app-views.js','assets/app-profile.js','styles.css','assets/styles-views.css','assets/styles-profile.css'].includes(rel)
+       && /^\d+$/.test(requested||'') && requested!==VERSION.slice(1);
+    let futureVersion=false;
+    if(mismatched){
       const oldName='plato-catalog-v'+requested;
       if((await caches.keys()).includes(oldName)){
         const old=await (await caches.open(oldName)).match(e.request);
         if(old&&expectedType(rel,old))return old;
       }
+      if(+requested<+VERSION.slice(1)){
+        /* v605 P2-1: an old tab must never receive current bytes
+           under its old URL (mismatched builder in old shell).
+           Signal the page so its error card prompts refresh. */
+        if(e.clientId&&self.clients&&self.clients.get)
+          self.clients.get(e.clientId).then(c=>c&&c.postMessage({type:'OLD_VERSION_ASSET'})).catch(()=>{});
+        return Response.error();
+      }
+      futureVersion=true; /* fresh page, worker not yet updated:
+        serve network bytes but never store under this cache */
     }
     const hit=await cache.match(e.request);
     const revalidate=rel==='manifest.webmanifest'||/^assets\/logo-(?:icon|maskable)/.test(rel);
-    if(hit&&(!revalidate||expectedType(rel,hit))){
+    if(hit&&!futureVersion&&(!revalidate||expectedType(rel,hit))){
       /* The manifest and install icons are unversioned and fetched
          rarely, so revalidate them in the background: a change then
          ships without waiting for the next version bump. Page icons
@@ -649,7 +661,7 @@ self.addEventListener('fetch',e=>{
       const storable=rel.startsWith('assets/')||rel.startsWith('categories/')
         ||['index.html','manifest.webmanifest','robots.txt','sitemap.xml',
            'styles.css','app.js'].includes(rel);
-      if(r.ok&&r.status===200&&storable&&expectedType(rel,r)
+      if(r.ok&&r.status===200&&storable&&!futureVersion&&expectedType(rel,r)
          &&await shapeOk(rel,r)){ /* v536 G2: no cache shape-invalid */
         const cl=isShapePath(rel)?await marked(r):r.clone();
         e.waitUntil(cache.put(e.request,cl).then(()=>trim(C,140)).catch(()=>{}));

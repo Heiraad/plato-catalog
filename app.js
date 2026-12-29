@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v604';
+const SITE_VERSION='v605';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -421,11 +421,11 @@ Object.assign(I18N.fa,{reportHint:'اکانت گیت‌هاب لازم نیست.
 Object.assign(I18N.es,{reportHint:'No necesitas cuenta de GitHub. Comparte o copia el informe y envíaselo a Heiraad en Discord. La versión, el navegador, la página y los errores recientes se añaden automáticamente. No se envía nada hasta que compartas, copies o abras GitHub.',reportShare:'Compartir informe',reportGithubNote:'necesita cuenta de GitHub',reportErrorOne:'{n} error reciente',reportErrors:'{n} errores recientes',reportActionOne:'{n} acción reciente',reportActions:'{n} acciones recientes'});
 Object.assign(I18N.fr,{reportHint:'Aucun compte GitHub nécessaire. Partage ou copie le rapport et envoie-le à Heiraad sur Discord. La version, le navigateur, la page et les erreurs récentes sont ajoutés automatiquement. Rien n’est envoyé avant le partage, la copie ou l’ouverture de GitHub.',reportShare:'Partager le rapport',reportGithubNote:'compte GitHub nécessaire',reportErrorOne:'{n} erreur récente',reportErrors:'{n} erreurs récentes',reportActionOne:'{n} action récente',reportActions:'{n} actions récentes'});
 Object.assign(I18N.ar,{reportHint:'لا تحتاج إلى حساب GitHub. شارك التقرير أو انسخه وأرسله إلى Heiraad على Discord. تتم إضافة الإصدار والمتصفح والصفحة والأخطاء الأخيرة تلقائيًا. لا يتم إرسال أي شيء حتى تشارك أو تنسخ أو تفتح GitHub.',reportShare:'مشاركة التقرير',reportGithubNote:'يحتاج إلى حساب GitHub',reportErrorOne:'{n} خطأ أخير',reportErrors:'{n} أخطاء أخيرة',reportActionOne:'{n} إجراء أخير',reportActions:'{n} إجراءات أخيرة'});
-Object.assign(I18N.en,{catBanners:'Banners',catFrames:'Frames',catChats:'Chat Bubbles',catBadges:'Badges',video:'VIDEO',removeCart:'Remove from cart',nwLayout:'New this week layout: {mode}. Switch to {target}',updateReady:'New version ready. Refresh to update.'});
-Object.assign(I18N.fa,{catBanners:'بنر‌ها',catFrames:'قاب‌ها',catChats:'تم‌چت‌ها',catBadges:'نشان‌ها',video:'ویدیو',removeCart:'حذف از سبد',nwLayout:'چیدمان جدید‌های این هفته: {mode}. تغییر به {target}',updateReady:'نسخه تازه آماده است. رفرش کن.'});
-Object.assign(I18N.es,{catBanners:'Banners',catFrames:'Marcos',catChats:'Burbujas de chat',catBadges:'Insignias',video:'VIDEO',removeCart:'Quitar del carrito',nwLayout:'Diseño de novedades: {mode}. Cambiar a {target}',updateReady:'Hay versión nueva. Actualiza.'});
-Object.assign(I18N.fr,{catBanners:'Bannières',catFrames:'Cadres',catChats:'Bulles de chat',catBadges:'Badges',video:'VIDÉO',removeCart:'Retirer du panier',nwLayout:'Affichage des nouveautés : {mode}. Passer à {target}',updateReady:'Nouvelle version prête. Actualisez.'});
-Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات',catChats:'فقاعات الدردشة',catBadges:'الشارات',video:'فيديو',removeCart:'إزالة من السلة',nwLayout:'تخطيط جديد هذا الأسبوع: {mode}. التبديل إلى {target}',updateReady:'إصدار جديد جاهز. حدّث الصفحة.'});
+Object.assign(I18N.en,{catBanners:'Banners',catFrames:'Frames',catChats:'Chat Bubbles',catBadges:'Badges',video:'VIDEO',removeCart:'Remove from cart',nwLayout:'New this week layout: {mode}. Switch to {target}',updateReady:'New version ready. Refresh to update.',refresh:'Refresh'});
+Object.assign(I18N.fa,{catBanners:'بنر‌ها',catFrames:'قاب‌ها',catChats:'تم‌چت‌ها',catBadges:'نشان‌ها',video:'ویدیو',removeCart:'حذف از سبد',nwLayout:'چیدمان جدید‌های این هفته: {mode}. تغییر به {target}',updateReady:'نسخه تازه آماده است. رفرش کن.',refresh:'رفرش'});
+Object.assign(I18N.es,{catBanners:'Banners',catFrames:'Marcos',catChats:'Burbujas de chat',catBadges:'Insignias',video:'VIDEO',removeCart:'Quitar del carrito',nwLayout:'Diseño de novedades: {mode}. Cambiar a {target}',updateReady:'Hay versión nueva. Actualiza.',refresh:'Actualizar'});
+Object.assign(I18N.fr,{catBanners:'Bannières',catFrames:'Cadres',catChats:'Bulles de chat',catBadges:'Badges',video:'VIDÉO',removeCart:'Retirer du panier',nwLayout:'Affichage des nouveautés : {mode}. Passer à {target}',updateReady:'Nouvelle version prête. Actualisez.',refresh:'Actualiser'});
+Object.assign(I18N.ar,{catBanners:'البانرات',catFrames:'الإطارات',catChats:'فقاعات الدردشة',catBadges:'الشارات',video:'فيديو',removeCart:'إزالة من السلة',nwLayout:'تخطيط جديد هذا الأسبوع: {mode}. التبديل إلى {target}',updateReady:'إصدار جديد جاهز. حدّث الصفحة.',refresh:'تحديث'});
 /* v415 install prompt strings, all 5 languages */
 Object.assign(I18N.en,{installText:'Install PlatoDex for faster access.',installAction:'Install',installDismiss:'Dismiss install prompt'});
 Object.assign(I18N.fa,{installText:'PlatoDex رو نصب کن تا سریعتر بهش برسی.',installAction:'نصب',installDismiss:'بستن پیام نصب'});

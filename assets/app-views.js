@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=604'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=604'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=605'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=605'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -67,14 +67,16 @@ function loadProfile(){
   })();
   return profileLoadPromise;
 }
+let profileVersionStale=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='OLD_VERSION_ASSET'){profileVersionStale=true;const card=document.querySelector('#pbCodeError');if(card){const tx=card.querySelector('.pb-code-error-text');if(tx)tx.textContent=t('updateReady')+' ';const b=card.querySelector('button');if(b){b.textContent=t('refresh');b.onclick=()=>location.reload()}}}});
 function showProfileLoadError(){
   if(state.view!=='profile')return;
   const host=document.querySelector('#view-profile .pb2-layout');
   if(!host||document.querySelector('#pbCodeError'))return;
   const alert=document.createElement('div');alert.id='pbCodeError';alert.className='error-card';alert.innerHTML='<svg class="load-error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>';alert.setAttribute('role','alert');
-  alert.append(document.createTextNode(t('loadFailed')+' '));
-  const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.textContent=t('retry');alert.append(retry);host.before(alert);
-  retry.onclick=async()=>{retry.disabled=true;const ok=await loadProfile();if(ok&&DATA&&state.view==='profile'){alert.remove();if(location.hash==='#profile'||location.hash.startsWith('#profile?'))applyHash();else openProfile()}else retry.disabled=false};
+  const tx=document.createElement('span');tx.className='pb-code-error-text';tx.textContent=(profileVersionStale?t('updateReady'):t('loadFailed'))+' ';alert.append(tx);
+  const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.textContent=profileVersionStale?t('refresh'):t('retry');alert.append(retry);host.before(alert);
+  retry.onclick=async()=>{if(profileVersionStale){location.reload();return}retry.disabled=true;const ok=await loadProfile();if(ok&&DATA&&state.view==='profile'){alert.remove();if(location.hash==='#profile'||location.hash.startsWith('#profile?'))applyHash();else openProfile()}else retry.disabled=false};
 }
 /* v544: measure the sticky preview eagerly, before any data/profile
    load can fail. The tabs stick at var(--pb-preview-h,340px); when
