@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v606';
+const VERSION='v607';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -39,6 +39,7 @@ const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-vie
    that goes offline before idle warm / first profile open cannot
    open the builder until back online (catalog stays offline). */
 const PROFILE=['assets/app-profile.js?v='+VERSION.slice(1),'assets/styles-profile.css?v='+VERSION.slice(1)];
+const PROFILE_DATA=['data/profile-assets.json','data/id-colors.json']; /* v607 byte-warm only */
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
@@ -59,7 +60,7 @@ const SCOPE_PATH=(()=>{
 })();
 const isHomePath=p=>p===SCOPE_PATH||p===SCOPE_PATH+'index.html'||p===SCOPE_PATH.slice(0,-1);
 
-const PROTECTED=new Set([...REQUIRED,...PROFILE,...OPTIONAL,...DEFERRED].map(u=>new URL(u,self.location.href).href));
+const PROTECTED=new Set([...REQUIRED,...PROFILE,...OPTIONAL,...DEFERRED,...PROFILE_DATA].map(u=>new URL(u,self.location.href).href));
 const typeOf=r=>(r.headers.get('content-type')||'').toLowerCase();
 const isJson=r=>typeOf(r).includes('json');
 const isImage=r=>typeOf(r).startsWith('image/');
@@ -339,6 +340,15 @@ async function preserveOptional(cache,u){
   if(old&&expectedType(u,old)&&await shapeOk(u,old,true))
     await cache.put(u,await storeCopy(u,old)).catch(()=>{});
 }
+async function warmExact(cache,u){ /* v607 PROFILE pair exact ?v= only, never preserveOptional/ignoreSearch (v544) */
+  const cur=await cache.match(u);
+  if(cur&&expectedType(u,cur))return;
+  if(cur)await cache.delete(u).catch(()=>{});
+  try{const r=await fetch(u,{cache:'no-cache'});
+    if(!r.ok||r.status!==200||!expectedType(u,r))throw new Error(r.status);
+    await cache.put(u,r);}
+  catch(err){/* on-demand loader owns recovery; never substitute old version */}
+}
 async function warmOptional(cache,u){
   await preserveOptional(cache,u);
   const cur=await cache.match(u);
@@ -363,7 +373,7 @@ self.addEventListener('activate',e=>{
     /* v452: claim first, optional warming never blocks activation;
        keep previous core cache so already-open old tabs can still
        lazy-load their version assets. Older-than-previous deleted. */
-    await Promise.allSettled([...DEFERRED,...OPTIONAL].map(preserve));
+    await Promise.allSettled([...DEFERRED,...OPTIONAL,...PROFILE_DATA].map(preserve));
     const keys=await caches.keys();
     const cores=keys.filter(k=>k.startsWith('plato-catalog-')&&k!==IMG_CACHE);
     const prevNum=Math.max(0,...cores.map(k=>{const m=k.match(/^plato-catalog-v(\d+)$/);return m&&k!==C?+m[1]:0}));
@@ -381,7 +391,8 @@ self.addEventListener('message',e=>{
     if(saver)return;
     e.waitUntil((async()=>{
       const cache=await caches.open(C);
-      for(const u of [...OPTIONAL,...(LANG_FONTS[e.data.lang]||[])])await warmOptional(cache,u); /* sequential idle warm */
+      for(const u of PROFILE)await warmExact(cache,u);
+      for(const u of [...PROFILE_DATA,...OPTIONAL,...(LANG_FONTS[e.data.lang]||[])])await warmOptional(cache,u); /* sequential idle warm */
     })());
   }
 });

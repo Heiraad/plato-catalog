@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=606'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=606'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=607'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=607'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -511,7 +511,7 @@ function scheduleFilters(){
   const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters();
     /* Warm Profile/Events in idle time so the first tab switch does
        not block frames and make the white pill look lagging. */
-    const warm=()=>{if(!DATA||state.view!=='catalog'||navigator.connection?.saveData)return;loadEvents();loadProfile().then(ok=>{if(ok)loadPbAssets()})}; /* v538 idle prefetch: profile code+data warm after catalog ready, never on cold path or Data Saver */
+    const warm=()=>{if(!DATA||state.view!=='catalog'||saveData())return;loadEvents()}; /* v607 P1-2: profile bytes warm in SW cache only; JS/CSS/data never execute/apply/parse at idle */
     if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500)};
   if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:700});
   else filtersTimer=setTimeout(run,350);
@@ -797,6 +797,7 @@ function bindTabsAndFilters(){
   const mainTabs=$$('.tab');
   mainTabs.forEach((tab,i)=>{
     tab.addEventListener('click',()=>switchView(tab.dataset.view));
+    if(tab.dataset.view==='profile'){const intent=()=>{if(!saveData())loadProfile()};tab.addEventListener('pointerdown',intent,{passive:true});tab.addEventListener('focus',intent)} /* v607 intent hides parse-at-tap */
     tab.addEventListener('keydown',e=>{
       const rtl=document.documentElement.dir==='rtl';
       let idx=null;
@@ -1539,8 +1540,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     if(reg.waiting)showUpdate();
     reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})});
     document.addEventListener('visibilitychange',()=>{if(document.hidden||saveData()||Date.now()-lastUpdateCheck<3600000)return;lastUpdateCheck=Date.now();reg.update().catch(()=>{})});
-    const warm=()=>{const sw=navigator.serviceWorker.controller||reg.active;
-      if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})};
+    const warm=()=>{if(saveData())return;navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})};
     if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});
     else setTimeout(warm,2500);
   }).catch(()=>{});

@@ -7,6 +7,6 @@ class V361(unittest.TestCase):
   for s in ['height:36cqw!important','width:37.52cqw!important;height:37.52cqw!important;margin-bottom:0.31cqw!important','width:88%!important']:self.assertIn(s,css)
   for s in ['W*0.36','W*0.3752','W*0.2613','W*0.88','W*0.1852']:self.assertIn(s,js)
  def test_version(self):
-  self.assertIn('?v=606',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v606'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=607',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v607'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

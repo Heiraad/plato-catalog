@@ -15,13 +15,13 @@ class V573(unittest.TestCase):
         views = read('assets/app-views.js')
         # idle warm after catalog ready, never Data Saver: first switch
         # normally instant without install precache
-        self.assertIn("navigator.connection?.saveData", views)
-        self.assertIn('loadProfile().then(ok=>{if(ok)loadPbAssets()})', views)
-        self.assertIn('assets/app-profile.js?v=606', views)
-        self.assertIn('assets/styles-profile.css?v=606', views)
+        self.assertIn('saveData()', views)
+        self.assertNotIn('loadProfile().then(ok=>{if(ok)loadPbAssets()})', views)  # v607 byte-warm only
+        self.assertIn('assets/app-profile.js?v=607', views)
+        self.assertIn('assets/styles-profile.css?v=607', views)
     def test_version(self):
-        self.assertIn("VERSION='v606'", read('sw.js'))
-        self.assertIn('?v=606', read('index.html'))
-        self.assertIn("SITE_VERSION='v606'", read('app.js'))
+        self.assertIn("VERSION='v607'", read('sw.js'))
+        self.assertIn('?v=607', read('index.html'))
+        self.assertIn("SITE_VERSION='v607'", read('app.js'))
 if __name__ == '__main__':
     unittest.main()

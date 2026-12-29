@@ -10,6 +10,6 @@ class V370(unittest.TestCase):
   self.assertIn('#view-profile .pb2-bubble{height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important;transition:none!important}',css)
   self.assertIn('#view-profile .pb2-bubble.has-art{background:transparent!important',css)
  def test_version(self):
-  self.assertIn('?v=606',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v606'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=607',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v607'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
