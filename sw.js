@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v609';
+const VERSION='v610';
 const ASSET_H={'app.js':'d164def1e1c2b446','assets/app-views.js':'6af5d83bd84ee68f','assets/app-profile.js':'8d26ac18aca29e48','styles.css':'9f57f57ece1ab62f','assets/styles-views.css':'7a66b3583d0f95c5','assets/styles-profile.css':'0823ad9cdc73b646'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
@@ -555,7 +555,8 @@ async function data(e){
      Profile Builder open served the old asset map, so new frames
      fell back to their _preview marketing image over the avatar.
      Network-first here (143 KB, profile-open only), cache offline. */
-  const networkFirst=key.pathname.endsWith('/data/profile-assets.json');
+  const networkFirst=/\/data\/(?:profile-assets\.json|details\.json|details\/\d\d\.json)$/.test(key.pathname);
+  const detailsFirst=networkFirst&&!key.pathname.endsWith('/data/profile-assets.json'); /* v610 G1: details pair with fresh items, bounded wait */
   /* v250 weekly data delay root: large data was served blind for 6h
      with no network check, so a weekly refresh could reach a user
      6 hours late. Now every load serves cache instantly and
@@ -585,7 +586,8 @@ async function data(e){
   });
   if(legacyHit)e.waitUntil(net.catch(()=>markLegacy()));
   if(hit&&!networkFirst){e.waitUntil(net.catch(()=>{}));return hit;}
-  try{const r=await net;
+  try{const r=detailsFirst&&hit?await Promise.race([net,new Promise(res=>setTimeout(()=>res(null),2500))]):await net;
+    if(r===null){e.waitUntil(net.catch(()=>{}));return hit;} /* stalled network: stale shard now, fresh lands in cache */
     if(hit&&(!(r.ok&&isJson(r))||netShapeInvalid))return hit; /* good cache beats bad network */
     return r;}
   catch(err){

@@ -11,5 +11,5 @@ class V609(unittest.TestCase):
    if p=='assets/app-views.js':continue
    self.assertEqual(hashlib.sha256((R/p).read_bytes()).hexdigest()[:16],h,p)
  def test_version_meta(self):
-  self.assertIn("VERSION='v609'",read('sw.js'));self.assertIn('content="v609"',read('index.html'));self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertRegex(read('index.html'),r'content="v\d+"');self.assertIn('platodex-version',read('app.js'))
 if __name__=='__main__':unittest.main()

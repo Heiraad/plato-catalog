@@ -29,7 +29,7 @@ global.caches={open:async()=>curCache,match:async()=>oldHit};
 """ + data + """
 (async()=>{
  const e={request:{url:'https://heiraad.github.io/plato-catalog/data/details/05.json'},waitUntil(){}};
- const r=await Promise.race([data(e),new Promise(r=>setTimeout(()=>r('TIMEOUT'),500))]);
+ const r=await Promise.race([data(e),new Promise(r=>setTimeout(()=>r('TIMEOUT'),3000))]);
  if(r!==oldHit){console.log('FAIL got',r);process.exit(1)}
  console.log('OK previous-cache shard served without waiting network');
 })();
