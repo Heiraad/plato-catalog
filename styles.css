@@ -347,7 +347,7 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 .pb2-label{display:grid;gap:8px;color:#9a9aa3;font-size:13px;font-weight:700;margin-top:14px}
 .pb2-label input,.pb2-label textarea{padding:11px 15px;border-radius:999px;border:1px solid #2a2a30;background:#0a0a0c;outline:none;color:#f2f0e6;min-height:44px}
 .pb2-label input:focus-visible,.pb2-label textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.pb2-identity-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pb2-identity-tools{flex-wrap:wrap;margin-top:12px;}
 .pb2-star-picker,.pb2-starskin-picker{display:flex;gap:6px;flex-wrap:wrap}
 .pb2-star-btn{background:#16161a;border:1px solid #2a2a30;color:#ffcf3f;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px;min-height:44px}
 .pb2-star-btn.active{border-color:var(--gold2);background:#c9a22733;color:#ffe58a}
@@ -501,8 +501,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-editor,.pb2-panel,.pb2-picker,.pb2-id-section{min-width:0;max-width:100%;box-sizing:border-box}
 .pb2-panel{overflow:hidden}
 .pb2-id-section .pb2-label,.pb2-id-section input,.pb2-id-section textarea{width:100%;min-width:0;box-sizing:border-box}
-.pb2-identity-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pb2-identity-tools>*{min-width:0;width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pb2-color-toggle,.pb2-color-pop{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .pb2-color-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pb2-color{min-width:0}
@@ -519,7 +517,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
    bubble 60) cross-checked with in-game screenshots (banner 37-39% of
    card width, avatar ~26% incl. frame art, star ~5%, bubble 74-80% wide).
    All sizes in cqw = % of card width, so ratios hold at any size. */
-#view-profile .pb2-preview-wrap{container-type:inline-size;width:100%;max-width:460px;margin:0 auto}
+#view-profile .pb2-preview-wrap{container-type:inline-size;max-width:460px;margin:0 auto}
 #view-profile .pb2-card{width:100%;max-width:460px;height:auto;min-height:0;border-radius:7cqw;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 #view-profile .pb2-banner{height:38.5cqw;aspect-ratio:auto}
 #view-profile .pb2-body{padding:0 4cqw 5cqw}
@@ -540,12 +538,12 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
    the full height of the picker column instead of its own grid row.
    Card width shrinks on short viewports; v90 cqw ratios are untouched. */
 #view-profile .pb2-layout{align-items:start}
-#view-profile .pb2-preview-wrap{position:sticky;top:88px;z-index:35;align-self:start;width:min(460px,100%,max(260px,calc((100dvh - 225px)/.876)));margin-inline:auto;background:var(--bg)}
+#view-profile .pb2-preview-wrap{align-self:start;margin-inline:auto;background:var(--bg)}
 #view-profile .pb2-tabs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px;background:#0b0b0e;box-shadow:0 10px 28px #000c}
 #view-profile .pb2-tabs button{min-width:0;padding:8px 6px;white-space:normal;text-align:center}
 @media(max-width:1100px){
  #view-profile .pb2-layout{display:block}
- #view-profile .pb2-preview-wrap{top:8px;width:min(460px,100%,max(240px,calc((100dvh - 365px)/.876)))}
+ 
  #view-profile .pb2-editor{margin-top:13px}
 }
 
@@ -561,15 +559,14 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 /* v93 taller bubble, mini bubble beside username */
 #view-profile .pb2-bubble{min-height:19.5cqw;padding:4cqw 7cqw}
 #view-profile .pb2-mini-bubble{width:6.2cqw;height:6.2cqw;object-fit:contain;vertical-align:middle;}
-#view-profile .pb2-preview-wrap{width:min(460px,100%,max(260px,calc((100dvh - 225px)/.917)))}
-@media(max-width:1100px){#view-profile .pb2-preview-wrap{width:min(460px,100%,max(240px,calc((100dvh - 365px)/.917)))}}
+@media(max-width:1100px){}
 
 /* v94 sticky only card; tabs scroll away, picker visible below */
-#view-profile .pb2-preview-wrap{position:sticky;top:88px;z-index:35;width:min(460px,100%,calc((100dvh - 120px)/.917))}
+#view-profile .pb2-preview-wrap{position:sticky;top:88px;z-index:35;}
 #view-profile .pb2-editor .pb2-tabs{position:static;top:auto;z-index:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px;background:#0b0b0e;box-shadow:none}
 #view-profile .pb2-editor .pb2-tabs button{min-width:0;padding:8px 6px;white-space:normal;text-align:center}
 @media(max-width:1100px){
- #view-profile .pb2-preview-wrap{top:8px;width:min(420px,100%,max(240px,calc(46dvh/.917)))}
+ 
  #view-profile .pb2-editor{margin-top:13px}
 }
 
@@ -581,8 +578,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-bubble canvas{position:static;display:block;height:15.4cqw;width:auto;max-width:100%}
 #view-profile .pb2-bubble:not(.has-art) canvas{display:none}
 #view-profile .pb2-bubble b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 8cqw;font-size:3.6cqw;line-height:1.25}
-#view-profile .pb2-preview-wrap{width:min(460px,100%,calc((100dvh - 120px)/.876))}
-@media(max-width:1100px){#view-profile .pb2-preview-wrap{width:min(420px,100%,max(240px,calc(46dvh/.876)))}}
+@media(max-width:1100px){}
 
 /* ===== v96 smooth sticky + no scroll trap =====
    Root causes of sticking/jank while scrolling the builder:
@@ -595,16 +591,14 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
       reflowed mid-scroll.
    Fix: one page scroll (grid flows, load-more sentinel appends),
    stable card width with no dvh, lighter shadow while sticky. */
-#view-profile .pb2-preview-wrap{width:min(460px,100%);}
 #view-profile .pb2-card{box-shadow:0 10px 28px #000a}
 #view-profile .pb2-results{max-height:none;overflow:visible;overscroll-behavior:auto;touch-action:pan-y}
 #view-profile .pb2-item{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 @media(max-width:1100px){
- #view-profile .pb2-preview-wrap{top:8px;width:min(420px,100%)}
+ 
  #view-profile .pb2-results{max-height:none}
 }
 
-#view-profile .pb2-preview-wrap{width:min(520px,100%)}
 
 /* v98 FRYDON spacing: name, tight stars, badge, mini bubble */
 #view-profile .pb2-name-row{gap:0}
@@ -664,8 +658,8 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-name-row{justify-content:center!important;align-items:center!important}
 
 /* v110 buttons: equal avatar actions, full tab text, compact language */
-.pb2-identity-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
-.pb2-identity-tools>*{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:48px!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;font-size:14px!important;font-weight:600!important;line-height:1.2!important;text-align:center!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.pb2-identity-tools{gap:8px!important;align-items:stretch!important}
+.pb2-identity-tools>*{display:flex!important;align-items:center!important;justify-content:center!important;height:48px!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;font-size:14px!important;font-weight:600!important;line-height:1.2!important;text-align:center!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 .topbar .langSel{white-space:nowrap!important}
 
 @media(max-width:1100px){
