@@ -20,7 +20,7 @@ class GlassPill(unittest.TestCase):
 
     def test_placeholder_and_focus_readable(self):
         self.assertIn("#pbColorSearch::placeholder", BLOCK)
-        self.assertIn("rgba(236,236,244,.78)", BLOCK)
+        self.assertIn("rgba(238,238,244,.88)", BLOCK)
         self.assertIn("#pbColorSearch:focus", BLOCK)
         self.assertIn("rgba(201,162,39,.28)", BLOCK)
 

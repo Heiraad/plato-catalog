@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=605'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=605'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=606'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=606'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -68,7 +68,7 @@ function loadProfile(){
   return profileLoadPromise;
 }
 let profileVersionStale=false;
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='OLD_VERSION_ASSET'){profileVersionStale=true;const card=document.querySelector('#pbCodeError');if(card){const tx=card.querySelector('.pb-code-error-text');if(tx)tx.textContent=t('updateReady')+' ';const b=card.querySelector('button');if(b){b.textContent=t('refresh');b.onclick=()=>location.reload()}}}});
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='OLD_VERSION_ASSET'){profileVersionStale=true;const card=document.querySelector('#pbCodeError');if(card){const tx=card.querySelector('.pb-code-error-text');if(tx)tx.textContent=t('updateReady')+' ';const b=card.querySelector('button');if(b){b.textContent=t('refresh');b.onclick=()=>location.reload()}}}});
 function showProfileLoadError(){
   if(state.view!=='profile')return;
   const host=document.querySelector('#view-profile .pb2-layout');

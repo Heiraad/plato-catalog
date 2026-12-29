@@ -687,7 +687,7 @@ html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:ca
  border-color:rgba(255,255,255,.14)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 18px rgba(0,0,0,.16)!important}
 .topbar #search{color:#fff!important}
-.topbar #search::placeholder{color:rgba(238,238,244,.88)!important;opacity:1} /* v568 D2: contrast over bright art */
+.topbar #search::placeholder{color:rgba(238,238,244,.96)!important;opacity:1} /* v606 P1-5: 4.58:1 over white art */
 .topbar #filterBtn,.topbar #langSel,.topbar .topbar-cart{color:#f4f4f7!important}
 .topbar #filterBtn:hover,.topbar #langSel:hover,.topbar .topbar-cart:hover{
  border-color:rgba(255,255,255,.24)!important}

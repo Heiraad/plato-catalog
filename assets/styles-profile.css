@@ -979,8 +979,8 @@ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!i
  color:#fff!important;background-color:transparent!important;
  background-image:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d8d8e2' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"),
-  linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 44%,rgba(0,0,0,.18)),
-  linear-gradient(180deg,rgba(8,9,14,.52),rgba(8,9,14,.72))!important;
+  linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 44%,rgba(0,0,0,.18)),
+  linear-gradient(180deg,rgba(8,9,14,.68),rgba(8,9,14,.82))!important;
  background-repeat:no-repeat,no-repeat,no-repeat!important;
  background-size:16px 16px,100% 100%,100% 100%!important;
  background-position:left 14px center,0 0,0 0!important;
@@ -995,7 +995,7 @@ body.pb-keyboard.pb-compact:has(.pb2-search:focus) #view-profile .pb-bar{top:0!i
 [dir="rtl"] #pbColorPop #pbColorSearch{
  background-position:right 14px center,0 0,0 0!important}
 #pbColorPop #pbColorSearch::placeholder{
- color:rgba(236,236,244,.78)!important;opacity:1}
+ color:rgba(238,238,244,.88)!important;opacity:1}
 #pbColorPop #pbColorSearch:focus{
  border-color:rgba(216,198,144,.65)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),

@@ -42,12 +42,12 @@ class V577(unittest.TestCase):
         self.assertNotIn("$('#shareProfile')", body)
         self.assertNotIn("$('#pbUsername')", body)
         self.assertLess(body.count('\n'), 160)
-        self.assertEqual(v.count('addEventListener'), 106)
+        self.assertEqual(v.count('addEventListener'), 107)
     def test_version(self):
-        self.assertIn("VERSION='v605'", read('sw.js'))
-        self.assertIn('?v=605', read('index.html'))
-        self.assertIn("SITE_VERSION='v605'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=605', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=605', read('assets/app-views.js'))
+        self.assertIn("VERSION='v606'", read('sw.js'))
+        self.assertIn('?v=606', read('index.html'))
+        self.assertIn("SITE_VERSION='v606'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=606', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=606', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()

@@ -74,11 +74,11 @@ class V578(unittest.TestCase):
         self.assertIn('.topbar{display:flex;align-items:center;flex-wrap:wrap}', css)
 
     def test_version(self):
-        self.assertIn("VERSION='v605'", read('sw.js'))
-        self.assertIn('?v=605', read('index.html'))
-        self.assertIn("SITE_VERSION='v605'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=605', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=605', read('assets/app-views.js'))
+        self.assertIn("VERSION='v606'", read('sw.js'))
+        self.assertIn('?v=606', read('index.html'))
+        self.assertIn("SITE_VERSION='v606'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=606', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=606', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()
