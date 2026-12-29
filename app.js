@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v567';
+const SITE_VERSION='v568';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -500,6 +500,12 @@ Object.assign(I18N.fa,{change:'عوض کردن',choose:'انتخاب',setEmptyHi
 Object.assign(I18N.es,{change:'Cambiar',choose:'Elegir',setEmptyHint:'Aún no elegiste nada. Toca Elegir y empieza con un banner.'});
 Object.assign(I18N.fr,{change:'Changer',choose:'Choisir',setEmptyHint:'Rien de choisi pour le moment. Touchez Choisir et commencez par une bannière.'});
 Object.assign(I18N.ar,{change:'تغيير',choose:'اختيار',setEmptyHint:'لم تختر شيئًا بعد. اضغط اختيار وابدأ بالبانر.'});
+/* v568 audit D1: preview hotspots announce their edit purpose, 5 languages */
+Object.assign(I18N.en,{editSlot:'Edit {name}'});
+Object.assign(I18N.fa,{editSlot:'ویرایش {name}'});
+Object.assign(I18N.es,{editSlot:'Editar {name}'});
+Object.assign(I18N.fr,{editSlot:'Modifier {name}'});
+Object.assign(I18N.ar,{editSlot:'تحرير {name}'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice,deferCatalog){
@@ -518,6 +524,7 @@ function applyLang(saveChoice,deferCatalog){
   const fb2=$('#filterBtn'); if(fb2)fb2.setAttribute('aria-label',t('filtersBtn'));
   const cs=$('#closeSidebar'); if(cs)cs.setAttribute('aria-label',t('close'));
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
+  for(const [sel,key] of [['#pbBanner','banner'],['#pbFrame','frame'],['#pbBubble','chatBubble'],['#pbBadgeArt','badge'],['#pbName','username'],['#pbStars','stars']]){const el=$(sel);if(el)el.setAttribute('aria-label',t('editSlot',{name:t(key)}))} /* v568 D1 */
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
