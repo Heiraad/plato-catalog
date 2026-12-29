@@ -5,16 +5,16 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V472AllLanguagesSpacingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=586", read("index.html"))
-        self.assertIn("VERSION='v586'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v586'", read("app.js"))
+        self.assertIn("?v=587", read("index.html"))
+        self.assertIn("VERSION='v587'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v587'", read("app.js"))
     def test_spacing_wins_cascade_all_languages(self):
         # styles-views.css loads after styles.css; its old title margin
         # shorthand must not override the title gap in any language.
         views=read("assets/styles-views.css")
         final=views[views.index("/* v473"):]
-        self.assertIn(".ev-hero .ev-kicker{margin-top:-12px}", final)
-        self.assertIn(".ev-hero .ev-hero-title{margin-top:19px;", final)
+        self.assertIn(".ev-hero .ev-kicker{margin-top:-6px}", final)
+        self.assertIn(".ev-hero .ev-hero-title{margin-top:14px;", final)
         self.assertIn('.ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}', final)
         # no direction/language-specific margin or transform overrides
         for css in (read("styles.css"), views):

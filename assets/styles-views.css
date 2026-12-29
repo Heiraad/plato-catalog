@@ -103,8 +103,6 @@ body{font-synthesis-weight:none}
 /* iOS Safari focus zoom: every select/input >=16px on phones */
 @media(max-width:700px){
  #sort,.pb2-sort{font-size:16px!important}}
-#view-events{min-height:70svh}
-#eventsRoot{min-height:60svh}
 #view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){animation:viewSoft2 .26s cubic-bezier(.22,1,.36,1) both}
 @keyframes viewSoft2{from{transform:translateY(5px)}to{transform:none}}
 
@@ -1487,19 +1485,14 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 .audio-seek{min-height:24px}
 
 /* v472: pill spacing + ghost centering, final cascade, all 5 languages RTL/LTR */
-.ev-hero .ev-kicker{margin-top:-12px}
-.ev-hero .ev-hero-title{margin-top:24px}
-.ev-ico svg{display:block}
-.ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}
 
 /* v473: hero title up a bit + one line, date under it, all 5 languages.
    Pill stays at -12px; title margin-top 24px to 19px lifts title and the
    date line under it (block flow) 5px as a unit. Title never wraps:
    fitEvHeroTitle scales the font down to fit the column (floor 15px),
    ellipsis only past that floor, so no clipping/overflow. */
-.ev-hero .ev-kicker{margin-top:-12px}
 .ev-hero-top>div{min-width:0}
-.ev-hero .ev-hero-title{margin-top:19px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ev-hero .ev-hero-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ev-ico svg{display:block}
 .ev-ico.big[data-kind="monster"] svg{transform:translateY(-2px)}
 

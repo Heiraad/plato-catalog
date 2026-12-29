@@ -5,17 +5,17 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V472EventsPillSpacingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=586", read("index.html"))
-        self.assertIn("VERSION='v586'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v586'", read("app.js"))
+        self.assertIn("?v=587", read("index.html"))
+        self.assertIn("VERSION='v587'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v587'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=586", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=587", page.read_text(encoding="utf-8"))
     def test_pill_more_breathing_space(self):
-        css=read("styles.css")
-        block=css[css.index("/* v469-v473"):]
+        css=read("assets/styles-views.css")  # v587: live winners are in views
+        block=css[css.index("/* v475"):]
         # owner v469 phone: still not enough; pill higher, gap now 19px (v473 title up)
-        self.assertIn(".ev-hero .ev-kicker{margin-top:-12px}", block)
-        self.assertIn(".ev-hero .ev-hero-title{margin-top:19px}", block)
+        self.assertIn(".ev-hero .ev-kicker{margin-top:-6px}", block)
+        self.assertIn(".ev-hero .ev-hero-title{margin-top:14px;margin-bottom:6px}", block)
         # single direction-agnostic rule: FA RTL and EN LTR get same spacing
         self.assertNotIn('[dir="rtl"] .ev-hero .ev-kicker', block)
         self.assertNotIn('[dir="rtl"] .ev-hero .ev-hero-title', block)

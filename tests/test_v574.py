@@ -42,9 +42,9 @@ class V574(unittest.TestCase):
             s = read(f)
             self.assertEqual(s.count('{'), s.count('}'), f)
     def test_version(self):
-        self.assertIn("VERSION='v586'", read('sw.js'))
-        self.assertIn('?v=586', read('index.html'))
-        self.assertIn("SITE_VERSION='v586'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=586', read('assets/app-views.js'))
+        self.assertIn("VERSION='v587'", read('sw.js'))
+        self.assertIn('?v=587', read('index.html'))
+        self.assertIn("SITE_VERSION='v587'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=587', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()
