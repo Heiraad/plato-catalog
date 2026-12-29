@@ -11,5 +11,5 @@ class V508Tests(unittest.TestCase):
   app=read('app.js')
   self.assertIn("DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0",app)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v587'",read('app.js'));self.assertIn('?v=587',read('index.html'));self.assertIn("VERSION='v587'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v588'",read('app.js'));self.assertIn('?v=588',read('index.html'));self.assertIn("VERSION='v588'",read('sw.js'))
 if __name__=='__main__':unittest.main()

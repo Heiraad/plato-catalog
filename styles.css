@@ -1389,7 +1389,7 @@ html{scrollbar-gutter:stable}
 
 /* F32/F36 hooks: offline bar, noscript, load retry, footer categories,
    download busy state (JS toggles hidden / aria-busy / text). */
-.offline-bar{position:sticky;top:0;z-index:85;padding:9px 14px;text-align:center;background:#2a2110;color:#f3dfae;border-bottom:1px solid rgba(216,198,144,.45);font-size:13px;font-weight:700}
+.offline-bar{text-align:center;color:#f3dfae;border-bottom:1px solid rgba(216,198,144,.45);font-size:13px;font-weight:700}
 .offline-bar[hidden]{display:none!important}
 .noscript-msg{margin:14px;padding:16px;border:1px solid rgba(216,198,144,.45);border-radius:14px;background:#17171d;color:#ececec;line-height:1.6}
 .noscript-msg a{color:var(--gold2);font-weight:700}

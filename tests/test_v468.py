@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V468EventsHeroTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=587", read("index.html"))
-        self.assertIn("VERSION='v587'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v587'", read("app.js"))
+        self.assertIn("?v=588", read("index.html"))
+        self.assertIn("VERSION='v588'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v588'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=587", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=588", page.read_text(encoding="utf-8"))
     def test_three_ideas_only(self):
         views=read("assets/app-views.js"); css=read("styles.css")
         # status pill markup on every event card (upcoming + past)

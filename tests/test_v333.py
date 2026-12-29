@@ -25,6 +25,6 @@ class V333(unittest.TestCase):
   # v582 consolidation: v333 block was provably dead; live v571 rule wins
   self.assertIn('#toast.toast-leaving{transition:none!important;pointer-events:none!important}',tail)
  def test_version(self):
-  self.assertIn('?v=587',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v587'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=588',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v588'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
