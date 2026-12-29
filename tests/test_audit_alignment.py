@@ -62,10 +62,18 @@ class RuntimeFileCoverage(unittest.TestCase):
         self.assertIn(f"assets/styles-profile.css?v={v}", views)
         sw = read("sw.js")
         self.assertIn(f"VERSION='v{v}'", sw)
+        # v573 audit B1: profile pair is idle-warmed/runtime-cached,
+        # never install-precached and never OPTIONAL-preserved
+        # (v544 version-mismatch guard); it is only trim-protected.
+        required = sw.split("const REQUIRED=")[1].split("];")[0]
+        optional = sw.split("const OPTIONAL=")[1].split("];")[0]
+        profile = sw.split("const PROFILE=")[1].split("];")[0]
         for name in ("assets/app-profile.js",
                      "assets/styles-profile.css"):
-            self.assertIn(name, sw.split("const OPTIONAL")[0],
-                          f"{name} must be SW REQUIRED, not OPTIONAL")
+            self.assertNotIn(name, required, name)
+            self.assertNotIn(name, optional, name)
+            self.assertIn(name, profile, name)
+        self.assertIn("...REQUIRED,...PROFILE,...OPTIONAL", sw)
 
     def test_verify_live_fingerprints_lazy_pair(self):
         expected = update_catalog.expected_live_fingerprints()

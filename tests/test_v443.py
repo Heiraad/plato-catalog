@@ -11,12 +11,12 @@ def read(rel):
 
 class V443V435BaselineTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=572", read("index.html"))
-        self.assertIn("VERSION='v572'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v572'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=572", read("README.md"))
+        self.assertIn("?v=573", read("index.html"))
+        self.assertIn("VERSION='v573'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v573'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=573", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=572",
+            self.assertIn("assets/social-preview.png?v=573",
                           page.read_text(encoding="utf-8"))
 
     def test_v435_scroll_window_restored(self):

@@ -10,15 +10,15 @@ class V527Tests(unittest.TestCase):
   # F2: both defer scripts discovered in head, in original order,
   # after the render-blocking stylesheets; defer keeps execution
   # after parsing, before DOMContentLoaded
-  self.assertIn('<script defer fetchpriority="low" src="app.js?v=572"></script>',head)
-  self.assertIn('<script defer fetchpriority="low" src="assets/app-views.js?v=572"></script>',head)
-  self.assertLess(head.index('styles-views.css?v=572'),head.index('app.js?v=572'))
-  self.assertLess(head.index('app.js?v=572'),head.index('app-views.js?v=572'))
+  self.assertIn('<script defer fetchpriority="low" src="app.js?v=573"></script>',head)
+  self.assertIn('<script defer fetchpriority="low" src="assets/app-views.js?v=573"></script>',head)
+  self.assertLess(head.index('styles-views.css?v=573'),head.index('app.js?v=573'))
+  self.assertLess(head.index('app.js?v=573'),head.index('app-views.js?v=573'))
   self.assertNotIn('app.js?v=',body)
   self.assertNotIn('app-views.js?v=',body)
   # render-blocking CSS explicitly high priority; analytics stays last
-  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="styles.css?v=572">',head)
-  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=572">',head)
+  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="styles.css?v=573">',head)
+  self.assertIn('<link rel="stylesheet" fetchpriority="high" href="assets/styles-views.css?v=573">',head)
   self.assertIn('cloudflareinsights.com/beacon.min.js',body)
   # F1 deferred on evidence: views CSS/JS stay eager (catalog-critical
   # topbar/card rules + init/bind/filters live there), so no async CSS,
@@ -33,8 +33,8 @@ class V527Tests(unittest.TestCase):
   self.assertIn("'assets/app-views.js?v='+VERSION.slice(1)",sw)
   self.assertIn("'app.js?v='+VERSION.slice(1)",sw)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v572'",read('app.js'))
-  self.assertIn('?v=572',read('index.html'))
-  self.assertIn("VERSION='v572'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v573'",read('app.js'))
+  self.assertIn('?v=573',read('index.html'))
+  self.assertIn("VERSION='v573'",read('sw.js'))
   self.assertIn('v527: early JS discovery',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

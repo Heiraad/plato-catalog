@@ -45,6 +45,7 @@ const listConst = name => {
 const REQUIRED = listConst('REQUIRED');
 const OPTIONAL = listConst('OPTIONAL');
 const DEFERRED = listConst('DEFERRED');
+const PROFILE = listConst('PROFILE');
 let passed = 0;
 function ok(cond, msg) { assert(cond, msg); passed++; console.log('ok - ' + msg); }
 async function bodyIs(res, expected, msg) {
@@ -415,6 +416,19 @@ const offline = () => { throw new Error('offline'); };
     await env.lifecycle('install');
     ok(env.self.skipped, 'install skipWaiting after the atomic core precache');
     ok(env.stores.get(CORE).size >= 9, 'required core precached (install icon + default avatar runtime-cache on use)');
+    /* v573 audit B1: profile pair is not install-precached. */
+    ok(!env.fetchCalls.some(u => u.includes('app-profile') || u.includes('styles-profile')),
+       'install does not download the lazy profile pair (B1)');
+    ok(PROFILE.every(u => !env.stores.get(CORE).has(SCOPE + u)),
+       'install does not store the lazy profile pair (B1)');
+    /* Idle warm / first open runtime-caches the exact versioned pair. */
+    for (const u of PROFILE) {
+      const e = await env.fetchEvent(SCOPE + u, { mode: 'no-cors', destination: u.endsWith('.css') || u.includes('.css?') ? 'style' : 'script' });
+      ok(e.response && e.response.ok, 'profile pair served on demand: ' + u);
+    }
+    await new Promise(r => setTimeout(r, 0));
+    ok(PROFILE.every(u => env.stores.get(CORE).has(SCOPE + u)),
+       'profile pair runtime-cached after first load (offline after warm)');
   }
   {
     const env = makeEnv({}, {
@@ -622,7 +636,7 @@ const offline = () => { throw new Error('offline'); };
   /* --- trim: protected core entries are never evicted --- */
   {
     const seed = {};
-    const protectedUrls = [...REQUIRED, ...OPTIONAL, ...DEFERRED]
+    const protectedUrls = [...REQUIRED, ...PROFILE, ...OPTIONAL, ...DEFERRED]
       .map(u => new URL(u, SCOPE).href);
     for (const u of protectedUrls) seed[u] = typedOk(new FakeRequest(u));
     for (let i = 0; i < 145; i++) {

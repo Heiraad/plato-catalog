@@ -19,19 +19,32 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v572';
+const VERSION='v573';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=200; /* v425: 200 entries / 40MiB runtime image cache (was 300/60MiB) */
 /* logo-icon 512 (52 KB, install/apple-touch only); the 192 favicon is precached and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
-const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'assets/app-profile.js?v='+VERSION.slice(1),'assets/styles-profile.css?v='+VERSION.slice(1),'data/items.json','assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+/* v573 audit B1: the lazy profile pair is NOT precached at install
+   (~70KB gzip speculative download competing with first catalog
+   paint on every version bump). The page idle-warms it after the
+   catalog is ready (never Data Saver), so the first tab switch is
+   normally still instant; an immediate tap loads it on demand via
+   the loader, and the fetch handler below runtime-caches the exact
+   ?v= pair. It is never OPTIONAL/preserved either: copying a
+   previous version under the new ?v= key was the v544 mismatched-
+   builder bug. PROFILE only marks the pair protected from trim()
+   eviction once cached. Trade-off, accepted: a first-ever visit
+   that goes offline before idle warm / first profile open cannot
+   open the builder until back online (catalog stays offline). */
+const PROFILE=['assets/app-profile.js?v='+VERSION.slice(1),'assets/styles-profile.css?v='+VERSION.slice(1)];
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
    cache at activation if present, network-warmed only on idle via
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
-const OPTIONAL=['assets/logo-maskable-512.png','data/events.json']; /* v544: lazy profile code/styles are REQUIRED+fresh below, never OPTIONAL: preserveOptional copies by ignoreSearch, so a version change (or the v539 revert) stored the previous version's profile JS/CSS under the new ?v= key and warmOptional then saw a valid copy and never fetched the real one - mismatched builder code on refresh, tabs over the bio. */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
+const OPTIONAL=['assets/logo-maskable-512.png','data/events.json']; /* v544/v573: lazy profile code/styles are never OPTIONAL: preserveOptional copies by ignoreSearch, so a version change stored the previous version's profile JS/CSS under the new ?v= key - mismatched builder code on refresh, tabs over the bio. See PROFILE above. */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
 const DEFERRED=['assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
 const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:[]};
 
@@ -46,7 +59,7 @@ const SCOPE_PATH=(()=>{
 })();
 const isHomePath=p=>p===SCOPE_PATH||p===SCOPE_PATH+'index.html'||p===SCOPE_PATH.slice(0,-1);
 
-const PROTECTED=new Set([...REQUIRED,...OPTIONAL,...DEFERRED].map(u=>new URL(u,self.location.href).href));
+const PROTECTED=new Set([...REQUIRED,...PROFILE,...OPTIONAL,...DEFERRED].map(u=>new URL(u,self.location.href).href));
 const typeOf=r=>(r.headers.get('content-type')||'').toLowerCase();
 const isJson=r=>typeOf(r).includes('json');
 const isImage=r=>typeOf(r).startsWith('image/');
@@ -264,8 +277,8 @@ self.addEventListener('install',e=>{
          are fetched fresh: copying those forward meant a manifest or
          icon change never shipped, however many versions passed. If
          no old copy exists it is fetched, so first install is complete. */
-      const fresh=new Set([...REQUIRED.slice(0,7), /* v544: profile JS/CSS fresh like all code, never copied from an old cache */'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']);
-      /* v544: stage in batches of 4 and consume every body. Fourteen
+      const fresh=new Set(['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']); /* explicit, not a REQUIRED slice: reordering REQUIRED must not silently change what ships fresh */
+      /* v544: stage in batches of 4 and consume every body. Many
          parallel fetches with unconsumed bodies deadlocked install
          on HTTP/1.1 (6 sockets/host, bodies held the sockets), so
          the new worker never activated and refresh kept old code. */
@@ -274,17 +287,12 @@ self.addEventListener('install',e=>{
            hard at install. Items/manifest/icons/font are soft: a
            shape-invalid or unreachable copy must neither be cached
            nor block the new shell, and a valid old copy is kept as
-           fallback. Profile JS/CSS are soft too, but with NO old
-           fallback: storing a previous version under the new ?v=
-           key was the v544 mismatched-builder bug, so a failed
-           profile fetch stores nothing and the loader retries
-           online; catalog/security updates still ship. */
-        const softCode=u.startsWith('assets/app-profile.js')||u.startsWith('assets/styles-profile.css');
-        const soft=softCode||u==='data/items.json'||u==='manifest.webmanifest'
+           fallback. (Profile JS/CSS left REQUIRED in v573/B1.) */
+        const soft=u==='data/items.json'||u==='manifest.webmanifest'
           ||u==='assets/logo-icon-192.png'||u==='assets/logo-header-v420.png'
           ||u==='assets/coin.png'||u==='assets/pip.png'
           ||u==='assets/fonts/inter-latin.woff2';
-        const softFallback=async()=>softCode?null:await validOld();
+        const softFallback=async()=>await validOld();
         let oldCopy,oldChecked=false;
         const validOld=async()=>{
           if(!oldChecked){oldChecked=true;

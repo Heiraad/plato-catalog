@@ -84,9 +84,15 @@ Findings:
   coupling is the main complexity cost, not raw size. The v538 split
   moved the builder off the catalog cold path (measured above), but
   lazy loading adds cache/version-matching risk: v543–v545 fixed
-  exactly that (profile files are service-worker REQUIRED and always
-  fetched fresh, never copied from an older cache), and
-  `--verify-live` now fingerprints the lazy pair too.
+  exactly that (profile files are never copied from an older cache),
+  and `--verify-live` fingerprints the lazy pair too. Since v573
+  (audit B1) the pair is not install-precached either (~70 KB gzip
+  speculative download removed from every version bump); the page
+  idle-warms it after the catalog is ready (never Data Saver), an
+  immediate tap loads it on demand, and the service worker
+  runtime-caches the exact versioned pair, trim-protected. Accepted
+  trade-off: a first-ever visit that goes offline before idle warm
+  or first profile open cannot open the builder until back online.
 - Listener leaks found by the audit were fixed in v533.
 - Windowed rendering, sharded item details (32 shards, max 4 in
   memory), lazy thumbnails and capped animated previews keep heap

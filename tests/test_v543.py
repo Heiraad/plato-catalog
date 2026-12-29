@@ -4,12 +4,16 @@ def read(p):return (R/p).read_text(encoding='utf-8')
 class V544(unittest.TestCase):
  def test_profile_code_required_fresh_never_preserved(self):
   sw=read('sw.js')
-  req=sw.split('const REQUIRED')[1].split('const OPTIONAL')[0]
-  opt=sw.split('const OPTIONAL')[1].split('const DEFERRED')[0]
-  self.assertIn("'assets/app-profile.js?v='+VERSION.slice(1)",req)
-  self.assertIn("'assets/styles-profile.css?v='+VERSION.slice(1)",req)
+  req=sw.split('const REQUIRED=')[1].split('];')[0]
+  prof=sw.split('const PROFILE=')[1].split('];')[0]
+  opt=sw.split('const OPTIONAL=')[1].split('];')[0]
+  # v573 B1: not precached, never preserved/copied from old cache;
+  # exact versioned pair runtime-cached on idle warm/first open.
+  self.assertNotIn('app-profile',req);self.assertNotIn('styles-profile',req)
+  self.assertIn("'assets/app-profile.js?v='+VERSION.slice(1)",prof)
+  self.assertIn("'assets/styles-profile.css?v='+VERSION.slice(1)",prof)
   self.assertNotIn('app-profile',opt);self.assertNotIn('styles-profile',opt)
-  self.assertIn('REQUIRED.slice(0,7)',sw) # fresh fetch, no old-cache copy
+  self.assertNotIn('REQUIRED.slice(0,7)',sw) # explicit fresh set
   self.assertIn("'assets/app-profile.js','styles.css'",sw) # old-tab exact fallback
  def test_load_profile_both_parts_retry_missing_only(self):
   v=read('assets/app-views.js')
@@ -29,8 +33,8 @@ class V544(unittest.TestCase):
   self.assertIn('BOOT RENDER FAIL',v)
   self.assertLess(v.index('BOOT RENDER FAIL'),v.index("$('#metaLine').textContent=t('loadFailed')",v.index('BOOT RENDER FAIL')))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v572'",read('app.js'))
-  self.assertIn('?v=572',read('index.html'))
-  self.assertIn("VERSION='v572'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v573'",read('app.js'))
+  self.assertIn('?v=573',read('index.html'))
+  self.assertIn("VERSION='v573'",read('sw.js'))
   self.assertIn('v543:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()
