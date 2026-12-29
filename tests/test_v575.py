@@ -34,10 +34,10 @@ class V575(unittest.TestCase):
         self.assertNotIn('filterBackPending', body)
         self.assertLess(body.count('\n'), 360)
     def test_version(self):
-        self.assertIn("VERSION='v579'", read('sw.js'))
-        self.assertIn('?v=579', read('index.html'))
-        self.assertIn("SITE_VERSION='v579'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=579', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=579', read('assets/app-views.js'))
+        self.assertIn("VERSION='v580'", read('sw.js'))
+        self.assertIn('?v=580', read('index.html'))
+        self.assertIn("SITE_VERSION='v580'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=580', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=580', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()

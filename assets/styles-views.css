@@ -170,7 +170,7 @@ body{font-synthesis-weight:none}
    optically centred as a unit, cart icon optically centred. */
 .topbar .tabs,.topbar #langSel,.topbar-cart{height:40px!important;min-height:40px!important;box-sizing:border-box!important}
 .topbar-cart{width:40px!important;min-width:40px!important}
-.topbar-cart svg{display:block;transform:translateY(.5px)}
+.topbar-cart svg{display:block;}
 .topbar .tab{height:32px!important;min-height:32px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding-block:0!important;line-height:1!important}
 @media(max-width:860px){
  .topbar,body[data-view="profile"] .topbar,body[data-view="events"] .topbar{
