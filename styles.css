@@ -71,7 +71,7 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
  aside.open{transform:none}
  #scrim{position:fixed;inset:0;background:#04060cb8;}
  .mobile-only{display:inline-block}
- 
+
  .tabs{width:100%;overflow:auto}
  .brand p{display:none}
 }
@@ -95,13 +95,13 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
  html,body{overflow-x:hidden}
 
  .brand h1{font-size:15px}
- 
+
  .tabs{display:flex;overflow-x:auto;scrollbar-width:none}
  .tabs::-webkit-scrollbar{display:none}
  .tab{flex:1 0 auto;white-space:nowrap}
  .layout{display:block;}
  aside{width:auto;margin:0}
- 
+
  .card .name{font-size:13px}
 }
 .card img.curIcon,.price img.curIcon,button img.curIcon{width:18px!important;height:18px!important;max-width:18px!important;border-radius:50%;object-fit:cover;vertical-align:-4px;display:inline-block}
@@ -110,11 +110,11 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 
 @media(max-width:860px){
 
- 
+
  .searchwrap{flex:1}
  .tabs{flex-basis:auto}
  .tab{padding:7px 8px;font-size:13px}
- 
+
 }
 .warn{color:#ffb3b3;background:#3a1020;border:1px solid #7a1e3d;border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .card .name{display:-webkit-box;-webkit-box-orient:vertical;white-space:normal;}
@@ -126,10 +126,10 @@ aside{scrollbar-width:thin}
 .hue.active{outline:3px solid var(--gold2);outline-offset:2px}
 #pbName{letter-spacing:-.02em;text-shadow:0 2px 10px #0008;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:860px){
- 
+
 }
 @media(max-width:860px){
- 
+
 }
 
 /* Neutral dark chrome + profile focus */
@@ -192,7 +192,7 @@ button,input,select,textarea,.tab,.check{min-height:44px}
 @media(max-width:860px){
 
  .layout{padding:var(--s3)}
- 
+
  .brandLogo{width:34px;height:34px}
  .langSel{min-height:44px;padding:8px}
 }
@@ -385,9 +385,9 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 }
 /* tablet/mobile: compact preview pinned on top, tabs pinned under it, picker below */
 @media(max-width:1100px){
- 
- 
- 
+
+
+
 }
 @media(max-width:860px){
  .pb2-results{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -411,8 +411,8 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
  .pb2-results{max-height:max(240px,calc(100dvh - 230px))}
  .pb2-editor .pb2-panel{scroll-margin-top:130px}
  /* top main tabs + language: share the row without cutting */
- 
- 
+
+
 }
 @media(max-width:380px){
  .pb2-tabs button{font-size:13px;padding:8px 4px}
@@ -484,7 +484,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 @media(max-width:420px){
  #view-profile>.resultbar strong{font-size:19px}
   body[data-view="profile"] .tab{font-size:12.5px}
- 
+
  .pb2-color{min-height:70px;padding:9px 3px 7px}
  .pb2-color-dot{width:30px;height:30px}
 }
@@ -533,8 +533,8 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-tabs button{min-width:0;padding:8px 6px;white-space:normal;text-align:center}
 @media(max-width:1100px){
  #view-profile .pb2-layout{display:block}
- 
- 
+
+
 }
 
 /* v92 star count picker: preview each count in the selected skin, live */
@@ -553,7 +553,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-preview-wrap{position:sticky;top:88px;z-index:35;}
 #view-profile .pb2-editor .pb2-tabs button{text-align:center}
 @media(max-width:1100px){
- 
+
  #view-profile .pb2-editor{margin-top:13px}
 }
 
@@ -582,7 +582,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 #view-profile .pb2-results{max-height:none;overflow:visible;overscroll-behavior:auto;touch-action:pan-y}
 #view-profile .pb2-item{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 @media(max-width:1100px){
- 
+
  #view-profile .pb2-results{max-height:none}
 }
 
@@ -696,11 +696,11 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 
  .topbar .searchwrap{display:grid!important;grid-template-columns:minmax(0,1fr) 88px!important;gap:8px!important;}
  .topbar #filterBtn{width:88px!important;height:44px!important;min-height:44px!important;padding:6px 8px!important;font-size:13px!important;font-weight:600!important;text-align:center!important}
- 
+
 }
 @media(max-width:860px){
 
- 
+
 }
 
 /* v123 smooth motion: transform/opacity only, compositor friendly */
@@ -709,7 +709,7 @@ html{scroll-behavior:auto}
 button,.tab,.ghost,.primary,.seg button,.pb2-tabs button,.pb2-item,.card,.quick-add,.hue,.check,.pb2-star-btn,.pb2-starskin-btn,.pb2-color,.cart-row,.filelabel{transition:transform .16s var(--ease),opacity .16s var(--ease),background-color .16s ease,color .16s ease,border-color .16s ease}
 button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:active,.filelabel:active{transform:scale(.97)}
 @media(hover:hover){
-   
+
  .ghost:hover,.primary:hover{transform:translateY(-1px)}
 }
 .card .thumb img,.pb2-thumb img{transition:transform .22s var(--ease),opacity .16s ease}
@@ -737,7 +737,7 @@ button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:
 .seg button.active,.pb2-tabs button.active{transition:transform .16s var(--ease),background-color .16s ease,color .16s ease}
 input,select{transition:border-color .16s ease,box-shadow .16s ease}
 @media(prefers-reduced-motion:reduce){
- 
+
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
@@ -940,7 +940,7 @@ img.anim-paused{transform:none!important}
  body[data-view="profile"] .topbar .searchwrap{display:none!important}
  .topbar .tabs{order:2;}
  .topbar .langSel{order:3;flex:0 0 84px!important;width:84px!important;min-width:84px!important;max-width:84px!important}
- 
+
  #view-profile .pb2-layout{display:grid!important;gap:20px;align-items:start}
  #view-profile .pb2-preview-wrap{position:sticky;top:76px;width:100%!important;max-width:100%;margin:0}
  #view-profile .pb2-editor{margin:0!important;min-width:0}
@@ -1108,11 +1108,11 @@ body[data-view="events"] .topbar{justify-content:space-between}
 .ev-rel{flex:none;color:var(--gold2);font-size:13px;font-weight:700;white-space:nowrap}
 .ev-note{color:var(--muted);font-size:12.5px;line-height:1.6;margin:20px 2px 0}
 @media(max-width:560px){
- 
- 
+
+
  .ev-ico.big{width:54px;height:54px;border-radius:16px}
  .ev-ico.big svg{width:30px;height:30px}
- 
+
  .ev-unit{border-radius:13px}
  .ev-card{gap:11px;padding:11px 12px}
  .ev-ico{width:40px;height:40px;border-radius:12px}

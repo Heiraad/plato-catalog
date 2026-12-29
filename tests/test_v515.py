@@ -16,5 +16,5 @@ class V515Tests(unittest.TestCase):
   views=read('assets/app-views.js')
   self.assertIn("if(lang==='fa'&&diff>2)return fmt(diff)+' روز دیگه'",views)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v602'",read('app.js'));self.assertIn('?v=602',read('index.html'));self.assertIn("VERSION='v602'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v603'",read('app.js'));self.assertIn('?v=603',read('index.html'));self.assertIn("VERSION='v603'",read('sw.js'))
 if __name__=='__main__':unittest.main()

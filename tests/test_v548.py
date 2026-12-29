@@ -13,8 +13,8 @@ class V548(unittest.TestCase):
   self.assertIn("pbUserScrolledInKb=true;pbKbManualField=document.activeElement;cancelPbAlign()",js)
   self.assertIn("if(pbKbManualField===ae||pbUserScrolledInKb){cancelPbAlign();return}",js)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v602'",read('app.js'))
-  self.assertIn("VERSION='v602'",read('sw.js'))
-  self.assertIn('?v=602',read('index.html'))
+  self.assertIn("SITE_VERSION='v603'",read('app.js'))
+  self.assertIn("VERSION='v603'",read('sw.js'))
+  self.assertIn('?v=603',read('index.html'))
   self.assertIn('v548:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

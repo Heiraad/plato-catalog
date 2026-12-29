@@ -26,7 +26,7 @@ class V571(unittest.TestCase):
   self.assertIn("r.setAttribute('x',1);r.setAttribute('y',1);r.setAttribute('width',Math.max(0,w-2));r.setAttribute('height',Math.max(0,h-2))",app)
   self.assertIn("(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0)-1",app)
  def test_version(self):
-  self.assertIn("VERSION='v602'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=602',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("SITE_VERSION='v602'",(R/'app.js').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v603'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=603',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("SITE_VERSION='v603'",(R/'app.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

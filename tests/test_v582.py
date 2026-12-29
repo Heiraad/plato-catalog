@@ -85,11 +85,11 @@ class V582(unittest.TestCase):
         self.assertIn('body:has(#installPrompt.show) #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}', views)
 
     def test_version(self):
-        self.assertIn("VERSION='v602'", read('sw.js'))
-        self.assertIn('?v=602', read('index.html'))
-        self.assertIn("SITE_VERSION='v602'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=602', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=602', read('assets/app-views.js'))
+        self.assertIn("VERSION='v603'", read('sw.js'))
+        self.assertIn('?v=603', read('index.html'))
+        self.assertIn("SITE_VERSION='v603'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=603', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=603', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()

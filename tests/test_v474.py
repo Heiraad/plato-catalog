@@ -6,9 +6,9 @@ def read(rel):
 
 class V474HeroTitleFitTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=602", read("index.html"))
-        self.assertIn("VERSION='v602'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v602'", read("app.js"))
+        self.assertIn("?v=603", read("index.html"))
+        self.assertIn("VERSION='v603'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v603'", read("app.js"))
 
     def test_exact_title_fits_384_no_ellipsis(self):
         # Owner v473 phone (384px): "New Winter Match Mons..." truncated.
