@@ -26,18 +26,18 @@ class V575(unittest.TestCase):
                  bind.index('bindCatalogControls();'),
                  bind.index('bindTabsAndFilters();'),
                  bind.index('[role="radiogroup"]'),
-                 bind.index("addEventListener('popstate'")]
+                 bind.index('bindDrawerAndCart(tabsFilters);')]
         self.assertEqual(order, sorted(order))
         self.assertIn('const {side,setSide}=tabsFilters;', bind)
-        self.assertIn('if(tabsFilters.handleFilterPopstate(st))return;', bind)
+        self.assertIn('if(tabsFilters.handleFilterPopstate(st))return;', v)
         body = bind[:bind.index('\n}\n') + 3]
         self.assertNotIn('filterBackPending', body)
         self.assertLess(body.count('\n'), 360)
     def test_version(self):
-        self.assertIn("VERSION='v575'", read('sw.js'))
-        self.assertIn('?v=575', read('index.html'))
-        self.assertIn("SITE_VERSION='v575'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=575', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=575', read('assets/app-views.js'))
+        self.assertIn("VERSION='v576'", read('sw.js'))
+        self.assertIn('?v=576', read('index.html'))
+        self.assertIn("SITE_VERSION='v576'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=576', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=576', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()

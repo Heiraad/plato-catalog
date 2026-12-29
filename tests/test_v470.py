@@ -5,11 +5,11 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V472EventsPillSpacingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=575", read("index.html"))
-        self.assertIn("VERSION='v575'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v575'", read("app.js"))
+        self.assertIn("?v=576", read("index.html"))
+        self.assertIn("VERSION='v576'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v576'", read("app.js"))
         for page in (R/"categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=575", page.read_text(encoding="utf-8"))
+            self.assertIn("assets/social-preview.png?v=576", page.read_text(encoding="utf-8"))
     def test_pill_more_breathing_space(self):
         css=read("styles.css")
         block=css[css.index("/* v469-v473"):]
