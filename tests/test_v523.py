@@ -17,7 +17,7 @@ class V523Tests(unittest.TestCase):
   css=read('assets/styles-views.css');tail=css[css.index('/* v523 sort'):]
   self.assertIn('.audio-hybrid-chev{display:grid;place-items:center;width:12px;height:12px',tail)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v581'",read('app.js'))
-  self.assertIn('?v=581',read('index.html'))
-  self.assertIn("VERSION='v581'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v582'",read('app.js'))
+  self.assertIn('?v=582',read('index.html'))
+  self.assertIn("VERSION='v582'",read('sw.js'))
 if __name__=='__main__':unittest.main()

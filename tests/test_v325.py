@@ -29,7 +29,7 @@ class V325(unittest.TestCase):
   tail=css[css.index('/* v325 quick cart'):]
   self.assertIn('transition:transform .08s ease!important',tail)
   self.assertIn('box-shadow:none!important',tail)
-  self.assertIn('max-width:min(84vw,340px)!important',tail)
+  self.assertIn('max-width:min(94vw,440px)!important',tail)  # v582: 340px cap was provably dead, live winner
   # Undo remains inside cart drawer remove/clear paths
   self.assertIn("toast('✕ '+it[1],t('undo')",views)
   self.assertIn("toast(t('cartCleared'),t('undo')",views)
@@ -39,6 +39,6 @@ class V325(unittest.TestCase):
   self.assertIn('html[data-liquid-glass="on"] .topbar #langBtn',tail)
   self.assertIn('backdrop-filter:blur(24px) saturate(1.5)!important',tail)
  def test_version(self):
-  self.assertIn('?v=581',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v581'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=582',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v582'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

@@ -17,11 +17,11 @@ class V573(unittest.TestCase):
         # normally instant without install precache
         self.assertIn("navigator.connection?.saveData", views)
         self.assertIn('loadProfile().then(ok=>{if(ok)loadPbAssets()})', views)
-        self.assertIn('assets/app-profile.js?v=581', views)
-        self.assertIn('assets/styles-profile.css?v=581', views)
+        self.assertIn('assets/app-profile.js?v=582', views)
+        self.assertIn('assets/styles-profile.css?v=582', views)
     def test_version(self):
-        self.assertIn("VERSION='v581'", read('sw.js'))
-        self.assertIn('?v=581', read('index.html'))
-        self.assertIn("SITE_VERSION='v581'", read('app.js'))
+        self.assertIn("VERSION='v582'", read('sw.js'))
+        self.assertIn('?v=582', read('index.html'))
+        self.assertIn("SITE_VERSION='v582'", read('app.js'))
 if __name__ == '__main__':
     unittest.main()

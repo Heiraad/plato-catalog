@@ -65,8 +65,7 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 .similar{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .similar .card .thumb{aspect-ratio:1}
 .hint{color:var(--muted);max-width:640px}.filelabel{cursor:pointer}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#171f3d;border:1px solid var(--gold);color:var(--text);padding:11px 18px;border-radius:999px;z-index:80;transition:transform .16s;max-width:92vw;text-align:center}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;border:1px solid var(--gold);color:var(--text)}
 .mobile-only{display:none}
 @media(max-width:860px){
  .layout{grid-template-columns:1fr;padding:12px}
@@ -266,7 +265,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .cart-actions .primary{flex:1}
 
 /* ---------- QA + perf pass ---------- */
-#toast{pointer-events:none;bottom:calc(24px + env(safe-area-inset-bottom))}
 .drawer-panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .card-wrap{position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px}
 .card-wrap>.card{height:100%}
@@ -289,9 +287,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.quick-add{transition:none}}
 
 /* toast: latest wins, auto-dismiss, never blocks taps */
-#toast{pointer-events:none!important;opacity:0;visibility:hidden;max-width:min(92vw,420px);padding:9px 15px;font-size:13px;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.38);transition:transform .16s ease,opacity .16s ease,visibility .16s ease}
-#toast.show{opacity:1;visibility:visible}
-@media(prefers-reduced-motion:reduce){#toast{transition:opacity .16s ease,visibility .16s ease}}
+#toast{pointer-events:none!important;visibility:hidden}
+#toast.show{visibility:visible}
 
 /* grid overlap fix: no skipped-content height guessing */
 .card-wrap{content-visibility:visible;contain-intrinsic-size:none;min-width:0}
@@ -814,7 +811,6 @@ body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(100% +
 /* menus + sidebar + toast + topbar */
 aside{transition:transform .24s var(--ease),visibility .24s}
 
-#toast{transition:transform .16s var(--ease),opacity .16s ease,visibility .16s}
 .pb2-card{transition:transform .16s var(--ease)}
 .pb2-card.pop{animation:cardPop .52s var(--ease)}
 @keyframes cardPop{0%{transform:scale(1)}40%{transform:scale(1.012)}100%{transform:scale(1)}}
@@ -871,7 +867,6 @@ body[data-view="profile"] .searchwrap,body[data-view="profile"] #sidebar{display
 /* v128 palette unification: charcoal theme everywhere, no navy leftovers */
 :root{--bg:#0a0a0c;--bg2:#131318;--card:#16161c;--card2:#1c1c23;--line:#2a2a33;--muted:#a3a3ad}
 aside{background:#101014!important}
-#toast{background:#1c1c23;border-color:var(--gold)}
 .drawer .close{background:#1c1c23e6}
 /* RTL meta: keep natural reading order, isolate only the #id (bdi) */
 [dir="rtl"] .dmeta{direction:rtl;text-align:start}
@@ -1107,7 +1102,6 @@ aside{transition:transform .38s cubic-bezier(.22,1,.36,1),visibility .38s!import
 #scrim:not([hidden]){animation:scrimSoft .38s ease both}
 
 .topbar.hide{transition:transform .34s cubic-bezier(.22,1,.36,1),visibility 0s .34s!important}
-#toast{transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .32s ease,visibility .32s!important}
 #pbColorPop:not([hidden]),#pbStarSkinPop:not([hidden]){animation:popSoft .32s cubic-bezier(.22,1,.36,1) both;transform-origin:top center}
 @keyframes popSoft{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
 #view-catalog:not([hidden]),#view-profile:not([hidden]){animation:viewSoft .34s cubic-bezier(.22,1,.36,1) both}

@@ -22,8 +22,9 @@ class V333(unittest.TestCase):
   self.assertNotIn("classList.add('toast-instant')",fn)
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v333 cart Undo'):]
-  self.assertIn('#toast.toast-leaving{pointer-events:none!important}',tail)
+  # v582 consolidation: v333 block was provably dead; live v571 rule wins
+  self.assertIn('#toast.toast-leaving{transition:none!important;pointer-events:none!important}',tail)
  def test_version(self):
-  self.assertIn('?v=581',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v581'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=582',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v582'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
