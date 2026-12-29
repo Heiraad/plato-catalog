@@ -44,10 +44,10 @@ class V577(unittest.TestCase):
         self.assertLess(body.count('\n'), 160)
         self.assertEqual(v.count('addEventListener'), 106)
     def test_version(self):
-        self.assertIn("VERSION='v578'", read('sw.js'))
-        self.assertIn('?v=578', read('index.html'))
-        self.assertIn("SITE_VERSION='v578'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=578', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=578', read('assets/app-views.js'))
+        self.assertIn("VERSION='v579'", read('sw.js'))
+        self.assertIn('?v=579', read('index.html'))
+        self.assertIn("SITE_VERSION='v579'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=579', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=579', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()

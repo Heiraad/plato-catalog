@@ -60,7 +60,7 @@ html[lang="ar"] body,html[lang="ar"] #view-profile .pb2-card{font-family:"Noto S
 /* narrow phones: room between lang code and chevron */
 @media(max-width:420px){
  .topbar{grid-template-columns:minmax(0,1fr) 62px 38px!important}
- .topbar #langSel{width:62px!important;min-width:62px!important;max-width:62px!important;padding-inline:6px 20px!important;background-position:right 7px center!important}
+ .topbar #langSel{width:62px!important;min-width:62px!important;max-width:62px!important;}
  [dir="rtl"] .topbar #langSel{padding-inline:20px 6px!important;background-position:left 7px center!important}}
 img.anim-paused{backface-visibility:visible!important}
 /* cart badge breathing room + balanced footer wrap on mobile */
@@ -107,7 +107,7 @@ body{font-synthesis-weight:none}
 #eventsRoot{min-height:60svh}
 #view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){animation:viewSoft2 .26s cubic-bezier(.22,1,.36,1) both}
 @keyframes viewSoft2{from{transform:translateY(5px)}to{transform:none}}
-.topbar .tab{transition:color .18s ease .2s!important}
+
 @media(prefers-reduced-motion:reduce){
  #view-catalog,#view-profile,#view-events{animation:none!important}
  .topbar .tab,#view-profile .pb2-editor .pb2-tabs button{transition:none!important}}
@@ -126,18 +126,16 @@ body{font-synthesis-weight:none}
    pill in the header at all. Active background and text colour switch
    instantly on the button itself, container clips its contents, so
    every frame is readable and nothing can overlap the star button. */
-.topbar .tabs{overflow:hidden!important}
+
 .topbar .tabs::before{display:none!important;content:none!important}
-.topbar .tab{transition:none!important}
-.topbar .tab.active{background:#F3F5F9!important;color:#111318!important}
+
 /* header pill slide restored, contained, text readable every frame */
 .topbar .tabs{position:relative;overflow:hidden!important;isolation:isolate}
 .topbar .tabs::before{display:none!important;content:none!important}
 .top-pill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#F3F5F9;
  pointer-events:none;transform-origin:0 0;will-change:transform}
-.topbar .tab{position:relative;z-index:1;background:transparent!important;color:#fff!important;
- mix-blend-mode:difference;transition:none!important}
-.topbar .tab.active{background:transparent!important;color:#fff!important}
+.topbar .tab{z-index:1;background:transparent!important;transition:none!important}
+.topbar .tab.active{background:transparent!important;}
 /* page switch animation restored: incoming only, never from opacity 0,
    outgoing view is display:none in the same frame (no ghost). */
 #view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){
@@ -178,13 +176,12 @@ body{font-synthesis-weight:none}
  .topbar,body[data-view="profile"] .topbar,body[data-view="events"] .topbar{
   grid-template-columns:minmax(0,1fr) 64px 40px!important;gap:8px!important;
   padding:10px!important;align-items:center!important}
- .topbar .tabs{height:40px!important;padding:3px!important;gap:2px!important}
- .topbar .tab{font-size:12px!important;font-weight:650!important;letter-spacing:-.01em;padding-inline:3px!important}
+ .topbar .tabs{height:40px!important;}
+ .topbar .tab{font-weight:650!important;letter-spacing:-.01em;}
  [dir="rtl"] .topbar .tab{letter-spacing:0}
- .topbar #langSel{width:64px!important;min-width:64px!important;max-width:64px!important;
-  padding-block:0!important;padding-inline:8px 26px!important;line-height:38px!important;
-  text-align:start!important;text-align-last:start!important;
-  background-position:right 8px center!important}
+ .topbar #langSel{
+  padding-block:0!important;line-height:38px!important;
+  text-align:start!important;text-align-last:start!important;}
  [dir="rtl"] .topbar #langSel{padding-inline:8px 26px!important;background-position:left 8px center!important}
  .topbar-cart{width:40px!important;height:40px!important}}
 
@@ -210,8 +207,7 @@ body{font-synthesis-weight:none}
   grid-template-columns:minmax(0,1fr) 60px 40px!important;gap:6px!important;padding:10px 8px!important}
  .topbar .tabs{padding:3px!important;gap:2px!important}
  .topbar .tab{font-size:12px!important;padding-inline:2px!important}
- .topbar #langSel{width:60px!important;min-width:60px!important;max-width:60px!important;
-  padding-inline:7px 24px!important;background-position:right 7px center!important}
+
  [dir="rtl"] .topbar #langSel{background-position:left 7px center!important}}
 @media(max-width:380px){
  .topbar .tab{font-size:11.5px!important;padding-inline:1px!important}}
@@ -283,7 +279,6 @@ body{font-synthesis-weight:none}
 .new-week-head .ghost:active{transform:scale(.96)}
 .new-week,#grid{transition:opacity .22s ease}
 @media(prefers-reduced-motion:reduce){.new-week-row .card-wrap,.new-week .card,.new-week .card .thumb,.new-week .card .body,.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price,.new-week .quick-add,.new-week,#grid{transition:none}}
-
 
 /* v201 badge baseline + FLIP animation (owner: NEW/RARE high/low,
    compact/classic/see-all laggy). Badges pin above price on every
@@ -443,14 +438,13 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 .footer-categories a,.site-footer a{position:relative}
 .footer-categories a::after,.site-footer a::after{content:"";position:absolute;inset:-8px -2px}
 @media(forced-colors:active){
- .topbar .tab{mix-blend-mode:normal!important;color:CanvasText!important}
- .topbar .tab.active{background:CanvasText!important;color:Canvas!important}
+
+
  .top-pill{display:none!important}}
 @media print{
- .topbar .tab{mix-blend-mode:normal!important;color:#111!important}
- .topbar .tab.active{background:#111!important;color:#fff!important}
- .top-pill{display:none!important}}
 
+
+ .top-pill{display:none!important}}
 
 /* v222 owner: currency segmented pill slides, type accordions ease.
    Thumb is transform-only motion under transparent buttons; text
@@ -505,7 +499,7 @@ html[data-nwlayout="classic"] body:not(.data-ready) #newWeek[hidden]{height:332p
 
 /* No mix-blend on header tabs (axe contrast), clipped dark
    labels ride the white pill instead. */
-.topbar .tab{mix-blend-mode:normal!important}
+
 .top-pill-text{position:absolute;inset:0;z-index:2;pointer-events:none}
 .top-pill-text span{position:absolute;display:flex;align-items:center;justify-content:center;
  background:#F3F5F9;color:#111318;border-radius:999px;white-space:nowrap;line-height:1}
@@ -569,7 +563,6 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
     grid does not jump 23px on slow data. */
  #view-catalog .resultbar{min-height:67px}}
 
-
 /* v239 header/footer lag + offline overlap root fix (owner screenshots).
    Offline bar was sticky top:0 z85, so on scroll it sat over the sticky
    header and clipped the white pill. It is now a bottom pill: no layout
@@ -593,7 +586,6 @@ html[data-nwlayout="classic"] #newWeek[hidden]:not(.nw-none){min-height:332px}
  body[data-view="catalog"] .topbar.header-morph .searchwrap{display:grid!important;grid-area:search!important}
 /* v264: search/Filters never paint outside Catalog, morph included */
 body:not([data-view="catalog"]) .topbar .searchwrap{display:none!important}}
-
 
 /* v240 pill text sync: dark labels are clipped by a pill-sized box
    that shares the white pill transform animation exactly. */
@@ -1694,7 +1686,6 @@ body:dir(rtl) .card .old-price{font-size:.94em;color:#c9c9d1;text-decoration-thi
 body:not(.top-pill-ready) .topbar .tab.active{background:#F3F5F9!important;color:#111318!important;mix-blend-mode:normal!important;border-radius:999px}
 @media(forced-colors:active){body:not(.top-pill-ready) .topbar .tab.active{background:CanvasText!important;color:Canvas!important}}
 @media print{body:not(.top-pill-ready) .topbar .tab.active{background:#111!important;color:#fff!important}}
-
 
 /* v505 dual-currency card price, v507 owner order: Pips line first,
    Coins below, no slash, 6px breathing gap inside existing fixed
