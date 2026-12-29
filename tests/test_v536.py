@@ -54,7 +54,7 @@ const load=p=>JSON.parse(fs.readFileSync(p,'utf8'));
  def test_g2_sw_wiring(self):
   sw=read('sw.js')
   # install: soft items/manifest, valid-old fallback, no store when invalid
-  self.assertIn("const soft=u==='data/items.json'||u==='manifest.webmanifest';",sw)
+  self.assertIn("const soft=softCode||u==='data/items.json'||u==='manifest.webmanifest'",sw)
   self.assertIn("if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))){",sw)
   self.assertIn("for(const [u,r] of staged)if(r)await cache.put(u,r);",sw)
   # preserve/warm + generic manifest store/revalidate shape-checked
@@ -97,8 +97,8 @@ console.log('CART-ALIAS-OK')"""
   self.assertIn(".filter(id=>id&&byId.has(id)).map(canonicalId)",views)  # profile-set add
   self.assertIn("const valid=parts.map(canonicalId).filter(id=>byId.has(id));",js)  # hash import kept
  def test_version(self):
-  self.assertIn("SITE_VERSION='v571'",read('app.js'))
-  self.assertIn('?v=571',read('index.html'))
-  self.assertIn("VERSION='v571'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v572'",read('app.js'))
+  self.assertIn('?v=572',read('index.html'))
+  self.assertIn("VERSION='v572'",read('sw.js'))
   self.assertIn('v536: audit G2/G3',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

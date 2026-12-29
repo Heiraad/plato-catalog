@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v571';
+const VERSION='v572';
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
@@ -270,12 +270,21 @@ self.addEventListener('install',e=>{
          on HTTP/1.1 (6 sockets/host, bodies held the sockets), so
          the new worker never activated and refresh kept old code. */
       const stageOne=async u=>{
-        /* v536 G2: items/manifest are soft at install. A shape-invalid
-           (or unreachable) copy must neither be cached nor block the
-           new shell: with no valid copy anywhere there is nothing
-           usable to lose, data() retries online, and the app fails
-           closed meanwhile. A valid old copy is kept as fallback. */
-        const soft=u==='data/items.json'||u==='manifest.webmanifest';
+        /* v536 G2 + v572 audit B2: only the catalog shell/code is
+           hard at install. Items/manifest/icons/font are soft: a
+           shape-invalid or unreachable copy must neither be cached
+           nor block the new shell, and a valid old copy is kept as
+           fallback. Profile JS/CSS are soft too, but with NO old
+           fallback: storing a previous version under the new ?v=
+           key was the v544 mismatched-builder bug, so a failed
+           profile fetch stores nothing and the loader retries
+           online; catalog/security updates still ship. */
+        const softCode=u.startsWith('assets/app-profile.js')||u.startsWith('assets/styles-profile.css');
+        const soft=softCode||u==='data/items.json'||u==='manifest.webmanifest'
+          ||u==='assets/logo-icon-192.png'||u==='assets/logo-header-v420.png'
+          ||u==='assets/coin.png'||u==='assets/pip.png'
+          ||u==='assets/fonts/inter-latin.woff2';
+        const softFallback=async()=>softCode?null:await validOld();
         let oldCopy,oldChecked=false;
         const validOld=async()=>{
           if(!oldChecked){oldChecked=true;
@@ -287,9 +296,9 @@ self.addEventListener('install',e=>{
         if(!fresh.has(u)){const old=await validOld();if(old)return [u,old];}
         let r;
         try{r=await fetch(new Request(u,{cache:'no-cache'}))} /* revalidate, not reload: page just downloaded these, unchanged bytes come back 304 */
-        catch(err){if(soft)return [u,await validOld()];throw err}
+        catch(err){if(soft)return [u,await softFallback()];throw err}
         if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))){
-          if(soft)return [u,await validOld()];
+          if(soft)return [u,await softFallback()];
           throw new Error(u+' '+r.status+' '+typeOf(r));
         }
         const body=await r.blob();

@@ -25,7 +25,7 @@ class V569(unittest.TestCase):
   self.assertIn('strips the fragment, query',sec)
   self.assertIn('shared-profile or shared-cart hash',sec)
  def test_version(self):
-  self.assertIn("VERSION='v571'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=571',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("SITE_VERSION='v571'",(R/'app.js').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v572'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=572',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("SITE_VERSION='v572'",(R/'app.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
