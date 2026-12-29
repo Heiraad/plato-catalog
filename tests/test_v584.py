@@ -89,11 +89,11 @@ class V584(unittest.TestCase):
         self.assertIn('.new-week.is-compact .card .price{height:38px;min-height:38px;gap:3px}', views)
 
     def test_version(self):
-        self.assertIn("VERSION='v589'", read('sw.js'))
-        self.assertIn('?v=589', read('index.html'))
-        self.assertIn("SITE_VERSION='v589'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=589', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=589', read('assets/app-views.js'))
+        self.assertIn("VERSION='v590'", read('sw.js'))
+        self.assertIn('?v=590', read('index.html'))
+        self.assertIn("SITE_VERSION='v590'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=590', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=590', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()

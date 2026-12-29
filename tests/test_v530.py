@@ -17,8 +17,8 @@ class V530Tests(unittest.TestCase):
   self.assertIn("${tHtml('cartImportMore'",a)
   self.assertNotIn("esc(t('bundlePartOf'",a)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v589'",read('app.js'))
-  self.assertIn('?v=589',read('index.html'))
-  self.assertIn("VERSION='v589'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v590'",read('app.js'))
+  self.assertIn('?v=590',read('index.html'))
+  self.assertIn("VERSION='v590'",read('sw.js'))
   self.assertIn('v530: audit P2-01',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

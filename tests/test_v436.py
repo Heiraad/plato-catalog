@@ -11,12 +11,12 @@ def read(rel):
 
 class V436FastScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=589", read("index.html"))
-        self.assertIn("VERSION='v589'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v589'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=589", read("README.md"))
+        self.assertIn("?v=590", read("index.html"))
+        self.assertIn("VERSION='v590'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v590'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=590", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=589",
+            self.assertIn("assets/social-preview.png?v=590",
                           page.read_text(encoding="utf-8"))
 
     def test_bottom_spacer_and_jump_window(self):
