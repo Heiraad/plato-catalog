@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v613';
-const ASSET_H={'app.js':'d164def1e1c2b446','assets/app-views.js':'95292903bd1c4849','assets/app-profile.js':'8d26ac18aca29e48','styles.css':'8996783cb625befa','assets/styles-views.css':'b8cc00423faf2fcb','assets/styles-profile.css':'067181470f705cfb'};
+const VERSION='v614';
+const ASSET_H={'app.js':'d164def1e1c2b446','assets/app-views.js':'8fa6303be7eaa7d6','assets/app-profile.js':'51723b2b661b9258','styles.css':'8996783cb625befa','assets/styles-views.css':'b8cc00423faf2fcb','assets/styles-profile.css':'067181470f705cfb'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -159,7 +159,7 @@ function dataShapeOk(path,d){
      garbage entry that passes here is cached and replayed; the app
      concatenates profile-asset uris onto the CDN base and renders
      details/audio, so unsafe uri / oversized text must not store. */
-  if(base==='events.json')return isObj(d)&&Array.isArray(d.events)
+  if(base==='events.json')return isObj(d)&&Array.isArray(d.events)&&d.events.length<=500 /* v614 cap, bump with app eventsShapeOk */
     &&(d.releaseHourUtc===undefined
       ||(Number.isInteger(d.releaseHourUtc)&&d.releaseHourUtc>=0&&d.releaseHourUtc<=23))
     &&d.events.every(e=>isObj(e)&&typeof e.title==='string'&&!!e.title&&e.title.length<=200
@@ -176,8 +176,8 @@ function dataShapeOk(path,d){
     return isObj(d)&&['banner','frame','bubble','badge'].every(k=>isObj(d[k])
       &&Object.entries(d[k]).every(([id,v])=>/^\d{1,12}$/.test(id)&&entryOk(v)));
   }
-  if(base==='id-colors.json')return Array.isArray(d)&&d.length>0
-    &&d.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&!!x[0]&&x[0].length<=120
+  if(base==='id-colors.json')return Array.isArray(d)&&d.length>0&&d.length<=1000 /* v614 cap, bump with app idColorsShapeOk */
+    &&d.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&!!x[0].trim()&&x[0].length<=120
       &&/^#[0-9a-f]{6}$/i.test(x[1]||''));
   if(base==='details.json'||/(^|\/)details\/\d\d\.json$/.test(path))
     return isObj(d)&&Object.entries(d).every(([id,v])=>/^\d{1,12}$/.test(id)

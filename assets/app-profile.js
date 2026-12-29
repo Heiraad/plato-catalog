@@ -31,10 +31,11 @@ function starSkinItem(){
   return (skin[3]&&byId.get(skin[3]))||null;
 }
 let PB_COLORS=[['Default White',PB_DEFAULT_COLOR]]; let pbColorsLoaded=false;
+const idColorsShapeOk=c=>Array.isArray(c)&&c.length>0&&c.length<=1000&&c.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&!!x[0].trim()&&x[0].length<=120&&/^#[0-9a-f]{6}$/i.test(x[1]||'')); /* v614 P3 mirror SW + cap; bump both together */
 function loadPbColors(){
   if(pbColorsLoaded)return; pbColorsLoaded=true;
   fetchJsonTimeout('data/id-colors.json')
-    .then(c=>{
+    .then(c=>{if(!idColorsShapeOk(c)){pbColorsLoaded=false;return}
       const seen=new Set(['default white|'+PB_DEFAULT_COLOR]);
       PB_COLORS=[['Default White',PB_DEFAULT_COLOR],...c.filter(x=>Array.isArray(x)&&/^#[0-9a-f]{6}$/i.test(String(x[1]||''))).map(([n,col])=>[String(n).trim(),String(col).toLowerCase()]).filter(([n,col])=>{const k=n.toLowerCase()+'|'+col;if(seen.has(k))return false;seen.add(k);return true})];
       if(state.view==='profile')renderPbIdentity();
