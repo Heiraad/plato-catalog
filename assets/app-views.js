@@ -47,7 +47,7 @@ function loadProfilePart(kind,retry){
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
     if(kind==='js'){el.src='assets/app-profile.js?h=51723b2b661b9258'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=067181470f705cfb'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=77931e83097e600a'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */

@@ -2077,3 +2077,6 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 #pbColors{scroll-padding-top:60px;scroll-padding-bottom:16px}
 #view-profile .pb2-loadmore,#view-profile [data-pb-panel="set"] button{
  scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom))}
+
+/* v615 P3 selected swatch keyboard focus ring (inset, no clipping) */
+#pbColorPop .pb2-color:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}

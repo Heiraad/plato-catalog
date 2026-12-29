@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v614';
-const ASSET_H={'app.js':'d164def1e1c2b446','assets/app-views.js':'8fa6303be7eaa7d6','assets/app-profile.js':'51723b2b661b9258','styles.css':'8996783cb625befa','assets/styles-views.css':'b8cc00423faf2fcb','assets/styles-profile.css':'067181470f705cfb'};
+const VERSION='v615';
+const ASSET_H={'app.js':'1c3f897aaa900dbb','assets/app-views.js':'b679900278a05282','assets/app-profile.js':'51723b2b661b9258','styles.css':'8996783cb625befa','assets/styles-views.css':'b8cc00423faf2fcb','assets/styles-profile.css':'77931e83097e600a'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
