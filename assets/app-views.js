@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=573'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=573'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=574'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=574'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -691,7 +691,11 @@ function initUx316(closeSidebar){
  swipe($('#sidebar'),closeSidebar);swipe($('#drawer .drawer-panel'),()=>closeDrawer());swipe($('#cartDrawer .drawer-panel'),()=>closeCart());
  syncHueSelected();
 }
-function bind(){initUx316(()=>setSide(false));
+/* v574 audit stage 6 (C1/P1-2, component 1): bind() split by
+   component, registration order preserved exactly. Delegated
+   card/cart/image listeners first, catalog controls at their
+   original point after the new-week handlers. */
+function bindDelegatedCards(){
   document.addEventListener('pointerdown',e=>{
     if(e.target.closest('.quick-add'))return; /* v325: cart tap never preloads drawer details */
     const cardEl=e.target.closest('.card[data-id]');const open=e.target.closest('.cart-open');
@@ -729,6 +733,61 @@ function bind(){initUx316(()=>setSide(false));
         renderCart({ids:[it[0]],from,fromCount});syncCartBtn();syncQuickAdd()});$('#cartDrawer .close')?.focus()};if(reduceMotion.matches)done();else{row.classList.add('leaving');setTimeout(done,300)}}
   });
   $('.skip-link')?.addEventListener('click',e=>{e.preventDefault();$('#mainContent')?.focus({preventScroll:false})});
+}
+function bindCatalogControls(){
+  $('#search').addEventListener('input',e=>{clearTimeout(searchDeb); /* detail shard only on drawer open */searchDeb=setTimeout(()=>{searchDeb=0;state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)scheduleApplyFilters(false,0)},120)}); /* v535: 120ms typing debounce, then chunked */
+  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;cancelApplyFilters();syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
+  requestAnimationFrame(()=>syncCurrencyThumb(true));
+  for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
+    $(id).addEventListener('input',e=>{
+      const el=e.target, caret=el.selectionStart??el.value.length;
+      const digitsBefore=parsePrice(el.value.slice(0,caret)).length;
+      state[key]=parsePrice(el.value); syncPriceValidity();
+      el.value=formatPrice(state[key]);
+      let pos=0,seen=0;
+      while(pos<el.value.length&&seen<digitsBefore){if(/\d|[۰-۹]|[٠-٩]/.test(el.value[pos]))seen++;pos++}
+      try{el.setSelectionRange(pos,pos)}catch{}
+      clearTimeout(el._deb);el._deb=setTimeout(()=>scheduleApplyFilters(false,0),150); /* v535: price debounce, then chunked */
+    });
+  $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;scheduleApplyFilters()});
+  const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','source-asc','source-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
+  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();scheduleApplyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
+  $('#reverseSort')?.addEventListener('click',()=>{
+    const pair={'price-asc':'price-desc','price-desc':'price-asc','source-asc':'source-desc','source-desc':'source-asc','name':'name-desc','name-desc':'name'};
+    if(pair[state.sort]){state.sort=pair[state.sort];state.sortRev=false;$('#sort').value=state.sort}
+    else state.sortRev=!state.sortRev;
+    syncReverseBtn();syncSortNote();scheduleApplyFilters();
+  });
+  $('#clearFilters').addEventListener('click',()=>{
+    Object.assign(state,{q:'',currency:'',min:'',max:'',animated:false,sort:'new',sortRev:false});syncReverseBtn();
+    state.types.clear();state.flags.clear();state.hues.clear();
+    $('#search').value='';$('#priceMin').value='';$('#priceMax').value='';$('#animatedOnly').checked=false;$('#sort').value='new';
+    $$('#sidebar input[type=checkbox]').forEach(el=>el.checked=false);
+    $$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')});
+    $$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote();
+    syncHueSelected();scheduleApplyFilters(); /* v513: no Filters-cleared Undo toast (owner) */
+  });
+  $('#loadMore').addEventListener('click',e=>{renderMore();if(e.currentTarget.hidden)$('#resultCount')?.focus({preventScroll:true})});
+  $('#emptyClear')?.addEventListener('click',()=>{$('#clearFilters')?.click();$('#resultCount')?.focus({preventScroll:true})});
+  $$('#categoryNav a[data-category]').forEach(a=>a.addEventListener('click',e=>{
+    /* href points at the real categories/<slug>.html page: modified /
+       middle clicks open it (new tab); a plain click filters in place. */
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    if(!DATA)return; /* not loaded yet: follow the category page link */
+    e.preventDefault();
+    const idx=DATA.types.indexOf(a.dataset.category); if(idx<0)return;
+    state.types=new Set([idx]);
+    $$('#typeList input').forEach(el=>el.checked=+el.dataset.type===idx);
+    switchView('catalog'); scheduleApplyFilters();
+  }));
+  $('#langSel').addEventListener('change',e=>{if(!['en','fa','es','fr','ar'].includes(e.target.value))return;lang=e.target.value;applyLang(true);requestAnimationFrame(()=>syncCurrencyThumb(true))}); /* v512: language change is visible in UI, no toast */
+  /* v203 owner: EN ring only. Tapping anywhere outside the language
+     select (an item included) blurs it so its pretty single ring goes
+     away once done. Card focus/ring styles are untouched. */
+  document.addEventListener('pointerdown',e=>{const sel=$('#langSel');if(sel&&document.activeElement===sel&&e.target!==sel)sel.blur()},true);
+}
+function bind(){initUx316(()=>setSide(false));
+  bindDelegatedCards();
   $('#newWeekLayout')?.addEventListener('click',()=>{
     /* v207 no ghost: never scale cards (scaled text collided with
        neighbours) and never translate the grid over the section.
@@ -818,56 +877,7 @@ function bind(){initUx316(()=>setSide(false));
     const step=()=>{if(filtered!==genFiltered||shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
     setTimeout(()=>requestAnimationFrame(step),360);
   });
-  $('#search').addEventListener('input',e=>{clearTimeout(searchDeb); /* detail shard only on drawer open */searchDeb=setTimeout(()=>{searchDeb=0;state.q=e.target.value;const rebuilt=state.view!=='catalog'?switchView('catalog'):false;if(!rebuilt)scheduleApplyFilters(false,0)},120)}); /* v535: 120ms typing debounce, then chunked */
-  $$('#currencySeg button').forEach(b=>b.addEventListener('click',()=>{$$('#currencySeg button').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true');state.currency=b.dataset.cur;cancelApplyFilters();syncCurrencyThumb();syncSortNote();clearTimeout(window._curT);window._curT=setTimeout(animateCurrencyGrid,60) /* calm: grid moves with the pill, no dead wait */}));
-  requestAnimationFrame(()=>syncCurrencyThumb(true));
-  for(const [id,key] of [['#priceMin','min'],['#priceMax','max']])
-    $(id).addEventListener('input',e=>{
-      const el=e.target, caret=el.selectionStart??el.value.length;
-      const digitsBefore=parsePrice(el.value.slice(0,caret)).length;
-      state[key]=parsePrice(el.value); syncPriceValidity();
-      el.value=formatPrice(state[key]);
-      let pos=0,seen=0;
-      while(pos<el.value.length&&seen<digitsBefore){if(/\d|[۰-۹]|[٠-٩]/.test(el.value[pos]))seen++;pos++}
-      try{el.setSelectionRange(pos,pos)}catch{}
-      clearTimeout(el._deb);el._deb=setTimeout(()=>scheduleApplyFilters(false,0),150); /* v535: price debounce, then chunked */
-    });
-  $('#animatedOnly').addEventListener('change',e=>{state.animated=e.target.checked;scheduleApplyFilters()});
-  const syncReverseBtn=()=>{const rb=$('#reverseSort');if(!rb)return;if(['price-asc','price-desc','source-asc','source-desc','name','name-desc'].includes(state.sort))rb.removeAttribute('aria-pressed');else rb.setAttribute('aria-pressed',String(state.sortRev))};syncReverseBtn();
-  $('#sort').addEventListener('change',e=>{state.sort=e.target.value;state.sortRev=false;syncReverseBtn();syncSortNote();scheduleApplyFilters()}); /* explicit sort clears a reverse left over from New, else price-asc rendered desc with placeholders first */
-  $('#reverseSort')?.addEventListener('click',()=>{
-    const pair={'price-asc':'price-desc','price-desc':'price-asc','source-asc':'source-desc','source-desc':'source-asc','name':'name-desc','name-desc':'name'};
-    if(pair[state.sort]){state.sort=pair[state.sort];state.sortRev=false;$('#sort').value=state.sort}
-    else state.sortRev=!state.sortRev;
-    syncReverseBtn();syncSortNote();scheduleApplyFilters();
-  });
-  $('#clearFilters').addEventListener('click',()=>{
-    Object.assign(state,{q:'',currency:'',min:'',max:'',animated:false,sort:'new',sortRev:false});syncReverseBtn();
-    state.types.clear();state.flags.clear();state.hues.clear();
-    $('#search').value='';$('#priceMin').value='';$('#priceMax').value='';$('#animatedOnly').checked=false;$('#sort').value='new';
-    $$('#sidebar input[type=checkbox]').forEach(el=>el.checked=false);
-    $$('#hueList .hue').forEach(el=>{el.classList.remove('active');el.setAttribute('aria-pressed','false')});
-    $$('#currencySeg button').forEach((x,i)=>{x.classList.toggle('active',i===0);x.setAttribute('aria-pressed',String(i===0))});syncCurrencyThumb();syncSortNote();
-    syncHueSelected();scheduleApplyFilters(); /* v513: no Filters-cleared Undo toast (owner) */
-  });
-  $('#loadMore').addEventListener('click',e=>{renderMore();if(e.currentTarget.hidden)$('#resultCount')?.focus({preventScroll:true})});
-  $('#emptyClear')?.addEventListener('click',()=>{$('#clearFilters')?.click();$('#resultCount')?.focus({preventScroll:true})});
-  $$('#categoryNav a[data-category]').forEach(a=>a.addEventListener('click',e=>{
-    /* href points at the real categories/<slug>.html page: modified /
-       middle clicks open it (new tab); a plain click filters in place. */
-    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
-    if(!DATA)return; /* not loaded yet: follow the category page link */
-    e.preventDefault();
-    const idx=DATA.types.indexOf(a.dataset.category); if(idx<0)return;
-    state.types=new Set([idx]);
-    $$('#typeList input').forEach(el=>el.checked=+el.dataset.type===idx);
-    switchView('catalog'); scheduleApplyFilters();
-  }));
-  $('#langSel').addEventListener('change',e=>{if(!['en','fa','es','fr','ar'].includes(e.target.value))return;lang=e.target.value;applyLang(true);requestAnimationFrame(()=>syncCurrencyThumb(true))}); /* v512: language change is visible in UI, no toast */
-  /* v203 owner: EN ring only. Tapping anywhere outside the language
-     select (an item included) blurs it so its pretty single ring goes
-     away once done. Card focus/ring styles are untouched. */
-  document.addEventListener('pointerdown',e=>{const sel=$('#langSel');if(sel&&document.activeElement===sel&&e.target!==sel)sel.blur()},true);
+  bindCatalogControls();
   /* infinite scroll: one mechanism only, the rAF scroll listener (prepend + append + tall-viewport fill in renderMore) */
   const mainTabs=$$('.tab');
   mainTabs.forEach((tab,i)=>{

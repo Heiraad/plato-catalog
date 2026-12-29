@@ -121,7 +121,6 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
  .tab{padding:7px 8px;font-size:13px}
  .langSel{order:3}
 }
-.skeleton{aspect-ratio:3/4;border-radius:var(--radius);background:linear-gradient(100deg,var(--card) 40%,var(--card2) 50%,var(--card) 60%);background-size:200% 100%;animation:skeletonPulse 1.1s ease-in-out infinite alternate}
 .warn{color:#ffb3b3;background:#3a1020;border:1px solid #7a1e3d;border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .card .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;min-height:2.6em}
 .card .sub{white-space:normal}
@@ -158,7 +157,6 @@ body[data-view="profile"] .topbar{justify-content:space-between}
 /* Keep intrinsic image size from expanding the grid track beyond the thumbnail. */
 #grid .card .thumb img{min-width:0;min-height:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.skeleton{aspect-ratio:4/5;border-radius:14px;background:linear-gradient(100deg,#16161a 40%,#22222a 50%,#16161a 60%);background-size:200% 100%;animation:skeletonPulse 1.1s ease-in-out infinite alternate}
 
 /* ===== UI/UX system v16: golden-ratio scales (see docs/RESEARCH-UIUX.md) =====
    phi = 1.618. Spacing: 5 8 13 21 34 55 (each ~x1.618).
@@ -198,8 +196,6 @@ button,input,select,textarea,.tab,.check{min-height:44px}
 /* icon system: one scale, currency icons everywhere same size */
 .curIcon,.card img.curIcon,.price img.curIcon,button img.curIcon{width:var(--icon)!important;height:var(--icon)!important;max-width:var(--icon)!important}
 .brandLogo{width:var(--s6);height:var(--s6);border-radius:var(--r-md)}
-/* skeleton matches card skeleton: thumb 4/3 + 3 text lines */
-.skeleton{aspect-ratio:auto;min-height:260px;border-radius:var(--r-md)}
 /* long ES/FR labels: wrap, never clip controls */
 .tab,.seg button,.ghost,.primary{white-space:normal;text-align:center}
 @media(max-width:860px){
@@ -208,7 +204,6 @@ button,input,select,textarea,.tab,.check{min-height:44px}
  .grid{gap:var(--s2)}
  .brandLogo{width:34px;height:34px}
  .langSel{order:3;min-height:44px;padding:8px}
- .skeleton{min-height:220px}
 }
 .topbar{position:sticky!important;top:0;z-index:60;background:var(--bg,#0b0e17)}
 @media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.card{font-size:12px}}
@@ -487,7 +482,6 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 .pb2-colors{display:block;max-height:none;overflow:visible;padding:0}
 .pb2-color-group{margin-top:16px}
 .pb2-color-group:first-child{margin-top:2px}
-.pb2-color-group h5{margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9a9aa3}
 .pb2-color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
 .pb2-color{width:auto;max-width:none;height:auto;min-height:74px;aspect-ratio:auto;justify-self:stretch;display:grid;justify-items:center;align-content:start;gap:7px;padding:10px 5px 8px;border:1px solid #232329;border-radius:14px;background:#111114;cursor:pointer}
 .pb2-color-dot{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff2e;box-sizing:border-box}
@@ -844,8 +838,6 @@ input,select{transition:border-color .16s ease,box-shadow .16s ease}
 }
 .topbar{transition:transform .16s var(--ease),visibility 0s}
 .topbar.hide{transition:transform .16s var(--ease),visibility 0s .16s}
-.skeleton{animation:skeletonPulse 1.1s ease-in-out infinite alternate}
-@keyframes skeletonPulse{from{opacity:.45}to{opacity:.9}}
 .quick-add{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,20,24,.72)}
 .quick-add.in-cart{background:rgba(201,162,39,.9)}
 @media(prefers-reduced-motion:reduce){.topbar,.topbar.hide{transition:none!important}}

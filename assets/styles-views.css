@@ -9,24 +9,20 @@
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto!important}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
- .skeleton{animation:none!important;opacity:.65}
  .drawer-panel,.drawer:not([hidden]) .drawer-scrim,.drawer.closing .drawer-panel,
  .drawer.closing .drawer-scrim,#view-catalog,#view-profile,#view-events,.pb2-panel,
  #pbColorPop,#pbStarSkinPop,.ev-card,.filter-chip{animation:none!important;transition:none!important}
  .card:hover,.pb2-item:hover,.ghost:hover,.primary:hover{transform:none!important}}
 html[data-motion="reduced"]{scroll-behavior:auto!important}
 html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation:none!important;transition:none!important}
-html[data-motion="reduced"] .skeleton{opacity:.65}
 html[data-motion="reduced"] .card:hover,html[data-motion="reduced"] .pb2-item:hover{transform:none!important}
 
 /* F36: data saver, from the OS or JS setting html[data-saver="on"]
    (navigator.connection.saveData). Flat surfaces, no shimmer/blur/shadow;
    JS should also skip animated art and optional precache in this mode. */
 @media(prefers-reduced-data:reduce){
- .skeleton{animation:none!important;background:var(--card)}
  .topbar,.drawer-scrim,.quick-add{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  .pb2-card,.ev-hero,.pb2-tabs{box-shadow:none!important}}
-html[data-saver="on"] .skeleton{animation:none!important;background:var(--card)}
 html[data-saver="on"] .topbar,html[data-saver="on"] .drawer-scrim,html[data-saver="on"] .quick-add{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-saver="on"] .pb2-card,html[data-saver="on"] .ev-hero,html[data-saver="on"] .pb2-tabs{box-shadow:none!important}
 html[data-saver="on"] *,html[data-saver="on"] *::before,html[data-saver="on"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -97,23 +93,16 @@ body:dir(rtl) .new-week-head h2{letter-spacing:0}
 @media(max-width:420px){
  .topbar #langSel{padding-inline:8px 22px!important;background-position:right 8px center!important}
  [dir="rtl"] .topbar #langSel{padding-inline:8px 22px!important;background-position:left 8px center!important}}
-/* missing component styles (audio picker, dual price separator) */
+/* dual price separator */
 #dAudio{display:grid;gap:8px;margin:10px 0}
 #dAudio audio{width:100%;max-width:100%;height:40px}
-.audio-pick{display:grid;gap:6px;color:var(--muted,#9aa0aa);font-size:13px;font-weight:700}
-.audio-pick select{width:100%;min-width:0}
 .price-or{color:var(--muted,#9aa0aa);font-weight:600;margin-inline:2px}
 body{font-synthesis-weight:none}
 
 /* v163: styles.css audit micro-fixes (verified against pasted clean rewrite) */
-/* audio picker: label + select on one row, pill select, RTL chevron side */
-.audio-pick{display:flex;align-items:center;gap:10px}
-.audio-pick span{flex:none}
-.audio-pick select{flex:1;min-width:0;min-height:38px;padding:6px 34px 6px 12px;border-radius:999px;font-size:13px}
-[dir="rtl"] .audio-pick select{padding:6px 12px 6px 34px}
 /* iOS Safari focus zoom: every select/input >=16px on phones */
 @media(max-width:700px){
- #sort,.pb2-sort,.audio-pick select{font-size:16px!important}}
+ #sort,.pb2-sort{font-size:16px!important}}
 #view-events{min-height:70svh}
 #eventsRoot{min-height:60svh}
 #view-catalog:not([hidden]),#view-profile,#view-events:not([hidden]){animation:viewSoft2 .26s cubic-bezier(.22,1,.36,1) both}
@@ -293,7 +282,6 @@ body{font-synthesis-weight:none}
 .new-week-head .ghost{transition:transform .16s ease,background .2s ease}
 .new-week-head .ghost:active{transform:scale(.96)}
 .new-week,#grid{transition:opacity .22s ease}
-body.nw-fading .new-week,body.nw-fading #grid{opacity:.25}
 @media(prefers-reduced-motion:reduce){.new-week-row .card-wrap,.new-week .card,.new-week .card .thumb,.new-week .card .body,.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price,.new-week .quick-add,.new-week,#grid{transition:none}}
 
 
@@ -308,8 +296,7 @@ body.nw-fading .new-week,body.nw-fading #grid{opacity:.25}
 .new-week-row .card-wrap,.new-week .card,.new-week .card .thumb,.new-week .card .body,.new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price,.new-week .quick-add{transition:none}
 .new-week-row .card-wrap{will-change:auto}
 .new-week,#grid{transition:opacity .18s ease,transform .18s ease}
-body.nw-fading .new-week,body.nw-fading #grid{opacity:.35;transform:translateY(4px)}
-@media(prefers-reduced-motion:reduce){.new-week,#grid{transition:none}body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.new-week,#grid{transition:none}}
 
 /* v205 badge gap (owner: NEW/جدید too close to type text).
    Measured gap was 0px classic, 4px compact. Balanced 8px both,
@@ -335,11 +322,9 @@ img.curIcon[src$="coin.png"]{transform:scale(.97)}
 .new-week.nw-morphing .new-week-row{overflow:hidden}
 .new-week.nw-morphing .card-wrap{opacity:1!important;transform:none!important}
 .new-week,#grid{transition:opacity .14s ease}
-body.nw-fading .new-week,body.nw-fading #grid{opacity:0;transform:none;pointer-events:none}
 body:not(.nw-fading) .new-week,body:not(.nw-fading) #grid{transition:opacity .22s ease}
 @media(prefers-reduced-motion:reduce){
- .new-week,#grid{transition:none}
- body.nw-fading .new-week,body.nw-fading #grid{opacity:1}}
+ .new-week,#grid{transition:none}}
 
 /* v208 title descenders + Bundle gap (owner screenshot): classic
    title box was 2.6em while inherited line-height 1.55 needs 3.1em
@@ -613,8 +598,6 @@ body:not([data-view="catalog"]) .topbar .searchwrap{display:none!important}}
 /* v240 pill text sync: dark labels are clipped by a pill-sized box
    that shares the white pill transform animation exactly. */
 .top-pill-text{inset:auto;left:0;top:0;overflow:hidden;border-radius:999px;transform-origin:0 0;will-change:transform}
-.top-pill-text-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.top-pill-text-inner>span{position:absolute;display:flex;align-items:center;justify-content:center;color:#111318;white-space:nowrap;line-height:1}
 
 /* v241 events footer gap: reserve height only while events are loading.
    Once rendered, footer follows the last event instead of sitting after
@@ -685,8 +668,6 @@ html[data-boot-view="events"] body:not(.events-ready) #view-events{min-height:ca
    layer, no counter-transform, no scaled text raster. */
 .top-pill{display:none!important}
 .top-pill-text{left:0;top:0;background:#F3F5F9;overflow:hidden;border-radius:0;transform:none!important;will-change:clip-path}
-.top-pill-text-inner{left:0;top:0;transform:none!important;will-change:auto}
-.top-pill-text-inner>span{background:transparent}
 @media(forced-colors:active){.top-pill-text{display:none}}
 /* v251 EN capsule jitter root fix: header morph used a 58px lang
    column while the settled phone header uses 60px, so EN sat 2px
@@ -838,7 +819,6 @@ button,select,a,input,label,textarea{-webkit-tap-highlight-color:transparent}
 /* v270 See all: grid never fades (ghost on owner video). The emptied
    strip collapses as a clipped spacer, cards stay fully opaque. */
 .new-week,#grid{transition:none}
-body.nw-fading .new-week,body.nw-fading #grid{opacity:1;transform:none}
 
 /* v271 audit: active chips stay on the balanced result line but every
    chip is reachable by swipe or keyboard focus on narrow phones. */
@@ -1079,7 +1059,6 @@ body.semantic-badges .badge.event{background:#164e63!important;color:#a5f3fc!imp
 .cart-total-row{box-sizing:border-box;width:100%;padding-inline-end:2px}
 .cart-total-row strong{flex:none}
 .drawer-actions #dTry{grid-column:1/-1}
-.audio-pick{align-items:center}
 .audio-player{gap:12px;padding:8px 14px 8px 8px;background:linear-gradient(135deg,#191923,#111118);border-color:rgba(216,198,144,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.28)}
 .audio-play{width:44px;height:44px;display:grid;place-items:center;background:linear-gradient(145deg,#f7ead0,#d9b96a);color:#17130a;font-size:15px;box-shadow:0 6px 18px rgba(217,169,62,.28),inset 0 1px 0 #fff8}
 .audio-play:active{transform:scale(.96)}
@@ -1126,8 +1105,6 @@ body.semantic-badges .badge.event{background:#164e63!important;color:#a5f3fc!imp
 
 /* v320 compact audio, exact toast action, unified cart footer */
 #dAudio{gap:6px;margin:8px 0}
-.audio-pick{gap:8px;font-size:12px}
-.audio-pick select{min-height:36px;height:36px;padding-block:4px;border-radius:999px}
 .audio-player{min-height:52px;gap:9px;padding:6px 11px 6px 6px;border-radius:999px}
 .audio-play{width:40px;height:40px;min-width:40px;min-height:40px;font-size:13px}
 .audio-seek{height:7px}
@@ -1145,7 +1122,6 @@ body.semantic-badges .badge.event{background:#164e63!important;color:#a5f3fc!imp
 .audio-play{width:34px;height:34px;min-width:34px;min-height:34px;padding:0}
 .audio-seek{flex:1 1 auto;min-width:0;height:6px;min-height:6px;padding:0;margin:0}
 .audio-time{min-width:34px;font-variant-numeric:tabular-nums}
-.audio-pick select{min-height:36px;height:36px}
 
 /* v321 language pill exact optical centre: code and chevron are one
    flex group with a fixed 7px gap, equal space on both outer sides
@@ -1417,7 +1393,7 @@ img.anim-paused[data-poster="1"]{visibility:visible!important}
 [dir="rtl"] .ev-hero .ev-hero-title{text-align:right}
 @media(forced-colors:active){
  .hue,.pb2-color-dot{forced-color-adjust:none}
- .card.selected,.pb2-tile.active,.hue.active,[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:2px}}
+ .card.selected,.hue.active,[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:2px}}
 
 /* v415 install prompt: black-glass PlatoDex card, swipe down to
    dismiss for the session. Transform/opacity only, safe-area aware,

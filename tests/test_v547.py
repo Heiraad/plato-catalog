@@ -19,8 +19,8 @@ class V547(unittest.TestCase):
    prev=cur
   self.assertEqual(off(pin),0.0);self.assertEqual(off(300),0.0)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v573'",read('app.js'))
-  self.assertIn("VERSION='v573'",read('sw.js'))
-  self.assertIn('?v=573',read('index.html'))
+  self.assertIn("SITE_VERSION='v574'",read('app.js'))
+  self.assertIn("VERSION='v574'",read('sw.js'))
+  self.assertIn('?v=574',read('index.html'))
   self.assertIn('v548:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

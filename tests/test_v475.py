@@ -6,9 +6,9 @@ def read(rel):
 
 class V475HeroBalanceTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=573", read("index.html"))
-        self.assertIn("VERSION='v573'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v573'", read("app.js"))
+        self.assertIn("?v=574", read("index.html"))
+        self.assertIn("VERSION='v574'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v574'", read("app.js"))
 
     def test_whole_hero_spacing_balanced_all_languages(self):
         # Owner v474: title a few px higher + optimize/balance the rest.
