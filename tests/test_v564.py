@@ -15,6 +15,6 @@ class V564(unittest.TestCase):
   self.assertIn('position:sticky!important',tail)
  def test_error_card_kept_and_version(self):
   self.assertIn('class="load-error-card"',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v583'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=583',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v584'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=584',(R/'index.html').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

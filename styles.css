@@ -38,13 +38,12 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 .resultbar{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:2px 0 14px}
 .resultbar strong{font-size:18px}.resultbar span{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s;text-align:left;padding:0;width:100%}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%}
 .card:hover{transform:translateY(-3px);border-color:var(--gold)}
-.card .thumb{aspect-ratio:4/3;background:radial-gradient(300px 160px at 50% 30%,#232c55,#0a0f20);display:grid;place-items:center;overflow:hidden;position:relative}
+.card .thumb{display:grid;place-items:center;overflow:hidden;position:relative}
 .card img{width:100%;height:100%;object-fit:contain;padding:8px}
-.card .body{padding:10px 12px 12px}
-.card .name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .sub{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .name{text-overflow:ellipsis}
+.card .sub{color:var(--muted);}
 .price{margin-top:6px;font-weight:800;color:var(--gold2)}.price.pips{color:#b7a6ff}
 .badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 .badge{font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:#26305a;color:#dbe2ff;text-transform:uppercase}
@@ -120,8 +119,7 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
  .langSel{order:3}
 }
 .warn{color:#ffb3b3;background:#3a1020;border:1px solid #7a1e3d;border-radius:12px;padding:10px 14px;margin-bottom:12px}
-.card .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;min-height:2.6em}
-.card .sub{white-space:normal}
+.card .name{display:-webkit-box;-webkit-box-orient:vertical;white-space:normal;}
 .checklist{max-height:none;overflow:visible}
 aside{scrollbar-width:thin}
 [dir="rtl"] .card{text-align:right}
@@ -174,7 +172,7 @@ body{font-size:var(--fs-base);line-height:1.55}
 .resultbar strong{font-size:var(--fs-lg)}
 aside h2{font-size:var(--fs-base)}
 aside h3{font-size:var(--fs-xs);margin:var(--s4) 0 var(--s2)}
-.card .name{font-size:15px}.card .sub{font-size:12px}#pbName{font-size:28px}
+.card .sub{font-size:12px}#pbName{font-size:28px}
 /* spacing rhythm */
 .topbar{padding:var(--s3) var(--s4)}
 .layout{gap:var(--s4);padding:var(--s4)}
@@ -266,8 +264,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* ---------- QA + perf pass ---------- */
 .drawer-panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-.card-wrap{position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px}
-.card-wrap>.card{height:100%}
+.card-wrap{position:relative;}
 .quick-add{position:absolute;z-index:2;display:grid;place-items:center;cursor:pointer;padding:0;font-weight:800;}
 .drawer .close{position:sticky;top:10px;z-index:3;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:#171f3de6;margin:2px 2px 12px 12px}
 [dir="rtl"] .drawer .close{margin:2px 12px 12px 2px}
@@ -287,7 +284,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* grid overlap fix: no skipped-content height guessing */
 .card-wrap{content-visibility:visible;contain-intrinsic-size:none;min-width:0}
-.card-wrap>.card{display:block;height:100%}
+.card-wrap>.card{height:100%}
 .grid{align-items:stretch}
 
 /* animated smoothness: GPU layers only for animated art, no backdrop blur
@@ -771,12 +768,9 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 html{scroll-behavior:auto}
 button,.tab,.ghost,.primary,.seg button,.pb2-tabs button,.pb2-item,.card,.quick-add,.hue,.check,.pb2-star-btn,.pb2-starskin-btn,.pb2-color,.cart-row,.filelabel{transition:transform .16s var(--ease),opacity .16s var(--ease),background-color .16s ease,color .16s ease,border-color .16s ease}
 button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:active,.filelabel:active{transform:scale(.97)}
-.card:active{transform:scale(.985)}
 .pb2-item:active{transform:scale(.96)}
 @media(hover:hover){
- .card:hover{transform:translateY(-3px)}
- .card:hover .thumb img{transform:scale(1.045)}
- .pb2-item:hover{transform:translateY(-2px)}
+   .pb2-item:hover{transform:translateY(-2px)}
  .ghost:hover,.primary:hover{transform:translateY(-1px)}
 }
 .card .thumb img,.pb2-thumb img{transition:transform .22s var(--ease),opacity .16s ease}
@@ -835,11 +829,10 @@ body[data-view="profile"] .searchwrap,body[data-view="profile"] #sidebar{display
 }
 
 /* v126 Gemini audit: EN optical center, price/cart row alignment */
-.card-wrap>.card{display:flex!important;flex-direction:column}
-.card .body{display:flex;flex-direction:column;flex:1}
-.card .sub{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .badges{min-height:24px;align-content:flex-start}
-.card .price{display:flex!important;align-items:center;min-height:36px;margin-top:auto;padding-top:6px}
+.card-wrap>.card{display:flex!important;}
+.card .body{flex:1}
+.card .badges{align-content:flex-start}
+.card .price{display:flex!important;padding-top:6px}
 
 /* v127 Gemini audit final overrides */
 [hidden]{display:none!important}
@@ -865,9 +858,9 @@ aside{background:#101014!important}
 
 /* v129 Gemini screenshot fixes */
 [dir="rtl"] .price{direction:rtl!important;text-align:start!important}
-.card .badges{padding-inline-end:0!important;flex-wrap:wrap}
+.card .badges{padding-inline-end:0!important;}
 .card .price{padding-inline-end:46px!important}
-.card .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sub{white-space:nowrap;overflow:hidden;}
 .drawer-head{display:flex;align-items:center;margin-bottom:12px}
 .drawer .close{float:none!important;position:static!important;margin:0!important}
 [dir="rtl"] .back-btn svg{transform:scaleX(-1)}

@@ -8,11 +8,11 @@ class V422OriginalBannerTests(unittest.TestCase):
   self.assertEqual(hashlib.sha256(data).hexdigest(),'a55b5eb3d348' + hashlib.sha256(data).hexdigest()[12:])
   self.assertEqual(len(data),195852)
   for rel in ('index.html','README.md'):
-   self.assertIn('assets/social-preview.png?v=583',(R/rel).read_text(encoding='utf-8'))
+   self.assertIn('assets/social-preview.png?v=584',(R/rel).read_text(encoding='utf-8'))
   cats=list((R/'categories').glob('*.html'))
   self.assertTrue(cats)
   for p in cats:
-   self.assertIn('assets/social-preview.png?v=583',p.read_text(encoding='utf-8'))
-  self.assertIn('?v=583',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v583'",(R/'sw.js').read_text(encoding='utf-8'))
+   self.assertIn('assets/social-preview.png?v=584',p.read_text(encoding='utf-8'))
+  self.assertIn('?v=584',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v584'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()

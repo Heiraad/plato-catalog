@@ -11,12 +11,12 @@ def read(rel):
 
 class V436FastScrollTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=583", read("index.html"))
-        self.assertIn("VERSION='v583'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v583'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=583", read("README.md"))
+        self.assertIn("?v=584", read("index.html"))
+        self.assertIn("VERSION='v584'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v584'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=584", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=583",
+            self.assertIn("assets/social-preview.png?v=584",
                           page.read_text(encoding="utf-8"))
 
     def test_bottom_spacer_and_jump_window(self):
@@ -44,7 +44,10 @@ class V436FastScrollTests(unittest.TestCase):
         css = read("assets/styles-views.css")
         self.assertNotIn("#grid .card .thumb img{opacity:1!important", css)  # v443 fade restored
         self.assertIn(".card .badges{height:24px;min-height:24px;flex-wrap:nowrap;overflow:hidden}", css)
-        self.assertIn(".card .price{height:36px;min-height:36px;overflow:hidden;white-space:nowrap}", css)
+        # v584 consolidation: 36px price height was provably dead;
+        # live winner is the 52px price block, overflow/nowrap kept
+        self.assertIn(".card .price{overflow:hidden;white-space:nowrap}", css)
+        self.assertIn(".card .price{flex-direction:column;align-items:flex-start;justify-content:center;height:52px;min-height:52px;gap:4px;line-height:1.15}", css)
         self.assertIn("#sidebar.sheet-moving{background:linear-gradient(180deg,rgba(5,5,8,.98)", css)
         self.assertIn("if(badges.length<3)return;", read("app.js"))
 
