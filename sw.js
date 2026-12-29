@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v616';
+const VERSION='v617';
 const ASSET_H={'app.js':'503d22e9a1c89a45','assets/app-views.js':'7c4f150ac0d457a9','assets/app-profile.js':'1ca8c54179817652','styles.css':'8996783cb625befa','assets/styles-views.css':'b8cc00423faf2fcb','assets/styles-profile.css':'77931e83097e600a'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
@@ -674,7 +674,7 @@ self.addEventListener('fetch',e=>{
         serve network bytes but never store under this cache */
     }
     const hit=await cache.match(e.request);
-    const revalidate=rel==='manifest.webmanifest'||/^assets\/logo-(?:icon|maskable)/.test(rel);
+    const revalidate=rel==='manifest.webmanifest'||/^assets\/logo-(?:icon|maskable)/.test(rel)||/^assets\/fonts\/[\w-]+\.woff2$/.test(rel); /* v617 P3 same-name font updates reach existing users */
     if(hit&&!futureVersion&&(!revalidate||expectedType(rel,hit))){
       /* The manifest and install icons are unversioned and fetched
          rarely, so revalidate them in the background: a change then
