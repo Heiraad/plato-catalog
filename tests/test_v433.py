@@ -11,12 +11,12 @@ def read(rel):
 
 class V433ReportCenterTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=591", read("index.html"))
-        self.assertIn("VERSION='v591'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v591'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=591", read("README.md"))
+        self.assertIn("?v=592", read("index.html"))
+        self.assertIn("VERSION='v592'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v592'", read("app.js"))
+        self.assertIn("assets/social-preview.png?v=592", read("README.md"))
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=591",
+            self.assertIn("assets/social-preview.png?v=592",
                           page.read_text(encoding="utf-8"))
 
     def test_modal_markup_and_entry(self):
