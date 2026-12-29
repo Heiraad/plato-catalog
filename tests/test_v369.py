@@ -7,8 +7,8 @@ class V369(unittest.TestCase):
   self.assertIn('#view-profile .pb2-bubble.has-art{background:transparent!important;background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important}',css)
   self.assertIn('#view-profile .pb2-bubble.has-art canvas{background:transparent!important',css)
   # no-art default bubble still has its dark fill
-  self.assertIn('#view-profile .pb2-bubble{height:15.4cqw;min-height:15.4cqw;max-height:15.4cqw;background:#232329}',css)
+  self.assertIn('#view-profile .pb2-bubble{background:#232329}',css)
  def test_version(self):
-  self.assertIn('?v=597',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v597'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=598',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v598'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

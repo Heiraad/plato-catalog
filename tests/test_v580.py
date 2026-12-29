@@ -76,11 +76,11 @@ class V580(unittest.TestCase):
         self.assertIn('.topbar #filterBtn{width:88px!important;height:44px!important', css)
 
     def test_version(self):
-        self.assertIn("VERSION='v597'", read('sw.js'))
-        self.assertIn('?v=597', read('index.html'))
-        self.assertIn("SITE_VERSION='v597'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=597', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=597', read('assets/app-views.js'))
+        self.assertIn("VERSION='v598'", read('sw.js'))
+        self.assertIn('?v=598', read('index.html'))
+        self.assertIn("SITE_VERSION='v598'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=598', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=598', read('assets/app-views.js'))
 
 if __name__ == '__main__':
     unittest.main()

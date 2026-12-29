@@ -73,9 +73,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
  #view-profile .pb2-preview-wrap{top:0;width:min(420px,100%,calc(36svh/.917))!important}
  #view-profile .pb2-editor .pb2-tabs{top:calc(var(--pb-preview-h,340px) + 13px)}
  #view-profile .pb2-editor .pb2-tabs button{min-height:36px;height:36px;padding-block:4px}}
-#view-profile .pb2-bubble{height:15.4cqw;min-height:15.4cqw;max-height:15.4cqw;background:#232329}
-#view-profile .pb2-bubble.has-art{background:#232329}
-#view-profile .pb2-bubble b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view-profile .pb2-bubble{background:#232329}
 #view-profile .pb2-bubble:not(.has-art) b{display:-webkit-box}
 #pbBanner img,#pbFrame img,#pbBadgeArt img,#pbMiniBubble img{animation:none!important}
 #view-profile .pb2-name-row{flex-wrap:nowrap!important}
@@ -93,7 +91,6 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 .pb2-results{min-height:220px}
 .pb2-sort{height:44px}
 @media(prefers-reduced-motion:reduce){.pb2-panel{animation:none!important}}
-#view-profile .pb2-bubble.has-art b{padding-block:3cqw}
 /* Star skins sit clean on the card, with no halo behind them. */
 #view-profile .pb2-starskin-img{background:transparent;border-radius:0;box-shadow:none}
 
@@ -524,8 +521,8 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
    Flex centring restored, clamp kept via max-height, FA/AR get a
    taller line-height and a small optical drop. */
 #view-profile .pb2-bubble b{
- display:flex!important;align-items:center;justify-content:center;
- text-align:center;max-height:100%}
+ display:flex!important;align-items:center;
+ }
 #view-profile .pb2-bubble.has-art b{padding-block:1.2cqw}
 html[lang="fa"] #view-profile .pb2-bubble b,
 html[lang="ar"] #view-profile .pb2-bubble b{
@@ -1440,8 +1437,6 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    gap 5.46cqw, username-to-bubble visible gap 3.90cqw and
    bubble height 15.61cqw. Name-row slack accounts for 0.40cqw
    of the bubble gap, hence margin-top 3.50cqw. */
-#view-profile .pb2-bubble{height:15.61cqw!important;min-height:15.61cqw!important;max-height:15.61cqw!important;margin-top:3.50cqw!important}
-#view-profile .pb2-bubble canvas{height:15.61cqw!important}
 
 /* v359 Undo/Redo state clarity: enabled is bright white with a
    gold accent border; disabled stays clearly muted. */
@@ -1452,7 +1447,6 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    pfp-to-username gap 22.86% of diameter = 5.94cqw;
    username-to-bubble gap 15.84% of diameter = 4.12cqw.
    Name-row slack is 0.40cqw, so bubble margin-top is 3.72cqw. */
-#view-profile .pb2-bubble{margin-top:3.72cqw!important}
 
 /* v361 full Plato ratios, card-width basis: banner height
    31.10cqw, pfp 26.13cqw centred on banner edge, frame
@@ -1461,8 +1455,6 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 #view-profile .pb2-banner{height:31.10cqw!important}
 #view-profile .pb2-frame{width:37.52cqw!important;height:37.52cqw!important;margin-top:-18.76cqw!important;margin-bottom:0.31cqw!important}
 #view-profile .pb2-avatarImg{width:69.64%!important;height:69.64%!important}
-#view-profile .pb2-bubble{width:77.30%!important;height:12.50cqw!important;min-height:12.50cqw!important;max-height:12.50cqw!important;margin-top:3.73cqw!important}
-#view-profile .pb2-bubble canvas{width:100%!important;height:12.50cqw!important}
 
 /* v362 optical centre: screenshot gaps were 50px above Username
    and 36px below it on a 1021px card. Move only the rigid name
@@ -1474,28 +1466,21 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 #view-profile .pb2-name-row{width:max-content;max-width:100%;margin-top:1.31cqw!important;margin-inline:auto!important;justify-content:center!important}
 #view-profile #pbName{letter-spacing:0!important;text-align:center}
 #view-profile #pbBadgeArt:empty,#view-profile #pbMiniBubble:empty{display:none!important;width:0!important;margin-inline-start:0!important}
-#view-profile .pb2-bubble{margin-top:4.42cqw!important}
 
 /* v363 exact Plato chat bubble: screenshot bubble 782x186 on a
    1045px screen (74.83% x 17.80% of screen). Our card is 94.5%
    of the phone screen, hence 79.20% x 18.84cqw on the card.
    Text and inline padding use the same screen-to-card ratio. */
-#view-profile .pb2-bubble{width:79.20%!important;height:18.84cqw!important;min-height:18.84cqw!important;max-height:18.84cqw!important}
-#view-profile .pb2-bubble canvas{width:100%!important;height:18.84cqw!important}
-#view-profile .pb2-bubble b{font-size:5.00cqw!important;line-height:1.22!important;padding-inline:8.50cqw!important}
 #view-profile .pb2-bubble:not(.has-art) b{padding-block:2.20cqw!important}
 
 /* v364 owner-measured Plato bubble: width 78.53% of card,
    aspect 4.24 (height 18.52cqw), two text lines. Roboto is
    local/system only, no webfont download. */
-#view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important}
-#view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important}
 #view-profile .pb2-bubble b{font-family:Roboto,"Roboto Light",Arial,sans-serif!important;font-weight:400!important}
 
 /* v365 Plato bubble text: Roboto 400, 18px on 392px card
    (4.59cqw), 24px line (1.333), optical offset right 1.5px
    and down 3.25px at 392px (0.38cqw / 0.83cqw). */
-#view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;transform:translate(.38cqw,.83cqw)}
 html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-bubble b{transform:translate(.38cqw,.83cqw)}
 
 /* v366 Plato pfp/banner overlap: 30.4% of the 26.13cqw pfp
@@ -1506,7 +1491,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 
 /* v368 bubble balance: balanced line breaks, no legacy two-line
    clamp, no hidden overflow on the text itself. */
-#view-profile .pb2-bubble b{text-wrap:balance;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important}
+#view-profile .pb2-bubble b{max-height:none!important;}
 
 /* v369 bubble art has no grey plate: the 9-slice art sits directly
    on the card. Only the no-art default bubble keeps its dark fill. */
@@ -1518,13 +1503,12 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
 
 /* v370 fixed Plato bubble always: adaptive width/height/font removed.
    Exact owner-measured size, no resize transition, text stays inside. */
-#view-profile .pb2-bubble{width:78.53%!important;height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important;transition:none!important}
+#view-profile .pb2-bubble{height:18.52cqw!important;min-height:18.52cqw!important;max-height:18.52cqw!important;transition:none!important}
 #view-profile .pb2-bubble canvas{width:100%!important;height:18.52cqw!important;transition:none!important}
-#view-profile .pb2-bubble b{font-size:4.59cqw!important;line-height:1.333!important;padding-inline:10.8%!important;transition:none!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-overflow:ellipsis}
+#view-profile .pb2-bubble b{font-size:4.59cqw!important;transition:none!important;overflow:hidden!important;text-overflow:ellipsis}
 
 /* v371 bubble closer to username: margin-top 4.42cqw -> 3.32cqw,
    a 25% smaller gap; bubble size and username stay fixed. */
-#view-profile .pb2-bubble{margin-top:3.32cqw!important}
 
 /* v371 bubble text true optical centre: the old right/down
    offset is removed in every language. */
@@ -1535,7 +1519,7 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    the username (margin-top 3.32cqw -> 2.49cqw). PFP size, frame
    ratio and the 30.4/69.6 banner overlap stay unchanged. */
 #view-profile .pb2-banner{height:36cqw!important}
-#view-profile .pb2-bubble{width:88%!important;margin-top:2.49cqw!important}
+#view-profile .pb2-bubble{width:88%!important;}
 
 /* v373 bubble text exact optical centre: -webkit-box is kept for the
    two-line clamp, but the full-height text box now packs its line boxes
