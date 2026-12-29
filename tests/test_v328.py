@@ -9,10 +9,12 @@ class V328(unittest.TestCase):
   self.assertIn('cart=before',toggle)  # silent rollback on save failure
  def test_in_cart_subtle(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
-  tail=css[css.index('/* v328 in-cart'):]
-  self.assertIn('background:rgba(20,20,24,.88)!important',tail)
-  self.assertIn('border:1px solid rgba(232,197,106,.85)!important',tail)
-  self.assertIn('color:var(--gold2)!important',tail)
+  # v583 consolidation: v328 dark-centre values were provably dead;
+  # live winner is the v343 gold in-cart disc
+  tail=css[css.index('/* v343 owner revert'):]
+  self.assertIn('background:rgba(201,162,39,.9)!important',tail)
+  self.assertIn('border:1px solid rgba(255,232,170,.75)!important',tail)
+  self.assertIn('color:#1a1305!important',tail)
  def test_cart_undo_toast_compact(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v328 cart Undo toast'):]
@@ -28,6 +30,6 @@ class V328(unittest.TestCase):
   js=(R/'app.js').read_text(encoding='utf-8')
   self.assertIn("document.querySelector('.cart-actions').hidden=!!pendingCartImport||items.length===0",js)
  def test_version(self):
-  self.assertIn('?v=582',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v582'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=583',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v583'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

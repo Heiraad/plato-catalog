@@ -17,6 +17,6 @@ class V319(unittest.TestCase):
   self.assertIn('hideToast();actionFn()',app)
   self.assertIn('#toast{padding:7px 13px!important;border-radius:999px!important',css)  # v582: live toast radius winner
  def test_version(self):
-  self.assertIn('?v=582',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v582'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=583',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v583'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

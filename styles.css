@@ -268,23 +268,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .drawer-panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .card-wrap{position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px}
 .card-wrap>.card{height:100%}
-.quick-add{position:absolute;top:8px;inset-inline-end:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff2e;background:#0a0f20cc;color:#f2f0e6;display:grid;place-items:center;cursor:pointer;padding:0;font-weight:800;backdrop-filter:blur(4px)}
-.quick-add:hover{border-color:var(--gold);color:var(--gold2)}
-.quick-add.in-cart{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171106;border-color:var(--gold)}
-@media(max-width:860px){.quick-add{width:32px;height:32px;top:6px;inset-inline-end:6px}}
+.quick-add{position:absolute;z-index:2;display:grid;place-items:center;cursor:pointer;padding:0;font-weight:800;}
 .drawer .close{position:sticky;top:10px;z-index:3;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:#171f3de6;margin:2px 2px 12px 12px}
 [dir="rtl"] .drawer .close{margin:2px 12px 12px 2px}
 
 /* premium quick-add: beside price, never over artwork */
 .card .price,.card .badges{padding-inline-end:46px}
-.quick-add{top:auto;bottom:12px;inset-inline-end:12px;width:36px;height:36px;min-width:36px;min-height:36px;aspect-ratio:1;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);color:#d9d6ca;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 16px rgba(0,0,0,.28);backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease}
+.quick-add{top:auto;bottom:12px;inset-inline-end:12px;width:36px;height:36px;min-width:36px;min-height:36px;aspect-ratio:1;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.14);color:#d9d6ca;}
 .quick-add svg{width:15px;height:15px;display:block}
 .quick-add:hover{border-color:rgba(232,197,106,.65);background:rgba(232,197,106,.10);color:var(--gold2)}
-.quick-add:active{transform:scale(.93)}
 .quick-add:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.quick-add.in-cart{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1a1305;border-color:rgba(255,232,170,.75);font-size:15px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.30)}
+.quick-add.in-cart{border-color:rgba(255,232,170,.75);}
 @media(max-width:860px){.quick-add{width:36px;height:36px;min-width:36px;min-height:36px;top:auto;bottom:10px;inset-inline-end:10px}}
-@media(prefers-reduced-motion:reduce){.quick-add{transition:none}}
 
 /* toast: latest wins, auto-dismiss, never blocks taps */
 #toast{pointer-events:none!important;visibility:hidden}
@@ -301,7 +296,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card img.anim,.cart-thumb img.anim{transform:translateZ(0);backface-visibility:hidden}
 img.anim-paused{visibility:hidden}
 
-.quick-add{background:rgba(18,18,22,.86);backdrop-filter:none;-webkit-backdrop-filter:none}
 .drawer-scrim{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(hover:none){.card{transition:border-color .16s}.card:hover{transform:none}}
 
@@ -779,13 +773,11 @@ button,.tab,.ghost,.primary,.seg button,.pb2-tabs button,.pb2-item,.card,.quick-
 button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:active,.filelabel:active{transform:scale(.97)}
 .card:active{transform:scale(.985)}
 .pb2-item:active{transform:scale(.96)}
-.quick-add:active{transform:scale(.88)}
 @media(hover:hover){
  .card:hover{transform:translateY(-3px)}
  .card:hover .thumb img{transform:scale(1.045)}
  .pb2-item:hover{transform:translateY(-2px)}
  .ghost:hover,.primary:hover{transform:translateY(-1px)}
- .quick-add:hover{transform:scale(1.08)}
 }
 .card .thumb img,.pb2-thumb img{transition:transform .22s var(--ease),opacity .16s ease}
 .pb2-item:hover .pb2-thumb img{transform:scale(1.05)}
@@ -822,8 +814,7 @@ input,select{transition:border-color .16s ease,box-shadow .16s ease}
 }
 
 .topbar.hide{transition:transform .16s var(--ease),visibility 0s .16s}
-.quick-add{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,20,24,.72)}
-.quick-add.in-cart{background:rgba(201,162,39,.9)}
+.quick-add{background:rgba(20,20,24,.72)}
 @media(prefers-reduced-motion:reduce){.topbar,.topbar.hide{transition:none!important}}
 
 /* v124 header overlap fix: profile search row must stay hidden, grid areas locked */
@@ -1135,7 +1126,6 @@ aside{transition:transform .38s cubic-bezier(.22,1,.36,1),visibility .38s!import
  .pb2-item:hover .pb2-thumb img{transform:scale(1.04)}
  .pb2-color,.pb2-star-btn,.pb2-starskin-btn,.hue{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s ease,box-shadow .25s ease,background-color .25s ease}
  .pb2-color:hover,.pb2-star-btn:hover,.hue:hover{transform:translateY(-2px)}
- .quick-add:hover{transform:scale(1.08)}
  .ghost,.primary{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s ease,background-color .25s ease,color .25s ease}
  .ghost:hover,.primary:hover{transform:translateY(-1px)}
 }
@@ -1143,11 +1133,9 @@ aside{transition:transform .38s cubic-bezier(.22,1,.36,1),visibility .38s!import
 button:active,.filelabel:active{transform:scale(.97)}
 .card:active{transform:scale(.985)}
 .pb2-item:active{transform:scale(.96)}
-.quick-add:active{transform:scale(.88)}
 /* selected states ease in */
 .pb2-item.selected,.pb2-color.active,.pb2-star-btn.active,.hue.active{transition:border-color .3s ease,box-shadow .3s ease,background-color .3s ease,transform .25s cubic-bezier(.22,1,.36,1)}
 .hue.active{transform:scale(1.12)}
-.quick-add{transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .3s ease,color .3s ease,border-color .3s ease}
 .check{transition:background-color .25s ease,opacity .25s ease}
 .filter-chip{animation:chipIn .3s cubic-bezier(.22,1,.36,1) both;transition:transform .25s ease,border-color .25s ease}
 @keyframes chipIn{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}

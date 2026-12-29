@@ -245,8 +245,6 @@ body{font-synthesis-weight:none}
 .new-week.is-compact .card .badge{font-size:9px;padding:2px 6px;letter-spacing:.04em}
 .new-week.is-compact .card .price{min-height:24px;padding-top:2px;padding-inline-end:34px;font-size:13px}
 .new-week.is-compact .card .price .curIcon{width:16px;height:16px}
-.new-week.is-compact .quick-add{width:30px;height:30px;min-width:30px;min-height:30px;bottom:7px;inset-inline-end:7px}
-.new-week.is-compact .quick-add svg{width:13px;height:13px}
 @media(min-width:861px){
  .new-week.is-compact .new-week-row .card-wrap{flex-basis:140px}
  .new-week.is-compact .card .thumb{height:72px}}
@@ -272,7 +270,6 @@ body{font-synthesis-weight:none}
 .new-week .card .thumb{transition:height .48s cubic-bezier(.22,1,.36,1)}
 .new-week .card .body{transition:padding .48s cubic-bezier(.22,1,.36,1)}
 .new-week .card .name,.new-week .card .sub,.new-week .card .badge,.new-week .card .price{transition:font-size .48s cubic-bezier(.22,1,.36,1),padding .48s cubic-bezier(.22,1,.36,1),min-height .48s cubic-bezier(.22,1,.36,1)}
-.new-week .quick-add{transition:width .48s cubic-bezier(.22,1,.36,1),height .48s cubic-bezier(.22,1,.36,1),min-width .48s cubic-bezier(.22,1,.36,1),min-height .48s cubic-bezier(.22,1,.36,1),bottom .48s cubic-bezier(.22,1,.36,1),inset-inline-end .48s cubic-bezier(.22,1,.36,1),transform .16s ease}
 .new-week-head .ghost{transition:transform .16s ease,background .2s ease}
 .new-week-head .ghost:active{transform:scale(.96)}
 .new-week,#grid{transition:opacity .22s ease}
@@ -1149,7 +1146,6 @@ body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-ins
  -webkit-tap-highlight-color:transparent;
  transition:transform .08s ease!important;will-change:auto!important}
 .quick-add:active{transform:scale(.92)!important}
-.quick-add.in-cart{background:#d8c690!important;box-shadow:none!important}
 @media(hover:hover){.quick-add:hover{transform:none!important}}
 /* v325 compact short toast outside the cart drawer. */
 #toast{padding:7px 13px!important;border-radius:999px!important;line-height:1.25!important;box-shadow:0 6px 18px rgba(0,0,0,.32)!important;will-change:auto!important}
@@ -1171,10 +1167,6 @@ html[data-saver="on"] .topbar #langBtn,html[data-saver="on"] .lang-menu{
 
 /* v328 in-cart quick button: not a full gold disc (owner). Dark
    centre, gold border and gold check only, subtle at a glance. */
-.quick-add.in-cart{
- background:rgba(20,20,24,.88)!important;color:var(--gold2)!important;
- border:1px solid rgba(232,197,106,.85)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.26)!important}
 /* v328 cart Undo toast back to the compact size that worked:
    capped width, smaller text clamped to two lines, small Undo
    pill. No tall oval from a long item name. */
@@ -1267,9 +1259,6 @@ body #pbColorPop #pbColorSearch:focus{
  outline:none!important;border-color:rgba(201,162,39,.38)!important;
  box-shadow:inset 0 0 0 1px rgba(201,162,39,.38)!important}
 .quick-add.in-cart{
- background:#08080a!important;color:#d8c690!important;
- border:1px solid rgba(201,162,39,.55)!important;
- box-shadow:none!important;font-size:13px!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #view-profile .pb2-picker-tools select.pb2-sort:focus,
 html body #sort:focus{
