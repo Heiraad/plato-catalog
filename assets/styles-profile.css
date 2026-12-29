@@ -12,7 +12,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 #pbColorSearch:disabled,.pb2-color-toggle:disabled{opacity:.45;cursor:not-allowed}
 #pbAvatar{font-size:16px}
 /* Identity tools: real 2-col grid (v129 flex !important squeezed 3 buttons) */
-.pb2-identity-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.pb2-identity-tools{display:grid!important;gap:8px!important}
 .pb2-identity-tools>*{flex:none!important;width:100%!important;height:auto!important;min-height:46px!important;white-space:normal!important;line-height:1.25!important}
 @media(min-width:861px){
  /* topbar is 78px (55 logo + 22 pad + 1 border): sticky clears it */
@@ -70,7 +70,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
       pill has mostly arrived, so text is never white-on-white or
       dark-on-dark mid-glide. */
 @media(max-width:860px){
- #view-profile .pb2-preview-wrap{top:0;width:min(420px,100%,calc(36svh/.917))!important}
+ 
  #view-profile .pb2-editor .pb2-tabs{top:calc(var(--pb-preview-h,340px) + 13px)}
  #view-profile .pb2-editor .pb2-tabs button{min-height:36px;height:36px;padding-block:4px}}
 #view-profile .pb2-bubble{background:#232329}
@@ -78,14 +78,11 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 #pbBanner img,#pbFrame img,#pbBadgeArt img,#pbMiniBubble img{animation:none!important}
 #view-profile .pb2-name-row{flex-wrap:nowrap!important}
 #view-profile #pbName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#view-profile .pb2-stars{flex:none}
 #view-profile .pb2-editor .pb2-tabs button{transition:color .18s ease .16s}
 
 /* v172b second QA pass */
 @media(max-width:860px){
- #view-profile .pb2-preview-wrap{width:min(420px,100%,calc(33svh/.917))!important}}
-.pb2-panel:not([hidden]){animation:viewSoft2 .24s cubic-bezier(.22,1,.36,1) both}
-#view-profile .pb2-frame{filter:drop-shadow(0 0 14px rgba(255,255,255,.16))}
+ }
 #view-profile .pb2-body{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.055),transparent 70%)}
 .pb2-count{min-height:20px}
 .pb2-results{min-height:220px}
@@ -109,7 +106,6 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
  #view-profile .pb2-card{width:100%!important;max-width:100%!important}
  #view-profile .pb2-editor .pb2-tabs{top:calc(var(--pb-preview-h,352px) + 13px)}}
 #view-profile .pb2-banner>span{position:relative;z-index:1}
-.pb2-setvalue-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
 
 /* v174 owner order 2026-12-19: glass slot tabs + sticky picker tools.
    1. Slot tab bar is translucent glass (blur + saturate) so picker cards
@@ -530,9 +526,7 @@ html[lang="ar"] #view-profile .pb2-bubble b{
 @media(prefers-reduced-motion:reduce){
  html[lang="fa"] #view-profile .pb2-bubble b,
  html[lang="ar"] #view-profile .pb2-bubble b{transform:translateY(.07em)}}
-.pb2-item-name{line-height:1.32;height:calc(2.64em + 5px);min-height:calc(2.64em + 5px);padding-bottom:4px}
 html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.5;height:calc(3em + 5px);min-height:calc(3em + 5px)}
-.pb2-item-name{line-height:1.35;height:2.7em;min-height:2.7em;max-height:2.7em;padding-bottom:0;overflow:hidden}
 html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{line-height:1.55;height:3.1em;min-height:3.1em;max-height:3.1em}
 .pb2-item-name{font-size:min(12px,var(--fit,12px));line-height:1.3;
  height:36px;min-height:36px;max-height:36px;padding-bottom:0;
@@ -559,13 +553,13 @@ html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
    icons optically centred. */
 .pb2-setvalue-pill{transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
 .pb2-setvalue-pill{
- background:rgba(10,12,18,.40);
+ 
  -webkit-backdrop-filter:blur(16px) saturate(1.6);
  backdrop-filter:blur(16px) saturate(1.6);
  border:1px solid rgba(255,255,255,.30);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.28);
  color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);
- padding:7px 12px;line-height:1}
+ line-height:1}
 .pb2-setvalue-pill .curIcon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 @media(forced-colors:active){
  .pb2-setvalue-pill{background:Canvas;color:CanvasText;border-color:CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}}
@@ -602,9 +596,8 @@ html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
    Username width locks
    during the move so letters never squeeze or overlap. */
 #view-profile .pb2-stars{position:relative;flex:none}
-#view-profile .pb2-stars.pb2-stars-animating{overflow:hidden;will-change:width}
 #view-profile .pb2-starskin-img{
- flex:none;transition:opacity .32s ease,transform .32s cubic-bezier(.22,1,.36,1);
+ transition:opacity .32s ease,transform .32s cubic-bezier(.22,1,.36,1);
  transition-delay:var(--d,0ms);transform-origin:center}
 #view-profile .pb2-starskin-img.pb2-star-off{
  opacity:0;transform:translateY(1px) scale(.55);pointer-events:none}
@@ -1230,7 +1223,6 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
 #pbColorPop .pb2-color{
  transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.22,1,.36,1)!important}
 #pbColorPop .pb2-color-dot{transition:transform .18s cubic-bezier(.22,1,.36,1)!important}
-#pbColorPop .pb2-color.active .pb2-color-dot{transform:scale(1.14)}
 #pbColorPop .pb2-color:active{transform:scale(.96)}
 .pb2-starskin-btn{transition:border-color .18s ease,background-color .18s ease,transform .18s cubic-bezier(.22,1,.36,1)!important}
 .pb2-starskin-btn:active{transform:scale(.98)}
@@ -1344,10 +1336,6 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    fully contained inside the card. Decorations such as the Feesh
    frame no longer protrude past the avatar/card bounds. */
 #view-profile .pb2-card{overflow:hidden}
-#view-profile .pb2-frame{
- width:28.7cqw!important;height:28.7cqw!important;
- margin-top:-11.35cqw!important;margin-bottom:2.15cqw!important;
- max-width:100%;filter:none!important}
 #view-profile .pb2-frameImg{
  inset:0!important;width:100%!important;height:100%!important;
  max-width:100%;max-height:100%;object-fit:contain!important;
@@ -1377,18 +1365,17 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
 /* v347 owner revert: profile frame returns to its previous
    33cqw size and position. Frame protrusion is intentional. */
 #view-profile .pb2-frame{
- width:33cqw!important;height:33cqw!important;
- margin-top:-13.5cqw!important;margin-bottom:0!important;
- max-width:none;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
+ 
+ margin-bottom:0!important;
+ }
 
 /* v354 Plato screenshot proportions: pfp 26.00cqw, frame keeps
    the 112/78 ratio at 37.33cqw, same centre, and the visible
    pfp-to-username gap is 6.34cqw. */
 #view-profile .pb2-frame{
- width:37.33cqw!important;height:37.33cqw!important;
- margin-top:-15.66cqw!important;margin-bottom:-2.07cqw!important;
+ 
+ 
  max-width:100%;filter:drop-shadow(0 0 14px rgba(255,255,255,.16))!important}
-#view-profile .pb2-avatarImg{width:69.65%!important;height:69.65%!important}
 .pb2-identity-tools:has(#pbAvatarEdit:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .pb2-identity-tools:has(#pbAvatarEdit:not([hidden]))>*{font-size:13px!important;padding-inline:6px!important}
 
@@ -1452,8 +1439,7 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    31.10cqw, pfp 26.13cqw centred on banner edge, frame
    37.52cqw, pfp-to-username gap 6.00cqw, username-to-bubble
    gap 4.13cqw, bubble 77.30% x 12.50cqw. */
-#view-profile .pb2-banner{height:31.10cqw!important}
-#view-profile .pb2-frame{width:37.52cqw!important;height:37.52cqw!important;margin-top:-18.76cqw!important;margin-bottom:0.31cqw!important}
+#view-profile .pb2-frame{width:37.52cqw!important;height:37.52cqw!important;margin-bottom:0.31cqw!important}
 #view-profile .pb2-avatarImg{width:69.64%!important;height:69.64%!important}
 
 /* v362 optical centre: screenshot gaps were 50px above Username
@@ -1463,7 +1449,7 @@ html[data-saver="on"] #downloadProfile{background:#121216!important;-webkit-back
    Horizontally the whole username+stars+badge+mini unit is a
    max-content flex row centred by auto margins in every language;
    empty slots own no width or margin and cannot shift it. */
-#view-profile .pb2-name-row{width:max-content;max-width:100%;margin-top:1.31cqw!important;margin-inline:auto!important;justify-content:center!important}
+#view-profile .pb2-name-row{width:max-content;max-width:100%;margin-inline:auto!important;justify-content:center!important}
 #view-profile #pbName{letter-spacing:0!important;text-align:center}
 #view-profile #pbBadgeArt:empty,#view-profile #pbMiniBubble:empty{display:none!important;width:0!important;margin-inline-start:0!important}
 
@@ -1534,7 +1520,6 @@ html[lang="fa"] #view-profile .pb2-bubble b,html[lang="ar"] #view-profile .pb2-b
    up 1cqw (name margin-top 1.31cqw -> 0.31cqw). Bubble margin and
    every v373 bubble-text centring rule stay untouched, so the bubble
    follows by the same 1cqw and its text remains exactly centred. */
-#view-profile .pb2-name-row{margin-top:.31cqw!important}
 
 /* v376 username and bubble a bit higher again: name margin-top
    .31cqw -> -.39cqw (another .7cqw toward pfp). Bubble follows,
@@ -2029,7 +2014,6 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 #pbSummary .pb2-summary-change{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(238,214,136,.45);background:rgba(238,214,136,.10);color:#f2e3ae;font-size:13px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;text-align:center}
 #pbSummary .pb2-summary-remove{width:100%!important;height:32px!important;min-width:0!important;min-height:32px!important;padding:0 14px!important;border-radius:999px!important;border:1px solid #2c2c34;background:transparent;color:#b9b9c1;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 #pbSummary .pb2-summary-change:focus-visible,#pbSummary .pb2-summary-remove:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-#pbSummary .pb2-summary-remove::after{inset:0}
 @media(max-width:560px){#pbSummary .pb2-summary-row:not(.total){grid-template-columns:60px minmax(0,1fr) auto!important;gap:10px!important;padding:9px 10px!important;min-height:94px}#pbSummary .pb2-summary-thumb{width:60px;height:46px;border-radius:10px}#pbSummary .pb2-summary-change{padding:0 11px;font-size:12.5px}#pbSummary .pb2-summary-remove{padding:0 11px!important;font-size:12px}}
 
 /* v560 Your set stage 2 only: action hierarchy. Copy stays primary;
@@ -2041,7 +2025,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 #downloadProfile{grid-area:download}
 #pbAddSetCart{grid-area:add}
 #downloadProfile,#pbAddSetCart{height:48px!important;min-height:48px!important;padding:0 12px!important;font-size:13.5px;font-weight:700}
-#clearProfile{grid-area:clear;height:44px!important;min-height:44px!important;margin-top:2px!important;padding:0 12px!important;color:#9a9aa4!important;border-color:rgba(255,255,255,.08)!important;background:transparent!important;font-size:13px;font-weight:600;opacity:.82}
+#clearProfile{grid-area:clear;height:44px!important;min-height:44px!important;margin-top:2px!important;padding:0 12px!important;font-size:13px;font-weight:600;}
 #pbUndo{grid-area:undo}
 #pbRedo{grid-area:redo}
 #pb-panel-set .pb2-history-btn{width:48px;height:44px!important;min-height:44px!important;margin-top:2px!important;padding:0!important;border-radius:14px!important}
@@ -2061,7 +2045,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 #downloadProfile>span,#clearProfile>span,#shareProfile>span{min-width:0;text-align:center;text-wrap:balance}
 #shareProfile{padding-block:0!important}
 #shareProfile>span{display:block;line-height:1;transform:translateY(-.5px)}
-#clearProfile{color:#ff8f8f!important;border-color:rgba(255,92,92,.42)!important;background:rgba(255,70,70,.07)!important;opacity:1}
+#clearProfile{border-color:rgba(255,92,92,.42)!important;opacity:1}
 @media(max-width:380px){#pb-panel-set .pb2-action-icon{width:16px;height:16px}#downloadProfile,#clearProfile{gap:6px}}
 
 /* v562 Clear set: charcoal inside like Download, red text/icon kept,

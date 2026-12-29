@@ -10,7 +10,7 @@ class V332(unittest.TestCase):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v332 chevron'):]
   self.assertIn('[aria-expanded="true"] .chev{transform:rotate(180deg)}',tail)
-  self.assertIn('#pbColorPop .pb2-color.active .pb2-color-dot{transform:scale(1.14)}',tail)
+  self.assertIn('#pbColorPop .pb2-color.active .pb2-color-dot{\n transform:scale(1.18);',tail)
  def test_compact_flip_no_loop_ghost(self):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   fn=js[js.index('function updatePbCompact()'):js.index("addEventListener('scroll'",js.index('function updatePbCompact()'))]
@@ -20,6 +20,6 @@ class V332(unittest.TestCase):
   self.assertIn('opacity:1',fn)
   self.assertNotIn('opacity:0',fn)
  def test_version(self):
-  self.assertIn('?v=598',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v598'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=599',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v599'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

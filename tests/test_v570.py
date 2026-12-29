@@ -31,7 +31,7 @@ class V570(unittest.TestCase):
   self.assertNotIn('el.offsetWidth+4',app)
   self.assertIn("(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0)-1",app)
  def test_version(self):
-  self.assertIn("VERSION='v598'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=598',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("SITE_VERSION='v598'",(R/'app.js').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v599'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=599',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("SITE_VERSION='v599'",(R/'app.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
