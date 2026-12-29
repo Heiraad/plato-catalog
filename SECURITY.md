@@ -18,8 +18,17 @@ fallback), and Cloudflare Web Analytics
 standard privacy-focused script: it sends page-view/performance
 timings for aggregate statistics; PlatoDex sends it no cart, profile,
 username, bio, avatar or search data, and there are no accounts to
-attach it to. If any of these services is unreachable, the catalog
-core still loads from cache; thumbnails fall back to the Plato CDN.
+attach it to. Verified 2026-12-29 against the then-current beacon
+script (JS 2026.10.1): before sending, it strips the fragment, query
+string and any credentials from the page location and referrer it
+reports, so a shared-profile or shared-cart hash (username, bio, set
+or cart ids) is not included in those fields. That is a property of
+Cloudflare's current script, not a PlatoDex guarantee: the script
+still runs in page context under the CSP origin above, and a future
+Cloudflare change could alter what it sends, so this should be
+rechecked if the beacon changes. If any of these services is
+unreachable, the catalog core still loads from cache; thumbnails
+fall back to the Plato CDN.
 
 Defences in place: a strict CSP (no inline script execution beyond
 hash-pinned boot snippets, `object-src 'none'`), HTML-escaping of all

@@ -97,8 +97,8 @@ console.log('CART-ALIAS-OK')"""
   self.assertIn(".filter(id=>id&&byId.has(id)).map(canonicalId)",views)  # profile-set add
   self.assertIn("const valid=parts.map(canonicalId).filter(id=>byId.has(id));",js)  # hash import kept
  def test_version(self):
-  self.assertIn("SITE_VERSION='v568'",read('app.js'))
-  self.assertIn('?v=568',read('index.html'))
-  self.assertIn("VERSION='v568'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v569'",read('app.js'))
+  self.assertIn('?v=569',read('index.html'))
+  self.assertIn("VERSION='v569'",read('sw.js'))
   self.assertIn('v536: audit G2/G3',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

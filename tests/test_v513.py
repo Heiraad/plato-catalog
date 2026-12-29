@@ -51,5 +51,5 @@ class V513Tests(unittest.TestCase):
   self.assertIn("el.classList.toggle('toast-oneline',String(msg)===t('updateReady')||String(msg)===t('profileLinkCopied'))",app)
   self.assertIn('#toast.toast-oneline>span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v568'",read('app.js'));self.assertIn('?v=568',read('index.html'));self.assertIn("VERSION='v568'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v569'",read('app.js'));self.assertIn('?v=569',read('index.html'));self.assertIn("VERSION='v569'",read('sw.js'))
 if __name__=='__main__':unittest.main()

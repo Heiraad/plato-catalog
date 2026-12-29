@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=568'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=568'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=569'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=569'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1310,8 +1310,13 @@ function applyHash(bootOnly){
     const q=new URLSearchParams(hash.length>4096?'':hash.slice(9));
     const localSig=store.get('plato-profile-local-sig',null);
     const hasShare=q.get('share')==='1';
-    const isLocal=!hasShare&&((history.state&&history.state.localProfile)||(localSig!==null&&hash.slice(9)===localSig)); /* v425: share=1 is shared even when the set equals the local one */
-    if(!isLocal&&([...q.keys()].length)){
+    /* v569 audit P3: unknown params alone (#profile?foo=1) are not a
+       shared profile; only share=1 or a recognised profile field is.
+       Unknown-only links open the visitor's own editable profile
+       instead of a locked empty shared one. */
+    const hasProfileParams=[...q.keys()].some(k=>['banner','frame','bubble','badge','user','stars','starskin','color','cname','bio'].includes(k));
+    const isLocal=!hasShare&&(!hasProfileParams||(history.state&&history.state.localProfile)||(localSig!==null&&hash.slice(9)===localSig)); /* v425: share=1 is shared even when the set equals the local one */
+    if(!isLocal&&(hasShare||hasProfileParams)){
       /* Shared link: build exactly the sender's set from defaults.
          Merging into the visitor's saved slots mixed two profiles,
          and persisting it overwrote their own set. The sender's

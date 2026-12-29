@@ -15,6 +15,6 @@ class V318(unittest.TestCase):
   self.assertIn('tapping the already focused field',JS)  # v331 no re-align on tap
   self.assertNotIn('restoreY',JS)  # v552
  def test_version(self):
-  self.assertIn('?v=568',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v568'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=569',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v569'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

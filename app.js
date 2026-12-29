@@ -6,12 +6,22 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v568';
+const SITE_VERSION='v569';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
-try{const saved=JSON.parse(sessionStorage.getItem(DEBUG_KEY)||'null');
-  if(saved&&Array.isArray(saved.errors)&&Array.isArray(saved.actions))debugLog={errors:saved.errors.slice(-20),actions:saved.actions.slice(-20)}}catch(e){}
+/* v569 audit P3: sessionStorage is untrusted. A corrupted entry
+   (null, string, bad timestamp/count, oversized text) must not break
+   the report center or a later debugError/debugAction call, so every
+   restored entry is rebuilt from clipped, typed fields only. */
+function debugClean(saved){
+  if(!saved||typeof saved!=='object')return{errors:[],actions:[]};
+  const at=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?Math.min(n,Date.now()+86400000):0};
+  const errors=(Array.isArray(saved.errors)?saved.errors:[]).filter(e=>e&&typeof e==='object').map(e=>({at:at(e.at),kind:debugClip(e.kind||'error',40)||'error',message:debugClip(e.message,300),detail:debugClip(e.detail,700),count:Math.max(1,Math.min(999,Number(e.count)||1))})).filter(e=>e.at&&e.message).slice(-20);
+  const actions=(Array.isArray(saved.actions)?saved.actions:[]).filter(a=>a&&typeof a==='object').map(a=>({at:at(a.at),name:debugClip(a.name,80)})).filter(a=>a.at&&a.name).slice(-20);
+  return{errors,actions};
+}
+try{debugLog=debugClean(JSON.parse(sessionStorage.getItem(DEBUG_KEY)||'null'))}catch(e){}
 function debugSave(){try{sessionStorage.setItem(DEBUG_KEY,JSON.stringify(debugLog))}catch(e){}}
 function debugError(kind,message,detail){
   const msg=debugClip(message||'Unknown error',300);if(!msg)return;
@@ -2303,7 +2313,7 @@ function loadCartFromHash(){
   /* Length guard: a real cart link holds at most CART_MAX ids (under
      1.4k chars). Cap the work before decode/split so an absurd pasted
      hash cannot jank a phone; legit links are never touched. */
-  let raw=''; try{raw=decodeURIComponent(location.hash.slice(6,6+16384))}catch{return false}
+  let raw=''; try{raw=decodeURIComponent(location.hash.slice(6,6+16384))}catch{history.replaceState(null,'',location.pathname+location.search);toast(t('cartImportNone'));return false} /* v569 audit P3: malformed % escape is reported like an empty/invalid cart link, not a silent no-op */
   const parts=raw.split(',').map(x=>toLatinDigits(x.trim())).filter(Boolean);
   const valid=parts.map(canonicalId).filter(id=>byId.has(id));
   const ids=[...new Set(valid)];

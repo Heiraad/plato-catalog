@@ -28,6 +28,6 @@ class V330(unittest.TestCase):
   self.assertIn('padding:10px 4px!important',tail)
   self.assertIn('#shareProfile{height:46px!important',tail)
  def test_version(self):
-  self.assertIn('?v=568',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v568'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=569',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v569'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()
