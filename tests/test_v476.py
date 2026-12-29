@@ -1,3 +1,4 @@
+import re
 import pathlib, subprocess, unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -5,7 +6,7 @@ def read(p):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if p=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if p=='assets/styles-views.css' else s
 class V476FramePromoTests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=608',read('index.html'));self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn("SITE_VERSION='v608'",read('app.js'))
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',read('app.js'))
  def test_missing_frame_asset_never_promo(self):
   views=read('assets/app-views.js')
   start=views.index('function pbAsset'); end=views.index('const cdn=',start)

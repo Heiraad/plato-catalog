@@ -1,3 +1,4 @@
+import re
 import pathlib, unittest
 
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -10,12 +11,11 @@ def read(rel):
 
 class V432CloudflareAnalyticsTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=608", read("index.html"))
-        self.assertIn("VERSION='v608'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=608", read("README.md"))
+        self.assertRegex(read("index.html"),r'\?h=[0-9a-f]{16}')
+        self.assertRegex(read("sw.js"),r"VERSION='v\d+'")
+        self.assertRegex(read("README.md"),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=608",
-                          p.read_text(encoding="utf-8"))
+            self.assertRegex(p.read_text(encoding="utf-8"),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
 
     def test_beacon_and_csp_main_and_categories(self):
         token = "e7b8bef5a232473592138f79833aca75"

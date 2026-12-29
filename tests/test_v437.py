@@ -1,3 +1,4 @@
+import re
 import pathlib
 import unittest
 
@@ -11,13 +12,12 @@ def read(rel):
 
 class V437PersianLabelsTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=608", read("index.html"))
-        self.assertIn("VERSION='v608'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v608'", read("app.js"))
-        self.assertIn("assets/social-preview.png?v=608", read("README.md"))
+        self.assertRegex(read("index.html"),r'\?h=[0-9a-f]{16}')
+        self.assertRegex(read("sw.js"),r"VERSION='v\d+'")
+        self.assertIn('platodex-version',read("app.js"))
+        self.assertRegex(read("README.md"),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
         for page in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=608",
-                          page.read_text(encoding="utf-8"))
+            self.assertRegex(page.read_text(encoding="utf-8"),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
 
     def test_footer_category_labels_use_zwnj(self):
         app = read("app.js")

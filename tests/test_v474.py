@@ -1,3 +1,4 @@
+import re
 import pathlib, subprocess, unittest
 R = pathlib.Path(__file__).resolve().parent.parent
 def read(rel):
@@ -6,9 +7,9 @@ def read(rel):
 
 class V474HeroTitleFitTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=608", read("index.html"))
-        self.assertIn("VERSION='v608'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v608'", read("app.js"))
+        self.assertRegex(read("index.html"),r'\?h=[0-9a-f]{16}')
+        self.assertRegex(read("sw.js"),r"VERSION='v\d+'")
+        self.assertIn('platodex-version',read("app.js"))
 
     def test_exact_title_fits_384_no_ellipsis(self):
         # Owner v473 phone (384px): "New Winter Match Mons..." truncated.

@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -6,7 +7,7 @@ def read(p):
 class V501Tests(unittest.TestCase):
  def test_profile_source_line_and_sort(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html');css=read('assets/styles-views.css')
-  self.assertIn('?v=608',html);self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn("SITE_VERSION='v608'",app)
+  self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',app)
   # PB cards reuse catalog card price rendering (status + Source raw line)
   self.assertIn("priceLabel(it,true,false,'card')",views)
   # PB sort options use short Raw labels (v523); note reuses catalog key

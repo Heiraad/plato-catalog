@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V571(unittest.TestCase):
@@ -26,7 +27,7 @@ class V571(unittest.TestCase):
   self.assertIn("r.setAttribute('x',1);r.setAttribute('y',1);r.setAttribute('width',Math.max(0,w-2));r.setAttribute('height',Math.max(0,h-2))",app)
   self.assertIn("(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0)-1",app)
  def test_version(self):
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("SITE_VERSION='v608'",(R/'app.js').read_text(encoding='utf-8'))
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
+  self.assertIn('platodex-version',(R/'app.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

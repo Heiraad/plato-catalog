@@ -1,3 +1,4 @@
+import re
 import hashlib, json, math, os, pathlib, shutil, struct, subprocess
 import sys, tempfile, unittest
 
@@ -15,21 +16,21 @@ def read(rel):
 
 class V425VersionTests(unittest.TestCase):
     def test_version_everywhere_and_derived_og(self):
-        self.assertIn("?v=608", read("index.html"))
-        self.assertIn("VERSION='v608'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=608", read("README.md"))
+        self.assertRegex(read("index.html"),r'\?h=[0-9a-f]{16}')
+        self.assertRegex(read("sw.js"),r"VERSION='v\d+'")
+        self.assertRegex(read("README.md"),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
         for p in (R / "categories").glob("*.html"):
             text = p.read_text(encoding="utf-8")
-            self.assertIn("assets/social-preview.png?v=608", text)
+            self.assertRegex(text,r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
             self.assertIn('rel="preconnect" href="https://images.weserv.nl" crossorigin', text)
         seo = read("build_seo.py")
         self.assertNotIn("social-preview.png?v=42", seo)
-        self.assertIn("def site_version", seo)
-        self.assertEqual(build_seo.site_version(), "608")
+        self.assertIn("def social_hash", seo)
+        self.assertRegex(build_seo.social_hash(), r"^[0-9a-f]{16}$")
         page = build_seo.render_category(
             "Badge", [["1", "X", 0, 5, 0, 0, "b/x.webp", 0, 0]],
-            ["Badge"], "https://cdn.example/", 1, version="999")
-        self.assertIn("social-preview.png?v=999", page)
+            ["Badge"], "https://cdn.example/", 1, version="0123456789abcdef")
+        self.assertIn("social-preview.png?h=0123456789abcdef", page)
 
     def test_maskable_safe_zone(self):
         data = (R / "assets/logo-maskable-512.png").read_bytes()
@@ -224,7 +225,7 @@ class V425PipelineTests(unittest.TestCase):
             self.assertEqual(r1["lastmod"], "2026-01-02")
             page = pathlib.Path(tmp, "categories/badge.html").read_text(
                 encoding="utf-8")
-            self.assertIn("social-preview.png?v=999", page)
+            self.assertRegex(page, r"social-preview\.png\?h=[0-9a-f]{16}")
             r2 = build_seo.build_seo(items_path, tmp, health_path=None,
                                      today="2026-02-03")
             self.assertEqual(r2["lastmod"], "2026-01-02")  # unchanged pages

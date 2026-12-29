@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -27,8 +28,8 @@ class V528Tests(unittest.TestCase):
   self.assertIn('<img class="install-prompt-icon" data-src="assets/logo-icon-192.png"',html)
   self.assertIn("icon.src=icon.dataset.src;",app)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn('?v=608',read('index.html'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
   self.assertIn('v528: image dedupe',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

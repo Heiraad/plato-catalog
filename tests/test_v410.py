@@ -1,3 +1,4 @@
+import re
 import json, pathlib, unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 class V410AuditTests(unittest.TestCase):
@@ -22,6 +23,6 @@ class V410AuditTests(unittest.TestCase):
   self.assertIn('profile',health); self.assertTrue(health['profile']['fingerprint'])
  def test_404_and_version(self):
   self.assertIn('location.search + location.hash',(R/'404.html').read_text(encoding='utf-8'))
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
 if __name__=='__main__': unittest.main()

@@ -50,16 +50,16 @@ class RuntimeFileCoverage(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, f"{f}: {proc.stderr}")
 
     def test_version_refs_cover_lazy_pair(self):
-        version = re.search(r"SITE_VERSION='v(\d+)'", read("app.js"))
+        index = read("index.html")
+        version = re.search(r'platodex-version" content="v(\d+)"', index)
         self.assertIsNotNone(version)
         v = version.group(1)
-        index = read("index.html")
         for name in ("app.js", "assets/app-views.js", "styles.css",
                      "assets/styles-views.css"):
-            self.assertIn(f"{name}?v={v}", index, name)
+            self.assertRegex(index, re.escape(name) + r"\?v=\d+&h=[0-9a-f]{16}", name)
         views = read("assets/app-views.js")
-        self.assertIn(f"assets/app-profile.js?v={v}", views)
-        self.assertIn(f"assets/styles-profile.css?v={v}", views)
+        self.assertRegex(views, r"assets/app-profile\.js\?h=[0-9a-f]{16}")
+        self.assertRegex(views, r"assets/styles-profile\.css\?h=[0-9a-f]{16}")
         sw = read("sw.js")
         self.assertIn(f"VERSION='v{v}'", sw)
         # v573 audit B1: profile pair is idle-warmed/runtime-cached,

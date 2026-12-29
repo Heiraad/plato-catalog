@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
@@ -19,8 +20,8 @@ class V547(unittest.TestCase):
    prev=cur
   self.assertEqual(off(pin),0.0);self.assertEqual(off(300),0.0)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
-  self.assertIn('?v=608',read('index.html'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
   self.assertIn('v548:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

@@ -1,3 +1,4 @@
+import re
 import pathlib, unittest
 R = pathlib.Path(__file__).resolve().parent.parent
 def read(rel):
@@ -6,9 +7,9 @@ def read(rel):
 
 class V475HeroBalanceTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=608", read("index.html"))
-        self.assertIn("VERSION='v608'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v608'", read("app.js"))
+        self.assertRegex(read("index.html"),r'\?h=[0-9a-f]{16}')
+        self.assertRegex(read("sw.js"),r"VERSION='v\d+'")
+        self.assertIn('platodex-version',read("app.js"))
 
     def test_whole_hero_spacing_balanced_all_languages(self):
         # Owner v474: title a few px higher + optimize/balance the rest.

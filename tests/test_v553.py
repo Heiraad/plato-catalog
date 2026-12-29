@@ -1,10 +1,11 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V553(unittest.TestCase):
  def test_version_and_resizes_content(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
   self.assertIn('interactive-widget=resizes-content',read('index.html'))
  def test_manual_identity_scroll_does_not_blur(self):
   js=read('assets/app-profile.js')

@@ -1,3 +1,4 @@
+import re
 import pathlib, subprocess, unittest
 R = pathlib.Path(__file__).resolve().parent.parent
 
@@ -108,8 +109,8 @@ class V454Tests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
     def test_version(self):
-        self.assertIn("?v=608", (R/"index.html").read_text())
-        self.assertIn("VERSION='v608'", (R/"sw.js").read_text())
+        self.assertRegex((R/"index.html").read_text(),r'\?h=[0-9a-f]{16}')
+        self.assertRegex((R/"sw.js").read_text(),r"VERSION='v\d+'")
     def test_sw_lifecycle_behavioral(self):
         self.assertIn("SW-OK", self.run_node(SW_HARNESS, "sw.js"))
     def test_anim_stale_callback_behavioral(self):

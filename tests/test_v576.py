@@ -1,3 +1,4 @@
+import re
 import pathlib, unittest
 R = pathlib.Path(__file__).resolve().parents[1]
 def read(p): return (R / p).read_text(encoding='utf-8')
@@ -39,10 +40,10 @@ class V576(unittest.TestCase):
         self.assertLess(body.count('\n'), 310)  # v580 shrank bind further; bound kept
         self.assertEqual(v.count('addEventListener'), 109)
     def test_version(self):
-        self.assertIn("VERSION='v608'", read('sw.js'))
-        self.assertIn('?v=608', read('index.html'))
-        self.assertIn("SITE_VERSION='v608'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=608', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=608', read('assets/app-views.js'))
+        self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
+        self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
+        self.assertIn('platodex-version',read('app.js'))
+        self.assertRegex(read('assets/app-views.js'),r'assets/app\-profile\.js\?h=[0-9a-f]{16}')
+        self.assertRegex(read('assets/app-views.js'),r'assets/styles\-profile\.css\?h=[0-9a-f]{16}')
 if __name__ == '__main__':
     unittest.main()

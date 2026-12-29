@@ -924,22 +924,17 @@ class RepoDataTests(unittest.TestCase):
         self.assertIn(health["events"]["status"], ("ok", "error", "stale"))
 
     def test_asset_versions_in_sync(self):
-        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
-            idx = f.read()
-        with open(os.path.join(ROOT, "sw.js"), encoding="utf-8") as f:
-            sw = f.read()
+        import subprocess, sys
+        r = subprocess.run([sys.executable, "stamp_assets.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
         m = re.search(r"const VERSION='v(\d+)'", sw)
-        self.assertIsNotNone(m, "sw.js VERSION missing")
-        v = m.group(1)
-        # All four split parts ship under the one version: both CSS
-        # and both JS files, in index.html and in the sw.js precache
-        # (which derives its URLs from VERSION, so it cannot lag).
+        self.assertIn(f'name="platodex-version" content="v{m.group(1)}"', idx)
         for asset in ("styles.css", "assets/styles-views.css",
                       "app.js", "assets/app-views.js"):
-            self.assertIn(f"{asset}?v={v}", idx, asset)
-            self.assertIn(f"'{asset}?v='+VERSION.slice(1)", sw, asset)
-        # No stray ?v= at any other number anywhere in index.html.
-        self.assertEqual(set(re.findall(r"\?v=(\d+)", idx)), {v})
+            self.assertRegex(idx, re.escape(asset) + r"\?v=\d+&h=[0-9a-f]{16}", asset)
 
     def test_adaptive_layout_is_permanent(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:

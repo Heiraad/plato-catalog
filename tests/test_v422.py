@@ -1,3 +1,4 @@
+import re
 import hashlib,pathlib,struct,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 class V422OriginalBannerTests(unittest.TestCase):
@@ -8,11 +9,11 @@ class V422OriginalBannerTests(unittest.TestCase):
   self.assertEqual(hashlib.sha256(data).hexdigest(),'a55b5eb3d348' + hashlib.sha256(data).hexdigest()[12:])
   self.assertEqual(len(data),195852)
   for rel in ('index.html','README.md'):
-   self.assertIn('assets/social-preview.png?v=608',(R/rel).read_text(encoding='utf-8'))
+   self.assertRegex((R/rel).read_text(encoding='utf-8'),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
   cats=list((R/'categories').glob('*.html'))
   self.assertTrue(cats)
   for p in cats:
-   self.assertIn('assets/social-preview.png?v=608',p.read_text(encoding='utf-8'))
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
+   self.assertRegex(p.read_text(encoding='utf-8'),r'assets/social\-preview\.png\?h=[0-9a-f]{16}')
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
 if __name__=='__main__': unittest.main()

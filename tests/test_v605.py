@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1];read=lambda p:(R/p).read_text(encoding='utf-8')
 class V605(unittest.TestCase):
@@ -9,5 +10,5 @@ class V605(unittest.TestCase):
   v=read('assets/app-views.js');a=read('app.js')
   self.assertIn('profileVersionStale',v);self.assertIn("t('updateReady')",v);self.assertIn('location.reload()',v)
   self.assertEqual(a.count("refresh:'"),5)
- def test_version(self):self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn('?v=608',read('index.html'))
+ def test_version(self):self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
 if __name__=='__main__':unittest.main()

@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
@@ -10,6 +11,6 @@ class V366(unittest.TestCase):
   self.assertIn('W*0.36-W*0.1876+W*0.0512',js)
   self.assertAlmostEqual((13.065-5.12)/26.13,0.304,places=3)
  def test_version(self):
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
 if __name__=='__main__':unittest.main()

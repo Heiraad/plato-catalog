@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -6,7 +7,7 @@ def read(p):
 class V499Tests(unittest.TestCase):
  def test_short_source_sort_titles(self):
   app=read('app.js');html=read('index.html')
-  self.assertIn('?v=608',html);self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn("SITE_VERSION='v608'",app)
+  self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',app)
   self.assertEqual(app.count('"sortSourceDesc":"Source (raw) ↓"'),5)
   self.assertEqual(app.count('"sortSourceAsc":"Source (raw) ↑"'),5)
   self.assertIn('>Source (raw) ↓</option>',html);self.assertIn('>Source (raw) ↑</option>',html)

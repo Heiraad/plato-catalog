@@ -39,8 +39,8 @@ class UiContractTests(unittest.TestCase):
         # whatever the current release number is (no hardcoded bump).
         m = re.search(r"const VERSION='v(\d+)';", self.sw)
         self.assertIsNotNone(m, "sw.js VERSION missing")
-        versions = set(re.findall(r"\?v=(\d+)", self.index))
-        self.assertEqual(versions, {m.group(1)})
+        self.assertIn(f'platodex-version" content="v{m.group(1)}"', self.index)
+        self.assertLessEqual(set(re.findall(r"[?&]v=(\d+)", self.index)), {m.group(1)})
 
     def test_inert_has_one_owner(self):
         self.assertIn("function syncDialogInert()", self.app)

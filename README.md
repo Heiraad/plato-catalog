@@ -72,7 +72,7 @@ Releases are published for important changes only; every version is
 listed in [CHANGELOG.md](CHANGELOG.md). On desktop, Hide/Show filters collapses
 the filter column so cards take the full width.
 
-![PlatoDex social preview](assets/social-preview.png?v=608)
+![PlatoDex social preview](assets/social-preview.png?h=a55b5eb3d348a3b4)
 
 ### Getting Started
 
@@ -91,10 +91,10 @@ Opening `index.html` via `file://` will not load the JSON data
   `assets/styles-profile.css`, lazy-loaded on first profile open (or
   idle-prefetched after the catalog is ready; Data Saver skips the
   prefetch) so catalog visitors do not pay for it. All parts must ship
-  together under one `?v=` version: eager files are referenced from
+  together as one matched set under per-file `?h=` content hashes
+  (v609, `stamp_assets.py`): eager files are referenced from
   `index.html`, the lazy profile pair from `assets/app-views.js`, and
-  the service worker precaches all of them fresh (never copied from an
-  older cache).
+  unchanged files copy forward in the service worker with zero network.
   Windowed rendering keeps DOM and RAM bounded while scrolling the full
   catalog (v443 phone-verified incremental window: lazy weserv thumbs,
   footer/Load more hidden until the true end), animated items only
@@ -153,10 +153,10 @@ python3 update_catalog.py --check-stale # nonzero if refresh data is stale
 After visual enrichment of new items, merge them into the sidecar with
 `python3 build_data.py --write-visual-sidecar` (merging can never wipe
 existing entries). Then commit and push; GitHub Pages redeploys via the
-Actions deploy workflow (`deploy.yml`). When shipping code changes, bump every `?v=` version together
-(`index.html`, category pages, README preview, and `build_seo.py`) and
-the cache name in `sw.js`, or visitors and share previews keep the old
-cached build.
+Actions deploy workflow (`deploy.yml`). When shipping code changes, run
+`python3 stamp_assets.py --version <next>` (per-file content hashes plus
+release version in `sw.js`/index meta); CI and Deploy fail closed on
+`stamp_assets.py --check` if stamps are stale.
 
 GitHub Actions: `ci.yml` runs syntax checks over every shipped JS
 file (`*.js` + `assets/*.js`, so the lazy profile builder is included),

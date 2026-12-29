@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1];read=lambda p:(R/p).read_text(encoding='utf-8')
 class V608(unittest.TestCase):
@@ -8,5 +9,5 @@ class V608(unittest.TestCase):
   for sel in ('#pbUsername','#pbBio','#pbColorSearch','.pb2-search'):self.assertNotIn(sel,block)
   self.assertIn('scroll-margin-top:119px',read('assets/styles-views.css'))
   self.assertIn('#pbColors{scroll-padding-top:60px',read('assets/styles-profile.css'))
- def test_version(self):self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn('?v=608',read('index.html'))
+ def test_version(self):self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
 if __name__=='__main__':unittest.main()

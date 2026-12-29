@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
@@ -10,8 +11,8 @@ class V544(unittest.TestCase):
   # v573 B1: not precached, never preserved/copied from old cache;
   # exact versioned pair runtime-cached on idle warm/first open.
   self.assertNotIn('app-profile',req);self.assertNotIn('styles-profile',req)
-  self.assertIn("'assets/app-profile.js?v='+VERSION.slice(1)",prof)
-  self.assertIn("'assets/styles-profile.css?v='+VERSION.slice(1)",prof)
+  self.assertIn("assetUrl('assets/app-profile.js')",prof)
+  self.assertIn("assetUrl('assets/styles-profile.css')",prof)
   self.assertNotIn('app-profile',opt);self.assertNotIn('styles-profile',opt)
   self.assertNotIn('REQUIRED.slice(0,7)',sw) # explicit fresh set
   self.assertIn("'assets/app-profile.js','styles.css'",sw) # old-tab exact fallback
@@ -33,8 +34,8 @@ class V544(unittest.TestCase):
   self.assertIn('BOOT RENDER FAIL',v)
   self.assertLess(v.index('BOOT RENDER FAIL'),v.index("$('#metaLine').textContent=t('loadFailed')",v.index('BOOT RENDER FAIL')))
  def test_version(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn('?v=608',read('index.html'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
   self.assertIn('v543:',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

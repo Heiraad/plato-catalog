@@ -1,3 +1,4 @@
+import re
 import pathlib, unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):
@@ -19,7 +20,7 @@ class V512(unittest.TestCase):
   self.assertIn("duration:toastMs,easing:'linear'",a)
   self.assertIn('toastLastMsg',a)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
-  self.assertIn('app.js?v=608',read('index.html'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
+  self.assertRegex(read('index.html'),r'app\.js\?v=\d+&h=[0-9a-f]{16}')
 if __name__=='__main__': unittest.main()

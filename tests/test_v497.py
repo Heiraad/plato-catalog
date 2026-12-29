@@ -1,3 +1,4 @@
+import re
 import json,pathlib,unittest
 import build_data,build_seo
 R=pathlib.Path(__file__).resolve().parent.parent
@@ -7,7 +8,7 @@ def read(p):
 BUNDLE={'30071':'50284','30066':'50284','19534':'50300','20695':'50300','20696':'50300','19542':'50305','20704':'50305','4598':'50287','25092':'50287','25098':'50298'}
 class V497Tests(unittest.TestCase):
  def test_version(self):
-  self.assertIn('?v=608',read('index.html'));self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn("SITE_VERSION='v608'",read('app.js'))
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',read('app.js'))
  def test_js_placeholder_coins_only(self):
   app=read('app.js')
   self.assertIn("const isPlaceholderPrice=(price,cur)=>cur===1?price===999:price===99999||price===999999;",app)

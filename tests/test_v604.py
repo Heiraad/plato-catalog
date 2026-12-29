@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 read=lambda p:(R/p).read_text(encoding='utf-8')
@@ -15,5 +16,5 @@ class V604(unittest.TestCase):
  def test_hit_area(self):
   c=read('assets/styles-profile.css');self.assertIn('inset:-5px 0 -3px',c);self.assertGreaterEqual(36+5+3,44);self.assertGreaterEqual(32+3+9,44);self.assertLessEqual(3+3,6)
  def test_version(self):
-  self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn('?v=608',read('index.html'));self.assertIn("SITE_VERSION='v608'",read('app.js'))
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertIn('platodex-version',read('app.js'))
 if __name__=='__main__':unittest.main()

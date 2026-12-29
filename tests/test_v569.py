@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V569(unittest.TestCase):
@@ -25,7 +26,7 @@ class V569(unittest.TestCase):
   self.assertIn('strips the fragment, query',sec)
   self.assertIn('shared-profile or shared-cart hash',sec)
  def test_version(self):
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("SITE_VERSION='v608'",(R/'app.js').read_text(encoding='utf-8'))
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
+  self.assertIn('platodex-version',(R/'app.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

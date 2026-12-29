@@ -270,22 +270,12 @@ def category_csp(image_base, script_hash=None):
         "base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
-def site_version(out_dir=None):
-    """Current site version from index.html ?v= (fallback sw.js).
-
-    v425: the category OG image cache-buster derives from the real
-    site version instead of a hardcoded number that went stale.
-    """
+def social_hash(out_dir=None):
+    """v609: OG image cache-buster is the image content hash."""
+    import hashlib
     root = out_dir or HERE
-    for name, pattern in (("index.html", r"styles\.css\?v=(\d+)"),
-                          ("sw.js", r"VERSION='v(\d+)'")):
-        path = os.path.join(root, name)
-        if os.path.isfile(path):
-            with open(path, encoding="utf-8") as f:
-                match = re.search(pattern, f.read())
-            if match:
-                return match.group(1)
-    raise ValueError("site version not found in index.html/sw.js")
+    with open(os.path.join(root, "assets", "social-preview.png"), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:16]
 
 
 def render_category(type_name, items, all_types, image_base, total_count,
@@ -312,8 +302,8 @@ def render_category(type_name, items, all_types, image_base, total_count,
     # Social cards use the committed preview image, whose type and
     # 1280x640 size are known. Remote item images have varying sizes,
     # so claiming width/height for them would be a guess.
-    og_image = (BASE_URL + "assets/social-preview.png?v="
-                + str(version if version is not None else site_version()))
+    og_image = (BASE_URL + "assets/social-preview.png?h="
+                + str(version if version is not None else social_hash()))
     og_image_alt = f"PlatoDex: {disp} items"
     item_list = {
         "@context": "https://schema.org",
@@ -549,8 +539,8 @@ def build_seo(items_path, out_dir, health_path=HEALTH_PATH, today=None):
     if set(by_type) != set(types):
         raise ValueError("types list and items disagree")
 
-    version = site_version(out_dir if os.path.isfile(
-        os.path.join(out_dir, "index.html")) else None)
+    version = social_hash(out_dir if os.path.isfile(
+        os.path.join(out_dir, "assets", "social-preview.png")) else None)
     pages = {}
     for type_name in types:
         page = render_category(

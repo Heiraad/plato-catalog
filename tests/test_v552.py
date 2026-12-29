@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):return (R/p).read_text(encoding='utf-8')
@@ -6,8 +7,8 @@ class V552(unittest.TestCase):
   idx=read('index.html')
   self.assertIn('interactive-widget=resizes-content',idx)
   self.assertNotIn('interactive-widget=resizes-visual',idx)
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
  def test_identity_no_programmatic_scroll(self):
   js=read('assets/app-profile.js')
   self.assertIn('if(pbIdentityField(el))return; /* v552',js)

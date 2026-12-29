@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V564(unittest.TestCase):
@@ -15,6 +16,6 @@ class V564(unittest.TestCase):
   self.assertIn('position:sticky!important',tail)
  def test_error_card_kept_and_version(self):
   self.assertIn('class="load-error-card"',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
 if __name__=='__main__':unittest.main()

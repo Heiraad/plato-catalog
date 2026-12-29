@@ -19,13 +19,15 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v608';
+const VERSION='v609';
+const ASSET_H={'app.js':'d164def1e1c2b446','assets/app-views.js':'6af5d83bd84ee68f','assets/app-profile.js':'8d26ac18aca29e48','styles.css':'9f57f57ece1ab62f','assets/styles-views.css':'7a66b3583d0f95c5','assets/styles-profile.css':'0823ad9cdc73b646'};
+const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=200; /* v425: 200 entries / 40MiB runtime image cache (was 300/60MiB) */
 /* logo-icon 512 (52 KB, install/apple-touch only); the 192 favicon is precached and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
-const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'data/items.json','assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html',assetUrl('styles.css'),assetUrl('assets/styles-views.css'),assetUrl('app.js'),assetUrl('assets/app-views.js'),'data/items.json','assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
 /* v573 audit B1: the lazy profile pair is NOT precached at install
    (~70KB gzip speculative download competing with first catalog
    paint on every version bump). The page idle-warms it after the
@@ -38,7 +40,7 @@ const REQUIRED=['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-vie
    eviction once cached. Trade-off, accepted: a first-ever visit
    that goes offline before idle warm / first profile open cannot
    open the builder until back online (catalog stays offline). */
-const PROFILE=['assets/app-profile.js?v='+VERSION.slice(1),'assets/styles-profile.css?v='+VERSION.slice(1)];
+const PROFILE=[assetUrl('assets/app-profile.js'),assetUrl('assets/styles-profile.css')];
 const PROFILE_DATA=['data/profile-assets.json','data/id-colors.json']; /* v607 byte-warm only */
 /* Small files the app needs soon: warmed at activation.
    Large/rare files (extra fonts, social preview): copied from the old
@@ -278,7 +280,7 @@ self.addEventListener('install',e=>{
          are fetched fresh: copying those forward meant a manifest or
          icon change never shipped, however many versions passed. If
          no old copy exists it is fetched, so first install is complete. */
-      const fresh=new Set(['index.html','styles.css?v='+VERSION.slice(1),'assets/styles-views.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'assets/app-views.js?v='+VERSION.slice(1),'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']); /* explicit, not a REQUIRED slice: reordering REQUIRED must not silently change what ships fresh */
+      const fresh=new Set(['index.html',assetUrl('styles.css'),assetUrl('assets/styles-views.css'),assetUrl('app.js'),assetUrl('assets/app-views.js'),'assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']); /* explicit, not a REQUIRED slice: reordering REQUIRED must not silently change what ships fresh */
       /* v544: stage in batches of 4 and consume every body. Many
          parallel fetches with unconsumed bodies deadlocked install
          on HTTP/1.1 (6 sockets/host, bodies held the sockets), so
@@ -302,6 +304,7 @@ self.addEventListener('install',e=>{
               oldCopy=await storeCopy(u,new Response(await old.blob(),{status:old.status,statusText:old.statusText,headers:old.headers}));}
           return oldCopy||null;
         };
+        if(u.includes('?h=')){const exact=await caches.match(u);if(exact&&expectedType(u,exact)&&await shapeOk(u,exact,true))return [u,await storeCopy(u,new Response(await exact.blob(),{status:exact.status,statusText:exact.statusText,headers:exact.headers}))];} /* v609 same hash = same bytes: copy forward, zero network */
         if(!fresh.has(u)){const old=await validOld();if(old)return [u,old];}
         let r;
         try{r=await fetch(new Request(u,{cache:'no-cache'}))} /* revalidate, not reload: page just downloaded these, unchanged bytes come back 304 */
@@ -495,8 +498,10 @@ async function navigation(e,url){
     if(home){ /* cross-version guard: an old worker must not store a
        newer shell (its ?v= assets are not in this cache) over its own */
       try{const text=await r.clone().text();
-        const m=text.match(/app\.js\?v=(\d+)/);
-        if(m&&m[1]!==VERSION.slice(1))return;}catch(err){return}
+        const m=text.match(/app\.js\?h=([0-9a-f]{16})/);
+        if(m&&m[1]!==ASSET_H['app.js'])return;
+        const mv=text.match(/app\.js\?v=(\d+)/);
+        if(mv&&mv[1]!==VERSION.slice(1))return;}catch(err){return}
     }
     await cache.put(home?'index.html':key,r.clone()).then(()=>trim(C,140)).catch(()=>{});
   };
@@ -626,6 +631,24 @@ self.addEventListener('fetch',e=>{
     const cache=await caches.open(C);
     const rel=url.pathname.startsWith(SCOPE_PATH)
       ?url.pathname.slice(SCOPE_PATH.length):'';
+    /* v609 content-hash code: exact hash only. Unknown hash = old or
+       future shell; never serve current bytes under it. */
+    const codeRel=['app.js','assets/app-views.js','assets/app-profile.js','styles.css','assets/styles-views.css','assets/styles-profile.css'].includes(rel);
+    const requestedH=url.searchParams.get('h');
+    if(codeRel&&requestedH){
+      const norm=new URL(e.request.url);norm.searchParams.delete('r');norm.searchParams.delete('v');
+      if(requestedH!==ASSET_H[rel]){
+        const old=await caches.match(norm.href);
+        if(old&&expectedType(rel,old))return old;
+        if(e.clientId&&self.clients&&self.clients.get)
+          self.clients.get(e.clientId).then(c=>c&&c.postMessage({type:'OLD_VERSION_ASSET'})).catch(()=>{});
+        return Response.error();
+      }
+      const cur=await cache.match(norm.href);
+      if(cur&&expectedType(rel,cur))return cur;
+      const prev=await caches.match(norm.href);
+      if(prev&&expectedType(rel,prev)){await cache.put(norm.href,prev.clone()).catch(()=>{});return prev;}
+    }
     /* Old tabs: exact versioned JS/CSS only, never ignore the query. */
     const requested=url.searchParams.get('v');
     const mismatched=['app.js','assets/app-views.js','assets/app-profile.js','styles.css','assets/styles-views.css','assets/styles-profile.css'].includes(rel)

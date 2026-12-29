@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -6,7 +7,7 @@ def read(p):
 class V498Tests(unittest.TestCase):
  def test_source_sort(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html')
-  self.assertIn('?v=608',html);self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
   for v in ('source-desc','source-asc'):
    self.assertIn(f'value="{v}"',html);self.assertNotIn('const FULL',views)
   for k in ('sortSourceDesc','sortSourceAsc','sourceSortNote'): self.assertEqual(app.count('"'+k+'"'),5)

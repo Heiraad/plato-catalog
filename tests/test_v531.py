@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest,subprocess,json
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -25,8 +26,8 @@ console.log('VALIDATOR-OK')"""
   r=subprocess.run(['node','-e',script],cwd=R,capture_output=True,text=True)
   self.assertIn('VALIDATOR-OK',r.stdout,r.stdout+r.stderr)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn('?v=608',read('index.html'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
   self.assertIn('v531: audit P2-03',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()

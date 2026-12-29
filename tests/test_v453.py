@@ -1,3 +1,4 @@
+import re
 import pathlib, unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(rel):
@@ -5,7 +6,7 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V453DocsA11yTests(unittest.TestCase):
     def test_version(self):
-        self.assertIn("?v=608", read("index.html")); self.assertIn("VERSION='v608'", read("sw.js"))
+        self.assertRegex(read("index.html"),r'\?h=[0-9a-f]{16}'); self.assertRegex(read("sw.js"),r"VERSION='v\d+'")
     def test_readme_architecture_current(self):
         md=read("README.md")
         self.assertNotIn("exact top/bottom spacers", md)

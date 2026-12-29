@@ -1,10 +1,11 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text(encoding='utf-8')
 class V561(unittest.TestCase):
  def test_your_set_polish_only(self):
   html,css=read('index.html'),read('assets/styles-profile.css')
-  self.assertIn("SITE_VERSION='v608'",read('app.js'));self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'));self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
   actions=html[html.index('<div class="pb2-actions">'):html.index('<p class="hint"')]
   self.assertIn('<span data-i18n="copyProfile">',actions)
   self.assertIn('<span data-i18n="downloadPng">',actions)

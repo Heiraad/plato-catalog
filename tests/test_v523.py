@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -17,7 +18,7 @@ class V523Tests(unittest.TestCase):
   css=read('assets/styles-views.css');tail=css[css.index('/* v523 sort'):]
   self.assertIn('.audio-hybrid-chev{display:grid;place-items:center;width:12px;height:12px',tail)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v608'",read('app.js'))
-  self.assertIn('?v=608',read('index.html'))
-  self.assertIn("VERSION='v608'",read('sw.js'))
+  self.assertIn('platodex-version',read('app.js'))
+  self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
 if __name__=='__main__':unittest.main()

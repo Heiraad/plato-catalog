@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 def read(p):
@@ -6,7 +7,7 @@ def read(p):
 class V500Tests(unittest.TestCase):
  def test_source_sort_note_wording(self):
   app=read('app.js');html=read('index.html')
-  self.assertIn('?v=608',html);self.assertIn("VERSION='v608'",read('sw.js'));self.assertIn("SITE_VERSION='v608'",app)
+  self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',app)
   self.assertIn('"sourceSortNote":"Sort by prices listed on Platopedia, including items not for sale. Coin and Pip amounts are compared by their listed numbers, without currency conversion. Price and currency filters only include valid prices."',app)
   self.assertEqual(app.count('"sourceSortNote"'),5)
   for phrase in ('حتی برای آیتم‌های غیرقابل فروش','بدون تبدیل واحد به یکدیگر','فیلترهای قیمت و نوع ارز فقط قیمت‌های معتبر را در نظر میگیرند',

@@ -1,3 +1,4 @@
+import re
 import pathlib,struct,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 class V420HeaderIconTests(unittest.TestCase):
@@ -5,8 +6,8 @@ class V420HeaderIconTests(unittest.TestCase):
   html=(R/'index.html').read_text(encoding='utf-8')
   self.assertIn('src="assets/logo-header-v420.png"',html)
   self.assertNotIn('src="assets/logo-header.png"',html)
-  self.assertIn('?v=608',html)
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertRegex(html,r'\?h=[0-9a-f]{16}')
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
   data=(R/'assets/logo-header-v420.png').read_bytes()
   self.assertEqual(struct.unpack('>II',data[16:24]),(192,192))
   self.assertTrue(data[25]==6 or b'tRNS' in data)

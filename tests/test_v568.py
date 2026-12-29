@@ -1,3 +1,4 @@
+import re
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V568(unittest.TestCase):
@@ -12,6 +13,6 @@ class V568(unittest.TestCase):
   self.assertIn('#pbSummary .pb2-summary-change::after',prof)
   self.assertIn('#pbSummary .pb2-summary-remove::after',prof)
  def test_version(self):
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
 if __name__=='__main__':unittest.main()

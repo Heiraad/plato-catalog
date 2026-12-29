@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
@@ -10,6 +11,6 @@ class V343(unittest.TestCase):
   self.assertIn('border:1px solid rgba(255,232,170,.75)!important',tail)
   self.assertIn('font-size:15px!important',tail)
  def test_version(self):
-  self.assertIn('?v=608',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
+  self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
 if __name__=='__main__':unittest.main()

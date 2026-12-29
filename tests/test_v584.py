@@ -1,3 +1,4 @@
+import re
 import collections, pathlib, re, unittest
 R = pathlib.Path(__file__).resolve().parents[1]
 def read(p): return (R / p).read_text(encoding='utf-8')
@@ -89,11 +90,11 @@ class V584(unittest.TestCase):
         self.assertIn('.new-week.is-compact .card .price{height:38px;min-height:38px;gap:3px}', views)
 
     def test_version(self):
-        self.assertIn("VERSION='v608'", read('sw.js'))
-        self.assertIn('?v=608', read('index.html'))
-        self.assertIn("SITE_VERSION='v608'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=608', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=608', read('assets/app-views.js'))
+        self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
+        self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
+        self.assertIn('platodex-version',read('app.js'))
+        self.assertRegex(read('assets/app-views.js'),r'assets/app\-profile\.js\?h=[0-9a-f]{16}')
+        self.assertRegex(read('assets/app-views.js'),r'assets/styles\-profile\.css\?h=[0-9a-f]{16}')
 
 if __name__ == '__main__':
     unittest.main()

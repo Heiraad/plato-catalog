@@ -1,3 +1,4 @@
+import re
 import json,pathlib,unittest
 R=pathlib.Path(__file__).resolve().parent.parent
 class V413AppNameTests(unittest.TestCase):
@@ -7,5 +8,5 @@ class V413AppNameTests(unittest.TestCase):
   html=(R/'index.html').read_text(encoding='utf-8')
   self.assertIn('apple-mobile-web-app-title" content="PlatoDex"',html)
   self.assertIn('application-name" content="PlatoDex"',html)
-  self.assertIn('?v=608',html);self.assertIn("VERSION='v608'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
 if __name__=='__main__': unittest.main()

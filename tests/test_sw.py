@@ -40,7 +40,7 @@ const CDN = 'https://profile.platocdn.com/badges/x.png';
 const listConst = name => {
   const m = code.match(new RegExp('const ' + name + '=(\\[[^\\]]*\\])'));
   assert(m, name + ' list found in sw.js');
-  return new Function('VERSION', 'return ' + m[1])(version);
+  const ah=(code.match(/const ASSET_H=(\{[^}]*\});/)||[])[1];const ASSET_H=ah?new Function('return '+ah)():{};const assetUrl=p=>p+'?h='+ASSET_H[p];return new Function('VERSION','ASSET_H','assetUrl','return '+m[1])(version,ASSET_H,assetUrl);
 };
 const REQUIRED = listConst('REQUIRED');
 const OPTIONAL = listConst('OPTIONAL');
