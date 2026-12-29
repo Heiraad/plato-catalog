@@ -7,6 +7,6 @@ class V368(unittest.TestCase):
   self.assertIn('text-wrap:balance',css)
   self.assertIn('-webkit-line-clamp:2!important',css)
  def test_version(self):
-  self.assertIn('?v=576',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v576'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=577',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v577'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

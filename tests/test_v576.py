@@ -31,19 +31,18 @@ class V576(unittest.TestCase):
                  bind.index('[role="radiogroup"]'),
                  bind.index("$('#loadRetry')"),
                  bind.index('bindDrawerAndCart(tabsFilters);'),
-                 bind.index("$('#shareProfile')"),
-                 bind.index("$('#downloadProfile')")]
+                 bind.index('bindProfileControls(showInAppNotice);')]
         self.assertEqual(order, sorted(order))
         body = bind[:bind.index('\n}\n') + 3]
         self.assertNotIn("addEventListener('popstate'", body)
         self.assertNotIn("$('#cartClear')", body)
-        self.assertLess(body.count('\n'), 310)
+        self.assertLess(body.count('\n'), 310)  # v577 shrank bind further; bound kept
         self.assertEqual(v.count('addEventListener'), 106)
     def test_version(self):
-        self.assertIn("VERSION='v576'", read('sw.js'))
-        self.assertIn('?v=576', read('index.html'))
-        self.assertIn("SITE_VERSION='v576'", read('app.js'))
-        self.assertIn('assets/app-profile.js?v=576', read('assets/app-views.js'))
-        self.assertIn('assets/styles-profile.css?v=576', read('assets/app-views.js'))
+        self.assertIn("VERSION='v577'", read('sw.js'))
+        self.assertIn('?v=577', read('index.html'))
+        self.assertIn("SITE_VERSION='v577'", read('app.js'))
+        self.assertIn('assets/app-profile.js?v=577', read('assets/app-views.js'))
+        self.assertIn('assets/styles-profile.css?v=577', read('assets/app-views.js'))
 if __name__ == '__main__':
     unittest.main()
