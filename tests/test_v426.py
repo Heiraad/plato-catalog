@@ -10,11 +10,11 @@ def read(rel):
 
 class V426AudioTimeTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=574", read("index.html"))
-        self.assertIn("VERSION='v574'", read("sw.js"))
-        self.assertIn("assets/social-preview.png?v=574", read("README.md"))
+        self.assertIn("?v=575", read("index.html"))
+        self.assertIn("VERSION='v575'", read("sw.js"))
+        self.assertIn("assets/social-preview.png?v=575", read("README.md"))
         for p in (R / "categories").glob("*.html"):
-            self.assertIn("assets/social-preview.png?v=574",
+            self.assertIn("assets/social-preview.png?v=575",
                           p.read_text(encoding="utf-8"))
 
     def test_audio_time_keeps_current_and_total(self):

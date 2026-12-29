@@ -12,6 +12,6 @@ class V566(unittest.TestCase):
   self.assertIn("delete root.dataset.evKey;document.body.classList.add('events-ready')",js)
   self.assertIn("addEventListener('click',()=>renderEvents(true))",js)
  def test_version(self):
-  self.assertIn("VERSION='v574'",(R/'sw.js').read_text(encoding='utf-8'))
-  self.assertIn('?v=574',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v575'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=575',(R/'index.html').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

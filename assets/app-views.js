@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=574'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=574'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=575'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=575'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -786,99 +786,12 @@ function bindCatalogControls(){
      away once done. Card focus/ring styles are untouched. */
   document.addEventListener('pointerdown',e=>{const sel=$('#langSel');if(sel&&document.activeElement===sel&&e.target!==sel)sel.blur()},true);
 }
-function bind(){initUx316(()=>setSide(false));
-  bindDelegatedCards();
-  $('#newWeekLayout')?.addEventListener('click',()=>{
-    /* v207 no ghost: never scale cards (scaled text collided with
-       neighbours) and never translate the grid over the section.
-       Only the section box morphs height, clipped, cards stay opaque
-       at final layout inside it, grid below moves with the box. */
-    const sec=$('#newWeek'),row=$('#newWeekRow'),y=scrollY;
-    if(!sec||sec.dataset.morphing)return;
-    const firstH=sec.getBoundingClientRect().height;
-    const rowX=row?row.scrollLeft:0;
-    newWeekLayout=newWeekLayout==='compact'?'classic':'compact';
-    try{localStorage.setItem('plato-new-week-layout',newWeekLayout)}catch{}
-    syncNewWeekLayout(); queueFitTitles(sec); scrollTo(0,y); if(row)row.scrollLeft=rowX;
-    if(reduceMotion.matches)return;
-    const lastH=sec.getBoundingClientRect().height;
-    if(Math.abs(lastH-firstH)<2)return;
-    sec.dataset.morphing='1'; sec.classList.add('nw-morphing');
-    sec.style.height=firstH+'px';
-    const anim=sec.animate([{height:firstH+'px'},{height:lastH+'px'}],
-      {duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
-    const done=()=>{sec.style.height='';sec.classList.remove('nw-morphing');
-      delete sec.dataset.morphing;scrollTo(0,y);if(row)row.scrollLeft=rowX};
-    anim.onfinish=done; anim.oncancel=done;
-  });
-  $('#newWeekAll')?.addEventListener('click',()=>{
-    cancelApplyFilters(); /* v535: See-all transition owns the grid */
-    const sec=$('#newWeek');
-    if(sec&&sec.dataset.leaving)return;
-    state.flags=new Set([1]);
-    $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
-    const y=scrollY;
-    if(reduceMotion.matches){applyFilters();scrollTo(0,y);$('#resultCount')?.focus({preventScroll:true});return}
-    /* v270 owner video, desktop layout: fading the whole grid to
-       black read as a ghost and the swapped grid then jumped up.
-       Never fade the grid. Apply at once with opaque cards, then
-       collapse the emptied strip box so results slide up with it. */
-    const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.hues.size&&!state.animated&&state.sort==='new'&&!state.sortRev;
-    /* v274 owner video frame proof: collapsing the strip in layout
-       dragged the whole result grid 260px upward for 380ms. On his
-       phone that moving grid smeared into a ghost. Clone the strip
-       as a fixed overlay instead: results take their final place in
-       the first painted frame and never move, only the overlay is
-       clipped away above them. No fade, no moving cards. */
-    let stripGhost=null;
-    if(sec&&!sec.hidden){
-      const r=sec.getBoundingClientRect();
-      if(r.height>2&&r.bottom>0&&r.top<innerHeight){
-        stripGhost=sec.cloneNode(true);
-        stripGhost.removeAttribute('id');stripGhost.removeAttribute('aria-labelledby');
-        stripGhost.classList.add('nw-leaving');stripGhost.setAttribute('aria-hidden','true');
-        stripGhost.inert=true;
-        Object.assign(stripGhost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-        document.body.appendChild(stripGhost);sec.dataset.leaving='1';
-      }
-    }
-    /* v272 owner videos: rebuilding every card restarted each thumb
-       at opacity 0, so loaded images went black for a beat and read
-       as ghost overlap. Detach the live strip/grid cards first and
-       move them into the result grid; only missing items are built. */
-    reusePool=new Map();newWeekSig=''; /* v273 strip cards move to grid, next render must rebuild strip */
-    for(const root of [$('#newWeekRow'),$('#grid')])root?.querySelectorAll('.card-wrap').forEach(w=>{const id=w.querySelector('.card')?.dataset.id;if(id&&!reusePool.has(id)){reusePool.set(id,w);w.remove()}});
-    if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
-      ensureNameRank();
-      filtered=NEW_ITEMS.slice().sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
-      shown=0;gridStart=0;newWeekVisible=false;if(sec){sec.hidden=true;sec.classList.add('nw-none')}
-      $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
-      const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
-      const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
-      af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);scheduleApplyFilters(false,24,()=>$('#resultCount')?.focus({preventScroll:true}))};
-      const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
-      facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
-      if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
-      const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
-      renderCap=12;renderMore();renderCap=0;
-    }else{renderCap=12;applyFilters();renderCap=0}
-    for(const w of reusePool.values())unwatchImgs(w);
-    reusePool=null;
-    scrollTo(0,y);
-    if(stripGhost){
-      const done=()=>{stripGhost.remove();if(sec)delete sec.dataset.leaving};
-      const anim=stripGhost.animate(
-        [{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 100% 0)'}],
-        {duration:320,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
-      anim.onfinish=done;anim.oncancel=done;
-    }
-    $('#resultCount')?.focus({preventScroll:true});
-    const target=Math.min(pageSize(),filtered.length),genFiltered=filtered;
-    const step=()=>{if(filtered!==genFiltered||shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
-    setTimeout(()=>requestAnimationFrame(step),360);
-  });
-  bindCatalogControls();
-  /* infinite scroll: one mechanism only, the rAF scroll listener (prepend + append + tall-viewport fill in renderMore) */
+/* v575 audit stage 7 (C1/P1-2, component 2): main tabs and
+   sidebar/filter sheet extracted from bind() at their original
+   registration point. Listener order, desktop-hide geometry,
+   mobile-sheet history state and focus behaviour are unchanged;
+   bind() receives only side/setSide plus the popstate guard. */
+function bindTabsAndFilters(){
   const mainTabs=$$('.tab');
   mainTabs.forEach((tab,i)=>{
     tab.addEventListener('click',()=>switchView(tab.dataset.view));
@@ -984,6 +897,116 @@ function bind(){initUx316(()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
   addEventListener('resize',()=>{syncDesktopFilterToggle();if(innerWidth>860){side.removeAttribute('role');side.removeAttribute('aria-modal');if(side.classList.contains('open')){setSide(false,true);if(history.state&&history.state.filter)history.replaceState({view:state.view},'',location.pathname+location.search+location.hash)}syncDialogInert()}else if(side.classList.contains('open')){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true');document.body.style.overflow='hidden';syncDialogInert()}},{passive:true});
+  /* Filter-sheet history state stays encapsulated with the sheet.
+     Returns true only when popstate is fully handled by re-pushing
+     the reopened sheet; otherwise bind()'s normal state sync runs. */
+  const handleFilterPopstate=st=>{
+    if(filterBackPending&&!st.filter){
+      filterBackPending=false;
+      if(filterReopened){filterReopened=false;
+        if(side.classList.contains('open')){history.pushState({filter:1},'',location.pathname+location.search+location.hash);return true}
+      }
+      /* fall through: sheet is already closed, normal state sync */
+    }
+    return false;
+  };
+  return {side,setSide,handleFilterPopstate};
+}
+function bind(){initUx316(()=>setSide(false));
+  bindDelegatedCards();
+  $('#newWeekLayout')?.addEventListener('click',()=>{
+    /* v207 no ghost: never scale cards (scaled text collided with
+       neighbours) and never translate the grid over the section.
+       Only the section box morphs height, clipped, cards stay opaque
+       at final layout inside it, grid below moves with the box. */
+    const sec=$('#newWeek'),row=$('#newWeekRow'),y=scrollY;
+    if(!sec||sec.dataset.morphing)return;
+    const firstH=sec.getBoundingClientRect().height;
+    const rowX=row?row.scrollLeft:0;
+    newWeekLayout=newWeekLayout==='compact'?'classic':'compact';
+    try{localStorage.setItem('plato-new-week-layout',newWeekLayout)}catch{}
+    syncNewWeekLayout(); queueFitTitles(sec); scrollTo(0,y); if(row)row.scrollLeft=rowX;
+    if(reduceMotion.matches)return;
+    const lastH=sec.getBoundingClientRect().height;
+    if(Math.abs(lastH-firstH)<2)return;
+    sec.dataset.morphing='1'; sec.classList.add('nw-morphing');
+    sec.style.height=firstH+'px';
+    const anim=sec.animate([{height:firstH+'px'},{height:lastH+'px'}],
+      {duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+    const done=()=>{sec.style.height='';sec.classList.remove('nw-morphing');
+      delete sec.dataset.morphing;scrollTo(0,y);if(row)row.scrollLeft=rowX};
+    anim.onfinish=done; anim.oncancel=done;
+  });
+  $('#newWeekAll')?.addEventListener('click',()=>{
+    cancelApplyFilters(); /* v535: See-all transition owns the grid */
+    const sec=$('#newWeek');
+    if(sec&&sec.dataset.leaving)return;
+    state.flags=new Set([1]);
+    $$('#flagList input').forEach(el=>el.checked=+el.dataset.flag===1);
+    const y=scrollY;
+    if(reduceMotion.matches){applyFilters();scrollTo(0,y);$('#resultCount')?.focus({preventScroll:true});return}
+    /* v270 owner video, desktop layout: fading the whole grid to
+       black read as a ghost and the swapped grid then jumped up.
+       Never fade the grid. Apply at once with opaque cards, then
+       collapse the emptied strip box so results slide up with it. */
+    const plain=!state.q&&!state.types.size&&state.currency===''&&!state.min&&!state.max&&!state.hues.size&&!state.animated&&state.sort==='new'&&!state.sortRev;
+    /* v274 owner video frame proof: collapsing the strip in layout
+       dragged the whole result grid 260px upward for 380ms. On his
+       phone that moving grid smeared into a ghost. Clone the strip
+       as a fixed overlay instead: results take their final place in
+       the first painted frame and never move, only the overlay is
+       clipped away above them. No fade, no moving cards. */
+    let stripGhost=null;
+    if(sec&&!sec.hidden){
+      const r=sec.getBoundingClientRect();
+      if(r.height>2&&r.bottom>0&&r.top<innerHeight){
+        stripGhost=sec.cloneNode(true);
+        stripGhost.removeAttribute('id');stripGhost.removeAttribute('aria-labelledby');
+        stripGhost.classList.add('nw-leaving');stripGhost.setAttribute('aria-hidden','true');
+        stripGhost.inert=true;
+        Object.assign(stripGhost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+        document.body.appendChild(stripGhost);sec.dataset.leaving='1';
+      }
+    }
+    /* v272 owner videos: rebuilding every card restarted each thumb
+       at opacity 0, so loaded images went black for a beat and read
+       as ghost overlap. Detach the live strip/grid cards first and
+       move them into the result grid; only missing items are built. */
+    reusePool=new Map();newWeekSig=''; /* v273 strip cards move to grid, next render must rebuild strip */
+    for(const root of [$('#newWeekRow'),$('#grid')])root?.querySelectorAll('.card-wrap').forEach(w=>{const id=w.querySelector('.card')?.dataset.id;if(id&&!reusePool.has(id)){reusePool.set(id,w);w.remove()}});
+    if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
+      ensureNameRank();
+      filtered=NEW_ITEMS.slice().sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
+      shown=0;gridStart=0;newWeekVisible=false;if(sec){sec.hidden=true;sec.classList.add('nw-none')}
+      $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
+      const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
+      const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
+      af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);scheduleApplyFilters(false,24,()=>$('#resultCount')?.focus({preventScroll:true}))};
+      const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
+      facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
+      if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
+      const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
+      renderCap=12;renderMore();renderCap=0;
+    }else{renderCap=12;applyFilters();renderCap=0}
+    for(const w of reusePool.values())unwatchImgs(w);
+    reusePool=null;
+    scrollTo(0,y);
+    if(stripGhost){
+      const done=()=>{stripGhost.remove();if(sec)delete sec.dataset.leaving};
+      const anim=stripGhost.animate(
+        [{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 100% 0)'}],
+        {duration:320,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+      anim.onfinish=done;anim.oncancel=done;
+    }
+    $('#resultCount')?.focus({preventScroll:true});
+    const target=Math.min(pageSize(),filtered.length),genFiltered=filtered;
+    const step=()=>{if(filtered!==genFiltered||shown>=target)return;renderCap=14;renderMore();renderCap=0;requestAnimationFrame(step)};
+    setTimeout(()=>requestAnimationFrame(step),360);
+  });
+  bindCatalogControls();
+  /* infinite scroll: one mechanism only, the rAF scroll listener (prepend + append + tall-viewport fill in renderMore) */
+  const tabsFilters=bindTabsAndFilters();
+  const {side,setSide}=tabsFilters;
   document.addEventListener('keydown',e=>{
     const btn=e.target.closest&&e.target.closest('[role="radiogroup"] [role="radio"]');
     if(!btn||btn.disabled)return;
@@ -1022,13 +1045,7 @@ function bind(){initUx316(()=>setSide(false));
   $('#dBack')?.addEventListener('click',closeDrawer);
   addEventListener('popstate',e=>{
     const st=e.state||{},id=st.drawer;
-    if(filterBackPending&&!st.filter){
-      filterBackPending=false;
-      if(filterReopened){filterReopened=false;
-        if(side.classList.contains('open')){history.pushState({filter:1},'',location.pathname+location.search+location.hash);return}
-      }
-      /* fall through: sheet is already closed, normal state sync */
-    }
+    if(tabsFilters.handleFilterPopstate(st))return;
     if(id&&byId.has(id)){
       const idx=drawerStack.lastIndexOf(id); if(idx>=0)drawerStack.length=idx+1;
       cartDeep=false;closeCartUI();openDrawer(byId.get(id),true,true);

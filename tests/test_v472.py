@@ -5,9 +5,9 @@ def read(rel):
  return (R/'assets/app-profile.js').read_text(encoding='utf-8')+s if rel=='assets/app-views.js' else (R/'assets/styles-profile.css').read_text(encoding='utf-8')+s if rel=='assets/styles-views.css' else s
 class V472AllLanguagesSpacingTests(unittest.TestCase):
     def test_version_everywhere(self):
-        self.assertIn("?v=574", read("index.html"))
-        self.assertIn("VERSION='v574'", read("sw.js"))
-        self.assertIn("SITE_VERSION='v574'", read("app.js"))
+        self.assertIn("?v=575", read("index.html"))
+        self.assertIn("VERSION='v575'", read("sw.js"))
+        self.assertIn("SITE_VERSION='v575'", read("app.js"))
     def test_spacing_wins_cascade_all_languages(self):
         # styles-views.css loads after styles.css; its old title margin
         # shorthand must not override the title gap in any language.
