@@ -6,7 +6,7 @@ def read(p):
 class V502Tests(unittest.TestCase):
  def test_catalog_tab_no_first_paint_flash(self):
   html=read('index.html');css=read('assets/styles-views.css');views=read('assets/app-views.js');app=read('app.js')
-  self.assertIn('?v=566',html);self.assertIn("VERSION='v566'",read('sw.js'));self.assertIn("SITE_VERSION='v566'",app)
+  self.assertIn('?v=567',html);self.assertIn("VERSION='v567'",read('sw.js'));self.assertIn("SITE_VERSION='v567'",app)
   # Before deferred JS creates sliding pill, active tab itself paints white/dark.
   self.assertIn('body:not(.top-pill-ready) .topbar .tab.active',css)
   self.assertIn('background:#F3F5F9!important',css)

@@ -1617,9 +1617,9 @@ function renderProfile(){
   if(bannerSig!==lastBannerSig){ /* rewriting innerHTML restarted animated banner/frame (GIF avatar included) on every render */
     lastBannerSig=bannerSig;
     const bannerUrl=banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'';
-    const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||bannerUrl):bannerUrl;
+    const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||((saveData()||reduceMotion.matches)?'':bannerUrl)):bannerUrl; /* v567 F-01: saver/reduced + proxy down = no animated original as poster */
     pbSwapArt($('#pbBanner'),banner
-      ?`<img ${banner[8]?`class="anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}" src="${esc(bannerPoster)}"`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
+      ?`<img ${banner[8]?`class="anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}"${bannerPoster?` src="${esc(bannerPoster)}"`:``}`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
       :`<span>${t('banner')}</span>`,banner?[bannerUrl]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;

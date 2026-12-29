@@ -6,7 +6,7 @@ function dbg(m){if(location.search.includes('debug')||location.hash.includes('de
    version/browser/page context without the user hunting for it.
    No search text, username, bio, avatar, cart contents or profile
    values are ever recorded. */
-const SITE_VERSION='v566';
+const SITE_VERSION='v567';
 const DEBUG_KEY='platodex-debug-v1';
 const debugClip=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 let debugLog={errors:[],actions:[]};
@@ -762,7 +762,7 @@ function animateCurrencyGrid(){
   cancelApplyFilters(); /* v535: the fade rebuild below is the only filter run */
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(state.view!=='catalog')return;
+  if(state.view!=='catalog'){catalogStale=true;return} /* v567 A-01 */
   if(reduce||!grid||!grid.animate){applyFilters(false,true);return}
   const token=++curGridToken,y=scrollY;
   const visible=()=>[grid,rail&&!rail.hidden?rail:null].filter(Boolean);
@@ -773,7 +773,7 @@ function animateCurrencyGrid(){
   }
   setTimeout(()=>{
     if(token!==curGridToken)return;
-    if(state.view!=='catalog'){cancelCurrencyGrid();return} /* view switch mid-fade: never scroll/filter the other view */
+    if(state.view!=='catalog'){catalogStale=true;cancelCurrencyGrid();return} /* v567 A-01: rebuild on return; never scroll/filter the other view */
     applyFilters(true,true); /* keepScroll: no jump to top mid-switch */
     const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
@@ -1405,7 +1405,7 @@ function animPoster(img){
   const st=weservStatic(img.dataset.animSrc);
   img.dataset.poster='1';
   if(st){if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused')} /* v409: poster is a real visible frame, not a paused blank. anim-paused{visibility:hidden} made every non-granted animated tile (and the preview) blank grey, then pop back when granted: the owner scroll ghost/disappear. */
-  else if(wasPoster&&img.complete&&img.naturalWidth&&img.getAttribute('src')){img.classList.remove('anim-paused')}
+  else if(wasPoster&&!saveData()&&img.complete&&img.naturalWidth&&img.getAttribute('src')){img.classList.remove('anim-paused')} /* v567 F-01: saver never keeps the animated original */
   else{if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
 }
 function applyAnimState(img){
@@ -2163,7 +2163,7 @@ function openDrawer(it,keepFocus,fromHistory,opener){
 }
 function closeDrawerUI(){drawerImgGen++;if(drawerFullImg){drawerFullImg.onload=drawerFullImg.onerror=null;drawerFullImg.removeAttribute('src');drawerFullImg=null}stopDrawerAudio();hideDrawer($('#drawer'),()=>{const di=$('#dImg');if(di){di.removeAttribute('src');delete di.dataset.poster}const sim=$('#dSimilar');if(sim){unwatchImgs(sim);sim.innerHTML=''}if($('#cartDrawer').hidden)document.body.style.overflow='';restoreLastFocus('#search')})}
 function closeDrawer(){
-  if($('#drawer').hidden)return;
+  if($('#drawer').hidden||$('#drawer').classList.contains('closing'))return; /* v567 A-02: second close must not history.back() again */
   if(drawerStack.length>1||(drawerStack.length&&!drawerDeep)){history.back()} /* popstate closes or shows previous item */
   else{/* deep-link entry: no in-site history below, close in place
           instead of backing out of the site */
@@ -2245,7 +2245,7 @@ function closeCartUI(){hideToast();const top=$('.topbar');if(top){top.classList.
 let cartDeep=false;
 function closeCart(){
   hideToast();
-  if($('#cartDrawer').hidden)return;
+  if($('#cartDrawer').hidden||$('#cartDrawer').classList.contains('closing'))return; /* v567 A-02 */
   if(history.state&&history.state.cart&&!cartDeep){history.back()} /* popstate closes cart */
   else{cartDeep=false;closeCartUI();history.replaceState({view:state.view},'',location.pathname+location.search)} /* deep #cart entry: close in place, no stale hash */
 }

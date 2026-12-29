@@ -21,6 +21,6 @@ class V383(unittest.TestCase):
   self.assertIn("document.addEventListener('blur',pbFocusOut,true)",js)
   self.assertIn('body.pb-compact:has(.pb-bar .pb2-picker-tools.search-open) #view-profile .pb-bar{position:sticky!important',css)
  def test_version(self):
-  self.assertIn('?v=566',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v566'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=567',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v567'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

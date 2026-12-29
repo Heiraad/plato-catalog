@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=566'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=566'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=567'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=567'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -363,7 +363,7 @@ function switchView(v,fromHistory){
        return instead of dropping the debounce. */
     const qv=$('#search')?.value??''; if(qv!==state.q){state.q=qv;catalogStale=true}}
   if(prevView!==v&&typeof hideToast==='function')hideToast(); /* v329: no toast crosses a view switch */
-  if(prevView==='catalog'&&v!=='catalog'&&typeof cancelCurrencyGrid==='function')cancelCurrencyGrid();
+  if(prevView==='catalog'&&v!=='catalog'){if(window._curT){clearTimeout(window._curT);window._curT=0;catalogStale=true} /* v567 A-01: currency click not yet rebuilt */ if(typeof cancelCurrencyGrid==='function')cancelCurrencyGrid()}
   if(prevView==='catalog'&&v!=='catalog'&&typeof cancelApplyFilters==='function'&&cancelApplyFilters())catalogStale=true; /* v535: pending sort/filter rebuilds on return, never renders hidden */
   if(prevView!==v&&typeof cancelCatalogPreload==='function')cancelCatalogPreload(); /* v444 experiment: tab change cancels preload */
   if(prevView!==v&&typeof cancelPickerPreload==='function')cancelPickerPreload(); /* v446 preload: view change cancels picker preload */
