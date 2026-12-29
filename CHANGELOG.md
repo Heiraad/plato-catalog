@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v616: audit v603 P3 avatar: magic-byte type validation (PNG/JPEG/WebP/GIF) with a clear invalid-file toast in five languages, sniffed MIME stored for kept animation, Apply double-click/cancel-during-save guard with try/catch, and pbAvatarReq bumps on close/undo/snapshot/restore closing avatar-resurrection races. No geometry/animation change.
 - v615: audit v603 P3 swatch/hint: selected ID-color swatch gets a distinct inset keyboard focus ring; avatar editor stage is described by its hint and the hint now documents arrow-key move and +/− zoom in all five languages. No geometry/animation change; hint may wrap one extra line.
 - v614: audit v603 P3 validators: app-side id-colors/events shape validators mirroring the service worker, with count caps on both sides (1000 colors, 500 events). Invalid events reset the promise so Retry refetches instead of replaying bad data; invalid colors re-arm loading. No design/layout/animation change.
 - v613: audit v603 stage G5 (P2-3): repeated glass blur radii tokenized as --glass-blur-* with literal fallbacks at every use site; saturate and !important untouched (budget test proves counts identical), singleton radii stay literal. Computed values unchanged; no design/layout/animation change.

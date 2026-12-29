@@ -155,9 +155,9 @@ function pbTrimHistory(){
   pbPruneAvatarRegistry(); syncUndoBtn();
 }
 function pbPushHistory(snap){pbHistory.push(snap||pbSnapshot());pbRedoStack.length=0;pbTrimHistory()}
-function pbApplySnapshot(prev){try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
+function pbApplySnapshot(prev){pbAvatarReq++;try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}else if(typeof s.pbAvatar==='string')setPbAvatar(s.pbAvatar)}catch{return false}pbPruneAvatarRegistry();if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));saveAvatar();syncUndoBtn();renderProfile();const un=$('#pbUsername');if(un)un.value=pbUser||'';const bi=$('#pbBio');if(bi)bi.value=profile.bio||'';return true}
 function pbRedo(){const next=pbRedoStack.pop();if(!next)return;pbHistory.push(pbSnapshot());pbApplySnapshot(next)}
-function pbUndo(){
+function pbUndo(){pbAvatarReq++;
   const prev=pbHistory.pop(); if(!prev)return; pbRedoStack.push(pbSnapshot());
   try{const s=typeof prev==='string'?JSON.parse(prev):prev;profile=sanitizeProfile(s.profile);pbUser=('pbUser' in s&&typeof s.pbUser==='string'?(s.pbUser===PB_DEFAULT_USER?'':pbCleanUsername(s.pbUser)):pbUser);pbSharedView=false;pbSharedLeft=false;
     if('pbAvatarToken' in s){const e=s.pbAvatarToken?pbAvatarRegistry.get(s.pbAvatarToken):null;if(e)setPbAvatar(e.url,e.blob,e.source||e.blob||null);else if(!s.pbAvatarToken)setPbAvatar('')}
@@ -168,7 +168,7 @@ function pbUndo(){
   renderProfile();
   const un=$('#pbUsername'); if(un)un.value=pbUser||''; const bi=$('#pbBio'); if(bi)bi.value=profile.bio||'';
 }
-function pbRestoreOwnProfile(){
+function pbRestoreOwnProfile(){pbAvatarReq++;
   const saved=store.get('plato-profile',{});
   profile=sanitizeProfile(saved);
   pbUser=pbStoredUser();
@@ -385,7 +385,7 @@ function avatarEditorReset(){
   e.zoom=1;e.scale=e.baseScale;e.x=0;e.y=0;e.rot=0;e.flipX=1;e.flipY=1;
   avatarEditorPaint();
 }
-function closeAvatarEditor(){
+function closeAvatarEditor(){if(avatarEditorState&&avatarEditorState.applying)return;pbAvatarReq++;
   const box=$('#avatarEditor');if(box)box.hidden=true;
   const edImg=$('#avatarEditorImg');if(edImg)edImg.removeAttribute('src'); /* v410: release decoded bitmap retained in hidden DOM */
   syncDialogInert();
@@ -453,19 +453,27 @@ async function avatarFileAnimated(file,_full){
   }catch(e){}
   return false;
 }
+async function avatarFileKind(file){try{const b=new Uint8Array(await file.slice(0,12).arrayBuffer());const tag=(i,n)=>String.fromCharCode(...b.subarray(i,i+n));
+ if(b.length>=8&&b[0]===0x89&&tag(1,3)==='PNG')return'image/png';
+ if(b.length>=3&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff)return'image/jpeg';
+ if(tag(0,4)==='GIF8')return'image/gif';
+ if(tag(0,4)==='RIFF'&&tag(8,4)==='WEBP')return'image/webp';}catch{}return''} /* v616 P3 magic bytes, not claimed MIME */
 async function openAvatarEditor(file,returnFocus){
   if(!file||pbGuardShared())return;
   if(file.size>15*1024*1024){toast(t('avatarTooBig'));return}
-  const req0=++pbAvatarReq;
+  const req=++pbAvatarReq;
+  const kind=await avatarFileKind(file);
+  if(req!==pbAvatarReq)return;
+  if(!kind){toast(t('avatarInvalid'));return}
   const animated=await avatarFileAnimated(file);
-  if(req0!==pbAvatarReq)return;
+  if(req!==pbAvatarReq)return;
   if(animated&&file.size>10*1024*1024){toast(t('avatarTooBig'));return}
-  const req=++pbAvatarReq,url=URL.createObjectURL(file),im=new Image();
+  const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{
     if(req!==pbAvatarReq){URL.revokeObjectURL(url);return}
     const maxSide=animated?4096:8192,maxPx=animated?16000000:40000000;
     if(im.naturalWidth>maxSide||im.naturalHeight>maxSide||im.naturalWidth*im.naturalHeight>maxPx){URL.revokeObjectURL(url);toast(t('avatarTooBig'));return}
-    avatarEditorState={file,url,img:im,animated,returnFocus,pointers:new Map(),pinchDist:0,zoom:1,scale:1,baseScale:1,x:0,y:0,rot:0,flipX:1,flipY:1};
+    avatarEditorState={file,kind,url,img:im,animated,returnFocus,pointers:new Map(),pinchDist:0,zoom:1,scale:1,baseScale:1,x:0,y:0,rot:0,flipX:1,flipY:1};
     const box=$('#avatarEditor'),img=$('#avatarEditorImg');
     img.src=url;
     $('#avatarKeepGifRow').hidden=!animated;
@@ -473,7 +481,7 @@ async function openAvatarEditor(file,returnFocus){
     box.hidden=false;syncDialogInert();
     requestAnimationFrame(()=>{avatarEditorReset();$('#avatarStage')?.focus({preventScroll:true})});
   };
-  im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('downloadFailed'))};
+  im.onerror=()=>{URL.revokeObjectURL(url);if(req===pbAvatarReq)toast(t('avatarInvalid'))};
   im.src=url;
 }
 function avatarEditorCanvas(size){
@@ -497,11 +505,14 @@ async function downloadAvatarEditor(){
   }catch(err){toast(t('downloadFailed'))}
 }
 async function applyAvatarEditor(){
-  const e=avatarEditorState;if(!e||pbGuardShared())return;
+  const e=avatarEditorState;if(!e||e.applying||pbGuardShared())return;
+  e.applying=true;$('#avatarApply').disabled=true;$('#avatarCancel').disabled=true;
   const req=++pbAvatarReq;
+  try{
   pbPushHistory();
   if(e.animated&&$('#avatarKeepGif').checked){
-    setPbAvatarBlob(e.file);pbAvatarSourceBlob=e.file;
+    const f=new File([e.file],'avatar.'+e.kind.split('/')[1],{type:e.kind}); /* sniffed MIME, not claimed */
+    setPbAvatarBlob(f);pbAvatarSourceBlob=f;
   }else{
     const cv=avatarEditorCanvas(512);
     let data=cv.toDataURL('image/webp',0.92);
@@ -511,8 +522,10 @@ async function applyAvatarEditor(){
   pbTrimHistory();
   const saved=await saveAvatar();
   if(req!==pbAvatarReq)return;
-  closeAvatarEditor();renderProfile();
+  e.applying=false;closeAvatarEditor();renderProfile();
   if(!saved)toast(t('avatarSaveFailed')); /* v512: updated avatar is visible */
+  }catch{toast(t('avatarSaveFailed'))} /* editor stays open for retry/cancel */
+  finally{if(avatarEditorState===e){e.applying=false;$('#avatarApply').disabled=false;$('#avatarCancel').disabled=false}}
 }
 function initAvatarEditor(){
   const stage=$('#avatarStage');if(!stage||stage.dataset.ready)return;stage.dataset.ready='1';

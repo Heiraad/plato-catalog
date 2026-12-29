@@ -18,7 +18,7 @@ class V348(unittest.TestCase):
   for x in ['avatarEditor','avatarStage','avatarZoom','avatarRotateLeft','avatarRotateRight','avatarFlipH','avatarFlipV','avatarReset','avatarKeepGif','avatarApply','pbAvatarEdit']:
    self.assertIn(x,html)
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
-  for x in ['openAvatarEditor','applyAvatarEditor','setPbAvatarBlob(e.file)','pointermove','wheel','flipX','flipY']:
+  for x in ['openAvatarEditor','applyAvatarEditor','setPbAvatarBlob(f)','pointermove','wheel','flipX','flipY']:
    self.assertIn(x,js)
   app=(R/'app.js').read_text(encoding='utf-8')
   for lang in ['en','fa','es','fr','ar']:
