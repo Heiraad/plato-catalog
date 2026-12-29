@@ -362,7 +362,7 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 .pb2-colors{display:flex;gap:8px;flex-wrap:wrap;max-height:220px;overflow:auto;padding:2px}
 .pb2-color{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff33;cursor:pointer;padding:0}
 .pb2-color.active{outline:3px solid var(--gold2);outline-offset:2px}
-@media(max-width:1100px){.pb2-layout{grid-template-columns:1fr}.pb2-preview-wrap{position:static}}
+@media(max-width:1100px){.pb2-preview-wrap{position:static}}
 @media(max-width:860px){
  .pb2-frame{width:148px;height:148px;margin-top:-54px}
  #pbName{font-size:25px}.pb2-stars{font-size:21px}.pb2-badgeImg{width:32px;height:32px}
@@ -374,9 +374,9 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 }
 
 /* ===== Profile Builder v3 UX: sticky preview + slot tabs, no scroll hunting ===== */
-.pb2-tabs{position:sticky;top:84px;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px;border:1px solid #232329;border-radius:999px;background:rgba(10,10,12,.94)}
+.pb2-tabs{position:sticky;top:84px;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px;border:1px solid #232329;border-radius:999px;}
 .pb2-tabs::-webkit-scrollbar{display:none}
-.pb2-tabs button{flex:1 0 auto;min-height:44px;padding:9px 16px;border:1px solid transparent;border-radius:999px;background:transparent;color:#9a9aa3;font-weight:700;cursor:pointer;white-space:nowrap}
+.pb2-tabs button{flex:1 0 auto;padding:9px 16px;border:1px solid transparent;border-radius:999px;background:transparent;color:#9a9aa3;font-weight:700;cursor:pointer;white-space:nowrap}
 .pb2-tabs button:hover{color:#f2f0e6}
 .pb2-tabs button.active{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171106}
 .pb2-editor .pb2-panel{scroll-margin-top:150px}
@@ -387,8 +387,8 @@ body[data-view="profile"] .layout{grid-template-columns:1fr;max-width:1280px}
 }
 /* tablet/mobile: compact preview pinned on top, tabs pinned under it, picker below */
 @media(max-width:1100px){
- .pb2-layout{grid-template-columns:1fr;gap:10px}
- .pb2-tabs{top:214px}
+ 
+ 
  .pb2-results{max-height:max(220px,calc(100dvh - 470px))}
 }
 @media(max-width:860px){
@@ -408,13 +408,13 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 @media(max-width:1100px){
  .pb2-layout{grid-template-columns:minmax(0,1fr);gap:13px}
  .pb2-editor{min-width:0}
- .pb2-tabs{position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px}
+ .pb2-tabs{position:sticky;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px}
  .pb2-tabs button{flex:none;min-width:0;padding:9px 6px;font-size:14px;white-space:normal;text-align:center;line-height:1.25}
  .pb2-results{max-height:max(240px,calc(100dvh - 230px))}
  .pb2-editor .pb2-panel{scroll-margin-top:130px}
  /* top main tabs + language: share the row without cutting */
- body[data-view="profile"] .tabs{flex:1 1 0!important;min-width:0;overflow:visible}
- body[data-view="profile"] .tab{flex:1 1 0;min-width:0;padding:8px 6px;font-size:13px;white-space:normal;text-align:center;line-height:1.25}
+ 
+ 
 }
 @media(max-width:380px){
  .pb2-tabs button{font-size:13px;padding:8px 4px}
@@ -539,7 +539,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 @media(max-width:1100px){
  #view-profile .pb2-layout{display:block}
  
- #view-profile .pb2-editor{margin-top:13px}
+ 
 }
 
 /* v92 star count picker: preview each count in the selected skin, live */
@@ -557,8 +557,7 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 
 /* v94 sticky only card; tabs scroll away, picker visible below */
 #view-profile .pb2-preview-wrap{position:sticky;top:88px;z-index:35;}
-#view-profile .pb2-editor .pb2-tabs{position:static;top:auto;z-index:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px;border-radius:21px;background:#0b0b0e;box-shadow:none}
-#view-profile .pb2-editor .pb2-tabs button{min-width:0;padding:8px 6px;white-space:normal;text-align:center}
+#view-profile .pb2-editor .pb2-tabs button{text-align:center}
 @media(max-width:1100px){
  
  #view-profile .pb2-editor{margin-top:13px}
@@ -712,11 +711,11 @@ body[data-view="profile"] .topbar.hide{transform:none;visibility:visible}
 
  .topbar .searchwrap{display:grid!important;grid-template-columns:minmax(0,1fr) 88px!important;gap:8px!important;}
  .topbar #filterBtn{width:88px!important;height:44px!important;min-height:44px!important;padding:6px 8px!important;font-size:13px!important;font-weight:600!important;text-align:center!important}
- body[data-view="profile"] .topbar{grid-template-areas:"brand brand" "tabs lang"!important}
+ 
 }
 @media(max-width:860px){
 
- body[data-view="profile"] .topbar{grid-template-areas:"tabs lang"!important}
+ 
 }
 
 /* v123 smooth motion: transform/opacity only, compositor friendly */
@@ -734,8 +733,6 @@ button:active,.ghost:active,.primary:active,.seg button:active,.pb2-tabs button:
 /* segmented tab slide */
 .topbar .tabs{position:relative!important}
 .topbar .tabs::before{position:absolute;top:3px;bottom:3px;border-radius:999px;background:#F3F5F9;}
-body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(100% + 2px))}
-[dir="rtl"] body[data-view="profile"] .topbar .tabs::before{transform:translateX(calc(-100% - 2px))}
 
 /* view + panel entrance */
 /* drawer + cart */
@@ -901,22 +898,19 @@ button,label,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 .pb2-setvalue-pill{position:absolute;inset-inline-end:10px;top:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:rgba(10,10,12,.88);border:1px solid rgba(255,255,255,.16);color:#f2f0e6;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap}
 .pb2-setvalue-pill:empty{display:none}
 /* profile tabs: compact single row, sticky under preview (mobile) / under topbar (desktop) */
-#view-profile .pb2-editor .pb2-tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px;border-radius:999px;background:#0b0b0e;box-shadow:0 10px 28px #000c}
+#view-profile .pb2-editor .pb2-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
 #view-profile .pb2-editor .pb2-tabs::-webkit-scrollbar{display:none}
-#view-profile .pb2-editor .pb2-tabs button{flex:1 0 auto;min-width:0;height:40px;min-height:40px;padding:8px 12px;white-space:nowrap;font-size:13px}
 @media(max-width:1100px){
- #view-profile .pb2-editor .pb2-tabs{position:sticky;top:calc(var(--pb-preview-h,340px) + 13px);z-index:34}
+ #view-profile .pb2-editor .pb2-tabs{position:sticky;z-index:34}
 }
 @media(min-width:1101px){
- #view-profile .pb2-editor .pb2-tabs{position:sticky;top:88px;z-index:34}
+ #view-profile .pb2-editor .pb2-tabs{position:sticky;z-index:34}
 }
 /* perf: no tile entrance animation anywhere */
 .card-wrap,.pb2-item,.cart-row{animation:none!important}
 
 /* v132: pill icons + tabs scroll fade hint (removed at scroll end via .tabs-end) */
 .pb2-setvalue-pill .curIcon{width:15px!important;height:15px!important;max-width:15px!important;margin:0!important}
-#view-profile .pb2-editor .pb2-tabs{-webkit-mask-image:linear-gradient(to right,#000 84%,transparent 100%);mask-image:linear-gradient(to right,#000 84%,transparent 100%)}
-[dir="rtl"] #view-profile .pb2-editor .pb2-tabs{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%)}
 #view-profile .pb2-editor .pb2-tabs.tabs-end{-webkit-mask-image:none;mask-image:none}
 
 /* v133: perfect-circle clear-slot, breathing room under tabs.
@@ -967,11 +961,11 @@ img.anim-paused{transform:none!important}
  .topbar .tabs{order:2;}
  .topbar .langSel{order:3;flex:0 0 84px!important;width:84px!important;min-width:84px!important;max-width:84px!important}
  
- #view-profile .pb2-layout{display:grid!important;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:20px;align-items:start}
+ #view-profile .pb2-layout{display:grid!important;gap:20px;align-items:start}
  #view-profile .pb2-preview-wrap{position:sticky;top:76px;width:100%!important;max-width:100%;margin:0}
  #view-profile .pb2-editor{margin:0!important;min-width:0}
- #view-profile .pb2-editor .pb2-tabs{position:sticky;top:76px;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px;border-radius:999px}
- #view-profile .pb2-editor .pb2-tabs button{height:38px;min-height:38px;padding:0 4px;border-radius:999px;font-size:12.5px;line-height:1.1;white-space:normal}
+ #view-profile .pb2-editor .pb2-tabs{position:sticky;top:76px;display:grid!important;gap:5px;padding:5px;border-radius:999px}
+ #view-profile .pb2-editor .pb2-tabs button{height:38px;min-height:38px;border-radius:999px;line-height:1.1;}
 }
 /* mobile keyboard open (short viewport): preview + tabs stop sticking */
 @media(max-width:1100px) and (max-height:560px){

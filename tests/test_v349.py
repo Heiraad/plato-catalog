@@ -10,6 +10,6 @@ class V349(unittest.TestCase):
   self.assertIn('duration:250',seg)
   self.assertNotIn('opacity',seg);self.assertNotIn('transform',seg)
  def test_version(self):
-  self.assertIn('?v=594',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v594'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=595',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v595'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

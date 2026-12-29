@@ -15,8 +15,8 @@ class V529Tests(unittest.TestCase):
   self.assertIn('body:has(#drawer:not([hidden])) .back-top',css)
   self.assertIn('body:has(#cartDrawer:not([hidden])) .back-top{display:none!important}',css)
  def test_version(self):
-  self.assertIn("SITE_VERSION='v594'",read('app.js'))
-  self.assertIn('?v=594',read('index.html'))
-  self.assertIn("VERSION='v594'",read('sw.js'))
+  self.assertIn("SITE_VERSION='v595'",read('app.js'))
+  self.assertIn('?v=595',read('index.html'))
+  self.assertIn("VERSION='v595'",read('sw.js'))
   self.assertIn('v529: filter sort chevron',read('CHANGELOG.md'))
 if __name__=='__main__':unittest.main()
