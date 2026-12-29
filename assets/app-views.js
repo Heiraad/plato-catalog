@@ -1300,20 +1300,22 @@ function paintDetail(it){
 }
 function detailsShapeOk(d){return d&&typeof d==='object'&&!Array.isArray(d)&&Object.entries(d).every(([id,v])=>/^\d{1,12}$/.test(id)&&((typeof v==='string'&&!!v&&v.length<=4000)||(Array.isArray(v)&&v.length===2&&typeof v[0]==='string'&&v[0].length<=4000&&Array.isArray(v[1])&&v[1].length>=1&&v[1].length<=40&&v[1].every(a=>Array.isArray(a)&&a.length===2&&typeof a[0]==='string'&&!!a[0]&&a[0].length<=120&&typeof a[1]==='string'&&a[1].length<=300&&!a[1].includes('..')&&SAFE_URI_RE.test(a[1])))))} /* P2-05 mirror SW */
 let detailFallbackPromise=null; /* v430 audit: concurrent shard failures shared one monolith fetch */
+function detailComplete(){try{return DATA&&DATA.meta&&DATA.meta.details===DATA.meta.count}catch(e){return false}} /* v611 G2: complete details meta proves absent id = stale shard */
 function ensureDetails(it){
   if(!it||detailCache.has(it[0]))return Promise.resolve();
   const numId=parseInt(it[0],10);
   if(!Number.isFinite(numId)){applyDetail(it,undefined);return Promise.resolve()}
   const shard=String(((numId%32)+32)%32).padStart(2,'0');
   const cachedShard=detailShardCache.get(shard);
-  if(cachedShard){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);
+  if(cachedShard&&!(detailComplete()&&!(it[0] in cachedShard))){detailShardCache.delete(shard);detailShardCache.set(shard,cachedShard);
     return Promise.resolve().then(()=>{applyDetail(it,cachedShard[it[0]]);paintDetail(it)})}
+  if(cachedShard)detailShardCache.delete(shard); /* stale shard: refetch below */
   let promise=detailShardPromises.get(shard);
   if(!promise){
     promise=(async()=>{
       let det=null,fromShard=false;
       try{const j=await fetchJsonTimeout('data/details/'+shard+'.json');
-        if(detailsShapeOk(j)){det=j;fromShard=true}}catch(e){}
+        if(detailsShapeOk(j)&&!(detailComplete()&&!(it[0] in j))){det=j;fromShard=true}}catch(e){}
       if(!det){ /* deploy-transition fallback: whole file, shared
                    across concurrent shard failures; every waiting
                    item extracts its own id and nothing of the
@@ -1334,7 +1336,7 @@ function ensureDetails(it){
     detailShardPromises.set(shard,promise);
   }
   return promise.then(det=>{
-    if(det)applyDetail(it,det[it[0]]);
+    if(det&&!(detailComplete()&&!(it[0] in det)))applyDetail(it,det[it[0]]); /* absent in complete data: retry on reopen, never cache empty */
     paintDetail(it);
   }).catch(()=>{});
 }
