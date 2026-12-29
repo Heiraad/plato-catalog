@@ -30,6 +30,6 @@ class V327(unittest.TestCase):
   self.assertNotIn('offsetWidth',count)
   self.assertIn("classList.add('bump')",count)
  def test_version(self):
-  self.assertIn('?v=603',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v603'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=604',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v604'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

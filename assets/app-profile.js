@@ -1496,7 +1496,7 @@ function renderPbIdentity(){
       if(rowEl){rowEl.classList.remove('pb2-name-row-animating');rowEl.style.transform=''}
       [...starsEl0.children].forEach(img=>{img.style.insetInlineStart='';img.style.opacity='';img.style.transform=''});
     }
-    starsEl0.setAttribute('aria-label',stars+' '+t('stars'));
+    starsEl0.setAttribute('aria-label',t('editSlot',{name:t('stars')})+': '+fmt(stars));
   }
   const starPicker=$('#pbStarPicker');
   if(starPicker){
@@ -1562,9 +1562,7 @@ function renderPbIdentity(){
   const colorName=$('#pbColorName'); if(colorName){colorName.textContent=cur?(cur[0]==='Default White'?t('defaultWhite'):(cur[0].includes(' - ')?cur[0].split(' - ').slice(1).join(' - '):cur[0])):(profile.color||PB_DEFAULT_COLOR);colorName.title=cur?cur[0]:''}
   const colorHex=$('#pbColorHex'); if(colorHex)colorHex.textContent=curColor;
   const sw=$('#pbColorSwatch'); if(sw)sw.style.background=profile.color||PB_DEFAULT_COLOR;
-  const starsEl=$('#pbStars'); if(starsEl)starsEl.setAttribute('aria-label',stars+' '+t('stars'));
-  $('#pbName').textContent=pbUser||PB_DEFAULT_USER;
-  $('#pbName').style.color=profile.color||PB_DEFAULT_COLOR;
+  const pbNameEl=$('#pbName');pbNameEl.textContent=pbUser||PB_DEFAULT_USER;pbNameEl.setAttribute('aria-label',t('editSlot',{name:t('username')})+': '+(pbUser||PB_DEFAULT_USER));pbNameEl.style.color=profile.color||PB_DEFAULT_COLOR;
   const un=$('#pbUsername'); if(un&&document.activeElement!==un)un.value=pbUser||'';const uc=$('#pbUsernameCount');if(uc)uc.textContent=fmt(pbTextLen(pbUser||''))+'/'+fmt(PB_USERNAME_MAX);const bc=$('#pbBioCount');if(bc)bc.textContent=fmt(pbTextLen(profile.bio||''))+'/'+fmt(PB_BIO_MAX);
   syncSharedReadonly(); /* rebuilt star/skin/color buttons inherit the shared lock */
 }

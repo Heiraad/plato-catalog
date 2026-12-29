@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?v=603'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=603'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?v=604'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?v=604'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -646,7 +646,7 @@ function* buildFiltersGen(){
     };
     rows._smartRaf=requestAnimationFrame(frame);
   };
-  $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',()=>{
+  $$('#typeList .type-sec').forEach(b=>b.addEventListener('click',e=>{
     const rows=b.nextElementSibling,open=b.getAttribute('aria-expanded')!=='true';
     b.setAttribute('aria-expanded',String(open));
     smartToggle(b,rows,open);
@@ -676,14 +676,14 @@ function initUx316(closeSidebar){
      Portal to body and anchor to the button, adaptive up/down. */
   document.body.appendChild(menu); guardMenuTap(menu); /* v520 */
   const placeLangMenu=()=>{const r=btn.getBoundingClientRect();const vh=(window.visualViewport?visualViewport.height:innerHeight);menu.style.maxHeight='';const mh=menu.offsetHeight,mw=menu.offsetWidth;const spaceBelow=vh-r.bottom-14,spaceAbove=r.top-14;const openUp=spaceBelow<Math.min(mh,132)&&spaceAbove>spaceBelow+40; /* v545: below is the expected direction; flip only when below fits under ~3 rows and above is clearly roomier (was 180: opened upward over the preview with usable space below) */const avail=Math.max(120,openUp?spaceAbove:spaceBelow);menu.style.maxHeight=avail+'px';menu.classList.toggle('open-up',openUp);menu.style.top=(openUp?Math.max(8,r.top-6-Math.min(mh,avail)):r.bottom+6)+'px';let left=document.documentElement.dir==='rtl'?r.left:r.right-mw;left=Math.max(8,Math.min(innerWidth-mw-8,left));menu.style.left=left+'px';menu.style.right='auto'};
-  const openMenu=()=>{menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();placeLangMenu()};
+  let kbNav=false;const openMenu=()=>{kbNav=false;menu.hidden=false;btn.setAttribute('aria-expanded','true');syncLang();placeLangMenu()};
   const closeMenu=focusBtn=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focusBtn)btn.focus({preventScroll:true})};
   btn.onclick=e=>{e.stopPropagation();if(menu.hidden)openMenu();else closeMenu(false)};
-  addEventListener('scroll',e=>{if(!menu.hidden&&e.target!==menu&&!(e.target instanceof Node&&menu.contains(e.target)))closeMenu(false)},{passive:true,capture:true}); /* v520 internal menu scroll stays open */
+  addEventListener('scroll',e=>{if(!menu.hidden&&e.target!==menu&&!(e.target instanceof Node&&menu.contains(e.target)))closeMenu(kbNav&&menu.contains(document.activeElement))},{passive:true,capture:true}); /* v520 internal menu scroll stays open; v604 restore only keyboard nav */
   addEventListener('resize',()=>{if(!menu.hidden)placeLangMenu()});
-  btn.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu();const items=[...menu.querySelectorAll('button')];const target=e.key==='ArrowUp'?items[items.length-1]:(items.find(b=>b.dataset.lang===lang)||items[0]);items.forEach(b=>b.tabIndex=b===target?0:-1);target?.focus()}}; /* v425: Escape closes from the button too; ArrowUp opens on the last item */
-  menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;closeMenu(false);sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
-  menu.onkeydown=e=>{const items=[...menu.querySelectorAll('button')];const idx=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=items[(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Home'||e.key==='End'){e.preventDefault();const n=e.key==='Home'?items[0]:items[items.length-1];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Tab'){closeMenu(false)}};
+  btn.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMenu();kbNav=true;const items=[...menu.querySelectorAll('button')];const target=e.key==='ArrowUp'?items[items.length-1]:(items.find(b=>b.dataset.lang===lang)||items[0]);items.forEach(b=>b.tabIndex=b===target?0:-1);target?.focus()}}; /* v425: Escape closes from the button too; ArrowUp opens on the last item */
+  menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;closeMenu(e.detail===0);sel.value=b.dataset.lang;sel.dispatchEvent(new Event('change',{bubbles:true}));syncLang()};
+  menu.onkeydown=e=>{const items=[...menu.querySelectorAll('button')];const idx=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kbNav=true;const n=items[(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Home'||e.key==='End'){e.preventDefault();kbNav=true;const n=e.key==='Home'?items[0]:items[items.length-1];items.forEach(b=>b.tabIndex=b===n?0:-1);n.focus()}else if(e.key==='Tab'){closeMenu(true)}};
   document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#langMenu,#langBtn'))closeMenu(false)});
   sel.addEventListener('change',syncLang);syncLang()} /* v410: language menu keyboard/name/current state */
  const top=$('#backTop');if(top){addEventListener('scroll',()=>{top.hidden=scrollY<900||state.view!=='catalog'},{passive:true});top.onclick=()=>scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'})}
@@ -1055,7 +1055,7 @@ function bindProfileControls(showInAppNotice){
     pbUser=pbCleanUsername(raw);
     if(raw!==pbUser){e.target.value=pbUser;try{e.target.setSelectionRange(pbCleanUsername(raw.slice(0,start)).length,pbCleanUsername(raw.slice(0,end)).length,direction)}catch{}}
     if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));
-    $('#pbName').textContent=pbUser||PB_DEFAULT_USER;const uc=$('#pbUsernameCount');if(uc)uc.textContent=fmt(pbTextLen(pbUser))+'/'+fmt(PB_USERNAME_MAX);pbLightSave();
+    $('#pbName').textContent=pbUser||PB_DEFAULT_USER;$('#pbName').setAttribute('aria-label',t('editSlot',{name:t('username')})+': '+(pbUser||PB_DEFAULT_USER));const uc=$('#pbUsernameCount');if(uc)uc.textContent=fmt(pbTextLen(pbUser))+'/'+fmt(PB_USERNAME_MAX);pbLightSave();
   });
   $('#pbBio')?.addEventListener('input',e=>{
     if(pbSharedView){e.target.value=profile.bio||'';pbGuardShared();return}
@@ -1394,15 +1394,15 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
    menu rows huge grey). Native select stays as state/a11y source. */
 (function(){
   const sortLabel=opt=>opt.dataset.i18n?t(opt.dataset.i18n):opt.textContent;
-  let menu=null,anchor=null;
+  let menu=null,anchor=null,kbNav=false;
   function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a)a.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true});else if(a&&document.activeElement===a)a.blur()}}
   function outside(e){if(menu&&!menu.contains(e.target)&&e.target!==anchor)close()}
   function keys(e){
     if(!menu)return;
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return} /* topmost only: global Escape must not also close the filter panel */
-    if(e.key==='Tab'){close();return} /* focus leaves: no orphan menu */
+    if(e.key==='Tab'){close(true);return} /* focus leaves: no orphan menu */
     if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
-      e.preventDefault();
+      e.preventDefault();kbNav=true;
       const items=[...menu.querySelectorAll('button')];
       const i=items.indexOf(document.activeElement);
       const n=e.key==='Home'?0:e.key==='End'?items.length-1
@@ -1411,7 +1411,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     }
   }
   function open(sel){
-    close();anchor=sel;
+    close();anchor=sel;kbNav=false;
     menu=document.createElement('div');
     menu.className='sort-menu';menu.setAttribute('role','listbox');guardMenuTap(menu); /* v520 */
     menu.setAttribute('aria-label',sel.getAttribute('aria-label')||'Sort');
@@ -1426,7 +1426,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
           sel.value=opt.value;
           sel.dispatchEvent(new Event('change',{bubbles:true}));
         }
-        close();
+        close(e.detail===0);
       });
       menu.appendChild(b);
     }
@@ -1464,8 +1464,8 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
     e.preventDefault();
     if(menu&&anchor===sel)close();else open(sel);
   },true);
-  addEventListener('scroll',e=>{if(menu&&e.target!==menu&&!(e.target instanceof Node&&menu.contains(e.target)))close()},{passive:true,capture:true}); /* v520 internal menu scroll stays open */
-  addEventListener('resize',close);
+  addEventListener('scroll',e=>{if(menu&&e.target!==menu&&!(e.target instanceof Node&&menu.contains(e.target)))close(kbNav&&menu.contains(document.activeElement))},{passive:true,capture:true}); /* v520 internal menu scroll stays open */
+  addEventListener('resize',()=>close(true));
 })();
 
 let bindDone=false, initRunning=false;

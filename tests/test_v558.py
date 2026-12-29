@@ -20,11 +20,11 @@ const stored=new Function('store','PB_DEFAULT_USER','pbCleanUsername',userStorag
 assert.equal(stored(),'A_9');assert.equal(persisted,'A_9');
 // Actual handler, including prefix/caret mapping and first warning.
 let inputCb,notice=[],clock=5,writes=[],e={value:'',selectionStart:0,selectionEnd:0,selectionDirection:'none',addEventListener(k,f){assert.equal(k,'input');inputCb=f},setSelectionRange(s,t,d){this.selectionStart=s;this.selectionEnd=t;this.selectionDirection=d}};
-const name={},count={};const start=views.indexOf('let pbUsernameToastAt=-Infinity;'),end=views.indexOf("  $('#pbBio')?.addEventListener('input'",start);
+const name={setAttribute(k,v){this[k]=v}},count={};const start=views.indexOf('let pbUsernameToastAt=-Infinity;'),end=views.indexOf("  $('#pbBio')?.addEventListener('input'",start);
 const code=views.slice(start,end);
 new Function('$','pbCleanUsername','pbTextFirstInput','performance','toast','t','store','PB_DEFAULT_USER','fmt','pbTextLen','PB_USERNAME_MAX','pbLightSave','pbGuardShared','let pbSharedView=false,pbUser="";'+code)(s=>({'#pbUsername':e,'#pbName':name,'#pbUsernameCount':count})[s],clean,()=>{}, {now:()=>clock},x=>notice.push(x),x=>x,{set:(k,v)=>{writes.push(v);return true}},'Username',String,s=>s.length,12,()=>{},()=>{});
 e.value='aé_😀9Z';e.selectionStart=e.selectionEnd=3;inputCb({target:e});
-assert.equal(e.value,'a_9Z');assert.equal(e.selectionStart,2);assert.equal(name.textContent,'a_9Z');assert.equal(notice.length,1);assert.equal(writes.at(-1),'a_9Z');
+assert.equal(e.value,'a_9Z');assert.equal(e.selectionStart,2);assert.equal(name.textContent,'a_9Z');assert.equal(name['aria-label'],'editSlot: a_9Z');assert.equal(notice.length,1);assert.equal(writes.at(-1),'a_9Z');
 clock=50;e.value='!a_9Z';e.selectionStart=e.selectionEnd=1;inputCb({target:e});assert.equal(notice.length,1);assert.equal(e.selectionStart,0);
 clock=2600;e.value='a_9Z!';e.selectionStart=e.selectionEnd=5;inputCb({target:e});assert.equal(notice.length,2);
 assert.equal(writes.every(x=>/^[A-Za-z0-9_]*$/.test(x)),true);

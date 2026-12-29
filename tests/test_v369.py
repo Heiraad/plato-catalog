@@ -9,6 +9,6 @@ class V369(unittest.TestCase):
   # no-art default bubble still has its dark fill
   self.assertIn('#view-profile .pb2-bubble{background:#232329}',css)
  def test_version(self):
-  self.assertIn('?v=603',(R/'index.html').read_text(encoding='utf-8'))
-  self.assertIn("VERSION='v603'",(R/'sw.js').read_text(encoding='utf-8'))
+  self.assertIn('?v=604',(R/'index.html').read_text(encoding='utf-8'))
+  self.assertIn("VERSION='v604'",(R/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

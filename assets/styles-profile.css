@@ -2045,7 +2045,7 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 
 /* v568 audit touch: Your set Change 36px / Remove 32px reach 44/44 hit area via pseudo, paint and layout unchanged; 6px gap split so targets never overlap */
 #pbSummary .pb2-summary-change{position:relative}
-#pbSummary .pb2-summary-change::after{content:'';position:absolute;inset:-4px 0 -3px}
+#pbSummary .pb2-summary-change::after{content:'';position:absolute;inset:-5px 0 -3px}
 #pbSummary .pb2-summary-remove{position:relative}
 #pbSummary .pb2-summary-remove::after{content:'';position:absolute;inset:-3px 0 -9px!important}
 .pb-inapp-x{position:relative}
