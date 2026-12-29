@@ -38,7 +38,7 @@ class V325(unittest.TestCase):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v325 language pill'):]
   self.assertIn('html[data-liquid-glass="on"] .topbar #langBtn',tail)
-  self.assertIn('backdrop-filter:blur(24px) saturate(1.5)!important',tail)
+  self.assertIn('backdrop-filter:blur(var(--glass-blur-2xl,24px)) saturate(1.5)!important',tail)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

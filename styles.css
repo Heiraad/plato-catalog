@@ -160,6 +160,7 @@ body[data-view="profile"] .topbar{justify-content:space-between}
  --r-sm:8px;--r-md:13px;--r-lg:21px;
   /* 8.0:1 on --bg, AA for small text */
  --radius:13px;
+ --glass-blur-sm:14px;--glass-blur-md:16px;--glass-blur-lg:18px;--glass-blur-xl:20px;--glass-blur-2xl:24px;--glass-blur-hero:28px; /* v613 G5 tokens, fallback literal at use site */
 }
 body{font-size:var(--fs-base);line-height:1.55}
 [dir="rtl"] body{font-family:Vazirmatn,"Noto Sans Arabic",Inter,system-ui,sans-serif}

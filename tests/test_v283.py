@@ -7,6 +7,6 @@ class V283(unittest.TestCase):
   self.assertNotIn('data-filter-glass',index+css)
   self.assertNotIn('dataset.filterGlass',index+js)
   self.assertIn("localStorage.removeItem('plato-filter-glass-exp')",index)
-  self.assertIn('blur(28px) saturate(175%)',css)
+  self.assertIn('blur(var(--glass-blur-hero,28px)) saturate(175%)',css)
   self.assertIn('#typeList .type-sec{border-radius:16px!important}',css)
 if __name__=='__main__':unittest.main()

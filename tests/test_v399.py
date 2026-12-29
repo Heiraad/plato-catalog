@@ -16,7 +16,7 @@ class V399(unittest.TestCase):
  def test_liquid_glass_resting_only(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.rindex('v399 compact toolbar'):]
-  self.assertIn('backdrop-filter:blur(16px) saturate(165%)!important',tail)
+  self.assertIn('backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(165%)!important',tail)
   self.assertIn('pb-bar-hide #view-profile .pb-bar',tail)
   self.assertIn('prefers-reduced-transparency:reduce',tail)
  def test_version(self):

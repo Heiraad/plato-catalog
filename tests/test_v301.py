@@ -14,7 +14,7 @@ class DesktopFilterOpaque(unittest.TestCase):
 
     def test_mobile_liquid_kept(self):
         # v283 liquid sheet rules still present and not width-limited away
-        self.assertIn("backdrop-filter:blur(28px) saturate(175%)", CSS)
+        self.assertIn("backdrop-filter:blur(var(--glass-blur-hero,28px)) saturate(175%)", CSS)
         self.assertIn("@media(max-width:860px)", CSS)
 
 if __name__ == "__main__":

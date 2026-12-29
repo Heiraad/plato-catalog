@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v613: audit v603 stage G5 (P2-3): repeated glass blur radii tokenized as --glass-blur-* with literal fallbacks at every use site; saturate and !important untouched (budget test proves counts identical), singleton radii stay literal. Computed values unchanged; no design/layout/animation change.
 - v612: audit v603 stage G4 (P2-3): glass/!important budget test with per-file ceilings (434/533/844, ratchet down only), blur-radius allowlist, and pinned backdrop none!important counts. Zero CSS change.
 - v611: audit v603 stage G2 (P2-2): when items meta proves details are complete, a shard/monolith missing the opened id is treated as stale, not empty: shard is evicted/refetched, monolith fallback runs, and empty info/audio is never cached for the session. Retry happens on drawer reopen. No design/layout/animation change.
 - v610: audit v603 stage G1 (P2-2): detail shards and details.json join profile-assets as network-first in the service worker, with a 2.5s bounded wait when a cached copy exists (stale served on stall, fresh still lands in cache). Fresh items can no longer pair with a stale shard for a session. No design/layout/animation change.

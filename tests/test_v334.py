@@ -9,7 +9,7 @@ class V334(unittest.TestCase):
   for sel in ('.topbar #langBtn','.topbar .topbar-cart','.topbar #filterBtn','.topbar #search','.topbar .tabs'):
    self.assertIn(sel,tail)
   self.assertIn('rgba(255,255,255,.18)',tail)
-  self.assertIn('blur(24px) saturate(1.6)',tail)
+  self.assertIn('blur(var(--glass-blur-2xl,24px)) saturate(1.6)',tail)
   self.assertIn('inset 0 1px 0 rgba(255,255,255,.30)',tail)
   self.assertIn('prefers-reduced-transparency',tail)
  def test_version(self):

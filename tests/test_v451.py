@@ -10,7 +10,7 @@ class V451BlurGuardsTests(unittest.TestCase):
     def test_final_guard_block_is_last(self):
         css=read("assets/styles-views.css")
         self.assertIn("v451 final guards", css)
-        self.assertGreater(css.index("v451 final guards"), css.index("blur(18px) saturate(115%)"))
+        self.assertGreater(css.index("v451 final guards"), css.index("blur(var(--glass-blur-lg,18px)) saturate(115%)"))
         tail=css[css.index("v451 final guards"):]
         self.assertIn(".topbar #langBtn", tail)
         self.assertIn("backdrop-filter:none!important", tail)

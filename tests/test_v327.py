@@ -20,7 +20,7 @@ class V327(unittest.TestCase):
   # (redeclared by the grouped v334 rule); assert the live winners instead.
   self.assertIn('border:1px solid rgba(255,255,255,.22)!important',tail)
   self.assertIn('inset 0 1px 0 rgba(255,255,255,.30)',tail)
-  self.assertEqual(tail.count('backdrop-filter:blur(18px)'),0)  # dead pair removed; v451 guard keeps lang pill backdrop none, topbar owns the blur
+  self.assertEqual(tail.count('backdrop-filter:blur(var(--glass-blur-lg,18px))'),0)  # dead pair removed; v451 guard keeps lang pill backdrop none, topbar owns the blur
  def test_quick_add_clicked_and_badge_only(self):
   js=(R/'app.js').read_text(encoding='utf-8')
   toggle=js[js.index('function toggleCart(it)'):js.index('/* Animated WebP',js.index('function toggleCart(it)'))]

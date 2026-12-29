@@ -8,7 +8,7 @@ class V408(unittest.TestCase):
   tail=css[css.rindex('v408 Banner scroll ghost'):]
   self.assertIn('rgba(5,6,10,.88)',tail)
   self.assertIn('rgba(7,8,13,.80)',tail)
-  self.assertIn('backdrop-filter:blur(18px) saturate(115%)!important',tail)
+  self.assertIn('backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(115%)!important',tail)
   self.assertNotIn('saturate(165%)',tail)
   self.assertIn('pb-bar-hide',tail)  # hidden state stays opaque, no ghost
  def test_version(self):

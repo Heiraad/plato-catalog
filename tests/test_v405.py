@@ -7,7 +7,7 @@ class V405(unittest.TestCase):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.rindex('v405 expanded search bar'):]
   self.assertIn('rgba(5,6,10,.88)',tail)
-  self.assertNotIn('backdrop-filter:blur(18px) saturate(150%)!important',tail)
+  self.assertNotIn('backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(150%)!important',tail)
   self.assertIn('background:#0f1015!important',tail)
   self.assertIn('pb-bar-instant',tail)  # first frame opaque, no ghost
  def test_search_tap_stays_in_place(self):

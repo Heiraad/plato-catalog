@@ -116,12 +116,12 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
       scrolls back up to reach them. Picker overflow visible at every
       width or sticky tools cannot travel on desktop.
    3. Picker default sort is New (JS), label localized. */
-#view-profile .pb2-editor .pb2-tabs{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+#view-profile .pb2-editor .pb2-tabs{-webkit-backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
 #view-profile .pb2-editor .pb2-tabs button{color:#ececf2;text-shadow:0 1px 6px rgba(0,0,0,.65)}
 #view-profile .pb2-editor .pb2-tabs button:hover{background:rgba(255,255,255,.09)!important;color:#fff}
 #view-profile .pb2-editor .pb2-tabs button.active{text-shadow:none}
 #view-profile .pb2-picker{overflow:visible}
-.pb2-picker-tools{position:sticky;z-index:33;margin:-21px -21px 0;padding:14px 21px 10px;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.10);border-radius:21px 21px 18px 18px;box-shadow:0 14px 28px rgba(0,0,0,.35)}
+.pb2-picker-tools{position:sticky;z-index:33;margin:-21px -21px 0;padding:14px 21px 10px;-webkit-backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);border-bottom:1px solid rgba(255,255,255,.10);border-radius:21px 21px 18px 18px;box-shadow:0 14px 28px rgba(0,0,0,.35)}
 .pb2-picker-tools .pb2-search{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.20);color:#fff}
 .pb2-picker-tools .pb2-search::placeholder{color:#c9c9d4}
 .pb2-picker-tools .pb2-sort{background-color:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.20);color:#fff}
@@ -188,7 +188,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  /* expanded search covers the whole slim bar, same height */
  body.pb-compact .pb2-picker-tools.search-open{
   padding:2px 6px;height:48px;
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);
   border:1px solid rgba(255,255,255,.16);border-radius:14px;box-sizing:border-box}
  body.pb-compact .pb2-picker-tools.search-open .pb2-search-toggle,
  body.pb-compact .pb2-picker-tools.search-open .pb2-sort,
@@ -242,7 +242,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact .pb2-picker-tools .pb2-search-toggle,
  body.pb-compact .pb2-picker-tools .pb2-sort{
   background-color:rgba(255,255,255,.10)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(160%);
   border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 
 
@@ -256,7 +256,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact .pb2-picker-tools .pb2-search-toggle,
  body.pb-compact .pb2-picker-tools .pb2-sort{
   background-color:rgba(255,255,255,.10)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}}
+  -webkit-backdrop-filter:blur(var(--glass-blur-sm,14px)) saturate(160%);backdrop-filter:blur(var(--glass-blur-sm,14px)) saturate(160%)}}
 
 /* v183 compact bar root fix (owner screenshot 2026-12-19).
    Chess check: (A) more mask/padding tweaks on the overlay design =
@@ -280,7 +280,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
  body.pb-compact .pb2-picker-tools .pb2-search-toggle{
   width:40px;height:40px;border-radius:11px;
   background-color:rgba(255,255,255,.08)!important;
-  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  -webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(170%);backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(170%);
   border:1px solid rgba(255,255,255,.24)}
  body.pb-compact .pb2-picker-tools .pb2-sort{
   width:90px;height:40px!important;min-height:40px;border-radius:11px;
@@ -288,7 +288,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   padding-inline:18px!important;text-align:center;text-align-last:center;
   background-color:rgba(255,255,255,.08)!important;
   background-position:right 8px center!important;
-  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  -webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(170%);backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(170%);
   border:1px solid rgba(255,255,255,.24)}
  [dir="rtl"] body.pb-compact .pb2-picker-tools .pb2-sort{background-position:left 8px center!important}
  body.pb-compact .pb2-picker-tools.search-open{
@@ -335,7 +335,7 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
   position:sticky;top:var(--pb-preview-h,340px);z-index:33;
   height:56px;margin-bottom:-56px;border-radius:999px;pointer-events:none;
   background:rgba(16,16,20,.82);
-  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  -webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.2);backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.2);
   border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5);box-sizing:border-box}
  body.pb-compact #view-profile .pb2-editor .pb2-tabs{
   width:calc(100% - 148px);height:56px;padding:6px 20px 6px 12px;box-sizing:border-box;
@@ -541,8 +541,8 @@ html[lang="fa"] .pb2-item-name,html[lang="ar"] .pb2-item-name{
 .pb2-setvalue-pill{transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
 .pb2-setvalue-pill{
 
- -webkit-backdrop-filter:blur(16px) saturate(1.6);
- backdrop-filter:blur(16px) saturate(1.6);
+ -webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.6);
+ backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.6);
  border:1px solid rgba(255,255,255,.30);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.28);
  color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);
@@ -743,8 +743,8 @@ body:not(.pb-compact) #view-profile .pb2-search::placeholder{
 @media(max-width:860px){
  body.pb-compact .pb-bar{
   background:linear-gradient(180deg,rgba(14,15,22,.52),rgba(14,15,22,.68))!important;
-  -webkit-backdrop-filter:blur(28px) saturate(1.6)!important;
-  backdrop-filter:blur(28px) saturate(1.6)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-hero,28px)) saturate(1.6)!important;
+  backdrop-filter:blur(var(--glass-blur-hero,28px)) saturate(1.6)!important;
   border-color:rgba(255,255,255,.20)!important}
  body.pb-compact #view-profile .pb-bar .pb2-tabs,
  body.pb-compact #view-profile .pb-bar .pb2-picker-tools{
@@ -791,8 +791,8 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-editor .pb
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-tools,
 html[data-liquid-glass="on"] body.pb-compact .pb-bar{
  background:linear-gradient(135deg,rgba(0,0,0,.30),rgba(0,0,0,.14) 38%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(5,5,8,.62),rgba(5,5,8,.80))!important;
- -webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
- backdrop-filter:blur(24px) saturate(1.5)!important;
+ -webkit-backdrop-filter:blur(var(--glass-blur-2xl,24px)) saturate(1.5)!important;
+ backdrop-filter:blur(var(--glass-blur-2xl,24px)) saturate(1.5)!important;
  border-color:rgba(255,255,255,.15)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(0,0,0,.30),inset 0 -1px 0 rgba(0,0,0,.40),0 16px 40px rgba(0,0,0,.34)!important}
 html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-shuffle{
@@ -1307,7 +1307,7 @@ body #view-profile .pb2-panel #pbColorPop .pb2-color.active .pb2-color-dot{
  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 42%,rgba(0,0,0,.16)),linear-gradient(180deg,rgba(18,18,22,.92),rgba(10,10,13,.96))!important;
  border:1px solid rgba(255,255,255,.11)!important;color:#f2f0e6!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.035),inset 0 -1px 0 rgba(0,0,0,.42),0 8px 20px rgba(0,0,0,.22)!important;
- -webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+ -webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.25);backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.25)}
 @media(hover:hover){#downloadProfile:hover{border-color:rgba(255,255,255,.18)!important}}
 #downloadProfile:active{transform:scale(.985)}
 @media(prefers-reduced-transparency:reduce){#downloadProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -1662,8 +1662,8 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar{
 @media(max-width:860px){
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
   background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 42%,rgba(216,198,144,.10))!important;
-  -webkit-backdrop-filter:blur(16px) saturate(165%)!important;
-  backdrop-filter:blur(16px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(165%)!important;
+  backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(165%)!important;
   border:1px solid rgba(255,255,255,.20)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.42)!important;
   transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease,background-color .3s ease .18s,-webkit-backdrop-filter .3s ease .18s,backdrop-filter .3s ease .18s!important}
@@ -1748,8 +1748,8 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar{
  html[data-liquid-glass="on"] body.pb-compact.pb-keyboard #view-profile .pb-bar:has(.pb2-picker-tools.search-open),
  html[data-liquid-glass="on"] body.pb-compact.pb-kb-settle #view-profile .pb-bar:has(.pb2-picker-tools.search-open){
   background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(9,10,15,.84))!important;
-  -webkit-backdrop-filter:blur(18px)!important;
-  backdrop-filter:blur(18px)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-lg,18px))!important;
+  backdrop-filter:blur(var(--glass-blur-lg,18px))!important;
   border:1px solid rgba(255,255,255,.14)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.50)!important;
   transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease!important}
@@ -1802,8 +1802,8 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 @media(max-width:860px){
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar{
   background:linear-gradient(135deg,rgba(5,6,10,.88),rgba(7,8,13,.80) 42%,rgba(9,10,15,.84))!important;
-  -webkit-backdrop-filter:blur(18px) saturate(115%)!important;
-  backdrop-filter:blur(18px) saturate(115%)!important}
+  -webkit-backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(115%)!important;
+  backdrop-filter:blur(var(--glass-blur-lg,18px)) saturate(115%)!important}
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-search-toggle,
  html[data-liquid-glass="on"] body.pb-compact #view-profile .pb-bar .pb2-sort{
   background-color:rgba(0,0,0,.38)!important}
@@ -2026,7 +2026,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 
 /* v562 Clear set: charcoal inside like Download, red text/icon kept,
    red stroke only while touched/held (and keyboard focus). */
-#clearProfile{background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 42%,rgba(0,0,0,.16)),linear-gradient(180deg,rgba(18,18,22,.92),rgba(10,10,13,.96))!important;border:1px solid rgba(255,255,255,.11)!important;color:#ff8f8f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.035),inset 0 -1px 0 rgba(0,0,0,.42),0 8px 20px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);transition:border-color .16s ease,box-shadow .16s ease}
+#clearProfile{background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 42%,rgba(0,0,0,.16)),linear-gradient(180deg,rgba(18,18,22,.92),rgba(10,10,13,.96))!important;border:1px solid rgba(255,255,255,.11)!important;color:#ff8f8f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.035),inset 0 -1px 0 rgba(0,0,0,.42),0 8px 20px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.25);backdrop-filter:blur(var(--glass-blur-md,16px)) saturate(1.25);transition:border-color .16s ease,box-shadow .16s ease}
 #clearProfile:active{border-color:rgba(255,92,92,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,92,92,.55),0 8px 20px rgba(0,0,0,.22)!important}
 @media(prefers-reduced-transparency:reduce){#clearProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdrop-filter:none;backdrop-filter:none}

@@ -70,7 +70,7 @@ class V578(unittest.TestCase):
         # live shell geometry/material/motion winners stay verbatim
         self.assertIn('.topbar{position:sticky!important;top:0!important;z-index:80!important}', css)
         self.assertIn('background:rgba(14,15,22,.68)!important', views)
-        self.assertIn('backdrop-filter:blur(20px) saturate(1.5)!important', views)
+        self.assertIn('backdrop-filter:blur(var(--glass-blur-xl,20px)) saturate(1.5)!important', views)
         self.assertIn('.topbar{transition:transform .28s cubic-bezier(.22,1,.36,1)', views)
         self.assertIn('.topbar{display:flex;align-items:center;flex-wrap:wrap}', css)
 
