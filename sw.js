@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v656';
+const VERSION='v657';
 const ASSET_H={'app.js':'0b867cc3eccdb5e2','assets/app-views.js':'021326099652d1e6','assets/app-profile.js':'6e92cae28b0f9078','styles.css':'002fecf8be44da40','assets/styles-views.css':'1a8d2e038e7618c3','assets/styles-profile.css':'328907dd89a053a8'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
@@ -622,6 +622,13 @@ self.addEventListener('fetch',e=>{
   }
 
   if(url.pathname===SCOPE_PATH+'sw.js')return; /* v544: update checks must never get a cached worker script */
+  /* Shop live pricing config is fetched cache-busted (config.json?t=<now>):
+     never serve it from, or store it in, the core cache. Each unique query
+     variant used to pile up as its own core entry until trim(140) evicted
+     category pages/runtime assets, and a repeated URL could replay stale
+     prices cache-first. Plain browser handling (the fetch already sends
+     cache:'no-store'). */
+  if(url.pathname===SCOPE_PATH+'assets/shop/config.json')return;
   if(e.request.mode==='navigate'){e.respondWith(navigation(e,url));return;}
   if(url.pathname.startsWith(SCOPE_PATH+'data/')){e.respondWith(data(e));return;}
 
