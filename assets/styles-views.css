@@ -1784,3 +1784,7 @@ body:has(#installPrompt.show) #backTop{bottom:calc(96px + env(safe-area-inset-bo
 .cart-import-list{scroll-padding-block:6px}
 .sort-menu,.lang-menu{scroll-padding-block:6px}
 .new-week-row{scroll-padding-inline:8px}
+
+/* v645 saver blur kill complete */
+@media(prefers-reduced-data:reduce){.back-top,.sort-menu,.lang-menu,.install-prompt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] :is(.back-top,.sort-menu,.lang-menu,.install-prompt){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

@@ -2097,3 +2097,7 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 @media(prefers-reduced-motion:reduce){.pb2-panel,.pb2-summary-row{animation:none!important;transition:none!important}}
 
 html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] .pb2-picker-tools{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* v645 saver blur kill complete */
+@media(prefers-reduced-data:reduce){.avatar-editor-scrim,.pb2-setvalue-pill{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-saver="on"] :is(.avatar-editor-scrim,.pb2-setvalue-pill){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

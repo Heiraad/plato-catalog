@@ -19,15 +19,15 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v644';
-const ASSET_H={'app.js':'d3c7e8c5678c5eaa','assets/app-views.js':'5db3ea65fc17072b','assets/app-profile.js':'cd0ed33114a1ba27','styles.css':'c20e58be71e982b8','assets/styles-views.css':'e39370c7acdf37bc','assets/styles-profile.css':'a521fbe04d8f98a8'};
+const VERSION='v645';
+const ASSET_H={'app.js':'e80aad6e8821c419','assets/app-views.js':'447dc022cac31ec3','assets/app-profile.js':'cd0ed33114a1ba27','styles.css':'c20e58be71e982b8','assets/styles-views.css':'611d19f33955b702','assets/styles-profile.css':'5daf6312a23f23f0'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
 const KEEP=new Set([C,IMG_CACHE]);
 const IMG_CAP=200; /* v425: 200 entries / 40MiB runtime image cache (was 300/60MiB) */
 /* logo-icon 512 (52 KB, install/apple-touch only); the 192 favicon is precached and default-avatar (profile only) runtime-cache on first real use, not in the required precache. */
-const REQUIRED=['index.html',assetUrl('styles.css'),assetUrl('assets/styles-views.css'),assetUrl('app.js'),assetUrl('assets/app-views.js'),'data/items.json','assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest','assets/fonts/inter-latin.woff2'];
+const REQUIRED=['index.html',assetUrl('styles.css'),assetUrl('assets/styles-views.css'),assetUrl('app.js'),assetUrl('assets/app-views.js'),'data/items.json','assets/logo-icon-192.png','assets/logo-header-v420.png','assets/coin.png','assets/pip.png','manifest.webmanifest']; /* v645 Inter not precached for FA/AR */
 /* v573 audit B1: the lazy profile pair is NOT precached at install
    (~70KB gzip speculative download competing with first catalog
    paint on every version bump). The page idle-warms it after the
@@ -48,8 +48,8 @@ const PROFILE_DATA=['data/profile-assets.json','data/id-colors.json']; /* v607 b
    WARM_OPTIONAL message, never competing with first paint. Item
    details are sharded and fetched on demand, never precached whole. */
 const OPTIONAL=['data/events.json']; /* v630 audit: maskable 51KB gzip install-only, DEFERRED preserve-only, never idle-warmed */ /* v544/v573: lazy profile code/styles are never OPTIONAL: preserveOptional copies by ignoreSearch, so a version change stored the previous version's profile JS/CSS under the new ?v= key - mismatched builder code on refresh, tabs over the bio. See PROFILE above. */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
-const DEFERRED=['assets/logo-maskable-512.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
-const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:[]};
+const DEFERRED=['assets/logo-maskable-512.png','assets/fonts/inter-latin.woff2','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
+const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin-ext.woff2'],en:['assets/fonts/inter-latin.woff2']};
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
    domain. Home is exactly that root, the root without its trailing slash,
