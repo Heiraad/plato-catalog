@@ -561,7 +561,7 @@ const offline = () => { throw new Error('offline'); };
     const old = { 'index.html': html('OLD') };
     for (const u of OPTIONAL) old[u] = typedOk(new FakeRequest(u));
     for (const u of DEFERRED) old[u] = new FakeResponse('OLD-DEFERRED',
-      { headers: { 'content-type': 'font/woff2' } });
+      { headers: { 'content-type': u.endsWith('.png') ? 'image/png' : 'font/woff2' } });
     return { 'plato-catalog-v0-old': old, [CORE]: { 'index.html': html('HOME') } };
   };
   {
@@ -605,7 +605,7 @@ const offline = () => { throw new Error('offline'); };
           { headers: { 'content-type': 'font/woff2' } }) } },
       { fn: typedOk });
     await env.message({ type: 'WARM_OPTIONAL', lang: 'fa' });
-    ok(env.fetchCalls.length === 7 && /* v607: PROFILE pair + profile data + OPTIONAL + fa font */
+    ok(env.fetchCalls.length === 6 && /* v630: PROFILE pair + profile data + OPTIONAL(events) + fa font, maskable not warmed */
        env.fetchCalls.includes(SCOPE + fa[1]),
        'WARM_OPTIONAL fa fetches OPTIONAL files + uncached fa font (v454)');
     ok(env.stores.get(CORE).has(SCOPE + fa[1]), 'warmed fa font stored');
@@ -613,7 +613,7 @@ const offline = () => { throw new Error('offline'); };
     ok((await kept.text()) === 'CACHED', 'cached fa font not refetched');
     await env.message({ type: 'WARM_OPTIONAL', lang: 'xx' });
     await env.message({ type: 'WARM_OPTIONAL', lang: 'en' });
-    ok(env.fetchCalls.length === 7,
+    ok(env.fetchCalls.length === 6,
        'WARM_OPTIONAL unknown/en language fetches nothing new (all cached)');
     await env.message({ type: 'SKIP_WAITING' });
     ok(env.self.skipped, 'SKIP_WAITING message skips waiting');

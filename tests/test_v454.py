@@ -71,8 +71,8 @@ const ev=data=>{let p;return{data,waitUntil(x){p=x},get done(){return p}}};
  // 3) idle message warms OPTIONAL over network
  fetchMode='ok';fetchCalls=[];
  let m=ev({type:'WARM_OPTIONAL',lang:'en'});listeners.message(m);await m.done;
- assert(fetchCalls.some(u=>u.includes('logo-maskable')),'maskable not warmed on idle message');
- assert(await cur.match('assets/logo-maskable-512.png'),'maskable not cached after warm');
+ assert(!fetchCalls.some(u=>u.includes('logo-maskable')),'maskable must not idle-warm (v630)');
+ assert(!(await cur.match('assets/logo-maskable-512.png')),'maskable cached by warm (v630)');
  console.log('SW-OK');
 })().catch(e=>{console.error(e);process.exit(1)});
 """
