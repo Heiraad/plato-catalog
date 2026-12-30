@@ -5,7 +5,7 @@ class V639(unittest.TestCase):
  def test_reserved_badge_ids_not_newest(self):
   app=(R/'app.js').read_text()
   self.assertIn("RESERVED_RECENCY=new Set(['65000','65001','66000'])",app)
-  self.assertIn("RESERVED_RECENCY.has(byId[i][0])?0:i/last",app)
+  self.assertIn("RESERVED_RECENCY.has(byId[i][0])?-1:",app)
   d=json.loads((R/'data/items.json').read_text());items=d['items'];types=d['types']
   by=collections.defaultdict(list)
   for it in items:by[it[2]].append(it)

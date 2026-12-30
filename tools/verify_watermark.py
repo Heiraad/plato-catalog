@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the hidden PlatoDex watermark (v637) in a downloaded profile PNG.
+"""Verify the hidden PlatoDex watermark (v637) in a downloaded profile picture (WebP carries the block layer only; PNG fallback carries all three).
 
 Usage: python3 tools/verify_watermark.py plato-profile.png
 

@@ -1988,15 +1988,18 @@ async function pbPngMeta(blob){
 let pbWmSmall=null;
 function pbWmEmbedVideo(cv,payload){
   const W=cv.width,H=cv.height,cols=40,rows=24;
-  if(!pbWmSmall){pbWmSmall=document.createElement('canvas');pbWmSmall.width=cols;pbWmSmall.height=rows}
+  /* v641: 320x192 readback, inner-50% block means — the same region
+     the decoder reads; whole-block means disagreed with it. */
+  if(!pbWmSmall){pbWmSmall=document.createElement('canvas');pbWmSmall.width=320;pbWmSmall.height=192}
   const sx=pbWmSmall.getContext('2d',{willReadFrequently:true});
   sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';
-  sx.drawImage(cv,0,0,cols,rows);
-  const px=sx.getImageData(0,0,cols,rows).data;
+  sx.drawImage(cv,0,0,320,192);
+  const px=sx.getImageData(0,0,320,192).data;
+  const innerMean=(c,r)=>{let sum=0,n=0;for(let y=r*8+2;y<r*8+6;y++)for(let x=c*8+2;x<c*8+6;x++){const i=(y*320+x)*4;if(px[i+3]>200){sum+=px[i+2];n++}}return n?sum/n:0};
   const bits=pbWmBits(payload||pbWmPayload());
   const paths={};
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-    const mean=px[(r*cols+c)*4+2],off=bits[(r*cols+c)%bits.length]?4:0;
+    const mean=innerMean(c,r),off=bits[(r*cols+c)%bits.length]?4:0;
     const delta=Math.max(-4,Math.min(4,Math.round((mean-off)/8)*8+off-mean));
     if(!delta)continue;
     const bw=W/cols,bh=H/rows;
