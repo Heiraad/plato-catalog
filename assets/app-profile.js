@@ -1600,6 +1600,21 @@ let lastFrameSig='', lastBannerSig='', lastBadgeSig='';
    ready. A token per container makes rapid Shuffle clicks land on the
    last pick only. First paint (empty container) swaps immediately. */
 const pbArtTokens=new WeakMap();
+/* v658: an uploaded animated avatar is a direct blob:/data: src, so it
+   kept animating under reduced-motion/saver while every catalog layer
+   froze. Freeze its first frame to a still (display only; exports
+   still read the original avatar bytes). Failure leaves it as-is. */
+function pbMaybeFreezeAvatar(root){
+  if(!(saveData()||reduceMotion.matches)||!pbEffectiveAvatar())return;
+  const img=root&&root.querySelector&&root.querySelector('img.pb2-avatarImg');
+  if(!img||img.dataset.pbFrozen)return;
+  const freeze=()=>{if(img.dataset.pbFrozen||!img.naturalWidth)return;
+    try{const scale=Math.min(1,512/img.naturalWidth),cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      img.src=cv.toDataURL('image/png');img.dataset.pbFrozen='1';cv.width=0;cv.height=0}catch{}};
+  if(img.complete&&img.naturalWidth)freeze();else img.addEventListener('load',freeze,{once:true});
+}
 function pbSwapArt(el,html,srcs){
   if(!el)return;
   const token=(pbArtTokens.get(el)||0)+1; pbArtTokens.set(el,token);
@@ -1607,9 +1622,9 @@ function pbSwapArt(el,html,srcs){
      in an identical img would restart the animation and blank it. */
   const bootImg=el.querySelector('img[data-boot-art]');
   if(bootImg&&(srcs||[]).includes(bootImg.dataset.bootArt)){
-    if(html.includes('class="anim')){bootImg.classList.add('anim');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.dataset.prio='1';if(bootImg.getAttribute('src')&&bootImg.getAttribute('src')!==bootImg.dataset.bootArt)bootImg.dataset.poster='1';else if(bootImg.complete&&bootImg.naturalWidth)bootImg.dataset.animReady=bootImg.dataset.bootArt;watchAnim(el)} /* v409: never remove the boot src, that blanked the saved animated banner on refresh/scroll */
+    if(html.includes('class="anim')){bootImg.classList.add('anim');bootImg.dataset.animSrc=bootImg.dataset.bootArt;bootImg.dataset.prio='1';if(bootImg.getAttribute('src')&&bootImg.getAttribute('src')!==bootImg.dataset.bootArt)bootImg.dataset.poster='1';else if(bootImg.complete&&bootImg.naturalWidth)bootImg.dataset.animReady=bootImg.dataset.bootArt;watchAnim(el);pbMaybeFreezeAvatar(el)} /* v409: never remove the boot src, that blanked the saved animated banner on refresh/scroll */
     return}
-  const apply=()=>{if(pbArtTokens.get(el)===token){el.classList.remove('pb-reserve');el.innerHTML=html;watchAnim(el)}};
+  const apply=()=>{if(pbArtTokens.get(el)===token){el.classList.remove('pb-reserve');el.innerHTML=html;watchAnim(el);pbMaybeFreezeAvatar(el)}};
   let urls=(srcs||[]).filter(Boolean);
   if(html.includes('class="anim')&&(saveData()||reduceMotion.matches))
     urls=urls.map(u=>weservStatic(u)).filter(Boolean); /* preload poster, never full animation in saver/reduced */
@@ -1645,12 +1660,12 @@ function renderProfile(){
     const bannerUrl=banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'';
     const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||((saveData()||reduceMotion.matches)?'':bannerUrl)):bannerUrl; /* v567 F-01: saver/reduced + proxy down = no animated original as poster */
     pbSwapArt($('#pbBanner'),banner
-      ?`<img ${banner[8]?`class="anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}"${bannerPoster?` src="${esc(bannerPoster)}"`:``}`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
+      ?`<img ${banner[8]?`class="anim${bannerPoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}"${bannerPoster?` src="${esc(bannerPoster)}"`:``}`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
       :`<span>${t('banner')}</span>`,banner?[bannerUrl]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
-  const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer);
+  const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer)+(pbEffectiveAvatar()?'|motion:'+((saveData()||reduceMotion.matches)?'still':'anim'):''); /* v658 freeze follows reduced-motion/saver */
   if(frameSig!==lastFrameSig){
     lastFrameSig=frameSig;
     const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
@@ -1665,7 +1680,7 @@ function renderProfile(){
     const badgeUrl=badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'';
     const badgePoster=badge&&badge[8]?(weservStatic(badgeUrl)||((saveData()||reduceMotion.matches)?'':badgeUrl)):badgeUrl;
     pbSwapArt($('#pbBadgeArt'),badge
-      ?(badge[8]?`<img class="pb2-badgeImg anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeUrl)}"${badgePoster?` src="${esc(badgePoster)}"`:''} alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeUrl)}" alt="" title="${esc(badge[1])}">`):'',
+      ?(badge[8]?`<img class="pb2-badgeImg anim${badgePoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeUrl)}"${badgePoster?` src="${esc(badgePoster)}"`:''} alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeUrl)}" alt="" title="${esc(badge[1])}">`):'',
       badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
   }
   /* v250: remember exact preview art so the boot script can preload
@@ -1985,7 +2000,7 @@ async function pbPngMeta(blob){
    whole 1080px frame back (getImageData) every frame, which dropped
    the recording well under its frame rate. Here block means come
    from a 40x24 GPU downscale (tiny readback) and the same +-4 blue
-   nudge is painted as grouped lighter/difference rects, so a frame
+   nudge is painted as grouped lighter/multiply rects, so a frame
    costs ~1ms and 60fps capture stays smooth. Block layer only:
    video compression destroys LSBs anyway. */
 let pbWmSmall=null;
@@ -2000,20 +2015,34 @@ function pbWmEmbedVideo(cv,payload){
   const px=sx.getImageData(0,0,320,192).data;
   const innerMean=(c,r)=>{let sum=0,n=0;for(let y=r*8+2;y<r*8+6;y++)for(let x=c*8+2;x<c*8+6;x++){const i=(y*320+x)*4;if(px[i+3]>200){sum+=px[i+2];n++}}return n?sum/n:0};
   const bits=pbWmBits(payload||pbWmPayload());
-  const paths={};
+  const paths={},pathsNeg={};
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const mean=innerMean(c,r),off=bits[(r*cols+c)%bits.length]?4:0;
     const delta=Math.round(Math.max(-4,Math.min(4,Math.round((mean-off)/8)*8+off-mean))); /* v655 integer: <=8 path groups, predictable shift */
     if(!delta)continue;
     const bw=W/cols,bh=H/rows;
-    (paths[delta]||(paths[delta]=new Path2D()))
-      .rect((c+.25)*bw,(r+.25)*bh,bw/2,bh/2);
+    if(delta>0)(paths[delta]||(paths[delta]=new Path2D())).rect((c+.25)*bw,(r+.25)*bh,bw/2,bh/2);
+    else{
+      /* v658 clamped subtraction: 'difference' computed |B-|d||, so
+         dark pixels in a near-black block moved UP and could flip
+         the decoder vote. Multiply scales blue by (mean+delta)/mean
+         (red/green x1, canvas is opaque): the block mean lands on
+         mean+delta and no pixel can cross below 0. Near-0 mean with
+         a negative delta has nothing to subtract: skip the block. */
+      if(!(mean>0))continue;
+      const k=Math.max(0,Math.min(255,Math.round(255*Math.max(0,mean+delta)/mean)));
+      if(k<255)(pathsNeg[k]||(pathsNeg[k]=new Path2D())).rect((c+.25)*bw,(r+.25)*bh,bw/2,bh/2);
+    }
   }
   const x=cv.getContext('2d');
   x.save();roundRectPath(x,0,0,W,H,7*W/100);x.clip();
   for(const d in paths){
-    x.globalCompositeOperation=+d>0?'lighter':'difference';
-    x.fillStyle=`rgb(0,0,${Math.abs(d)})`;x.fill(paths[d]);
+    x.globalCompositeOperation='lighter';
+    x.fillStyle=`rgb(0,0,${d})`;x.fill(paths[d]);
+  }
+  for(const k in pathsNeg){
+    x.globalCompositeOperation='multiply';
+    x.fillStyle=`rgb(255,255,${k})`;x.fill(pathsNeg[k]);
   }
   x.restore();x.globalCompositeOperation='source-over';
 }
@@ -2046,40 +2075,76 @@ async function downloadProfilePng(){
    with MediaRecorder: MP4 where supported (Safari/new Chrome), else
    WebM. No library, no server. Static set -> {none:true}. */
 async function pbDecodeFrames(url,maxW,blob,shareBytes){
-  if((!url&&!blob)||typeof ImageDecoder==='undefined')return null;
+  if(!url&&!blob)return null; /* no layer at all: truly nothing to animate */
   const deadline=Date.now()+15000; /* v655 deadline covers fetch+decode */
+  /* v658: every await in the video path races the same deadline, so a
+     hung arrayBuffer/isTypeSupported/tracks.ready/decode/
+     createImageBitmap cannot pin the Download button past it. The
+     catch-swallow keeps a late rejection of the losing promise from
+     surfacing as unhandled. */
+  const raceDeadline=p=>{let timer;const q=Promise.resolve(p);q.catch(()=>{});
+    return Promise.race([q,new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error('pb decode deadline')),Math.max(1,deadline-Date.now()))})]).finally(()=>clearTimeout(timer))};
+  const frames=[];let dec=null;
   try{
     /* v640 P1-01: uploaded avatar bytes go straight to ImageDecoder;
        fetch(blob:/data:) is CSP-blocked, so a GIF avatar never animated. */
     let buf,type;
-    if(blob){buf=await blob.arrayBuffer();type=(blob.type||'').split(';')[0]}
-    else if(url.startsWith('data:')){const b=dataUrlToBlob(url);if(!b)return null;buf=await b.arrayBuffer();type=b.type}
+    if(blob){buf=await raceDeadline(blob.arrayBuffer());type=(blob.type||'').split(';')[0]}
+    else if(url.startsWith('data:')){const b=dataUrlToBlob(url);if(!b)return{failed:true};buf=await raceDeadline(b.arrayBuffer());type=b.type}
     else{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
-      try{const res=await fetch(url,{mode:'cors',signal:ctl.signal});if(!res.ok)return{failed:true};
-      buf=await res.arrayBuffer();type=(res.headers.get('content-type')||'').split(';')[0]}finally{clearTimeout(timer)}}
+      try{const res=await raceDeadline(fetch(url,{mode:'cors',signal:ctl.signal}));if(!res.ok)return{failed:true};
+      buf=await raceDeadline(res.arrayBuffer());type=(res.headers.get('content-type')||'').split(';')[0]}finally{clearTimeout(timer)}}
     type=type||'image/webp';
-    if(!(await ImageDecoder.isTypeSupported(type).catch(()=>false)))return null;
-    const dec=new ImageDecoder({data:buf,type});
-    await dec.tracks.ready;
+    /* v658: an unsupported codec is only "static" when the bytes really
+       are. An animated layer this browser cannot decode is a failed
+       (degraded) layer, never "Nothing animated"; null is reserved
+       for truly static layers. Sniffing reuses the avatar byte check. */
+    const sniffAnimated=()=>raceDeadline(avatarFileAnimated(new Blob([buf],{type})));
+    if(typeof ImageDecoder==='undefined'||!(await raceDeadline(ImageDecoder.isTypeSupported(type).catch(()=>false))))
+      return (await sniffAnimated())?{failed:true}:null;
+    dec=new ImageDecoder({data:buf,type});
+    await raceDeadline(dec.tracks.ready);
     const track=dec.tracks.selectedTrack;
-    if(!track||track.frameCount<2){dec.close();return null}
-    const total=track.frameCount,step=Math.max(1,Math.ceil(total/120)),frames=[];let retained=0;
+    if(!track)return (await sniffAnimated())?{failed:true}:null;
+    if(track.frameCount<2){dec.close();dec=null;return null} /* truly static */
+    const total=track.frameCount,step=Math.max(1,Math.ceil(total/120));let retained=0;
     let dur=0;
     for(let i=0;i<total;i+=step){
-      if(Date.now()>deadline){frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}}
-      const {image}=await Promise.race([dec.decode({frameIndex:i}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('decode deadline')),Math.max(1,deadline-Date.now())))]);
-      const d=Math.max(20,(image.duration||100000)/1000)*step;
-      const scale=maxW&&image.displayWidth>maxW?maxW/image.displayWidth:1;
-      const projected=Math.ceil(image.displayWidth*scale)*Math.ceil(image.displayHeight*scale)*4;
-      if(retained+projected>(shareBytes||96*1024*1024)){image.close();frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}}
-      const bmp=await createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined);
-      retained+=bmp.width*bmp.height*4; image.close();
-      if(retained>(shareBytes||96*1024*1024)){bmp.close?.();frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}} /* v646 global share cap */
-      frames.push({bmp,dur:d}); dur+=d;
+      if(Date.now()>deadline)throw new Error('pb decode deadline');
+      let image=null,decodeLate=false;
+      const decodeP=dec.decode({frameIndex:i}).then(r=>{if(decodeLate)r.image.close?.();return r});
+      try{({image}=await raceDeadline(decodeP))}catch(e){decodeLate=true;throw e}
+      try{
+        const d=Math.max(20,(image.duration||100000)/1000)*step;
+        /* v658 transient cap: a single full-size frame is bounded
+           before it is materialised as a retained bitmap or any
+           later frame is decoded (a 4096px avatar, 16Mpx, stays
+           inside; the 96MiB retained share cap below is unchanged).
+           The track exposes no dimensions, so this first-frame
+           check is the earliest point displayWidth exists. */
+        if(!(image.displayWidth>0&&image.displayHeight>0)||image.displayWidth*image.displayHeight*4>64*1024*1024)
+          throw new Error('pb frame oversize');
+        const scale=maxW&&image.displayWidth>maxW?maxW/image.displayWidth:1;
+        const projected=Math.ceil(image.displayWidth*scale)*Math.ceil(image.displayHeight*scale)*4;
+        if(retained+projected>(shareBytes||96*1024*1024))throw new Error('pb retained cap');
+        let bmp=null,bmpLate=false;
+        const bmpP=createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined)
+          .then(b=>{if(bmpLate)b.close?.();else bmp=b;return b});
+        try{await raceDeadline(bmpP)}catch(e){bmpLate=true;throw e}
+        retained+=bmp.width*bmp.height*4;
+        if(retained>(shareBytes||96*1024*1024)){bmp.close?.();throw new Error('pb retained cap')} /* v646 global share cap */
+        frames.push({bmp,dur:d}); dur+=d;
+      }finally{image.close?.()}
     }
-    dec.close();
-    return frames.length>1?{frames,dur}:null;
-  }catch{return{failed:true}}
+    dec.close();dec=null;
+    if(frames.length<2)throw new Error('pb animated track yielded under 2 frames');
+    return{frames,dur};
+  }catch{
+    /* v658: no bitmap or decoder leaks out of a failed layer */
+    for(const f of frames)f.bmp.close?.();
+    try{dec?.close()}catch{}
+    return{failed:true};
+  }
 }
 async function downloadProfileVideo(){
   if(typeof MediaRecorder==='undefined'||typeof ImageDecoder==='undefined'||!HTMLCanvasElement.prototype.captureStream)
@@ -2108,6 +2173,7 @@ async function downloadProfileVideo(){
     return a.frames[p.i].bmp};
   const wmPayload=pbWmPayload(),ims={...scene.ims};
   const drawAt=t=>{for(const k of layers)ims[k]=frameAt(k,t);pbDrawCard(x,W,scene,ims);pbWmEmbedVideo(cv,wmPayload)};
+  let stream=null,track=null,rec=null;
   try{
     drawAt(0);
     const mime=['video/mp4;codecs=avc1.640034','video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm']
@@ -2115,14 +2181,16 @@ async function downloadProfileVideo(){
     if(!mime)return{ok:false,unsupported:true};
     /* manual frame capture: every drawn frame is recorded exactly
        once at its real timestamp (no duplicate/drop judder) */
-    let stream=cv.captureStream(0),track=stream.getVideoTracks()[0];
-    if(!track.requestFrame){stream=cv.captureStream(60);track=stream.getVideoTracks()[0]}
+    stream=cv.captureStream(0);track=stream.getVideoTracks()[0];
+    if(track&&!track.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=cv.captureStream(60);track=stream.getVideoTracks()[0]}
+    if(!track)return{ok:false,missing:''};
     /* v639 size: 16Mbps was far above what a mostly-static 1080px
        card needs; 9Mbps AVC / 7Mbps VP9 keeps the same resolution,
        60fps capture and visual quality at ~45% fewer bytes. */
-    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:mime.includes('vp9')?7000000:9000000});
+    rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:mime.includes('vp9')?7000000:9000000});
     const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     const done=new Promise((res,rej)=>{rec.onstop=res;rec.onerror=e=>rej(e.error||new Error('recorder'))});
+    done.catch(()=>{}); /* v658: a stop-timeout win must not leave a late recorder error unhandled */
     rec.start(200);
     const t0=performance.now();
     await new Promise((resolve,reject)=>{
@@ -2133,7 +2201,9 @@ async function downloadProfileVideo(){
         if(t>=durMs){document.removeEventListener('visibilitychange',onVis);resolve();return}schedule()}catch(e){document.removeEventListener('visibilitychange',onVis);reject(e)}};
       document.addEventListener('visibilitychange',onVis);schedule(); /* v655 hidden at start or mid-frame still finishes */
     });
-    if(rec.state!=='inactive')rec.stop();await done;
+    if(rec.state!=='inactive')rec.stop();
+    /* v658: a recorder that never fires onstop must not pin Download */
+    await Promise.race([done,new Promise((_,rej)=>setTimeout(()=>rej(new Error('recorder stop timeout')),5000))]);
     if(!chunks.length)return{ok:false,missing:''};
     const ext=mime.startsWith('video/mp4')?'mp4':'webm';
     const blob=new Blob(chunks,{type:mime.split(';')[0]});
@@ -2141,5 +2211,8 @@ async function downloadProfileVideo(){
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     return{ok:true,ext,degraded};
   }catch(e){dbg('VIDEO FAIL '+(e&&e.message));return{ok:false,missing:''}}
-  finally{for(const k of active)for(const f of anim[k].frames)f.bmp.close?.();cv.width=0;cv.height=0}
+  finally{ /* v658: recorder + capture tracks always released */
+    try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}
+    try{stream?.getTracks().forEach(t=>t.stop())}catch{}
+    for(const k of active)for(const f of anim[k].frames)f.bmp.close?.();cv.width=0;cv.height=0}
 }

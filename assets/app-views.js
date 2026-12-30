@@ -46,7 +46,7 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=6e92cae28b0f9078'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=f5cc9492410926ac'+(retry?'&r=1':'')}
     else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=328907dd89a053a8'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
@@ -1025,7 +1025,7 @@ function bindProfileControls(showInAppNotice){
     dlBtn.disabled=true;dlBtn.setAttribute('aria-busy','true');const live=$('#srLive');if(live)live.textContent=t('pngBusy');
     try{await loadPbAssets();
       if(kind==='video'){const r=await downloadProfileVideo();
-        toast(r&&r.ok?t('videoDownloaded'):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))))}
+        toast(r&&r.ok?(r.degraded&&r.degraded.length?t('videoPartial'):t('videoDownloaded')):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))))}
       else{const r=await downloadProfilePng();
         toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}}
     catch(err){toast(t('downloadFailed'))}
