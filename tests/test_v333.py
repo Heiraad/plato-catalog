@@ -13,7 +13,7 @@ class V333(unittest.TestCase):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.index('/* v333 cart Undo'):]
   self.assertIn('@keyframes cartRowRestore',tail)
-  self.assertIn('translateY(16px) scale(.985)',tail)
+  self.assertIn('translateY(26px) scale(.94)',tail)
  def test_toast_single_element_enter_exit(self):
   js=(R/'app.js').read_text(encoding='utf-8')
   fn=js[js.index('let toastTimer'):js.index("document.addEventListener('pointerdown'",js.index('let toastTimer'))]

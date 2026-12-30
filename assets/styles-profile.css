@@ -6,7 +6,7 @@
 
 /* F34: reduced motion, from the OS or JS setting html[data-motion="reduced"] */
 @media(prefers-reduced-motion:reduce){
- #downloadProfile[aria-busy="true"]::after{animation:none!important}}
+ #downloadProfile[aria-busy="true"]::after{animation:none}}
 html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!important}
 .pb2-label input[readonly],.pb2-label textarea[readonly]{opacity:.75;cursor:default} /* no pointer-events:none: the copy-edit title hint must still show */
 #pbColorSearch:disabled,.pb2-color-toggle:disabled{opacity:.45;cursor:not-allowed}
@@ -86,7 +86,7 @@ html[data-saver="on"] #downloadProfile[aria-busy="true"]::after{animation:none!i
 .pb2-count{min-height:20px}
 .pb2-results{min-height:220px}
 .pb2-sort{height:44px}
-@media(prefers-reduced-motion:reduce){.pb2-panel{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pb2-panel{animation:none}}
 /* Star skins sit clean on the card, with no halo behind them. */
 #view-profile .pb2-starskin-img{background:transparent;border-radius:0;box-shadow:none}
 
@@ -2080,3 +2080,13 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 
 /* v615 P3 selected swatch keyboard focus ring (inset, no clipping) */
 #pbColorPop .pb2-color:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}
+
+/* v624 owner: Your set Clear animation. Rows keep final geometry;
+   transform/opacity only, staggered from JS, empty rows settle in. */
+@keyframes pbSetClearOut{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes pbSetClearIn{0%{opacity:0;transform:translateY(-10px) scale(.98)}60%{opacity:1;transform:translateY(2px) scale(1.005)}100%{opacity:1;transform:translateY(0) scale(1)}}
+#pbSummary.pb-clearing-active{pointer-events:none}
+#pbSummary .pb2-summary-row.pb-clearing{animation:pbSetClearOut .34s cubic-bezier(.4,0,.2,1) both;will-change:transform,opacity}
+#pbSummary .pb2-summary-row.pb-cleared-in,#pbSummary .pb2-summary-hint.pb-cleared-in{animation:pbSetClearIn .42s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){
+ #pbSummary .pb2-summary-row.pb-clearing,#pbSummary .pb2-summary-row.pb-cleared-in,#pbSummary .pb2-summary-hint.pb-cleared-in{animation:none}}

@@ -47,7 +47,7 @@ function loadProfilePart(kind,retry){
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
     if(kind==='js'){el.src='assets/app-profile.js?h=d1679882d852c003'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=77931e83097e600a'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=63d8dc37e3fdf3e3'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1032,14 +1032,32 @@ function bindProfileControls(showInAppNotice){
      Enter/Space native-button behaviour, geometry untouched. */
   const cardTap=(sel,tab)=>{const el=$(sel);if(el){el.style.cursor='pointer';el.addEventListener('click',()=>setPbTab(tab));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPbTab(tab)}})}};
   cardTap('#pbBanner','banner');cardTap('#pbFrame','frame');cardTap('#pbBubble','bubble');cardTap('#pbBadgeArt','badge');cardTap('#pbName','identity');cardTap('#pbStars','identity');
-  $('#clearProfile').addEventListener('click',async()=>{
+  $('#clearProfile').addEventListener('click',async e=>{
     if(pbGuardShared())return;
+    const btn=e.currentTarget; if(btn.dataset.busy)return;
     const dirty=PB_SLOTS.some(([k])=>profile[k])||profile.bio||profile.stars!==0||profile.starskin||String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR;
     if(!dirty)return; /* v512: nothing to clear, no fake toast */
     if(await darkConfirm(t('clearSetDetail'))){
-      pbPushHistory();
-      profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
-      renderProfile(); /* v512: cleared set is visible after confirm */
+      /* v624 owner: animate Your set rows out, then empty rows in.
+         Geometry untouched; reduced motion clears instantly. */
+      const summary=$('#pbSummary');
+      const outRows=summary&&!reduceMotion.matches?[...summary.querySelectorAll('.pb2-summary-row:not(.is-empty)')]:[];
+      btn.dataset.busy='1';btn.disabled=true;pbPushHistory();
+      try{
+        if(outRows.length){
+          summary.classList.add('pb-clearing-active');
+          outRows.forEach((row,i)=>{row.style.animationDelay=Math.min(i*45,180)+'ms';row.classList.add('pb-clearing')});
+          await new Promise(r=>setTimeout(r,340+Math.min((outRows.length-1)*45,180)));
+        }
+        profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
+        renderProfile(); /* v512: cleared set is visible after confirm */
+        if(outRows.length&&summary){
+          summary.classList.remove('pb-clearing-active');
+          const inRows=[...summary.querySelectorAll('.pb2-summary-hint,.pb2-summary-row')];
+          inRows.forEach((row,i)=>{row.style.animationDelay=Math.min(i*40,200)+'ms';row.classList.add('pb-cleared-in')});
+          setTimeout(()=>inRows.forEach(row=>{row.classList.remove('pb-cleared-in');row.style.animationDelay=''}),700);
+        }
+      }finally{delete btn.dataset.busy;btn.disabled=false;summary?.classList.remove('pb-clearing-active')}
     }
   });
   let pbSaveDeb;
