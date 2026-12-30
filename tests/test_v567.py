@@ -12,7 +12,7 @@ class V567(unittest.TestCase):
   self.assertIn("if(state.view!=='catalog'){catalogStale=true;cancelCurrencyGrid();return}",app)
   self.assertIn("$('#drawer').classList.contains('closing'))return",app)
   self.assertIn("$('#cartDrawer').classList.contains('closing'))return",app)
-  self.assertIn('wasPoster&&!saveData()',app)
+  self.assertIn('wasPoster&&!(saveData()||reduceMotion.matches)',app)
   prof=(R/'assets/app-profile.js').read_text(encoding='utf-8')
   self.assertIn("(saveData()||reduceMotion.matches)?'':bannerUrl",prof)
   html=(R/'index.html').read_text(encoding='utf-8')

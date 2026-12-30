@@ -1438,7 +1438,7 @@ function animPoster(img){
   const st=weservStatic(img.dataset.animSrc);
   img.dataset.poster='1';
   if(st){if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused')} /* v409: poster is a real visible frame, not a paused blank. anim-paused{visibility:hidden} made every non-granted animated tile (and the preview) blank grey, then pop back when granted: the owner scroll ghost/disappear. */
-  else if(wasPoster&&!saveData()&&!reduceMotion.matches&&img.getAttribute('src')){img.classList.remove('anim-paused')} /* v649 proxy down: keep animated original visible, never blank; saver/reduced still placeholder */
+  else if(wasPoster&&!(saveData()||reduceMotion.matches)&&img.getAttribute('src')){img.classList.remove('anim-paused')} /* v649 proxy down: keep animated original visible, never blank; saver/reduced still placeholder */
   else{if(img.getAttribute('src'))img.removeAttribute('src');img.classList.add('anim-paused')}
 }
 function applyAnimState(img){
