@@ -46,7 +46,7 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=b073315edf5e904f'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=ce2e410cc8f4bb1d'+(retry?'&r=1':'')}
     else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=4bc987a5c1e581ec'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);

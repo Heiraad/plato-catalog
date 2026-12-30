@@ -30,7 +30,7 @@ class V639(unittest.TestCase):
   self.assertTrue(all(it[1] not in ('Chat Pass',) for it in badges[:20]))
  def test_download_size_without_quality_loss(self):
   prof=(R/'assets/app-profile.js').read_text()
-  seg=prof[prof.index('async function downloadProfilePng()'):prof.index('async function pbDecodeFrames')]
+  seg=prof[prof.index('async function downloadProfilePng(onProgress)'):prof.index('async function pbDecodeFrames')]
   # same 1800px geometry, WebP q.96 first, PNG fallback with metadata
   self.assertIn('const W=1800',seg)
   self.assertIn("cv.toBlob(r,'image/webp',0.96)",seg)
@@ -41,7 +41,7 @@ class V639(unittest.TestCase):
   # watermark still embedded before encode
   self.assertLess(seg.index('pbWmEmbedCanvas(cv)'),seg.index("image/webp"))
   # video: same 1080/60fps, lower visually-lossless bitrate, no 16Mbps
-  vseg=prof[prof.index('async function downloadProfileVideo()'):]
+  vseg=prof[prof.index('async function downloadProfileVideo(onProgress)'):]
   self.assertIn('const W=1080',vseg)
   self.assertIn("mime.includes('vp9')?7000000:9000000",vseg)
   self.assertNotIn('16000000',vseg)

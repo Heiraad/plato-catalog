@@ -512,7 +512,7 @@ async function downloadAvatarEditor(){
     if(!blob)throw new Error('no blob');
     const a=document.createElement('a');a.download='plato-avatar.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    toast(t('avatarDownloaded'));
+    toast(t(e.animated?'avatarStillDownloaded':'avatarDownloaded')); /* v670: download is a still, say so */
   }catch(err){toast(t('downloadFailed'))}
 }
 async function applyAvatarEditor(){

@@ -3,15 +3,15 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V636(unittest.TestCase):
  def test_no_pill_in_downloads_preview_keeps_it(self):
   prof=(R/'assets/app-profile.js').read_text()
-  seg=prof[prof.index('async function pbExportScene()'):]
+  seg=prof[prof.index('async function pbExportScene(onProgress,weight)'):]
   self.assertNotIn("t('setValue')",seg)
   self.assertNotIn("load('assets/coin.png')",seg)
   # preview pill untouched
   self.assertIn('pbSetValuePill',(R/'index.html').read_text())
-  self.assertIn("t('setValue')",prof[:prof.index('async function pbExportScene()')])
+  self.assertIn("t('setValue')",prof[:prof.index('async function pbExportScene(onProgress,weight)')])
  def test_video_download_wired(self):
   prof=(R/'assets/app-profile.js').read_text()
-  for s in ['async function downloadProfileVideo()','new ImageDecoder','MediaRecorder',
+  for s in ['async function downloadProfileVideo(onProgress)','new ImageDecoder','MediaRecorder',
             'captureStream(60)','pbDrawCard(x,W,scene,ims)','plato-profile.']:
    self.assertIn(s,prof)
   self.assertIn('id="downloadProfileVideo"',(R/'index.html').read_text())
