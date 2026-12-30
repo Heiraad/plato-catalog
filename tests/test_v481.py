@@ -9,8 +9,8 @@ class V481Tests(unittest.TestCase):
   self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',read('app.js'))
  def test_new_items_in_catalog(self):
   d=json.loads(read('data/items.json'));by={r[0]:r for r in d['items']}
-  self.assertEqual(d['meta']['count'],12313);self.assertEqual(len(by),12313)
-  self.assertEqual(by['70008'][1],'Snowflake Star');self.assertEqual(by['70008'][3],10000)
+  self.assertEqual(d['meta']['count'],12318);self.assertEqual(len(by),12318)
+  self.assertEqual(by['70008'][1],'Snowflake Star');self.assertEqual(by['70008'][3],25000)
   self.assertEqual(by['9092'][1],'Fawnling');self.assertEqual(by['9092'][3],30);self.assertEqual(by['9092'][4],1)
  def test_snowflake_in_profile_star_skins(self):
   self.assertIn("['snowflake','Snowflake Star','star_skins/iap_star_snowflake2_54x54.webp','70008']",read('assets/app-views.js'))

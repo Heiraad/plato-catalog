@@ -122,10 +122,13 @@ class ItemCountSync(unittest.TestCase):
         readme = writes[str(R / "README.md")]
         self.assertIn("Explore 99,999 items", readme)
         self.assertIn("99,999 items by name", readme)
-        self.assertNotIn("12,313", readme)
+        self.assertNotIn("12,318", readme)
         index = writes[str(R / "index.html")]
-        self.assertIn('data-count="99999"', index)
-        self.assertNotIn("12,313", index)
+        self.assertIn('id="search" data-count="99999"', index)
+        self.assertNotIn("12,318", index)
+        # Regression: pbStars data-count is the profile star count,
+        # not the catalog total; count sync must leave it at 0.
+        self.assertIn('id="pbStars" data-count="0"', index)
 
 
 class SecurityGuards(unittest.TestCase):

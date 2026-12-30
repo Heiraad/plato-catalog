@@ -34,7 +34,7 @@ class V497Tests(unittest.TestCase):
   def ph(p,c): return p==999 if c==1 else p in (99999,999999)
   sel=[i for i in rows if all(ph(p,c) for p,c in [(i[3],i[4])]+([(i[9],1-i[4])] if len(i)>9 else []))]
   self.assertEqual(len(sel),375)
-  self.assertEqual(data['meta']['coins'],10604);self.assertEqual(data['meta']['pips'],1341)
+  self.assertEqual(data['meta']['coins'],10609);self.assertEqual(data['meta']['pips'],1341)
  def test_bundle_parents(self):
   data=json.loads(read('data/items.json'));rows={i[0]:i for i in data['items']}
   self.assertEqual(data['meta'].get('bundleParents'),BUNDLE)

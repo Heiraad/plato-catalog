@@ -14,8 +14,8 @@ class V504Tests(unittest.TestCase):
    '250000 Hype':(625000,0,750),'1000000 Hype':(2500000,0,2000)})
   ids={x[0] for x in data['items']}
   self.assertFalse({'888002','888004','888006','888008','888010','888012','888014','888020','888021'} & ids)
-  self.assertEqual(data['meta']['count'],12313);self.assertEqual(data['meta']['dual'],7)
-  self.assertEqual(data['meta']['coins'],10604);self.assertEqual(data['meta']['pips'],1341)
+  self.assertEqual(data['meta']['count'],12318);self.assertEqual(data['meta']['dual'],7)
+  self.assertEqual(data['meta']['coins'],10609);self.assertEqual(data['meta']['pips'],1341)
   details=json.loads(read('data/details.json'))
   self.assertEqual(details['888001'],'100 Hype for Coins or Pips')
  def test_pipeline_merges_source_rows(self):
@@ -31,6 +31,6 @@ class V504Tests(unittest.TestCase):
   self.assertIn('merge_hype_rows',read('update_catalog.py'));self.assertIn('merge_hype_rows',read('build_data.py'))
  def test_version_and_count_surfaces(self):
   self.assertIn('platodex-version',read('app.js'));self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
-  self.assertIn('12,313',read('index.html'));self.assertNotIn('12,322',read('index.html'))
+  self.assertIn('12,318',read('index.html'));self.assertNotIn('12,327',read('index.html'))
   page=read('categories/hype.html');self.assertIn('7 Plato Hype items',page);self.assertNotIn('888020',page)
 if __name__=='__main__':unittest.main()

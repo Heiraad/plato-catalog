@@ -117,6 +117,24 @@ class VisualSidecarTests(unittest.TestCase):
         self.assertEqual(changed[8], 0)
         self.assertEqual(stats["origins"]["stale"], 1)
 
+    def test_animated_only_unknown_hue_builds(self):
+        # Regression: updater enriches new items' animated flag from
+        # image bytes with hue_family="unknown" and no dominant
+        # colours. That resolved to UNKNOWN_HUE but was not counted
+        # as unknown, so hues[] had no "unknown" and build KeyErrored.
+        rows = [row(str(n)) for n in range(1, 21)]
+        rows[0] = row("1", visual={"dominant_colors": [],
+                                   "hue_family": "unknown",
+                                   "animated": True})
+        payload, _d, stats = build_data.build(rows, {}, None,
+                                              min_items=0)
+        self.assertEqual(payload["hues"][-1], "unknown")
+        self.assertEqual(payload["meta"]["visual_unknown"], 1)
+        first = payload["items"][0]
+        self.assertEqual(payload["hues"][first[7]], "unknown")
+        self.assertEqual(first[8], 1)  # animated flag preserved
+        self.assertEqual(stats["unknown"], 1)
+
     def test_mass_unknown_fails(self):
         rows = [row(str(n)) for n in range(1, 21)]
         for r in rows:

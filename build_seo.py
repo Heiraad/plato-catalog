@@ -480,7 +480,11 @@ def _count_writes(out_dir, count):
                      rf"{pretty}\g<1>", new)
         new = re.sub(r"(Search )[\d,]+( items)",
                      rf"\g<1>{pretty}\g<2>", new)
-        new = re.sub(r'(data-count=")\d+(")', rf"\g<1>{count}\g<2>", new)
+        # Only the search input carries the catalog total in
+        # data-count; pbStars data-count is the profile star count
+        # (0 at boot) and must never be rewritten to the item total.
+        new = re.sub(r'(id="search" data-count=")\d+(")',
+                     rf"\g<1>{count}\g<2>", new)
         new = re.sub(r"(badge/items-)[\d%2C]+(-informational)",
                      rf"\g<1>{pretty.replace(',', '%2C')}\g<2>", new)
         if new != text:

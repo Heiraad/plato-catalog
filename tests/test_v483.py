@@ -10,7 +10,10 @@ class V483Tests(unittest.TestCase):
   self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',read('app.js'))
  def test_seeded_previous_prices_from_history(self):
   d=json.loads(read('data/items.json'))
-  self.assertEqual(d['meta']['discounts'],{'2044':[2500,0],'4259':[500,0],'8108':[2000,0],'19197':[2500,0],'20318':[1000,0],'29327':[1500,0]})
+  # Dec 30 drop: the six seeded discounts ended (discounted flag
+  # cleared in source), so previous prices drop with them.
+  self.assertEqual(d['meta']['discounts'],{})
+  self.assertFalse(any(r[5]&2 for r in d['items']))
   by={r[0]:r for r in d['items']}
   for i,(old,cur) in d['meta']['discounts'].items():
    self.assertTrue(by[i][5]&2);self.assertGreater(old,by[i][3]);self.assertEqual(cur,by[i][4])

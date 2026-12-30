@@ -1,10 +1,10 @@
-![PlatoDex — Explore 12,313 items. Build your profile.](docs/images/banner.png)
+![PlatoDex — Explore 12,318 items. Build your profile.](docs/images/banner.png)
 
 [![Live site](https://img.shields.io/badge/live-heiraad.github.io%2Fplato--catalog-gold)](https://heiraad.github.io/plato-catalog/)
 [![CI](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Heiraad/plato-catalog/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Heiraad/plato-catalog)](https://github.com/Heiraad/plato-catalog/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Items](https://img.shields.io/badge/items-12%2C313-informational)](#what-you-can-do)
+[![Items](https://img.shields.io/badge/items-12%2C318-informational)](#what-you-can-do)
 [![Languages](https://img.shields.io/badge/languages-5-informational)](#supported-languages)
 [![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8)](#what-you-can-do)
 
@@ -12,7 +12,7 @@
 free, installable web app.**
 
 PlatoDex is an independent, fan-made catalog for Plato. Browse all
-12,313 items with animated previews, check Coins and Pips prices
+12,318 items with animated previews, check Coins and Pips prices
 (including discounts and not-for-sale items), design your profile
 with real banners, frames, bubbles and badges, share it with a link,
 and see upcoming events with a live countdown. No account, no
@@ -26,7 +26,7 @@ install required — and it keeps working offline once loaded.
 
 ## What you can do
 
-- **Browse & search** — 12,313 items by name or ID (Persian and
+- **Browse & search** — 12,318 items by name or ID (Persian and
   Arabic digits work too), filtered by category, price, currency,
   color, rarity and more, sorted by new, price, name, or raw source
   price.

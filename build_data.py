@@ -419,7 +419,12 @@ def build(rows, source_meta, sidecar, min_items=10000,
                          + (f" (+{len(errors) - 10} more)"
                             if len(errors) > 10 else ""))
 
-    unknown = origins["stale"] + origins["missing"]
+    # Animated-only enrichment (hue_family="unknown", no dominant
+    # colours) resolves to UNKNOWN_HUE with origin "source"/"sidecar",
+    # not stale/missing: count by resolved hue, or hues[] lacks
+    # "unknown" and hi[hue] KeyErrors on the first new drop item.
+    unknown = sum(1 for hue, _animated, _origin in resolved.values()
+                  if hue == UNKNOWN_HUE)
     if unknown and unknown / len(rows) > MAX_UNKNOWN_FRACTION \
             and not allow_unknown_visual:
         raise BuildError(

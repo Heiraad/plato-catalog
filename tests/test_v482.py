@@ -12,7 +12,7 @@ class V482Tests(unittest.TestCase):
   d=json.loads(read('data/items.json'));by={r[0]:r for r in d['items']}
   self.assertEqual(by['9092'][8],1)  # catalog thumb weserv &n=-1 + Animated badge/filter
   self.assertNotEqual(by['9092'][7],12)  # hue enriched, not unknown
-  self.assertEqual(d['meta']['animated'],937)
+  self.assertEqual(d['meta']['animated'],938)
   self.assertEqual(d['meta']['visual_unknown'],0)
   v=json.loads(read('data/visual.json'));self.assertEqual(v['items']['9092'][1],1)
   # drawer: full original (animated bytes), static only saver/reduced-motion
