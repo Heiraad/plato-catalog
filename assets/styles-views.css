@@ -1170,10 +1170,10 @@ html[data-saver="on"] .topbar #langBtn,html[data-saver="on"] .lang-menu{
 /* v333 cart Undo restore + toast enter/exit. Restored rows already
    occupy their final layout slot, so transform/opacity motion never
    pushes totals or buttons. Toast is one element, no crossfade copy. */
-/* v624 owner: restored rows must read clearly, soft overshoot + gold flash */
-@keyframes cartRowRestore{0%{opacity:0;transform:translateY(26px) scale(.94)}55%{opacity:1;transform:translateY(-4px) scale(1.015)}78%{transform:translateY(2px) scale(.997)}100%{opacity:1;transform:translateY(0) scale(1)}}
+/* v624/v625 owner: restored rows must read clearly; v625 exempts them from the tile animation kill switch in styles.css, which silently cancelled v333/v624 */
+@keyframes cartRowRestore{0%{opacity:0;transform:translateY(46px) scale(.92)}45%{opacity:1;transform:translateY(-7px) scale(1.025)}72%{transform:translateY(3px) scale(.994)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes cartRowRestoreGlow{0%{box-shadow:inset 0 0 0 2px rgba(245,197,66,.85)}100%{box-shadow:inset 0 0 0 2px rgba(245,197,66,0)}}
-.cart-row-restoring{animation:cartRowRestore .52s cubic-bezier(.22,1,.36,1) both,cartRowRestoreGlow .9s ease-out both;will-change:transform,opacity}
+.cart-row-restoring{animation:cartRowRestore .72s cubic-bezier(.22,1,.36,1) both,cartRowRestoreGlow 1.15s ease-out both;will-change:transform,opacity}
 .cart-total-row strong,.cart-note [data-count-kind]{font-variant-numeric:tabular-nums}
 .cart-total-row strong{display:inline-block;min-width:2ch}
 #toast{opacity:0;transform:translate(-50%,18px) scale(.97);will-change:transform,opacity}

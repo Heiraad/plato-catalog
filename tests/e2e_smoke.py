@@ -372,7 +372,13 @@ def animation_checks(chrome, base):
      compact:document.body.classList.contains('pb-compact'),y:Math.round(scrollY)};
  }
  scrollTo(0,0); await sleep(500);
- return {idState,pbGaps,kbGap,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+ /* v625: cart Undo restore must actually animate (tile kill switch
+    in styles.css cancelled it until v625). Sample paused frames. */
+ const cr=document.createElement('div');cr.className='cart-row cart-row-restoring';cr.textContent='Restored';document.body.appendChild(cr);
+ const cartRestore={name:getComputedStyle(cr).animationName,frames:[]};
+ for(const ms of [0,180,400,720]){cr.getAnimations().forEach(a=>{a.pause();a.currentTime=ms});const cs=getComputedStyle(cr);cartRestore.frames.push({ms,opacity:+cs.opacity,transform:cs.transform})}
+ cr.remove();
+ return {cartRestore,idState,pbGaps,kbGap,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,compactFinalY,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
@@ -385,6 +391,9 @@ def animation_checks(chrome, base):
                     json.dumps(res['exceptionDetails'])[:400]]
         out = res['result']['value']
         print('E2E animation samples:', json.dumps(out)[:1200])
+        cr=out['cartRestore']
+        if 'cartRowRestore' not in cr['name'] or cr['frames'][0]['opacity']>0.05 or 'matrix' not in cr['frames'][1]['transform'] or cr['frames'][-1]['opacity']<0.99:
+            failures.append(f"cart Undo restore animation not visible: {cr}")
         ids=out['idState']
         if ids['pad'] not in ('0px','') or ids['preview']!='Heiraad' or ids['panelHidden'] or ids['panelH']<500 or ids['afterCloseHidden'] or ids['afterCloseH']<500 or ids['footerTop']<ids['panelBottom']-2:
             failures.append(f"identity keyboard pad/panel/preview wrong: {ids}")

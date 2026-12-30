@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V624(unittest.TestCase):
  def test_cart_undo_restore_animation_visible(self):
   css=(R/'assets/styles-views.css').read_text()
-  self.assertIn('@keyframes cartRowRestore{0%{opacity:0;transform:translateY(26px) scale(.94)}',css)
+  self.assertIn('@keyframes cartRowRestore{0%{opacity:0;transform:translateY(46px) scale(.92)}',css)
   self.assertIn('cartRowRestoreGlow',css)
   self.assertIn('.cart-row-restoring{animation:none!important}',css)  # reduced motion
   views=(R/'assets/app-views.js').read_text()

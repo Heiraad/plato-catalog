@@ -889,7 +889,7 @@ button,label,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
  #view-profile .pb2-editor .pb2-tabs{position:sticky;z-index:34}
 }
 /* perf: no tile entrance animation anywhere */
-.card-wrap,.pb2-item,.cart-row{animation:none!important}
+.card-wrap,.pb2-item,.cart-row:not(.cart-row-restoring){animation:none!important}
 
 /* v132: pill icons + tabs scroll fade hint (removed at scroll end via .tabs-end) */
 .pb2-setvalue-pill .curIcon{width:15px!important;height:15px!important;max-width:15px!important;margin:0!important}
