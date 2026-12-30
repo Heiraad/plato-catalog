@@ -219,7 +219,7 @@ function makeEnv(seed, handlerRef, opts = {}) {
   };
   const sandbox = {
     self, location: self.location, caches, fetch: fetchFn,
-    Request: FakeRequest, Response: FakeResponse, Headers, URL, console, crypto: require('crypto').webcrypto,
+    Request: FakeRequest, Response: FakeResponse, Headers, URL, console, crypto: require('crypto').webcrypto, AbortController, setTimeout, clearTimeout,
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);

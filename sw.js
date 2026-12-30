@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v677';
-const ASSET_H={'app.js':'f4f1b50f9e1bde5e','assets/app-views.js':'1b433e06a6261983','assets/app-profile.js':'0d8237ef9aa54f12','styles.css':'ecd2104da0340f37','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
+const VERSION='v678';
+const ASSET_H={'app.js':'f4f1b50f9e1bde5e','assets/app-views.js':'fa2a93ceaedcda7a','assets/app-profile.js':'0d8237ef9aa54f12','styles.css':'ecd2104da0340f37','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -362,6 +362,7 @@ async function preserveOptional(cache,u){
   if(old&&expectedType(u,old)&&await shapeOk(u,old,true)&&await bodyOk(u,old))
     await cache.put(u,await storeCopy(u,old)).catch(()=>{});
 }
+async function warmFetch(u){const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);try{return await fetch(u,{cache:'no-cache',signal:c.signal})}finally{clearTimeout(t)}} /* v678 bounded warm fetch */
 async function warmExact(cache,u){ /* v607 PROFILE pair exact ?h= only, never preserveOptional/ignoreSearch (v544) */
   const cur=await cache.match(u);
   if(cur&&expectedType(u,cur))return;
@@ -371,7 +372,7 @@ async function warmExact(cache,u){ /* v607 PROFILE pair exact ?h= only, never pr
      every unrelated version bump. Exact match only, never ignoreSearch. */
   const old=await caches.match(u);
   if(old&&expectedType(u,old)&&await bodyOk(u,old)){await cache.put(u,await storeCopy(u,old)).catch(()=>{});return}
-  try{const r=await fetch(u,{cache:'no-cache'});
+  try{const r=await warmFetch(u);
     if(!r.ok||r.status!==200||!expectedType(u,r)||!(await bodyOk(u,r)))throw new Error(r.status);
     await cache.put(u,r);}
   catch(err){/* on-demand loader owns recovery; never substitute old version */}
@@ -380,7 +381,7 @@ async function warmOptional(cache,u){
   await preserveOptional(cache,u);
   const cur=await cache.match(u);
   if(cur&&expectedType(u,cur)&&await shapeOk(u,cur,true))return;
-  try{const r=await fetch(u,{cache:'no-cache'});
+  try{const r=await warmFetch(u);
     if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))||!(await bodyOk(u,r)))throw new Error(r.status);
     await cache.put(u,isShapePath(u)?await marked(r):r);}
   catch(err){await preserveOptional(cache,u);}
@@ -411,16 +412,19 @@ self.addEventListener('activate',e=>{
   })());
 });
 
+let warmRun=null; /* v678 */
 self.addEventListener('message',e=>{
   if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();
   if(e.data&&e.data.type==='WARM_OPTIONAL'){
-    const saver=!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
-    if(saver)return;
-    e.waitUntil((async()=>{
+    const saverNow=()=>!!(self.navigator&&self.navigator.connection&&self.navigator.connection.saveData);
+    if(saverNow())return;
+    if(warmRun){e.waitUntil(warmRun);return} /* v678: multi-tab dedupe */
+    warmRun=(async()=>{
       const cache=await caches.open(C);
-      for(const u of PROFILE)await warmExact(cache,u);
-      for(const u of [...PROFILE_DATA,...OPTIONAL,...(LANG_FONTS[e.data.lang]||[])])await warmOptional(cache,u); /* sequential idle warm */
-    })());
+      for(const u of PROFILE){if(saverNow())break;await warmExact(cache,u)}
+      for(const u of [...PROFILE_DATA,...OPTIONAL,...(LANG_FONTS[e.data.lang]||[])]){if(saverNow())break;await warmOptional(cache,u)}
+    })().finally(()=>{warmRun=null});
+    e.waitUntil(warmRun);
   }
 });
 

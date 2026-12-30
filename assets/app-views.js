@@ -527,8 +527,8 @@ function scheduleFilters(){
   const run=()=>{filtersTimer=0;if(DATA&&!filtersBuilt)buildFilters();
     /* Warm Profile/Events in idle time so the first tab switch does
        not block frames and make the white pill look lagging. */
-    const warm=()=>{if(!DATA||state.view!=='catalog'||saveData())return;loadEvents()}; /* v607 P1-2: profile bytes warm in SW cache only; JS/CSS/data never execute/apply/parse at idle */
-    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500)};
+    const warm=()=>{const et=navigator.connection&&navigator.connection.effectiveType;if(!DATA||state.view!=='catalog'||document.hidden||saveData()||['slow-2g','2g','3g'].includes(et))return;loadEvents()}; /* v678 */ /* v607 P1-2: profile bytes warm in SW cache only; JS/CSS/data never execute/apply/parse at idle */
+    if('requestIdleCallback' in window)requestIdleCallback(warm);else setTimeout(warm,2500)}; /* v678: no forced timeout */
   if('requestIdleCallback' in window)filtersTimer=requestIdleCallback(run,{timeout:700});
   else filtersTimer=setTimeout(run,350);
 }
@@ -1115,10 +1115,10 @@ function bindProfileControls(showInAppNotice){
   let pbUsernameToastAt=-Infinity;
   /* v677: field-level invalid state; value is valid after stripping,
      so invalid is transient and clears on clean input/blur */
-  const pbFieldError=(el,errId,key)=>{const err=document.getElementById(errId);if(err)err.textContent=key?t(key):'';
-    el.setAttribute('aria-invalid',key?'true':'false');
+  const pbFieldError=(el,errId,key)=>{const err=$('#'+errId);if(err)err.textContent=key?t(key):'';
+    el.setAttribute&&el.setAttribute('aria-invalid',key?'true':'false');
     const ids=[pbSharedView?'pbSharedText':'',key?errId:''].filter(Boolean).join(' ');
-    if(ids)el.setAttribute('aria-describedby',ids);else el.removeAttribute('aria-describedby')};
+    if(ids)el.setAttribute&&el.setAttribute('aria-describedby',ids);else el.removeAttribute&&el.removeAttribute('aria-describedby')};
   $('#pbUsername').addEventListener('input',e=>{
     if(pbSharedView){e.target.value=pbUser||'';pbGuardShared();return}
     pbTextFirstInput();
@@ -1615,7 +1615,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     if(reg.waiting)showUpdate();
     reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})});
     document.addEventListener('visibilitychange',()=>{if(document.hidden||saveData()||Date.now()-lastUpdateCheck<3600000)return;lastUpdateCheck=Date.now();reg.update().catch(()=>{})});
-    let warmTries=0;const warm=()=>{const et=navigator.connection&&navigator.connection.effectiveType;if(saveData()||['slow-2g','2g','3g'].includes(et))return;if(!DATA||state.view!=='catalog'){if(++warmTries<12)setTimeout(warm,5000);return}navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})}; /* v646 re-arm + slow gate */
+    let warmTries=0;const warm=()=>{const et=navigator.connection&&navigator.connection.effectiveType;if(saveData()||['slow-2g','2g','3g'].includes(et))return;if(!DATA||state.view!=='catalog'||document.hidden){if(++warmTries<12){if('requestIdleCallback' in window)requestIdleCallback(warm);else setTimeout(warm,5000)}return} /* v678 idle re-arm */navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})}; /* v646 re-arm + slow gate */
     if('requestIdleCallback' in window)requestIdleCallback(warm);else setTimeout(warm,2500); /* v660: speculative warm only when truly idle, no forced 4s timeout */
   }).catch(()=>{});
 init();
