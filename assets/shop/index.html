@@ -164,7 +164,7 @@ const rate = k => { const raw=Q.get(k); if(raw===null||!/^\d+(\.\d+)?$/.test(raw
 const epoch = k => { const raw=Q.get(k); if(raw===null||!/^\d+$/.test(raw.trim()))return 0; const v=+raw; return Number.isFinite(v)&&v>0&&v<=4102444800?v:0; }; /* <= 2100-01-01 */
 const foreignMarkupParam=()=>{const raw=Q.get('foreign_markup');if(raw===null||!/^\d+(\.\d+)?$/.test(raw.trim()))return 10;const v=+raw;return Number.isFinite(v)&&v>=0&&v<=1000?v:10};
 const R = {usd:rate('usd'),usdt:rate('usdt'),coin1000:rate('coin1000'),pip:rate('pip'),foreign_markup:foreignMarkupParam(),
-  pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),
+  pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),shop_tier_markup:rate('shop_tier_markup'),rare_tier_markup:rate('rare_tier_markup'),
   source:Q.get('source')||'',rtime:Q.get('rtime')||'',mode:Q.get('mode')||'',rts:epoch('rts')};
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG='https://profile.platocdn.com/';
@@ -250,7 +250,7 @@ const foreignNoteText=()=>isForeignLang()?t().foreignNote.replace('{markup}',Str
 const pricingCategory=item=>(Number(item[5])&4)?'rare':'shop';
 let pricingTiers=[];
 const pricingTierFor=(category,currency,price)=>currency!=='coins'?null:(pricingTiers.find(x=>x.category===category&&x.currency==='coins'&&price>=x.min_value&&(x.max_value===null||price<=x.max_value))||null);
-function pricingTierAmount(category,currency,price,qty){const row=pricingTierFor(category,currency,price);if(!row)return null;const q=Math.max(1,Math.floor(+qty)||1);if(row.mode==='rate')return Math.round(price*q/1000*row.toman);return row.toman*q}
+function pricingTierAmount(category,currency,price,qty){const row=pricingTierFor(category,currency,price);if(!row)return null;const q=Math.max(1,Math.floor(+qty)||1);const base=row.mode==='rate'?price*q/1000*row.toman:row.toman*q;const markup=Math.max(0,Math.min(1000,+R[category+'_tier_markup']||0));return Math.round(base*(1+markup/100))}
 const categoryLabel=item=>pricingCategory(item)==='rare'?t().rareItem:t().shopItem;
 const pricingNote=item=>pricingCategory(item)==='rare'?t().pricingRare:t().pricingShop;
 const cartPricingNote=entries=>{const cats=new Set(entries.map(({item})=>pricingCategory(item)));return !cats.size?'':cats.size>1?t().pricingMixed:(cats.has('rare')?t().pricingCartRare:t().pricingCartShop)};
@@ -579,7 +579,7 @@ async function loadShopConfig(){
       if(typeof v==='string'&&/^\d+(\.\d+)?$/.test(v.trim())){const n=+v;return n<=cap?n:null}
       return null};
     if(cfg.rates&&typeof cfg.rates==='object'&&!Array.isArray(cfg.rates)){
-      for(const k of ['coin1000','pip','pip_sell','coin1000_sell','shop_item_coin1000','shop_item_pip','shop_item_markup','rare_item_coin1000','rare_item_pip','rare_item_markup','foreign_markup']){
+      for(const k of ['coin1000','pip','pip_sell','coin1000_sell','shop_item_coin1000','shop_item_pip','shop_item_markup','rare_item_coin1000','rare_item_pip','rare_item_markup','shop_tier_markup','rare_tier_markup','foreign_markup']){
         const v=cfgNum(cfg.rates[k],k.includes('markup')?1000:1e9);
         if(v!==null&&(v>0||k.includes('markup')))R[k]=v; /* v662: zero markup is a real admin setting, zero rates mean unset */
       }
