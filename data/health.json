@@ -50,7 +50,7 @@
   "changed": 173,
   "dual": 7,
   "baseline": {
-   "source": "~/workspace/plato-items-catalog.json",
+   "source": "plato-items-catalog.json",
    "rows": 12313
   },
   "source_errors": [],

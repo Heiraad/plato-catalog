@@ -452,9 +452,7 @@ def _baseline_label(path):
     rel = os.path.relpath(path, HERE)
     if not rel.startswith(".."):
         return rel
-    home = os.path.expanduser("~")
-    if path.startswith(home + os.sep):
-        return "~" + path[len(home):]
+    # v629: never publish a home/workspace path in committed health.json
     return os.path.basename(path)
 
 

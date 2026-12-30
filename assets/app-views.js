@@ -694,7 +694,7 @@ function initUx316(closeSidebar){
     start point must die there; it used to survive and the next tap on a
     checkbox (excluded target, pointerdown ignored) measured its distance
     from the stale scroll start and closed the filter sheet as a swipe. */
- const swipe=(el,close)=>{if(!el)return;let x0=null,y0=null,pid=null;const reset=()=>{x0=y0=pid=null};el.addEventListener('pointerdown',e=>{reset();if(e.target.closest('input,textarea,select,.cart-import-list,.cart-list'))return;x0=e.clientX;y0=e.clientY;pid=e.pointerId},{passive:true});el.addEventListener('pointercancel',reset,{passive:true});el.addEventListener('pointerup',e=>{if(x0===null||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0;reset();if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6)close()},{passive:true})};
+ const swipe=(el,close)=>{if(!el)return;let x0=null,y0=null,pid=null;const reset=()=>{x0=y0=pid=null};el.addEventListener('pointerdown',e=>{reset();if(e.target.closest('input,textarea,select,.cart-import-list,.cart-list'))return;x0=e.clientX;y0=e.clientY;pid=e.pointerId},{passive:true});el.addEventListener('pointercancel',reset,{passive:true});el.addEventListener('pointerleave',reset,{passive:true});el.addEventListener('lostpointercapture',reset,{passive:true}); /* v629 mouse outside-release stale start */el.addEventListener('pointerup',e=>{if(x0===null||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0;reset();if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6)close()},{passive:true})};
  swipe($('#sidebar'),closeSidebar);swipe($('#drawer .drawer-panel'),()=>closeDrawer());swipe($('#cartDrawer .drawer-panel'),()=>closeCart());
  syncHueSelected();
 }
@@ -1040,11 +1040,12 @@ function bindProfileControls(showInAppNotice){
     if(!dirty)return; /* v512: nothing to clear, no fake toast */
     if(await darkConfirm(t('clearSetDetail'))){
       /* v627 owner: Clear set is instant, no animation. */
-      btn.dataset.busy='1';btn.disabled=true;pbPushHistory();
+      btn.dataset.busy='1';pbPushHistory(); /* v629: busy guard only, disabling dropped keyboard focus */
       try{
         profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
         renderProfile(); /* v512: cleared set is visible after confirm */
-      }finally{delete btn.dataset.busy;btn.disabled=false}
+        const live=$('#srLive');if(live){live.textContent='';requestAnimationFrame(()=>live.textContent=t('cleared'))} /* v629 sr-only announce, v512 no noisy toast */
+      }finally{delete btn.dataset.busy}
     }
   });
   let pbSaveDeb;

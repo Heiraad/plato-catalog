@@ -2228,7 +2228,7 @@ function renderCart(restore){
   let cartRowIndex=0;
   for(const it of items){
     const rowLoading=cartRowIndex++<20?'eager':'lazy'; /* v425: a 200-item cart must not eager-load every thumb */
-    const row=document.createElement('div');row.className='cart-row'+(restoreIds&&restoreIds.has(it[0])&&!reduceMotion.matches?' cart-row-restoring':'');if(row.classList.contains('cart-row-restoring'))row.style.animationDelay=Math.min(restoreIndex++*75,300)+'ms';
+    const row=document.createElement('div');row.className='cart-row'+(restoreIds&&restoreIds.has(it[0])&&!reduceMotion.matches?' cart-row-restoring':'');if(row.classList.contains('cart-row-restoring')){row.style.animationDelay=Math.min(restoreIndex++*75,300)+'ms';row.addEventListener('animationend',e=>{if(e.animationName==='cartRowRestoreGlow'){row.classList.remove('cart-row-restoring');row.style.animationDelay=''}})} /* v629 will-change layers must not persist */
     row.dataset.id=it[0];
     row.innerHTML=`<button type="button" class="cart-open"><span class="cart-thumb type-${esc(TYPE_SLUG[it[2]]||'')}"><img crossorigin="anonymous" loading="${rowLoading}" decoding="async" alt="" ${it[8]?`class="anim anim-paused" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`:`src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}"`}></span><span class="cart-main"><strong dir="auto"><bdi>${esc(it[1])}</bdi></strong><small>${esc(typeNameDisplay(it))} · <bdi>#${esc(it[0])}</bdi></small><span class="price ${it[4]?'pips':''}">${priceLabel(it)}</span></span></button><button type="button" class="ghost small cart-remove" aria-label="${esc(t('remove'))}: ${esc(it[1])}">✕</button>`;
     list.appendChild(row); if(it[8])watchAnim(row);

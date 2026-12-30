@@ -43,7 +43,7 @@ class V577(unittest.TestCase):
         self.assertNotIn("$('#shareProfile')", body)
         self.assertNotIn("$('#pbUsername')", body)
         self.assertLess(body.count('\n'), 160)
-        self.assertEqual(v.count('addEventListener'), 110)  # v622 swipe pointercancel
+        self.assertEqual(v.count('addEventListener'), 112)  # v629 swipe pointerleave+lostpointercapture
     def test_version(self):
         self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
         self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')
