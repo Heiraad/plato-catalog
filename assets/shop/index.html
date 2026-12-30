@@ -87,6 +87,7 @@ const R = {
   usdt: parseFloat(Q.get('usdt')) || 0,
   coin1000: parseFloat(Q.get('coin1000')) || 0,
   pip: parseFloat(Q.get('pip')) || 0,
+  source: Q.get('source') || '', rtime: Q.get('rtime') || '',
 };
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG = 'https://profile.platocdn.com/';
@@ -119,7 +120,8 @@ function applyLang(){
   document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   $('rates').innerHTML = R.usd
     ? `<span>💱 ${t().rate}</span><span>${t().usd}: <b dir="ltr">${fmt(R.usd)}</b> ${t().toman}</span>` +
-      (R.usdt ? `<span>${t().usdt}: <b dir="ltr">${fmt(R.usdt)}</b> ${t().toman}</span>` : '')
+      (R.usdt ? `<span>${t().usdt}: <b dir="ltr">${fmt(R.usdt)}</b> ${t().toman}</span>` : '') +
+      (R.source ? `<span dir="ltr">${esc(R.source)} ${esc(R.rtime)}</span>` : '')
     : `<span>💱 ${t().rate}: —</span>`;
   renderChips(); render();
 }
