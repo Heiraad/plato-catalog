@@ -1995,7 +1995,7 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 /* v560 Your set stage 2 only: action hierarchy. Copy stays primary;
    Download/Add share one equal row; Clear is separated and dimmer;
    Undo/Redo are compact icon-only controls with localized aria labels. */
-#pb-panel-set .pb2-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px!important;grid-template-areas:"copy copy copy copy" "download download add add" "clear clear undo redo"!important;gap:10px!important;align-items:stretch;margin-top:14px}
+#pb-panel-set .pb2-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px!important;grid-template-areas:"copy copy copy copy" "download download video video" "add add add add" "clear clear undo redo"!important;gap:10px!important;align-items:stretch;margin-top:14px}
 #pb-panel-set .pb2-actions button{box-sizing:border-box;min-width:0;margin:0!important;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.18;text-wrap:balance;white-space:normal!important}
 #shareProfile{grid-area:copy;height:50px!important;min-height:50px!important;padding:0 18px!important;font-size:15px;font-weight:800}
 #downloadProfile{grid-area:download}
@@ -2081,3 +2081,9 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 /* v615 P3 selected swatch keyboard focus ring (inset, no clipping) */
 #pbColorPop .pb2-color:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}
 
+/* v636: Download video beside Download PNG (equal halves); Add set
+   takes its own full row (grid areas edited in the v560 rule above).
+   Same height/colour/icon as Download PNG. */
+#downloadProfileVideo{grid-area:video;height:48px;min-height:48px;padding:0 12px;font-size:13.5px;font-weight:700;gap:8px;color:#f2f0e6}
+#downloadProfileVideo>span{min-width:0;text-align:center;text-wrap:balance;color:#f2f0e6}
+@media(max-width:380px){#downloadProfileVideo{padding-inline:8px;font-size:12.5px}}

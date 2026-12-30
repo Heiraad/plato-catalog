@@ -61,7 +61,7 @@ console.log('VALIDATOR-OK')"""
  def test_g6_png_parallel(self):
   v=read('assets/app-views.js')
   self.assertIn('const loadsP=Promise.all([',v)
-  self.assertIn('const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm,coinIm,pipIm]=await loadsP;',v)
+  self.assertIn('const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm]=await loadsP;',v)
   self.assertNotIn("await need('banner'",v)
   self.assertNotIn('await drawAvatar()',v)
   # missing-layer priority preserved: banner before frame before avatar

@@ -8,7 +8,7 @@ class V372(unittest.TestCase):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn('#view-profile .pb2-banner{height:36cqw!important}',css)
   self.assertIn('#view-profile .pb2-bubble{width:88%!important;}',css)
-  self.assertIn('drawCover(bannerIm,0,0,W,36*u)',js)
+  self.assertIn('drawCover(ims.banner,0,0,W,36*u)',js)
   self.assertIn('fy=22.36*u',js)
   self.assertIn('const bw=88*u',js)
   self.assertIn('by=69.76*u',js)

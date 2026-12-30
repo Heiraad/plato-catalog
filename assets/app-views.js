@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=f8f17a50eea68daf'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=ae9145be69371760'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=b306783a2b677fd9'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=1825f0a90848eeb4'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -120,6 +120,7 @@ function pbSetSlot(){pbStub('pbSetSlot')(...arguments)}
 function skinItemId(){const skin=STAR_SKINS.find(([k])=>k===profile.starskin);return skin?skin[3]:''}
 function syncUndoBtn(){}
 function downloadProfilePng(){return pbStub('downloadProfilePng')()}
+function downloadProfileVideo(){return pbStub('downloadProfileVideo')()}
 function cancelPickerPreload(){}
 function schedulePickerPreload(){}
 function renderPicker(){}
@@ -1019,6 +1020,15 @@ function bindProfileControls(showInAppNotice){
     const btn=e.currentTarget; if(btn.disabled)return;
     btn.disabled=true;btn.setAttribute('aria-busy','true'); /* v512: busy button is the signal, result toast kept */
     try{await loadPbAssets();const r=await downloadProfilePng();toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}
+    catch(err){toast(t('downloadFailed'))}
+    finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
+  });
+  $('#downloadProfileVideo').addEventListener('click',async e=>{
+    showInAppNotice();
+    const btn=e.currentTarget; if(btn.disabled)return;
+    btn.disabled=true;btn.setAttribute('aria-busy','true');
+    try{await loadPbAssets();const r=await downloadProfileVideo();
+      toast(r&&r.ok?t('videoDownloaded'):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))))}
     catch(err){toast(t('downloadFailed'))}
     finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
   });

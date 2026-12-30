@@ -1735,11 +1735,11 @@ function roundRectPath(x,px,py,w,h,r){
   x.lineTo(px,py+rr[0]);x.arcTo(px,py,px+rr[0],py,rr[0]);x.closePath();
 }
 const firstStrongDir=s=>{const m=String(s||'').match(/[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF]/);return m&&/[\u0590-\u08FF]/.test(m[0])?'rtl':'ltr'};
-async function downloadProfilePng(){
+async function pbExportScene(){
   /* v425: without profile-assets the frame/bubble/badge would fall
      back to flat catalog previews and silently export a wrong PNG. */
   if(!PB_ASSETS&&(profile.banner||profile.frame||profile.bubble||profile.badge))
-    return{ok:false,missing:t('profile')};
+    return{missing:t('profile')};
   const snapProfile={...profile,bio:pbClip(profile.bio,PB_BIO_MAX)},snapUser=pbCleanUsername(pbUser),snapAvatar=pbEffectiveAvatar();
   /* v634: the PNG is the preview card itself, drawn in the preview's
      own cqw geometry (u = 1cqw) at 1800px wide. The old export used
@@ -1751,9 +1751,6 @@ async function downloadProfilePng(){
      margin - .39 name margin + 6.67 name row + 3.29 bubble margin +
      18.52 bubble + 5 body padding. Animated art exports its first
      frame; a PNG cannot carry the preview animation. */
-  const W=1800,u=W/100,H=Math.round(93.28*u),cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  const x=cv.getContext('2d');
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* default 'low' softened every downscale */
   const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   /* v537 audit G6: every layer load starts together (Promise.all) and
@@ -1769,10 +1766,9 @@ async function downloadProfilePng(){
     pngStars?load(cdn((pngSkin&&pngSkin[2])||PB_GOLD_STAR)):null,
     load(assetUrl('badge',snapProfile.badge)),
     snapProfile.bubble?load(assetUrl('bubble',snapProfile.bubble,true)):null,
-    load(assetUrl('bubble',snapProfile.bubble)),
-    load('assets/coin.png'),load('assets/pip.png')]);
+    load(assetUrl('bubble',snapProfile.bubble))]);
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])}catch{}
-  const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm,coinIm,pipIm]=await loadsP;
+  const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm]=await loadsP;
   let missing='';
   if(snapProfile.banner&&!bannerIm)missing=t('banner');
   else if(snapProfile.frame&&!frameIm)missing=t('frame');
@@ -1781,6 +1777,16 @@ async function downloadProfilePng(){
   else if(snapProfile.badge&&!badgeIm)missing=t('badge');
   else if(snapProfile.bubble&&!miniIm)missing=t('chatBubble');
   else if(snapProfile.bubble&&!bubbleIm)missing=t('chatBubble');
+  const urls={banner:assetUrl('banner',snapProfile.banner),frame:assetUrl('frame',snapProfile.frame),avatar:snapAvatar||PB_DEFAULT_AVATAR,badge:assetUrl('badge',snapProfile.badge),mini:snapProfile.bubble?assetUrl('bubble',snapProfile.bubble,true):null,bubble:assetUrl('bubble',snapProfile.bubble)};
+  return{snapProfile,snapUser,snapAvatar,pngStars,missing,urls,ims:{banner:bannerIm,frame:frameIm,avatar:avatarIm,star:sim,badge:badgeIm,mini:miniIm,bubble:bubbleIm}};
+}
+/* v636: one card renderer for PNG + video. No set-value pill in
+   downloads (owner: pill stays preview-only). ims values may be
+   HTMLImageElement (PNG) or ImageBitmap frames (video). */
+function pbDrawCard(x,W,scene,ims){
+  const u=W/100,H=Math.round(93.28*u);
+  const {snapProfile,snapUser,pngStars}=scene;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   const drawCover=(im,dx,dy,dw,dh)=>{
     const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
     const scale=Math.max(dw/iw,dh/ih), sw=dw/scale, sh=dh/scale;
@@ -1797,45 +1803,25 @@ async function downloadProfilePng(){
   const glow=x.createRadialGradient(W/2,36*u,0,W/2,36*u,70*u);
   glow.addColorStop(0,'rgba(255,255,255,.055)');glow.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=glow;x.fillRect(0,36*u,W,H-36*u);
-  if(bannerIm)drawCover(bannerIm,0,0,W,36*u);
+  if(ims.banner)drawCover(ims.banner,0,0,W,36*u);
   else{const g=x.createLinearGradient(0,0,W,36*u);g.addColorStop(0,'#232329');g.addColorStop(1,'#17171c');
     x.fillStyle=g;x.fillRect(0,0,W,36*u);
     x.fillStyle='#9a9aa3';x.textAlign='center';x.textBaseline='middle';
     x.font=`400 ${3.4*u}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
     x.fillText(t('banner'),W/2,18*u);}
-  /* set-value pill, same glass pill the preview shows over the banner */
-  const tt={c:0,p:0};
-  for(const [key] of PB_SLOTS)addItemToTotals(tt,byId.get(snapProfile[key]));
-  const skinItem=starSkinItem(); if(pngStars>0)addItemToTotals(tt,skinItem);
-  const pillFont=2.31*u,pillIcon=3.46*u,pillGap=.96*u,pillPadX=2.12*u,pillH=pillIcon+2.31*u;
-  x.font=`700 ${pillFont}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
-  const pillParts=[t('setValue'),coinIm,`${fmt(tt.c)} ${t('coins')} ·`,pipIm,`${fmt(tt.p)} ${t('pips')}`];
-  const pillW=pillParts.reduce((s,p)=>s+(typeof p==='string'?x.measureText(p).width:pillIcon),0)+pillGap*(pillParts.length-1)+pillPadX*2;
-  const rtl=document.documentElement.dir==='rtl';
-  const pillX=rtl?1.92*u:W-1.92*u-pillW,pillY=1.92*u;
-  x.save();roundRectPath(x,pillX,pillY,pillW,pillH,pillH/2);
-  x.fillStyle='rgba(10,10,12,.72)';x.fill();
-  x.strokeStyle='rgba(255,255,255,.30)';x.lineWidth=Math.max(1,.19*u);x.stroke();x.restore();
-  x.fillStyle='#fff';x.textBaseline='middle';x.direction=rtl?'rtl':'ltr';
-  let px=rtl?pillX+pillW-pillPadX:pillX+pillPadX;
-  for(const p of pillParts){
-    if(typeof p==='string'){const w=x.measureText(p).width;x.textAlign=rtl?'right':'left';x.fillText(p,px,pillY+pillH/2+.1*u);px+=rtl?-(w+pillGap):w+pillGap}
-    else{if(p)drawContain(p,rtl?px-pillIcon:px,pillY+(pillH-pillIcon)/2,pillIcon,pillIcon);px+=rtl?-(pillIcon+pillGap):pillIcon+pillGap}
-  }
-  x.direction='ltr';
   const frameSize=37.52*u,fx=(W-frameSize)/2,fy=22.36*u; /* v366: 30.4% pfp on banner, 69.6% below */
   const avatarSize=26.13*u,ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameAsset=pbAsset('frame',snapProfile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
   const drawAvatar=()=>{ /* GIF avatar: canvas draws first frame */
     x.save();x.beginPath();x.arc(W/2,ay+avatarSize/2,avatarSize/2,0,Math.PI*2);x.clip();
-    if(avatarIm)drawCover(avatarIm,ax,ay,avatarSize,avatarSize);
+    if(ims.avatar)drawCover(ims.avatar,ax,ay,avatarSize,avatarSize);
     else{x.fillStyle='#1b1b20';x.fillRect(ax,ay,avatarSize,avatarSize)}
     x.restore();
   };
-  if(layer==='under'&&frameIm)drawContain(frameIm,fx,fy,frameSize,frameSize);
+  if(layer==='under'&&ims.frame)drawContain(ims.frame,fx,fy,frameSize,frameSize);
   drawAvatar();
-  if(layer!=='under'&&frameIm)drawContain(frameIm,fx,fy,frameSize,frameSize);
+  if(layer!=='under'&&ims.frame)drawContain(ims.frame,fx,fy,frameSize,frameSize);
   /* name row: preview 5.8cqw/600, icons 4.75cqw, gaps 1/.75cqw,
      row centre 63.14cqw; shrink as one unit only if it overflows */
   const name=snapUser||PB_DEFAULT_USER,stars=pngStars,nameCy=63.14*u;
@@ -1843,8 +1829,8 @@ async function downloadProfilePng(){
   for(;;){
     x.font=`600 ${5.8*u*k}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
     nameW=x.measureText(name).width;
-    starsW=sim&&stars?(stars*4.75+(stars-1)*.25)*u*k:0;
-    badgeW=badgeIm?4.75*u*k:0; miniW=miniIm?4.75*u*k:0;
+    starsW=ims.star&&stars?(stars*4.75+(stars-1)*.25)*u*k:0;
+    badgeW=ims.badge?4.75*u*k:0; miniW=ims.mini?4.75*u*k:0;
     groupW=nameW+(starsW?1*u*k+starsW:0)+(badgeW?.75*u*k+badgeW:0)+(miniW?.75*u*k+miniW:0);
     if(groupW<=92*u||k<=.45)break;
     k-=.03;
@@ -1853,13 +1839,13 @@ async function downloadProfilePng(){
   x.textAlign='left';x.textBaseline='middle';
   let sx=(W-groupW)/2;
   x.fillText(name,sx,nameCy); sx+=nameW;
-  if(starsW){sx+=1*u*k;for(let i=0;i<stars;i++){drawContain(sim,sx,nameCy-2.375*u*k,4.75*u*k,4.75*u*k);sx+=5*u*k}sx-=.25*u*k}
-  if(badgeIm){sx+=.75*u*k;drawContain(badgeIm,sx,nameCy-2.375*u*k,badgeW,badgeW);sx+=badgeW}
-  if(miniIm){sx+=.75*u*k;drawContain(miniIm,sx,nameCy-2.375*u*k,miniW,miniW)}
+  if(starsW){sx+=1*u*k;for(let i=0;i<stars;i++){drawContain(ims.star,sx,nameCy-2.375*u*k,4.75*u*k,4.75*u*k);sx+=5*u*k}sx-=.25*u*k}
+  if(ims.badge){sx+=.75*u*k;drawContain(ims.badge,sx,nameCy-2.375*u*k,badgeW,badgeW);sx+=badgeW}
+  if(ims.mini){sx+=.75*u*k;drawContain(ims.mini,sx,nameCy-2.375*u*k,miniW,miniW)}
   x.textAlign='center';
   const bioText=snapProfile.bio||sampleBio();
   const bw=88*u,bh2=18.52*u,bx=(W-bw)/2,by=69.76*u; /* v372 fixed wider Plato bubble 88% x 18.52cqw */
-  if(bubbleIm)drawNineSlice(x,bubbleIm,bx,by,bw,bh2);
+  if(ims.bubble)drawNineSlice(x,ims.bubble,bx,by,bw,bh2);
   else{x.fillStyle='#232329';roundRectPath(x,bx,by,bw,bh2,4.5*u);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#EAE8EF'; /* owner: default bio text exact #EAE8EF */
@@ -1900,11 +1886,81 @@ async function downloadProfilePng(){
   x.restore(); /* card clip */
   x.save();roundRectPath(x,.5,.5,W-1,H-1,7*u);
   x.strokeStyle='#1c1c22';x.lineWidth=1;x.stroke();x.restore();
-  if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
+}
+
+async function downloadProfilePng(){
+  const scene=await pbExportScene();
+  if(scene.missing){dbg('PNG FAIL missing '+scene.missing);return{ok:false,missing:scene.missing}}
+  const W=1800,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
   try{
+    pbDrawCard(cv.getContext('2d'),W,scene,scene.ims);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
     const a=document.createElement('a');a.download='plato-profile.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
   }catch(e){dbg('PNG FAIL '+(e&&e.message));cv.width=0;cv.height=0;return{ok:false,missing:''}}
+}
+/* v636: animated download. Frames decoded with ImageDecoder
+   (GIF/WebP/APNG), composited on the same card renderer and recorded
+   with MediaRecorder: MP4 where supported (Safari/new Chrome), else
+   WebM. No library, no server. Static set -> {none:true}. */
+async function pbDecodeFrames(url){
+  if(!url||typeof ImageDecoder==='undefined')return null;
+  try{
+    const res=await fetch(url,{mode:'cors'}); if(!res.ok)return null;
+    const buf=await res.arrayBuffer();
+    const type=(res.headers.get('content-type')||'').split(';')[0]||(url.startsWith('data:image/gif')?'image/gif':url.startsWith('data:image/webp')?'image/webp':'image/webp');
+    if(!(await ImageDecoder.isTypeSupported(type).catch(()=>false)))return null;
+    const dec=new ImageDecoder({data:buf,type});
+    await dec.tracks.ready;
+    const track=dec.tracks.selectedTrack;
+    if(!track||track.frameCount<2){dec.close();return null}
+    const total=track.frameCount,step=Math.max(1,Math.ceil(total/150)),frames=[];
+    let dur=0;
+    for(let i=0;i<total;i+=step){
+      const {image}=await dec.decode({frameIndex:i});
+      const d=Math.max(20,(image.duration||100000)/1000)*step;
+      frames.push({bmp:await createImageBitmap(image),dur:d}); dur+=d; image.close();
+    }
+    dec.close();
+    return frames.length>1?{frames,dur}:null;
+  }catch{return null}
+}
+async function downloadProfileVideo(){
+  if(typeof MediaRecorder==='undefined'||typeof ImageDecoder==='undefined'||!HTMLCanvasElement.prototype.captureStream)
+    return{ok:false,unsupported:true};
+  const scene=await pbExportScene();
+  if(scene.missing)return{ok:false,missing:scene.missing};
+  const layers=['banner','frame','avatar','badge','mini','bubble'];
+  const anim={};
+  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k])}));
+  const active=layers.filter(k=>anim[k]);
+  if(!active.length)return{ok:false,none:true};
+  const durMs=Math.min(6000,Math.max(1500,...active.map(k=>anim[k].dur)));
+  const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
+  const x=cv.getContext('2d');
+  const frameAt=(k,t)=>{const a=anim[k];if(!a)return scene.ims[k];let tt=t%a.dur;for(const f of a.frames){if(tt<f.dur)return f.bmp;tt-=f.dur}return a.frames[a.frames.length-1].bmp};
+  const drawAt=t=>{const ims={...scene.ims};for(const k of layers)ims[k]=frameAt(k,t);pbDrawCard(x,W,scene,ims)};
+  try{
+    drawAt(0);
+    const mime=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm']
+      .find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime)return{ok:false,unsupported:true};
+    const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:8000000});
+    const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    const done=new Promise(r=>{rec.onstop=r});
+    rec.start(200);
+    const t0=performance.now();
+    await new Promise(resolve=>{
+      const tick=()=>{const t=performance.now()-t0;if(t>=durMs){drawAt(durMs-1);resolve();return}drawAt(t);requestAnimationFrame(tick)};
+      requestAnimationFrame(tick);
+    });
+    rec.stop();await done;
+    const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+    const blob=new Blob(chunks,{type:mime.split(';')[0]});
+    const a=document.createElement('a');a.download='plato-profile.'+ext;a.href=URL.createObjectURL(blob);a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    return{ok:true,ext};
+  }catch(e){dbg('VIDEO FAIL '+(e&&e.message));return{ok:false,missing:''}}
+  finally{for(const k of active)for(const f of anim[k].frames)f.bmp.close?.();cv.width=0;cv.height=0}
 }
