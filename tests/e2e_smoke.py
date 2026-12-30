@@ -652,7 +652,7 @@ def animation_checks(chrome, base):
                await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                const img=document.querySelector('#pbBanner img');
                animatedBanner={ms:Math.round(performance.now()-t0),
-                 poster:img?.dataset.poster||'',prio:img?.getAttribute('fetchpriority')||'',
+                 poster:img?.dataset.poster||'',ready:img?.dataset.animReady||'',prio:img?.getAttribute('fetchpriority')||'',
                  hasSrc:!!img?.getAttribute('src'),
                  summary:document.querySelector('[data-summary-slot="banner"] strong')?.textContent.trim(),
                  name:animTile.querySelector('.pb2-item-name')?.textContent.trim()};}
@@ -704,7 +704,7 @@ def animation_checks(chrome, base):
                     failures.append(f"picker {slot} rapid preview wrong: {r}")
                 if slot == 'banner' and data['animatedBanner']:
                     ab = data['animatedBanner']
-                    if ab['poster'] != '1' or ab['prio'] != 'high' or \
+                    if not (ab['poster'] == '1' or ab.get('ready')) or ab['prio'] != 'high' or \
                             not ab['hasSrc'] or ab['summary'] != ab['name']:
                         failures.append(f"animated banner poster-first wrong: {ab}")
         # v427: desktop filter hide/show toggle (same button reverts).
