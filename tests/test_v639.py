@@ -4,7 +4,7 @@ RESERVED={'65000','65001','66000'}
 class V639(unittest.TestCase):
  def test_reserved_badge_ids_not_newest(self):
   app=(R/'app.js').read_text()
-  self.assertIn("RESERVED_RECENCY=new Set(['65000','65001','66000'])",app)
+  self.assertIn("RESERVED_RECENCY=new Set(['65000','65001','66000','51000','12029'])",app)
   self.assertIn("RESERVED_RECENCY.has(byId[i][0])?-1:",app)
   d=json.loads((R/'data/items.json').read_text());items=d['items'];types=d['types']
   by=collections.defaultdict(list)
