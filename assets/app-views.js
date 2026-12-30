@@ -962,8 +962,9 @@ function bindDrawerAndCart(tabsFilters){
     const dialogOpen=!$('#drawer').hidden||!$('#cartDrawer').hidden||side.classList.contains('open')
       ||!$('#pbColorPop')?.hidden||!$('#pbStarSkinPop')?.hidden||!$('#avatarEditor')?.hidden||!$('#reportCenter')?.hidden||!!($('#darkConfirm')&&!$('#darkConfirm').hidden); /* v537 G4: 1/2/3 and / must not act behind the confirm */ /* v433: 1/2/3 must not switch view behind a modal */
     if(dialogOpen)return; /* global shortcuts never act on the background */
-    if(e.key==='/'&&!typing){e.preventDefault();if(state.view!=='catalog')switchView('catalog');$('#search').focus()}
-    if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='1')switchView('catalog');if(e.key==='2')switchView('profile');if(e.key==='3')switchView('events');if(e.key==='?')toast(t('keysHint'))}
+    const keysOff=(()=>{try{return localStorage.getItem('plato-keys-off')==='1'}catch(_){return false}})(); /* v661 audit P1-02 WCAG 2.1.4: single-key shortcuts can be turned off (? toggles) */
+    if(e.key==='/'&&!typing&&!keysOff&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(state.view!=='catalog')switchView('catalog');$('#search').focus()}
+    if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='?'){toast(t('keysHint'),keysOff?t('keysOn'):t('keysOff'),()=>{try{keysOff?localStorage.removeItem('plato-keys-off'):localStorage.setItem('plato-keys-off','1')}catch(_){}})}else if(!keysOff){if(e.key==='1')switchView('catalog');if(e.key==='2')switchView('profile');if(e.key==='3')switchView('events')}}
   });
   $('#dCart')?.addEventListener('click',()=>{if(current)toggleCart(current)});
   $('#cartBtn')?.addEventListener('click',()=>openCart());
@@ -1466,7 +1467,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
       b.setAttribute('aria-selected',String(opt.value===sel.value));
       b.innerHTML='<span></span><span class="sort-check" aria-hidden="true">'+(opt.value===sel.value?'✓':'')+'</span>';
       b.firstChild.textContent=sortLabel(opt);
-      b.addEventListener('click',()=>{
+      b.addEventListener('click',e=>{ /* v661 audit P1-01: e was unbound, menu threw and stayed open */
         if(sel.value!==opt.value){ /* native select fires no change for the same value */
           sel.value=opt.value;
           sel.dispatchEvent(new Event('change',{bubbles:true}));
