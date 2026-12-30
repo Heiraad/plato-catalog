@@ -5,7 +5,7 @@ class V635(unittest.TestCase):
   app=(R/'app.js').read_text();views=(R/'assets/app-views.js').read_text()
   seg=app[app.index("'new':(a,b)=>"):app.index("'new':(a,b)=>")+600]
   # order of keys: flagged, score, rank group, recency inside group, name
-  keys=["(b[1][5]&1)-(a[1][5]&1)","rank(a[1])-rank(b[1])","recencyCmp(a[1],b[1])","nameCmp(a[1],b[1])"]
+  keys=["(b[1][5]&1)-(a[1][5]&1)","rank(a[1])-rank(b[1])","recencyCmp(a[1],b[1])","COLLATOR.compare(a[1][1],b[1][1])"]
   pos=[seg.index(k) for k in keys];self.assertEqual(pos,sorted(pos))
   self.assertIn("||recencyCmp(a,b)||nameCmp(a,b)",views)
  def test_top_items_sensible_on_real_data(self):

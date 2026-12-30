@@ -47,7 +47,7 @@ Since v619 the Arabic font is subset to U+0600–06FF
   card arrives ~250–320 ms earlier. Splitting the profile stylesheet
   out of the catalog path was deliberately not done: the styles are
   interleaved and the regression risk outweighed the gain.
-- **v538 — lazy profile split.** Profile Builder JS/CSS (~68 KB gz
+- **v538 — lazy profile split.** Profile Builder JS/CSS (~76 KB gz
   combined) left the catalog cold path; catalog encoded transfer
   521,418 → 457,834 B (−12.2%), FCP 2,276 → 1,708 ms in the same
   throttled local setup (single runs). Since v607 idle warm is byte-only (code never executes at idle)
@@ -69,18 +69,18 @@ Heap stays at ~10 MB, so the benefit of trimming is small and the
 scroll-regression risk is real. This is revisited only if heap or
 scroll jank measurably worsens on a real phone.
 
-## Architecture review (2026-12-26, file sizes refreshed 2026-12-30 at v619)
+## Architecture review (2026-12-26, file sizes refreshed 2026-12-31 at v656)
 
 | File | Lines | Size | Role |
 |---|---|---|---|
-| `app.js` | 2,330 | 233 KB | Catalog, search, filters, cart, i18n core |
-| `assets/app-views.js` | 1,642 | 119 KB | Events, drawer, toasts, lazy-profile loader |
-| `assets/app-profile.js` | 1,847 | 120 KB | Profile Builder (lazy, v538) |
+| `app.js` | 2,345 | 237 KB | Catalog, search, filters, cart, i18n core |
+| `assets/app-views.js` | 1,679 | 123 KB | Events, drawer, toasts, lazy-profile loader |
+| `assets/app-profile.js` | 2,145 | 137 KB | Profile Builder (lazy, v538) |
 | `styles.css` | 1,420 | 94 KB | Base + catalog styles |
-| `assets/styles-views.css` | 1,785 | 118 KB | Events/drawer styles |
-| `assets/styles-profile.css` | 2,083 | 133 KB | Profile Builder styles (lazy, v538) |
-| `index.html` | 289 | 41 KB | Shell, CSP, preloads |
-| `sw.js` | 713 | 40 KB | Service worker, offline core |
+| `assets/styles-views.css` | 1,790 | 118 KB | Events/drawer styles |
+| `assets/styles-profile.css` | 2,103 | 133 KB | Profile Builder styles (lazy, v538) |
+| `index.html` | 294 | 41 KB | Shell, CSP, preloads |
+| `sw.js` | 712 | 40 KB | Service worker, offline core |
 
 Findings:
 

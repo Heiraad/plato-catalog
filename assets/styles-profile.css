@@ -2101,3 +2101,6 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
 /* v645 saver blur kill complete */
 @media(prefers-reduced-data:reduce){html :is(.avatar-editor-scrim,.pb2-setvalue-pill){-webkit-backdrop-filter:none;backdrop-filter:none}}
 html[data-saver="on"] :is(.avatar-editor-scrim,.pb2-setvalue-pill){-webkit-backdrop-filter:none;backdrop-filter:none}
+
+body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{position:relative}body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle::after{content:"";position:absolute;inset:-1px}
+body:not(.pb-compact) .pb2-shuffle::after{inset:-6px -2px}

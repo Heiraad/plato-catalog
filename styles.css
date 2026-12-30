@@ -1417,3 +1417,5 @@ html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #view-
 .load-error-card .load-retry{margin:0;min-height:44px;padding:10px 24px}
 .error-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:420px;margin:28px auto;padding:22px 20px;text-align:center;color:#ffb3b3;background:#241016;border:1px solid rgba(255,92,92,.45);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:15px;line-height:1.55}
 .error-card .primary{min-height:44px;padding:10px 24px}
+
+.pb2-skin-pop .pb2-starskin-btn{position:relative}.pb2-skin-pop .pb2-starskin-btn::after{content:"";position:absolute;inset:-2px 0}

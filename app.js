@@ -1238,7 +1238,7 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'new':(a,b)=>((dedupRail&&railIds.has(a[1][0]))-(dedupRail&&railIds.has(b[1][0])))||((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||recencyCmp(a[1],b[1])||nameCmp(a[1],b[1])}; /* v641: rail membership first, flagged drop no longer repeats at grid top */ /* v635: catalog New = flagged drop, then the familiar curated rank groups (new/discounted/profile/other, rail dedup last), newest-to-oldest by id-rank recency INSIDE each group; v632 recency across all types broke the order, A-Z inside groups was not new-to-old. Hype denominations ascending kept (v508) */
+    'new':(a,b)=>((dedupRail&&railIds.has(a[1][0]))-(dedupRail&&railIds.has(b[1][0])))||((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||recencyCmp(a[1],b[1])||COLLATOR.compare(a[1][1],b[1][1])||a[1]._i-b[1]._i}; /* v656 rail=See-all tie even currency/pre-idle; v641: rail membership first, flagged drop no longer repeats at grid top */ /* v635: catalog New = flagged drop, then the familiar curated rank groups (new/discounted/profile/other, rail dedup last), newest-to-oldest by id-rank recency INSIDE each group; v632 recency across all types broke the order, A-Z inside groups was not new-to-old. Hype denominations ascending kept (v508) */
   if(state.sort==='name'||state.sort==='name-desc')yield* ensureNameRankGen(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   yield* sortChunkedGen(out,by[state.sort]||by.new); /* v535: stable, same order as native sort */
   if(state.sortRev)out.reverse();
