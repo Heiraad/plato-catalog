@@ -19,7 +19,7 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v661';
+const VERSION='v662';
 const ASSET_H={'app.js':'ea729615174573ba','assets/app-views.js':'e4188934d8214953','assets/app-profile.js':'f5cc9492410926ac','styles.css':'002fecf8be44da40','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
@@ -555,8 +555,8 @@ async function data(e){
      Profile Builder open served the old asset map, so new frames
      fell back to their _preview marketing image over the avatar.
      Network-first here (143 KB, profile-open only), cache offline. */
-  const networkFirst=/\/data\/(?:profile-assets\.json|details\.json|details\/\d\d\.json)$/.test(key.pathname);
-  const detailsFirst=networkFirst; /* v646 bounded wait incl profile-assets: slow link serves cache, fresh lands behind */
+  const networkFirst=/\/data\/(?:profile-assets\.json|details\.json|details\/\d\d\.json)$/.test(key.pathname)||e.request.cache==='no-store'; /* v662: shop Refresh (no-store) forces fresh items, SWR must not answer stale */
+  const detailsFirst=networkFirst&&e.request.cache!=='no-store'; /* v662 no-store waits for network */ /* v646 bounded wait incl profile-assets: slow link serves cache, fresh lands behind */
   /* v250 weekly data delay root: large data was served blind for 6h
      with no network check, so a weekly refresh could reach a user
      6 hours late. Now every load serves cache instantly and

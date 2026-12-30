@@ -266,7 +266,7 @@ async function scenarioConfigValidation() {
   await flush();
   ok(s.run('R.shop_item_markup') === 10, 'config markup above 1000 rejected, query kept');
   ok(s.run('R.rare_item_markup') === 1000, 'config markup at cap 1000 accepted');
-  ok(s.run('R.foreign_markup') === 10, 'config zero markup does not overwrite query/default');
+  ok(s.run('R.foreign_markup') === 0, 'v662 config zero markup honoured');
   ok(s.run('R.pip_sell') === 20000, 'config zero rate does not overwrite query rate');
   ok(s.run('R.coin1000_sell') === 123456, 'valid config rate applied');
   ok(s.run('R.shop_item_pip') === 111, 'config rate above 1e9 rejected');

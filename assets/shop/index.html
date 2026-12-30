@@ -574,7 +574,7 @@ async function loadShopConfig(){
     if(cfg.rates&&typeof cfg.rates==='object'&&!Array.isArray(cfg.rates)){
       for(const k of ['coin1000','pip','pip_sell','coin1000_sell','shop_item_coin1000','shop_item_pip','shop_item_markup','rare_item_coin1000','rare_item_pip','rare_item_markup','foreign_markup']){
         const v=cfgNum(cfg.rates[k],k.includes('markup')?1000:1e9);
-        if(v!==null&&v>0)R[k]=v;
+        if(v!==null&&(v>0||k.includes('markup')))R[k]=v; /* v662: zero markup is a real admin setting, zero rates mean unset */
       }
       // Manual USD/USDT are admin settings and sync; auto rates stay from
       // the fresh button URL because they change every minute.
@@ -598,7 +598,7 @@ async function loadShopConfig(){
         packs.push({cat:x.cat,amount,price,stock:x.stock!==false});
         if(packs.length>=24)break;
       }
-      if(packs.length)configPacks=sortPacks(packs);
+      configPacks=sortPacks(packs); /* v662: empty config packs clears removed packs */
     }
     if(typeof cfg.shop_open==='boolean')shopOpen=cfg.shop_open;
     configState='loaded';
@@ -617,15 +617,16 @@ async function loadShopConfig(){
     renderRates();renderPacks();render();updateCartBar();if(sel)calcItem();renderCart();if(selPack)calcPack();
   }
 }
+let ratesGen=0;
 async function loadPublicRates(){
   // Auto USD/USDT only. Manual admin rates come from config.json and are
   // never overwritten here. iran-market is a public aggregate (TGJU USD,
   // Nobitex USDT) with CORS, so the Mini App can refresh without the bot.
   if(R.mode&&R.mode!=='auto')return false;
   try{
-    const r=await fetch('https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json?t='+Date.now(),{cache:'no-store'});
+    const gen=++ratesGen;const r=await fetchWithTimeout('https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json?t='+Date.now(),{cache:'no-store'},8000);if(gen!==ratesGen)return false; /* v662 timeout + generation guard */
     if(!r.ok)return false;
-    const d=await r.json(),rows=new Map((Array.isArray(d.data)?d.data:[]).map(x=>[x&&x.symbol,x]));
+    const d=await r.json();if(gen!==ratesGen)return false;const rows=new Map((Array.isArray(d.data)?d.data:[]).map(x=>[x&&x.symbol,x]));
     const sane=v=>Number.isFinite(+v)&&+v>10000&&+v<5000000?+v:0;
     const u=rows.get('USD_IRR_FREE')||{},t2=rows.get('USDT_IRR')||{};
     const usd=sane(u.price),usdt=sane(t2.price);
@@ -658,7 +659,7 @@ async function refreshAll(){
 }
 $('refreshTop').onclick=refreshAll;
 
-applyLang();loadCatalog();loadShopConfig();
+applyLang();loadCatalog();loadShopConfig().then(()=>loadPublicRates()); /* v662: auto rates on first load, not query-trusted */
 </script>
 </body>
 </html>

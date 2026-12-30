@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v662: audit v660 stage 2 shop freshness/config zero/empty packs, auto rates on load with timeout+generation guard, SW no-store network-first.
 - v661: audit v660 stage 1 mobile sort menu click fix, single-key shortcuts off toggle + modifier guard.
 - v660: audit v656 stage 5 warm diet: ES/FR latin-ext no longer idle-warmed, speculative warm only when truly idle.
 - v659: audit v656 stage 3 shuffle touch target, RTL letter-spacing, changelog backfill, stamp-flow docs, exact perf sizes.
