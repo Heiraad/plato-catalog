@@ -248,16 +248,21 @@ function foreignPrice(baseToman){const base=+baseToman||0;if(!isForeignLang())re
 const moneyLabel=baseToman=>{const x=foreignPrice(baseToman);return x.priced?(isForeignLang()?fmtUsdt(x.usdt)+' USDT':fmt(x.payable)+' '+t().toman):''};
 const foreignNoteText=()=>isForeignLang()?t().foreignNote.replace('{markup}',String(foreignMarkup())):'';
 const pricingCategory=item=>(Number(item[5])&4)?'rare':'shop';
+let pricingTiers=[];
+const pricingTierFor=(category,currency,price)=>pricingTiers.find(x=>x.category===category&&x.currency===currency&&price>=x.min_value&&(x.max_value===null||price<=x.max_value))||null;
+function pricingTierAmount(category,currency,price,qty){const row=pricingTierFor(category,currency,price);if(!row)return null;const q=Math.max(1,Math.floor(+qty)||1);if(row.mode==='rate'){const units=price*q;return currency==='coins'?Math.round(units/1000*row.toman):units*row.toman}return row.toman*q}
 const categoryLabel=item=>pricingCategory(item)==='rare'?t().rareItem:t().shopItem;
 const pricingNote=item=>pricingCategory(item)==='rare'?t().pricingRare:t().pricingShop;
 const cartPricingNote=entries=>{const cats=new Set(entries.map(({item})=>pricingCategory(item)));return !cats.size?'':cats.size>1?t().pricingMixed:(cats.has('rare')?t().pricingCartRare:t().pricingCartShop)};
 const itemNoteText=()=>sel?pricingNote(sel)+' '+(allowsMultiple(sel)?'':t().oneOnly+' · ')+(foreignNoteText()?foreignNoteText()+' ':'')+t().note:t().note;
 function totals(entries){
   entries=normalizedEntries(entries);
-  let coins=0,pips=0;const buckets=new Map();
+  let coins=0,pips=0;const buckets=new Map();let toman=0,priced=true,rawUsd=0;
   for(const e of entries){const item=e.item,option=priceOption(item,e.currency),units=option.price*e.qty;if(option.currency==='pips')pips+=units;else coins+=units;
-    const key=pricingCategory(item)+':'+option.currency;buckets.set(key,(buckets.get(key)||0)+units)}
-  let toman=0,priced=true,rawUsd=0;
+    /* Tier bracket is per item unit value, never cart aggregate. */
+    const tierAmount=pricingTierAmount(pricingCategory(item),option.currency,option.price,e.qty);
+    if(tierAmount!==null){if(tierAmount>0)toman+=tierAmount;else priced=false}
+    else{const key=pricingCategory(item)+':'+option.currency;buckets.set(key,(buckets.get(key)||0)+units)}}
   for(const [key,units] of buckets){const [cat,cur]=key.split(':');const markup=R[cat+'_item_markup']||0;let base=0;
     if(cur==='pips'){const rate=R[cat+'_item_pip']||R.pip_sell;
       if(rate)base=units*rate;else if(R.pip&&R.usd){rawUsd+=units*R.pip;base=units*R.pip*R.usd}else priced=false;
@@ -581,6 +586,19 @@ async function loadShopConfig(){
       // Manual USD/USDT are admin settings and sync; auto rates stay from
       // the fresh button URL because they change every minute.
       if(cfg.mode!=='auto'){const u=cfgNum(cfg.rates.usd,1e9),t2=cfgNum(cfg.rates.usdt,1e9);if(u)R.usd=u;if(t2)R.usdt=t2;R.mode=cfg.mode||R.mode;R.source=cfg.source||R.source;R.rtime=cfg.rtime||R.rtime}
+    }
+    if(Array.isArray(cfg.pricing_tiers)){
+      const tiers=[];
+      for(const x of cfg.pricing_tiers){
+        if(!x||typeof x!=='object'||Array.isArray(x))continue;
+        if(!['shop','rare'].includes(x.category)||!['coins','pips'].includes(x.currency)||!['fixed','rate'].includes(x.mode))continue;
+        const min=cfgNum(x.min_value,1000000000),max=x.max_value===null?null:cfgNum(x.max_value,1000000000),toman=cfgNum(x.toman,1000000000000);
+        if(min===null||!Number.isInteger(min)||min<1||toman===null||!Number.isInteger(toman)||toman<1)continue;
+        if(max!==null&&(!Number.isInteger(max)||max<min))continue;
+        tiers.push({category:x.category,currency:x.currency,min_value:min,max_value:max,mode:x.mode,toman});
+        if(tiers.length>=10000)break;
+      }
+      pricingTiers=tiers.sort((a,b)=>a.category.localeCompare(b.category)||a.currency.localeCompare(b.currency)||a.min_value-b.min_value);
     }
     if(Array.isArray(cfg.packs)){
       /* Integer amounts only, deduped by cat+amount (first wins), explicit
