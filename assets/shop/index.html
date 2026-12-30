@@ -133,7 +133,7 @@ const rate = k => { const v = parseFloat(Q.get(k)); return Number.isFinite(v) &&
 const R = {usd:rate('usd'),usdt:rate('usdt'),coin1000:rate('coin1000'),pip:rate('pip'),
   pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),
   source:Q.get('source')||'',rtime:Q.get('rtime')||'',mode:Q.get('mode')||'',rts:rate('rts')};
-const CATALOG='https://heiraad.github.io/plato-catalog/data/items.json';
+const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG='https://profile.platocdn.com/';
 const PAGE=60, MAX_CART_KINDS=6;
 const I18N={
