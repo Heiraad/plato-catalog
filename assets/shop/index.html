@@ -219,7 +219,8 @@ let items=[],types=[],byId=new Map(),sel=null,selCurrency='coins',currency=-1,ty
    failed): query-string prices/stock/shop_open may be stale button URLs. */
 let configState='loading';
 const configSettled=()=>configState!=='loading';
-let cart=new Map(Object.entries(store.get('cart',{})).filter(([id,q])=>/^\d+(:[cp])?$/.test(id)&&Number.isFinite(+q)).slice(0,6).map(([id,q])=>[id,Math.max(1,Math.min(999,Math.floor(+q)))]));
+const storedCart=store.get('cart',{}); /* v666: valid-JSON null/array cart must not kill the shop */
+let cart=new Map(Object.entries(storedCart&&typeof storedCart==='object'&&!Array.isArray(storedCart)?storedCart:{}).filter(([id,q])=>/^\d+(:[cp])?$/.test(id)&&(typeof q==='number'||typeof q==='string')&&Number.isFinite(+q)&&+q>0).slice(0,6).map(([id,q])=>[id,Math.max(1,Math.min(999,Math.floor(+q)))]));
 let checkoutEntries=null,sending=false,toastTimer=0;
 function resetSending(){sending=false;try{calcCheckout()}catch(e){}try{calcPack()}catch(e){}}
 function armSendingReset(){setTimeout(resetSending,3000);const onVis=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',onVis);resetSending()}};document.addEventListener('visibilitychange',onVis)}
@@ -242,7 +243,7 @@ function saveCart(){normalizeCart();store.set('cart',Object.fromEntries(cart));u
 function entriesFromCart(){return normalizedEntries([...cart].map(([key,qty])=>{const [id,code]=String(key).split(':');return{item:byId.get(id),qty,currency:code==='p'?'pips':code==='c'?'coins':undefined}}).filter(x=>x.item))}
 const isForeignLang=()=>lang==='en'||lang==='ar';
 const foreignMarkup=()=>Number.isFinite(+R.foreign_markup)?Math.max(0,Math.min(1000,+R.foreign_markup)):10;
-const fmtUsdt=v=>{const n=+v||0;let x=n>=0.01?n.toFixed(2):n.toFixed(4);return x.replace(/0+$/,'').replace(/\.$/,'')||'0'};
+const fmtUsdt=v=>{const n=+v;if(!Number.isFinite(n)||n<=0)return'—';if(n<0.00005)return'<0.0001';let x=n>=0.01?n.toFixed(2):n.toFixed(4);return x.replace(/0+$/,'').replace(/\.$/,'')}; /* v666: never show a priced total as 0 USDT */
 function foreignPrice(baseToman){const base=+baseToman||0;if(!isForeignLang())return{priced:base>0,payable:base,usdt:R.usdt?base/R.usdt:0,markup:0};if(!base||!R.usdt)return{priced:false,payable:0,usdt:0,markup:foreignMarkup()};const payable=Math.round(base*(1+foreignMarkup()/100));return{priced:true,payable,usdt:payable/R.usdt,markup:foreignMarkup()}}
 const moneyLabel=baseToman=>{const x=foreignPrice(baseToman);return x.priced?(isForeignLang()?fmtUsdt(x.usdt)+' USDT':fmt(x.payable)+' '+t().toman):''};
 const foreignNoteText=()=>isForeignLang()?t().foreignNote.replace('{markup}',String(foreignMarkup())):'';
@@ -460,6 +461,7 @@ function applyLang(){
   $('sort').innerHTML=[['rel',t().sortRel],['cheap',t().sortCheap],['exp',t().sortExp],['name',t().sortName]].map(([v,l])=>`<option value="${v}" ${sortMode===v?'selected':''}>${l}</option>`).join('');
   document.querySelectorAll('#langs button').forEach(b=>{b.classList.toggle('on',b.dataset.l===lang);b.setAttribute('aria-pressed',b.dataset.l===lang)});
    $('lPackQty').textContent=t().qty;$('lPackUnit').textContent=t().unit;$('lPackPlato').textContent=t().plato;$('lPackFriend').textContent=t().friend;$('packNote').textContent=t().note;renderRates();renderPacks();renderFilters();render();updateCartBar();if(sel){renderPayChoice();calcItem()}renderCart();
+  if(selPack){$('packName').textContent=packTitle(selPack);$('packMeta').textContent=!shopOpen?t().closed:(selPack.stock?t().packHint:t().outStock);calcPack()} /* v666: open pack sheet follows language */
 }
 let deb;$('q').addEventListener('input',()=>{visible=PAGE;$('clearQ').classList.toggle('show',!!$('q').value);clearTimeout(deb);deb=setTimeout(render,70)});
 $('clearQ').onclick=()=>{$('q').value='';visible=PAGE;render();$('q').focus()};
@@ -595,7 +597,7 @@ async function loadShopConfig(){
         if(x.price===undefined||x.price===null||x.price==='')price=packPrice(x.cat,amount);
         else{price=cfgNum(x.price,1e12);if(price===null)continue}
         seen.add(key);
-        packs.push({cat:x.cat,amount,price,stock:x.stock!==false});
+        packs.push({cat:x.cat,amount,price,stock:!(x.stock===false||x.stock===0||(typeof x.stock==='string'&&/^(0|false)$/i.test(x.stock.trim()))) /* v666 stock string forms */});
         if(packs.length>=24)break;
       }
       configPacks=sortPacks(packs); /* v662: empty config packs clears removed packs */
