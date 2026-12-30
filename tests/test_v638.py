@@ -19,7 +19,7 @@ class V638(unittest.TestCase):
  def test_video_smooth_60fps(self):
   prof=(R/'assets/app-profile.js').read_text()
   for s in ['pbWmEmbedVideo(cv,wmPayload)','captureStream(60)','captureStream(0)',
-            'track.requestFrame','videoBitsPerSecond:16000000','resizeWidth:maxW',
+            'track.requestFrame','videoBitsPerSecond:mime.includes(','resizeWidth:maxW',
             'desynchronized:true','ceil(total/240)']:
    self.assertIn(s,prof,s)
   seg=prof[prof.index('async function downloadProfileVideo()'):]

@@ -2018,10 +2018,20 @@ async function downloadProfilePng(){
   try{
     pbDrawCard(cv.getContext('2d'),W,scene,scene.ims);
     pbWmEmbedCanvas(cv); /* v637 hidden watermark */
-    let blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-    if(blob)blob=await pbPngMeta(blob);cv.width=0;cv.height=0;
+    /* v639 size: same 1800px card, WebP q.96 instead of PNG. PNG is
+       lossless but a photo banner makes it ~1MB+; WebP at .96 is
+       visually identical (same pixels geometry, alpha kept, block
+       watermark survives lossy encode) at a fraction of the bytes.
+       Browsers without canvas WebP fall back to PNG + metadata. */
+    let blob=await new Promise(r=>cv.toBlob(r,'image/webp',0.96));
+    let ext='webp';
+    if(!blob||blob.type!=='image/webp'){
+      blob=await new Promise(r=>cv.toBlob(r,'image/png'));ext='png';
+      if(blob)blob=await pbPngMeta(blob);
+    }
+    cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
-    const a=document.createElement('a');a.download='plato-profile.png';a.href=URL.createObjectURL(blob);a.click();
+    const a=document.createElement('a');a.download='plato-profile.'+ext;a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
   }catch(e){dbg('PNG FAIL '+(e&&e.message));cv.width=0;cv.height=0;return{ok:false,missing:''}}
 }
@@ -2084,7 +2094,10 @@ async function downloadProfileVideo(){
        once at its real timestamp (no duplicate/drop judder) */
     let stream=cv.captureStream(0),track=stream.getVideoTracks()[0];
     if(!track.requestFrame){stream=cv.captureStream(60);track=stream.getVideoTracks()[0]}
-    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:16000000});
+    /* v639 size: 16Mbps was far above what a mostly-static 1080px
+       card needs; 9Mbps AVC / 7Mbps VP9 keeps the same resolution,
+       60fps capture and visual quality at ~45% fewer bytes. */
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:mime.includes('vp9')?7000000:9000000});
     const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     const done=new Promise(r=>{rec.onstop=r});
     rec.start(200);
