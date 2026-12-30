@@ -1136,7 +1136,7 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
  body.pb-compact #view-profile .pb-bar{overflow:hidden!important;isolation:isolate}
  body #view-profile .pb-bar *,
  body #view-profile .pb2-panel,
- body #view-profile .pb2-panel *:not(.pb-clearing):not(.pb-cleared-in){
+ body #view-profile .pb2-panel *{
   transition:none!important;animation:none!important}
  body #view-profile .pb2-panel:not([hidden]){
   opacity:1!important;transform:none!important;background:#111114}
@@ -1145,7 +1145,7 @@ html[data-liquid-glass="on"] body:not(.pb-compact) #view-profile .pb2-picker-too
  /* Your set is plain normal flow: no absolute rows, no transforms,
     no fading copy of Banner/Frame/Chat Bubble/Badge/Total. */
  #pbSummary{display:grid;gap:0}
- #pbSummary .pb2-summary-row:not(.pb-clearing):not(.pb-cleared-in){
+ #pbSummary .pb2-summary-row{
   position:static!important;transform:none!important;opacity:1!important;
   min-height:52px;box-sizing:border-box}}
 
@@ -2081,12 +2081,3 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 /* v615 P3 selected swatch keyboard focus ring (inset, no clipping) */
 #pbColorPop .pb2-color:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}
 
-/* v624/v626 owner: Your set Clear animation (v626: exempted from the mobile anti-ghost kill above, which cancelled it on phones). Rows keep final geometry;
-   transform/opacity only, staggered from JS, empty rows settle in. */
-@keyframes pbSetClearOut{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(28px) scale(.94)}}
-@keyframes pbSetClearIn{0%{opacity:0;transform:translateY(-20px) scale(.96)}60%{opacity:1;transform:translateY(3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
-#pbSummary.pb-clearing-active{pointer-events:none}
-#pbSummary .pb2-summary-row.pb-clearing{animation:pbSetClearOut .5s cubic-bezier(.4,0,.2,1) both;will-change:transform,opacity}
-#pbSummary .pb2-summary-row.pb-cleared-in,#pbSummary .pb2-summary-hint.pb-cleared-in{animation:pbSetClearIn .6s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
-@media(prefers-reduced-motion:reduce){
- #pbSummary .pb2-summary-row.pb-clearing,#pbSummary .pb2-summary-row.pb-cleared-in,#pbSummary .pb2-summary-hint.pb-cleared-in{animation:none}}

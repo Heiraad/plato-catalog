@@ -9,17 +9,20 @@ class V624(unittest.TestCase):
   views=(R/'assets/app-views.js').read_text()
   self.assertIn('renderCart({ids:[it[0]]',views)
   self.assertIn('renderCart({ids:before',views)
- def test_your_set_clear_animation(self):
+ def test_your_set_clear_instant_no_animation(self):
+  # v627 owner: Clear set has no animation at all, clears instantly.
   css=(R/'assets/styles-profile.css').read_text()
-  self.assertIn('@keyframes pbSetClearOut',css)
-  self.assertIn('@keyframes pbSetClearIn',css)
-  self.assertIn('#pbSummary.pb-clearing-active{pointer-events:none}',css)
-  self.assertIn('animation:none',css.split('pbSetClearIn')[-1])  # reduced motion block
+  self.assertNotIn('@keyframes pbSetClearOut',css)
+  self.assertNotIn('@keyframes pbSetClearIn',css)
+  self.assertNotIn('pb-clearing',css)
+  self.assertNotIn('pb-cleared-in',css)
   views=(R/'assets/app-views.js').read_text()
   seg=views[views.index("$('#clearProfile')"):views.index('let pbSaveDeb')]
   self.assertIn("btn.dataset.busy",seg)
-  self.assertIn("reduceMotion.matches",seg)
-  self.assertIn("classList.add('pb-clearing')",seg)
-  self.assertIn("classList.add('pb-cleared-in')",seg)
-  self.assertLess(seg.index('pbPushHistory()'),seg.index("classList.add('pb-clearing')"))
+  self.assertIn('pbPushHistory()',seg)
+  self.assertIn('renderProfile()',seg)
+  self.assertNotIn('pb-clearing',seg)
+  self.assertNotIn('pb-cleared-in',seg)
+  self.assertNotIn('animationDelay',seg)
+  self.assertNotIn('setTimeout',seg)
 if __name__=='__main__':unittest.main()

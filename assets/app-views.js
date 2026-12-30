@@ -47,7 +47,7 @@ function loadProfilePart(kind,retry){
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
     if(kind==='js'){el.src='assets/app-profile.js?h=d1679882d852c003'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=42fa3c6be91b117f'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=ae9145be69371760'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1038,26 +1038,12 @@ function bindProfileControls(showInAppNotice){
     const dirty=PB_SLOTS.some(([k])=>profile[k])||profile.bio||profile.stars!==0||profile.starskin||String(profile.color).toLowerCase()!==PB_DEFAULT_COLOR;
     if(!dirty)return; /* v512: nothing to clear, no fake toast */
     if(await darkConfirm(t('clearSetDetail'))){
-      /* v624 owner: animate Your set rows out, then empty rows in.
-         Geometry untouched; reduced motion clears instantly. */
-      const summary=$('#pbSummary');
-      const outRows=summary&&!reduceMotion.matches?[...summary.querySelectorAll('.pb2-summary-row:not(.is-empty)')]:[];
+      /* v627 owner: Clear set is instant, no animation. */
       btn.dataset.busy='1';btn.disabled=true;pbPushHistory();
       try{
-        if(outRows.length){
-          summary.classList.add('pb-clearing-active');
-          outRows.forEach((row,i)=>{row.style.animationDelay=Math.min(i*60,240)+'ms';row.classList.add('pb-clearing')});
-          await new Promise(r=>setTimeout(r,500+Math.min((outRows.length-1)*60,240)));
-        }
         profile={banner:'',frame:'',bubble:'',badge:PB_DEFAULT_BADGE,stars:0,starskin:'',color:PB_DEFAULT_COLOR,colorName:'Default White',bio:''};
         renderProfile(); /* v512: cleared set is visible after confirm */
-        if(outRows.length&&summary){
-          summary.classList.remove('pb-clearing-active');
-          const inRows=[...summary.querySelectorAll('.pb2-summary-hint,.pb2-summary-row')];
-          inRows.forEach((row,i)=>{row.style.animationDelay=Math.min(i*55,275)+'ms';row.classList.add('pb-cleared-in')});
-          setTimeout(()=>inRows.forEach(row=>{row.classList.remove('pb-cleared-in');row.style.animationDelay=''}),950);
-        }
-      }finally{delete btn.dataset.busy;btn.disabled=false;summary?.classList.remove('pb-clearing-active')}
+      }finally{delete btn.dataset.busy;btn.disabled=false}
     }
   });
   let pbSaveDeb;

@@ -378,17 +378,7 @@ def animation_checks(chrome, base):
  const cartRestore={name:getComputedStyle(cr).animationName,frames:[]};
  for(const ms of [0,180,400,720]){cr.getAnimations().forEach(a=>{a.pause();a.currentTime=ms});const cs=getComputedStyle(cr);cartRestore.frames.push({ms,opacity:+cs.opacity,transform:cs.transform})}
  cr.remove();
- /* v626: Your set Clear must animate at phone width (390px here);
-    the mobile anti-ghost kill cancelled it until v626. */
- document.querySelector('[data-pb-tab="set"]').click(); await sleep(500);
- const srow=document.querySelector('#pbSummary .pb2-summary-row:not(.total)');
- const setClear={frames:[],inFrames:[]};
- srow.classList.add('pb-clearing'); setClear.name=getComputedStyle(srow).animationName;
- for(const ms of [0,250,500]){srow.getAnimations().forEach(a=>{a.pause();a.currentTime=ms});const cs=getComputedStyle(srow);setClear.frames.push({ms,opacity:+cs.opacity,transform:cs.transform})}
- srow.classList.remove('pb-clearing'); srow.classList.add('pb-cleared-in'); setClear.inName=getComputedStyle(srow).animationName;
- for(const ms of [0,300,600]){srow.getAnimations().forEach(a=>{a.pause();a.currentTime=ms});const cs=getComputedStyle(srow);setClear.inFrames.push({ms,opacity:+cs.opacity,transform:cs.transform})}
- srow.classList.remove('pb-cleared-in');
- return {setClear,cartRestore,idState,pbGaps,kbGap,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
+ return {cartRestore,idState,pbGaps,kbGap,starOpen,starClose,colOpen,colClose,before,tap,tabs,total,toastAdded,toastRemoved,
   sortAfter,sortFocus,searchFocus,dock1,dock2,dockBack,
   compactIn,compactOut,compactFinal,compactFinalY,
   starHidden:starPop.hidden,colHidden:colPop.hidden};
@@ -401,9 +391,6 @@ def animation_checks(chrome, base):
                     json.dumps(res['exceptionDetails'])[:400]]
         out = res['result']['value']
         print('E2E animation samples:', json.dumps(out)[:1200])
-        sc=out['setClear']
-        if 'pbSetClearOut' not in sc['name'] or sc['frames'][1]['opacity']>0.8 or 'matrix' not in sc['frames'][1]['transform'] or sc['frames'][-1]['opacity']>0.05 or 'pbSetClearIn' not in sc['inName'] or sc['inFrames'][0]['opacity']>0.05 or sc['inFrames'][-1]['opacity']<0.99:
-            failures.append(f"Your set Clear animation not visible at phone width: {sc}")
         cr=out['cartRestore']
         if 'cartRowRestore' not in cr['name'] or cr['frames'][0]['opacity']>0.05 or 'matrix' not in cr['frames'][1]['transform'] or cr['frames'][-1]['opacity']<0.99:
             failures.append(f"cart Undo restore animation not visible: {cr}")

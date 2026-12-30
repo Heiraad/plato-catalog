@@ -1,12 +1,14 @@
 import pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 class V626(unittest.TestCase):
- def test_clear_not_killed_on_mobile(self):
+ def test_clear_animation_removed_mobile_kill_plain(self):
+  # v627 supersedes v626: no Clear animation, so no exemption from
+  # the mobile anti-ghost kill; selectors are plain again.
   css=(R/'assets/styles-profile.css').read_text()
-  self.assertIn('.pb2-panel *:not(.pb-clearing):not(.pb-cleared-in)',css)
-  self.assertIn('.pb2-summary-row:not(.pb-clearing):not(.pb-cleared-in)',css)
-  self.assertIn('pbSetClearOut .5s',css); self.assertIn('pbSetClearIn .6s',css)
-  self.assertIn('translateY(28px) scale(.94)',css)
+  self.assertIn('body #view-profile .pb2-panel *{',css)
+  self.assertIn('#pbSummary .pb2-summary-row{',css)
+  self.assertNotIn('pb-clearing',css)
+  self.assertNotIn('pbSetClearOut',css)
   views=(R/'assets/app-views.js').read_text()
-  self.assertIn('500+Math.min((outRows.length-1)*60,240)',views)
+  self.assertNotIn('outRows',views)
 if __name__=='__main__':unittest.main()
