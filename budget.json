@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/*",
+    "timings": [
+      { "metric": "largest-contentful-paint", "budget": 1200 },
+      { "metric": "cumulative-layout-shift", "budget": 0.05 },
+      { "metric": "interaction-to-next-paint", "budget": 200 },
+      { "metric": "first-contentful-paint", "budget": 1000 }
+    ],
+    "resourceSizes": [
+      { "resourceType": "total", "budget": 700 },
+      { "resourceType": "script", "budget": 250 },
+      { "resourceType": "stylesheet", "budget": 120 },
+      { "resourceType": "font", "budget": 220 }
+    ]
+  }
+]
