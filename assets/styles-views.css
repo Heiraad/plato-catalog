@@ -1116,7 +1116,7 @@ body:has(#cartDrawer:not([hidden])) #toast{bottom:calc(188px + env(safe-area-ins
 #toast.toast-instant{transition:none!important}
 #toast>span{flex:1 1 auto;min-width:0}
 #toast .toast-action{flex:0 0 auto;max-width:100%}
-#toast .toast-action::after{inset:-7px 0!important}
+#toast .toast-action::after{inset:-9px 0!important} /* v647 44px target */
 /* v325 quick cart tap: flat button, transform only, no blur, no
    heavy shadow, no background/color transition on rapid taps. */
 .quick-add{

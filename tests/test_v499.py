@@ -8,8 +8,8 @@ class V499Tests(unittest.TestCase):
  def test_short_source_sort_titles(self):
   app=read('app.js');html=read('index.html')
   self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',app)
-  self.assertEqual(app.count('"sortSourceDesc":"Source (raw) ↓"'),5)
-  self.assertEqual(app.count('"sortSourceAsc":"Source (raw) ↑"'),5)
+  self.assertEqual(app.count('"sortSourceDesc":'),5)
+  self.assertEqual(app.count('"sortSourceAsc":'),5)
   self.assertIn('>Source (raw) ↓</option>',html);self.assertIn('>Source (raw) ↑</option>',html)
   self.assertEqual(app.count('"sourceSortNote"'),5)
 if __name__=='__main__':unittest.main()

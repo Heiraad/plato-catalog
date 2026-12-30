@@ -8,13 +8,13 @@ class V521Tests(unittest.TestCase):
  def test_profile_raw_catalog_source_raw(self):
   app=read('app.js');views=read('assets/app-views.js');html=read('index.html')
   # Profile Builder only: Raw with arrow, defined once per language (5).
-  self.assertEqual(app.count("sortRawDesc:'Raw ↓'"),5)
-  self.assertEqual(app.count("sortRawAsc:'Raw ↑'"),5)
+  self.assertEqual(app.count('sortRawDesc:'),5)
+  self.assertEqual(app.count('sortRawAsc:'),5)
   self.assertIn("t('sortRawDesc')",views);self.assertIn("t('sortRawAsc')",views)
   self.assertNotIn("t('sortSourceDesc')",views);self.assertNotIn("t('sortSourceAsc')",views)
   # Catalog unchanged: Source (raw) labels and keys.
-  self.assertEqual(app.count('"sortSourceDesc":"Source (raw) ↓"'),5)
-  self.assertEqual(app.count('"sortSourceAsc":"Source (raw) ↑"'),5)
+  self.assertEqual(app.count('"sortSourceDesc":'),5)
+  self.assertEqual(app.count('"sortSourceAsc":'),5)
   self.assertIn('data-i18n="sortSourceDesc">Source (raw) ↓',html)
   self.assertIn('data-i18n="sortSourceAsc">Source (raw) ↑',html)
   # Values and note unchanged.

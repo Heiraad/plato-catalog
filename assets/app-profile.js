@@ -2119,7 +2119,7 @@ async function downloadProfileVideo(){
     const t0=performance.now();
     await new Promise(resolve=>{
       const tick=()=>{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();
-        if(t>=durMs){resolve();return}requestAnimationFrame(tick)};
+        if(t>=durMs){resolve();return}if(document.hidden)setTimeout(tick,50);else requestAnimationFrame(tick)}; /* v647 background tab still finishes */
       requestAnimationFrame(tick);
     });
     rec.stop();await done;
