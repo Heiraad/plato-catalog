@@ -481,6 +481,24 @@ def build(rows, source_meta, sidecar, min_items=10000,
         pd = (previous_payload.get("meta") or {}).get("discounts")
         if isinstance(pd, dict):
             prev_discounts = pd
+    # Previous drop: Platopedia's new flag moves to the latest drop
+    # only, so the drop before it (Fawnling + Snowflake Star, Dec 23)
+    # lost the flag when the 2027 set landed and vanished from the
+    # rail and the top of catalog New (owner 2026-12-31). Remember the
+    # rotated-out drop in meta.previous_new_ids; the app ranks it
+    # right after the current drop. Seeded in data/items.json from
+    # git history; rotation here keeps it current on later refreshes.
+    current_new = [i[0] for i in items if i[5] & 1]
+    prev_new = [i[0] for i in prev_items.values() if i[5] & 1]
+    prev_recent = []
+    if isinstance(previous_payload, dict):
+        pr = (previous_payload.get("meta") or {}).get("previous_new_ids")
+        if isinstance(pr, list):
+            prev_recent = [x for x in pr if isinstance(x, str)]
+    rotated = [x for x in prev_new if x not in current_new]
+    previous_new_ids = rotated if rotated else [
+        x for x in prev_recent
+        if x not in current_new and any(i[0] == x for i in items)][:64]
     discounts = {}
     for i in items:
         if not (i[5] & 2):
@@ -495,6 +513,7 @@ def build(rows, source_meta, sidecar, min_items=10000,
             discounts[i[0]] = old
     meta = {
         "discounts": discounts,
+        "previous_new_ids": previous_new_ids,
         "count": len(items),
         "coins": sum(1 for i in items
                      if (i[4] == 0 and i[3] not in (99999, 999999))),
@@ -594,6 +613,12 @@ def validate_payload(payload, details):
         check(i is not None and (i[5] & 2) and isinstance(old, list)
               and len(old) == 2 and _is_int(old[0]) and old[0] > i[3]
               and old[1] == i[4], f"bad discount entry {did}: {old!r}")
+    prev_new_ids = meta.get("previous_new_ids", [])
+    check(isinstance(prev_new_ids, list) and len(prev_new_ids) <= 64
+          and len(set(prev_new_ids)) == len(prev_new_ids)
+          and all(x in by_id and not (by_id[x][5] & 1)
+                  for x in prev_new_ids),
+          "meta.previous_new_ids mismatch")
     check(meta.get("dual") == dual, "meta.dual mismatch")
     check(meta.get("animated") == sum(i[8] for i in items), \
         "meta.animated mismatch")

@@ -61,7 +61,7 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(false),15000);
-    el.rel='stylesheet';el.href='assets/styles-profile.css?h=4bc987a5c1e581ec'+(retry?'&r=1':'')
+    el.rel='stylesheet';el.href='assets/styles-profile.css?h=1909f83a6c9e430f'+(retry?'&r=1':'')
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1289,7 +1289,7 @@ function bind(){initUx316(()=>setSide(false));
       const af=$('#activeFilters');af.innerHTML=`<button type="button" class="filter-chip" aria-label="${esc(t('remove'))}: ${esc(t('flagNew'))}"><span class="filter-chip-label">${esc(t('flagNew'))}</span> <span aria-hidden="true">✕</span></button>`;
       af.querySelector('.filter-chip').onclick=()=>{state.flags.clear();$$('#flagList input').forEach(el=>el.checked=false);scheduleApplyFilters(false,24,()=>$('#resultCount')?.focus({preventScroll:true}))};
       const fb=$('#filterBtn');if(fb){fb.dataset.active=1;fb.classList.add('has-filters')}
-      facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1))return false;if(extra&&!(it[5]&extra))return false;return true}};
+      facetCtx={q:'',allowSub:false,emptyQuery:false,parts:it=>({type:true,rest:true,flags:!!(it[5]&1)||PREV_NEW_IDS.has(it[0])}),matches:(it,ignore,extra)=>{if(ignore!=='flags'&&!(it[5]&1)&&!PREV_NEW_IDS.has(it[0]))return false;if(extra&&!(it[5]&extra))return false;return true}};
       if(window.requestIdleCallback)requestIdleCallback(()=>updateFacetCounts(),{timeout:600});else setTimeout(()=>updateFacetCounts(),600);
       const g=$('#grid');unwatchImgs(g);g.innerHTML='';g.style.paddingTop='0px';$('#empty').hidden=filtered.length>0;catalogStale=false;
       renderCap=12;renderMore();renderCap=0;

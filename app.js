@@ -291,6 +291,10 @@ function validateItemsData(d){
     const i=byIdV.get(id);
     if(v!=='bundle'||!i||i[4]!==1||i[3]!==999)bad();
   }
+  if(meta.previous_new_ids!==undefined&&(!Array.isArray(meta.previous_new_ids)
+    ||meta.previous_new_ids.length>64
+    ||new Set(meta.previous_new_ids).size!==meta.previous_new_ids.length
+    ||meta.previous_new_ids.some(id=>{const i=byIdV.get(id);return !i||(i[5]&1)})))bad();
   for(const [id,parent] of Object.entries(meta.bundleParents||{})){
     const p=byIdV.get(parent);
     if(!(meta.price999&&id in meta.price999)||!p||types[p[2]]!=='Bundle')bad();
@@ -902,7 +906,7 @@ function faQueryToEn(raw){
 const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){s=String(s);let x=(NON_ASCII.test(s)?toLatinDigits(normFa(s)):s).toLowerCase(); /* ASCII names skip 6 no-op replaces */ /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9|]+/g,' ').replace(/\|+/g,'|').replace(/^\||\|$/g,'').trim()} /* keep rose|pink OR groups */
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], TYPE_SLUG=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RECENCY=new Float64Array(0), ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], nameRankReady=false;
+let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], TYPE_SLUG=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RECENCY=new Float64Array(0), ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], PREV_NEW_IDS=new Set(), nameRankReady=false;
 /* Item details are sharded (data/details/NN.json, int(id)%32): opening
    one drawer fetches ~28KB, not all 12k details (~888KB). Bounded LRU:
    at most 4 parsed shards stay in memory. */
@@ -971,10 +975,10 @@ async function buildNormCache(){
   HUE_PARTS=(DATA.hues||[]).map(h=>h.includes('-')?h.split('-'):null);
   const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
   NAME_RANK=new Int32Array(n); nameRankReady=false; nameRankBuildGen++; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
-  BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); detailCache.clear(); detailShardCache.clear();
+  BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; PREV_NEW_IDS=new Set(DATA.meta.previous_new_ids||[]); /* previous drop, ranked after current new (owner 2026-12-31) */ similarCache.clear(); detailCache.clear(); detailShardCache.clear();
   ITEM_RECENCY=new Float64Array(n); ITEM_RANK=new Uint8Array(n);
   const PT=new Set(['Banner','Frame','Chat','Badge']);
-  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3;
+  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if((it[5]&1)||PREV_NEW_IDS.has(it[0]))NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:PREV_NEW_IDS.has(it[0])?1:(it[5]&2)?2:PT.has(DATA.types[it[2]])?3:4;
     if(i%2000===1999&&i+1<n)await yieldTask()} /* 2,000-item slices (fix-plan F3) */
   /* v632: New means new-to-old. No per-item date exists in the source,
      but ids are allocated sequentially inside each type (every current
@@ -1238,7 +1242,6 @@ function* applyFiltersGen(keepScroll,fromCurrency){
         {duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
   }
   yield; /* v526 slice: rail done, sort next */
-  const dedupRail=railIds&&railIds.size>0&&state.sort==='new'&&!state.sortRev;
   /* Currency selected: sort by THAT currency's price (dual-currency items
      must not sort by their cheaper other-currency price). */
   const val=it=>isSourceSort(state.sort)?sourceSortValue(it,state.currency):state.currency!==''?priceForCurrency(it,+state.currency):priceValue(it);
@@ -1247,14 +1250,14 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     for(let i=0;i<out.length;i++){out[i][2]=val(out[i][1]);if((i&255)===255)yield* sliceTick(slice)} /* price key once, not per comparison */
   }
   const priceCmp=(dir)=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
-  const rank=it=>dedupRail&&railIds.has(it[0])?4:(ITEM_RANK[it._i]||0); /* rail items not repeated at grid top */
+  const rank=it=>ITEM_RANK[it._i]||0;
   const by={ 'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
     'source-asc':priceCmp(1),
     'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'new':(a,b)=>((dedupRail&&railIds.has(a[1][0]))-(dedupRail&&railIds.has(b[1][0])))||((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||recencyCmp(a[1],b[1])||COLLATOR.compare(a[1][1],b[1][1])||a[1]._i-b[1]._i}; /* v656 rail=See-all tie even currency/pre-idle; v641: rail membership first, flagged drop no longer repeats at grid top */ /* v635: catalog New = flagged drop, then the familiar curated rank groups (new/discounted/profile/other, rail dedup last), newest-to-oldest by id-rank recency INSIDE each group; v632 recency across all types broke the order, A-Z inside groups was not new-to-old. Hype denominations ascending kept (v508) */
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||rank(a[1])-rank(b[1])||recencyCmp(a[1],b[1])||COLLATOR.compare(a[1][1],b[1][1])||a[1]._i-b[1]._i}; /* Owner 2026-12-31: flagged new drop first in the full catalog too, even though the rail above repeats it (reverses v641 rail dedup). v635: then the familiar curated rank groups, newest-to-oldest by id-rank recency INSIDE each group; Hype denominations ascending kept (v508) */
   if(state.sort==='name'||state.sort==='name-desc')yield* ensureNameRankGen(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   yield* sortChunkedGen(out,by[state.sort]||by.new); /* v535: stable, same order as native sort */
   if(state.sortRev)out.reverse();

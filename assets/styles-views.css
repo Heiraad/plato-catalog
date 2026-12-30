@@ -864,8 +864,13 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    the plate types are Badge/Frame/Chat/Star Skins (31). */
 .new-week.is-compact .card.type-badge .thumb img,
 .new-week.is-compact .card.type-frame .thumb img,
-.new-week.is-compact .card.type-chat .thumb img,
 .new-week.is-compact .card.type-star-skins .thumb img{align-self:start}
+/* Owner screenshot 2026-12-31: Chat previews are avatar-over-bubble
+   (349x250, bubble in the bottom ~42%), so top alignment cropped the
+   bubble itself out of the 54px compact thumb. Bottom alignment keeps
+   the same large artwork and shows the whole bubble; only the avatar
+   circle above it is cropped. Classic and grid cards are untouched. */
+.new-week.is-compact .card.type-chat .thumb img{align-self:end}
 /* v282 owner screenshot: the white line was still there in desktop
    mode. Measured on his crop, the plate top sat about 64px into
    the 72px compact thumb, so top alignment alone left an 8px

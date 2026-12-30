@@ -1832,9 +1832,9 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
    rows keep their height, grid rows stay equal. Raw never enters total. */
 .pb2-item-price:has(.source-line){flex-direction:column;align-items:flex-start;gap:2px}
 .pb2-item .price-status{line-height:1.15;white-space:normal;overflow-wrap:anywhere}
-.pb2-item .source-line{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;letter-spacing:-.01em;line-height:1.15;font-weight:600;color:var(--muted,#a3a3ad);unicode-bidi:isolate}
-.pb2-item .source-raw{display:inline-flex;align-items:center;gap:4px;unicode-bidi:isolate}
-.pb2-item .source-raw img.curIcon{width:14px!important;height:14px!important;max-width:14px!important;margin-inline-end:0!important;flex:none}
+.pb2-item .source-line{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;max-width:100%;font-size:clamp(8.5px,2.6vw,10px);letter-spacing:-.02em;line-height:1.15;font-weight:600;color:var(--muted,#a3a3ad);unicode-bidi:isolate} /* owner 2026-12-31: Source 999,999 overflowed 3-col picker cards at 11px */
+.pb2-item .source-raw{display:inline-flex;align-items:center;gap:3px;unicode-bidi:isolate}
+.pb2-item .source-raw img.curIcon{width:clamp(10px,3vw,12px)!important;height:clamp(10px,3vw,12px)!important;max-width:12px!important;margin-inline-end:0!important;flex:none}
 .pb2-sort-note{margin:8px 2px 0;color:var(--muted,#a3a3ad);font-size:12px;line-height:1.5}
 .pb2-sort-note[hidden]{display:none}
 
