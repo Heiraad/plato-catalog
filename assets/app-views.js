@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=8a96b2165346ecda'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=2a9348ea75c63f79'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=cd0ed33114a1ba27'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=a521fbe04d8f98a8'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1581,7 +1581,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     if(reg.waiting)showUpdate();
     reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})});
     document.addEventListener('visibilitychange',()=>{if(document.hidden||saveData()||Date.now()-lastUpdateCheck<3600000)return;lastUpdateCheck=Date.now();reg.update().catch(()=>{})});
-    const warm=()=>{if(saveData())return;navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})};
+    const warm=()=>{if(saveData()||!DATA||state.view!=='catalog')return; /* v643 idle warm gated on catalog-ready */navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})};
     if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});
     else setTimeout(warm,2500);
   }).catch(()=>{});

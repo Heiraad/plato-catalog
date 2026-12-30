@@ -11,7 +11,7 @@ class V452TimeoutSwTests(unittest.TestCase):
         js=read("assets/app-views.js")
         self.assertIn("function fetchJsonTimeout(url,ms=12000)", js)
         for u in ("data/profile-assets.json","data/id-colors.json","data/events.json"):
-            self.assertIn(f"fetchJsonTimeout('{u}')", js)
+            self.assertIn(f"fetchJsonTimeout('{u}'", js)
         self.assertIn("fetchJsonTimeout('data/details/'+shard+'.json')", js)
     def test_sw_activation_not_blocked_and_old_cache_kept(self):
         sw=read("sw.js")

@@ -14,7 +14,7 @@ window.__pbJsLoaded=true; /* v544: loadProfile must never execute this file twic
 let PB_ASSETS=null, pbAssetsPromise=null;
 function loadPbAssets(){
   if(PB_ASSETS)return Promise.resolve(PB_ASSETS);
-  if(!pbAssetsPromise)pbAssetsPromise=fetchJsonTimeout('data/profile-assets.json')
+  if(!pbAssetsPromise)pbAssetsPromise=fetchJsonTimeout('data/profile-assets.json',2500) /* v643 bounded wait */
     .then(d=>{const uriOk=u=>typeof u==='string'&&!!u&&u.length<=300&&!u.includes('..')&&SAFE_URI_RE.test(u);
       const entryOk=v=>uriOk(v)||(Array.isArray(v)&&v.length>=1&&v.length<=3&&uriOk(v[0])
         &&(v[1]===undefined||v[1]===''||v[1]==='u'||uriOk(v[1]))

@@ -2095,3 +2095,5 @@ html[data-saver="on"] #clearProfile{background:#121216!important;-webkit-backdro
 @media(max-width:380px){#pbDownloadMenu button{padding-inline:8px;font-size:12.5px}}
 
 @media(prefers-reduced-motion:reduce){.pb2-panel,.pb2-summary-row{animation:none!important;transition:none!important}}
+
+html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] .pb2-picker-tools{-webkit-backdrop-filter:none;backdrop-filter:none}
