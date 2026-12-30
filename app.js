@@ -1794,10 +1794,10 @@ function fitPrice(el){
 }
 function fitBadges(el){
   const badges=[...el.children];
-  if(badges.length<3)return;
-  const avail=el.clientWidth; if(avail<40)return; /* read before any write: no forced reflow */
   const compact=!!el.closest('.new-week.is-compact');
-  const base=8.5,min=compact?6:6.5;
+  if(badges.length<3&&!(compact&&badges.length===2))return; /* v674 compact 2-badge long FR/ES labels clipped */
+  const avail=el.clientWidth; if(avail<40)return; /* read before any write: no forced reflow */
+  const base=badges.length===2?8:8.5,min=compact?6:6.5;
   const labels=badges.map(b=>b.textContent.trim().toUpperCase()).join('|');
   const key='b|'+fitGen+'|'+lang+'|'+labels;
   let total=fitCache.get(key);

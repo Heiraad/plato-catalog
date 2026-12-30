@@ -49,7 +49,7 @@ class V436FastScrollTests(unittest.TestCase):
         self.assertIn(".card .price{overflow:hidden;white-space:nowrap}", css)
         self.assertIn(".card .price{flex-direction:column;align-items:flex-start;justify-content:center;height:52px;min-height:52px;gap:4px;line-height:1.15}", css)
         self.assertIn("#sidebar.sheet-moving{background:linear-gradient(180deg,rgba(5,5,8,.98)", css)
-        self.assertIn("if(badges.length<3)return;", read("app.js"))
+        self.assertIn("compact&&badges.length===2", read("app.js")) /* v674 */
 
     def test_changelog(self):
         self.assertIn("v436: fast-scroll catalog root fix", read("CHANGELOG.md"))
