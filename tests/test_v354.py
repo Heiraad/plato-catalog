@@ -12,7 +12,7 @@ class V354(unittest.TestCase):
   self.assertAlmostEqual(37.33*0.6965,26.00,places=2)
   # centre 41.51, avatar bottom 54.51, name text top 60.85: gap 6.34cqw
   self.assertAlmostEqual((38.5-15.66+37.33/2)+13.00,54.50,places=2)
-  self.assertIn('W*0.3752',js);self.assertIn('W*0.2613',js);self.assertIn('W*0.0487',js)
+  self.assertIn('37.52*u',js);self.assertIn('26.13*u',js);self.assertIn('63.14*u',js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

@@ -9,8 +9,8 @@ class V373(unittest.TestCase):
   self.assertIn('-webkit-box-pack:center!important',css)
   self.assertIn('padding-block:0!important;padding-inline:9.5%!important;line-height:1.28!important',css)
   self.assertIn('text-wrap:balance!important',css)
-  self.assertIn('actualBoundingBoxAscent',js)
-  self.assertIn('const lineH=Math.round(bioPx*1.28)',js)
+  self.assertIn("x.textBaseline='middle'",js)
+  self.assertIn('const lineH=bioPx*(faAr?1.45:1.28)',js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

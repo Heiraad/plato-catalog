@@ -8,7 +8,7 @@ class V376(unittest.TestCase):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   html=(R/'index.html').read_text(encoding='utf-8')
   self.assertIn('#view-profile .pb2-name-row{margin-top:-.39cqw!important}',css)
-  self.assertIn('-Math.round(W*0.007)',js)
+  self.assertIn('nameCy=63.14*u',js)
   self.assertIn("-webkit-box-pack:center!important",css)  # bubble text centring preserved
   self.assertIn("let pbActiveTab='identity'",js)
   self.assertIn('data-pb-tab="identity" aria-selected="true" class="active"',html)

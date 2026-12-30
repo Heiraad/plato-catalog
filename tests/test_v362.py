@@ -6,7 +6,7 @@ class V365(unittest.TestCase):
  def test_optical_centre(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'));js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   for s in ['width:max-content;max-width:100%;margin-inline:auto!important','#pbBadgeArt:empty,#view-profile #pbMiniBubble:empty{display:none!important;width:0!important','margin-top:3.29cqw!important','letter-spacing:0!important']:self.assertIn(s,css)
-  for s in ["classList.remove('pb-reserve')",'W*0.0069','(badgeW?12:16)*k+miniW','sx-=3*k']:self.assertIn(s,js)
+  for s in ["classList.remove('pb-reserve')",'63.14*u','.75*u*k+miniW','sx-=.25*u*k']:self.assertIn(s,js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

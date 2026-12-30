@@ -8,7 +8,7 @@ class V401(unittest.TestCase):
   tail=css[css.rindex('v401 bubble'):]
   self.assertIn('.pb2-bubble{margin-top:3.29cqw!important}',tail)
   app=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
-  self.assertIn('W*0.0399',app)
+  self.assertIn('69.76*u',app)
  def test_keyboard_search_same_geometry(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   tail=css[css.rindex('v401 bubble'):]

@@ -7,11 +7,11 @@ class V374(unittest.TestCase):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   self.assertIn('#view-profile .pb2-name-row{margin-top:-.39cqw!important}',css)
-  self.assertIn('-Math.round(W*0.01)',js)
+  self.assertIn('nameCy=63.14*u',js)
   # v373 bubble text centring preserved untouched
   self.assertIn('-webkit-box-pack:center!important',css)
   self.assertIn('padding-inline:9.5%!important;line-height:1.28!important',css)
-  self.assertIn('actualBoundingBoxAscent',js)
+  self.assertIn("x.textBaseline='middle'",js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

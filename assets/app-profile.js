@@ -1741,11 +1741,21 @@ async function downloadProfilePng(){
   if(!PB_ASSETS&&(profile.banner||profile.frame||profile.bubble||profile.badge))
     return{ok:false,missing:t('profile')};
   const snapProfile={...profile,bio:pbClip(profile.bio,PB_BIO_MAX)},snapUser=pbCleanUsername(pbUser),snapAvatar=pbEffectiveAvatar();
-  const W=900,H=880,cv=document.createElement('canvas');cv.width=W;cv.height=H; /* fixed Plato bubble, fixed PNG */
+  /* v634: the PNG is the preview card itself, drawn in the preview's
+     own cqw geometry (u = 1cqw) at 1800px wide. The old export used
+     its own layout: 900x880 canvas, name-row icons ~31% larger than
+     preview, bubble 2.7cqw too high, square corners, flat black body
+     and a footer line the preview never shows, so the download did
+     not look like the preview and upscaled soft on phones. Card
+     height 93.28cqw = banner 36 + frame 37.52-13.64 overlap + .31
+     margin - .39 name margin + 6.67 name row + 3.29 bubble margin +
+     18.52 bubble + 5 body padding. Animated art exports its first
+     frame; a PNG cannot carry the preview animation. */
+  const W=1800,u=W/100,H=Math.round(93.28*u),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* default 'low' softened every downscale */
   const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
-  x.fillStyle='#000';x.fillRect(0,0,W,H);
   /* v537 audit G6: every layer load starts together (Promise.all) and
      overlaps the font wait; serial awaits made worst-case export the
      SUM of seven 10s timeouts. Draw order and missing-layer priority
@@ -1759,9 +1769,10 @@ async function downloadProfilePng(){
     pngStars?load(cdn((pngSkin&&pngSkin[2])||PB_GOLD_STAR)):null,
     load(assetUrl('badge',snapProfile.badge)),
     snapProfile.bubble?load(assetUrl('bubble',snapProfile.bubble,true)):null,
-    load(assetUrl('bubble',snapProfile.bubble))]);
+    load(assetUrl('bubble',snapProfile.bubble)),
+    load('assets/coin.png'),load('assets/pip.png')]);
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])}catch{}
-  const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm]=await loadsP;
+  const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm,coinIm,pipIm]=await loadsP;
   let missing='';
   if(snapProfile.banner&&!bannerIm)missing=t('banner');
   else if(snapProfile.frame&&!frameIm)missing=t('frame');
@@ -1775,13 +1786,45 @@ async function downloadProfilePng(){
     const scale=Math.max(dw/iw,dh/ih), sw=dw/scale, sh=dh/scale;
     x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);
   };
-  if(bannerIm){
-    const bh=Math.round(W*0.36); /* v372: taller Plato banner space, 36% card width */
-    x.save();roundRectPath(x,0,0,W,bh,[28,28,0,0]);x.clip();
-    drawCover(bannerIm,0,0,W,bh);x.restore();
+  const drawContain=(im,dx,dy,dw,dh)=>{ /* preview uses object-fit:contain; stretching distorted non-square art */
+    const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
+    const scale=Math.min(dw/iw,dh/ih), w=iw*scale, h=ih*scale;
+    x.drawImage(im,dx+(dw-w)/2,dy+(dh-h)/2,w,h);
+  };
+  /* card shell: 7cqw radius, black body with the preview radial glow */
+  x.save();roundRectPath(x,0,0,W,H,7*u);x.clip();
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const glow=x.createRadialGradient(W/2,36*u,0,W/2,36*u,70*u);
+  glow.addColorStop(0,'rgba(255,255,255,.055)');glow.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=glow;x.fillRect(0,36*u,W,H-36*u);
+  if(bannerIm)drawCover(bannerIm,0,0,W,36*u);
+  else{const g=x.createLinearGradient(0,0,W,36*u);g.addColorStop(0,'#232329');g.addColorStop(1,'#17171c');
+    x.fillStyle=g;x.fillRect(0,0,W,36*u);
+    x.fillStyle='#9a9aa3';x.textAlign='center';x.textBaseline='middle';
+    x.font=`400 ${3.4*u}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
+    x.fillText(t('banner'),W/2,18*u);}
+  /* set-value pill, same glass pill the preview shows over the banner */
+  const tt={c:0,p:0};
+  for(const [key] of PB_SLOTS)addItemToTotals(tt,byId.get(snapProfile[key]));
+  const skinItem=starSkinItem(); if(pngStars>0)addItemToTotals(tt,skinItem);
+  const pillFont=2.31*u,pillIcon=3.46*u,pillGap=.96*u,pillPadX=2.12*u,pillH=pillIcon+2.31*u;
+  x.font=`700 ${pillFont}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
+  const pillParts=[t('setValue'),coinIm,`${fmt(tt.c)} ${t('coins')} ·`,pipIm,`${fmt(tt.p)} ${t('pips')}`];
+  const pillW=pillParts.reduce((s,p)=>s+(typeof p==='string'?x.measureText(p).width:pillIcon),0)+pillGap*(pillParts.length-1)+pillPadX*2;
+  const rtl=document.documentElement.dir==='rtl';
+  const pillX=rtl?1.92*u:W-1.92*u-pillW,pillY=1.92*u;
+  x.save();roundRectPath(x,pillX,pillY,pillW,pillH,pillH/2);
+  x.fillStyle='rgba(10,10,12,.72)';x.fill();
+  x.strokeStyle='rgba(255,255,255,.30)';x.lineWidth=Math.max(1,.19*u);x.stroke();x.restore();
+  x.fillStyle='#fff';x.textBaseline='middle';x.direction=rtl?'rtl':'ltr';
+  let px=rtl?pillX+pillW-pillPadX:pillX+pillPadX;
+  for(const p of pillParts){
+    if(typeof p==='string'){const w=x.measureText(p).width;x.textAlign=rtl?'right':'left';x.fillText(p,px,pillY+pillH/2+.1*u);px+=rtl?-(w+pillGap):w+pillGap}
+    else{if(p)drawContain(p,rtl?px-pillIcon:px,pillY+(pillH-pillIcon)/2,pillIcon,pillIcon);px+=rtl?-(pillIcon+pillGap):pillIcon+pillGap}
   }
-  const frameSize=Math.round(W*0.3752),fx=(W-frameSize)/2,fy=Math.round(W*0.36-W*0.1876+W*0.0512); /* v366: 30.4% pfp on banner, 69.6% below */
-  const avatarSize=Math.round(W*0.2613),ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
+  x.direction='ltr';
+  const frameSize=37.52*u,fx=(W-frameSize)/2,fy=22.36*u; /* v366: 30.4% pfp on banner, 69.6% below */
+  const avatarSize=26.13*u,ax=(W-avatarSize)/2,ay=fy+(frameSize-avatarSize)/2;
   const frameAsset=pbAsset('frame',snapProfile.frame);
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
   const drawAvatar=()=>{ /* GIF avatar: canvas draws first frame */
@@ -1790,66 +1833,73 @@ async function downloadProfilePng(){
     else{x.fillStyle='#1b1b20';x.fillRect(ax,ay,avatarSize,avatarSize)}
     x.restore();
   };
-  if(layer==='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
+  if(layer==='under'&&frameIm)drawContain(frameIm,fx,fy,frameSize,frameSize);
   drawAvatar();
-  if(layer!=='under'&&frameIm)x.drawImage(frameIm,fx,fy,frameSize,frameSize);
-  let y=fy+frameSize+Math.round(W*0.0487)-Math.round(W*0.0069)-Math.round(W*0.01)-Math.round(W*0.007); /* v376: name and bubble up another .7cqw toward pfp */
-  x.textAlign='center';
-  const name=snapUser||PB_DEFAULT_USER;
-  const stars=pngStars;
-  /* shrink the whole name row to fit long usernames inside the card */
-  let fontPx=50, nameW=0, starsW=0, badgeW=0, miniW=0, groupW=0;
+  if(layer!=='under'&&frameIm)drawContain(frameIm,fx,fy,frameSize,frameSize);
+  /* name row: preview 5.8cqw/600, icons 4.75cqw, gaps 1/.75cqw,
+     row centre 63.14cqw; shrink as one unit only if it overflows */
+  const name=snapUser||PB_DEFAULT_USER,stars=pngStars,nameCy=63.14*u;
+  let k=1,nameW=0,starsW=0,badgeW=0,miniW=0,groupW=0;
   for(;;){
-    x.font=`700 ${fontPx}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
+    x.font=`600 ${5.8*u*k}px Inter,Vazirmatn,"Noto Sans Arabic",sans-serif`;
     nameW=x.measureText(name).width;
-    const k=fontPx/50;
-    starsW=sim&&stars?(stars*48-3)*k:0; badgeW=badgeIm?56*k:0; miniW=miniIm?56*k:0;
-    groupW=nameW+(starsW?16*k+starsW:0)+(badgeW?16*k+badgeW:0)+(miniW?(badgeW?12:16)*k+miniW:0);
-    if(groupW<=W-80||fontPx<=24)break;
-    fontPx-=2;
+    starsW=sim&&stars?(stars*4.75+(stars-1)*.25)*u*k:0;
+    badgeW=badgeIm?4.75*u*k:0; miniW=miniIm?4.75*u*k:0;
+    groupW=nameW+(starsW?1*u*k+starsW:0)+(badgeW?.75*u*k+badgeW:0)+(miniW?.75*u*k+miniW:0);
+    if(groupW<=92*u||k<=.45)break;
+    k-=.03;
   }
-  const k=fontPx/50;
   x.fillStyle=snapProfile.color||PB_DEFAULT_COLOR;x.direction=firstStrongDir(name);
+  x.textAlign='left';x.textBaseline='middle';
   let sx=(W-groupW)/2;
-  x.textAlign='left'; x.fillText(name,sx,y); sx+=nameW;
-  if(starsW){sx+=16*k;for(let i=0;i<stars;i++){x.drawImage(sim,sx,y-40*k,45*k,45*k);sx+=48*k}sx-=3*k}
-  if(badgeIm){sx+=16*k;x.drawImage(badgeIm,sx,y-48*k,56*k,56*k);sx+=56*k}
-  if(miniIm){sx+=(badgeIm?12:16)*k;x.drawImage(miniIm,sx,y-48*k,56*k,56*k)}
+  x.fillText(name,sx,nameCy); sx+=nameW;
+  if(starsW){sx+=1*u*k;for(let i=0;i<stars;i++){drawContain(sim,sx,nameCy-2.375*u*k,4.75*u*k,4.75*u*k);sx+=5*u*k}sx-=.25*u*k}
+  if(badgeIm){sx+=.75*u*k;drawContain(badgeIm,sx,nameCy-2.375*u*k,badgeW,badgeW);sx+=badgeW}
+  if(miniIm){sx+=.75*u*k;drawContain(miniIm,sx,nameCy-2.375*u*k,miniW,miniW)}
   x.textAlign='center';
-  y+=Math.round(W*0.0399)+Math.round(W*0.0069); /* v401: bubble a few px lower, matches CSS margin 3.29cqw */
   const bioText=snapProfile.bio||sampleBio();
-  const bw=Math.round(W*0.88),bh2=Math.round(W*0.1852),bx=(W-bw)/2; /* v372 fixed wider Plato bubble 88% x 18.52% */
-  if(bubbleIm)drawNineSlice(x,bubbleIm,bx,y,bw,bh2);
-  else{x.fillStyle='#26262c';roundRectPath(x,bx,y,bw,bh2,24);x.fill()}
+  const bw=88*u,bh2=18.52*u,bx=(W-bw)/2,by=69.76*u; /* v372 fixed wider Plato bubble 88% x 18.52cqw */
+  if(bubbleIm)drawNineSlice(x,bubbleIm,bx,by,bw,bh2);
+  else{x.fillStyle='#232329';roundRectPath(x,bx,by,bw,bh2,4.5*u);x.fill()}
   const bubbleAsset=pbAsset('bubble',snapProfile.bubble);
   x.fillStyle=bubbleAsset?(bubbleAsset[2]||'#ffffff'):'#EAE8EF'; /* owner: default bio text exact #EAE8EF */
   /* direction from the drawn text: empty bio draws the fa/ar sample */
   x.direction=firstStrongDir(bioText);
-  /* Wrap on word boundaries (Persian letter joins survive); only a single
-     word wider than the bubble falls back to grapheme splitting. */
+  /* Preview bubble text is fixed 4.59cqw, balanced wrap, two-line
+     clamp with ellipsis; export now matches instead of shrinking. */
   const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
   const graphemesOf=w=>seg?[...seg.segment(w)].map(z=>z.segment):[...w];
-  let bioPx=Math.round(W*0.0459),lines=[]; /* fixed Roboto size; only long text shrinks to stay in fixed bubble */
-  for(;bioPx>=22;bioPx-=2){
-    x.font=`400 ${bioPx}px Roboto,Vazirmatn,"Noto Sans Arabic",Arial,sans-serif`;
-    lines=[];let line='';
-    const pushWord=w=>{
-      const next=line?line+' '+w:w;
-      if(line&&x.measureText(next).width>bw*0.81){lines.push(line);line=w}else line=next;
-      while(x.measureText(line).width>bw*0.81){ /* one over-wide word */
-        let cut=''; for(const g of graphemesOf(line)){if(cut&&x.measureText(cut+g).width>bw*0.81)break;cut+=g}
-        if(!cut)break; lines.push(cut); line=line.slice(cut.length);
-      }
-    };
-    for(const w of bioText.split(/\s+/).filter(Boolean))pushWord(w);
-    if(line)lines.push(line);
-    if(lines.length<=2)break;
+  const bioPx=4.59*u,maxW=bw*.81;
+  x.font=`400 ${bioPx}px Roboto,Vazirmatn,"Noto Sans Arabic",Arial,sans-serif`;
+  const words=bioText.split(/\s+/).filter(Boolean);
+  let lines=[];let line='';
+  const pushWord=w=>{
+    const next=line?line+' '+w:w;
+    if(line&&x.measureText(next).width>maxW){lines.push(line);line=w}else line=next;
+    while(x.measureText(line).width>maxW){ /* one over-wide word */
+      let cut=''; for(const g of graphemesOf(line)){if(cut&&x.measureText(cut+g).width>maxW)break;cut+=g}
+      if(!cut)break; lines.push(cut); line=line.slice(cut.length);
+    }
+  };
+  for(const w of words)pushWord(w);
+  if(line)lines.push(line);
+  if(lines.length===2&&words.length>1){ /* text-wrap:balance */
+    let best=null;
+    for(let i=1;i<words.length;i++){
+      const a=words.slice(0,i).join(' '),b=words.slice(i).join(' ');
+      const wa=x.measureText(a).width,wb=x.measureText(b).width;
+      if(wa<=maxW&&wb<=maxW&&(!best||Math.max(wa,wb)<best[0]))best=[Math.max(wa,wb),a,b];
+    }
+    if(best)lines=[best[1],best[2]];
   }
   if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/\s*$/,'')+'…'}
-  const lineH=Math.round(bioPx*1.28); /* v373: matches CSS line box */
-  lines.forEach((l,i)=>{const m=x.measureText(l),asc=m.actualBoundingBoxAscent||bioPx*0.72,desc=m.actualBoundingBoxDescent||bioPx*0.21,cy=y+bh2/2+(i-(lines.length-1)/2)*lineH+bioPx*0.022;x.fillText(l,W/2,cy+(asc-desc)/2)}); /* v373: glyph-box optical centre */
-  x.direction='ltr';x.fillStyle='#9a9aa3';x.font='24px Inter,Vazirmatn,sans-serif';
-  x.fillText('PlatoDex by Heiraad',W/2,Math.min(H-28,y+bh2+52));
+  const faAr=/[\u0590-\u08FF]/.test(bioText);
+  const lineH=bioPx*(faAr?1.45:1.28);
+  x.textBaseline='middle';
+  lines.forEach((l,i)=>x.fillText(l,W/2,by+bh2/2+(i-(lines.length-1)/2)*lineH+(faAr?.16:.10)*u));
+  x.restore(); /* card clip */
+  x.save();roundRectPath(x,.5,.5,W-1,H-1,7*u);
+  x.strokeStyle='#1c1c22';x.lineWidth=1;x.stroke();x.restore();
   if(missing){dbg('PNG FAIL missing '+missing);cv.width=0;cv.height=0;return{ok:false,missing}}
   try{
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;

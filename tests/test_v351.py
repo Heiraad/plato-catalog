@@ -11,7 +11,7 @@ class V351(unittest.TestCase):
   self.assertAlmostEqual(39.80*0.96,38.21,places=2)
   self.assertAlmostEqual(27.72*0.96,26.61,places=2)
   self.assertAlmostEqual(26.61*112/78,38.21,places=2)
-  self.assertIn('W*0.3752',js);self.assertIn('W*0.2613',js);self.assertIn('W*0.1876',js)
+  self.assertIn('37.52*u',js);self.assertIn('26.13*u',js);self.assertIn('22.36*u',js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

@@ -6,7 +6,7 @@ class V361(unittest.TestCase):
  def test_full_plato_ratios(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'));js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   for s in ['height:36cqw!important','width:37.52cqw!important;height:37.52cqw!important;margin-bottom:0.31cqw!important','width:88%!important']:self.assertIn(s,css)
-  for s in ['W*0.36','W*0.3752','W*0.2613','W*0.88','W*0.1852']:self.assertIn(s,js)
+  for s in ['36*u','37.52*u','26.13*u','88*u','18.52*u']:self.assertIn(s,js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

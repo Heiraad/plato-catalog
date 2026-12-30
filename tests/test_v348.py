@@ -11,7 +11,7 @@ class V348(unittest.TestCase):
   self.assertIn('#view-profile .pb2-avatarImg{width:69.64%!important;height:69.64%!important}',tail)
   self.assertAlmostEqual(26.61*112/78,38.21,places=2)
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
-  self.assertIn('W*0.3752',js);self.assertIn('W*0.2613',js)
+  self.assertIn('37.52*u',js);self.assertIn('26.13*u',js)
  def test_accordion_wrapper_and_editor(self):
   html=(R/'index.html').read_text(encoding='utf-8')
   self.assertEqual(html.count('class="pb-pop-inner"'),2)

@@ -8,7 +8,7 @@ class V365(unittest.TestCase):
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
   for s in ['width:88%!important','canvas{width:100%!important;height:18.52cqw!important','font-size:4.59cqw!important']:
    self.assertIn(s,css)
-  for s in ['W*0.88','W*0.1852','bw*0.81']:
+  for s in ['88*u','18.52*u','maxW=bw*.81']:
    self.assertIn(s,js)
  def test_version(self):
   css=((R/'assets/styles-profile.css').read_text(encoding='utf-8')+(R/'assets/styles-views.css').read_text(encoding='utf-8'))

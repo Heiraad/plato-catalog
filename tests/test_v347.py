@@ -9,7 +9,7 @@ class V347(unittest.TestCase):
   self.assertIn('width:37.52cqw!important;height:37.52cqw!important',tail)
   self.assertIn('margin-top:-13.64cqw!important',tail)
   js=((R/'assets/app-profile.js').read_text(encoding='utf-8')+(R/'assets/app-views.js').read_text(encoding='utf-8'))
-  self.assertIn('W*0.3752',js);self.assertIn('W*0.1876',js)
+  self.assertIn('37.52*u',js);self.assertIn('22.36*u',js)
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")
