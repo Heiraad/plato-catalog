@@ -249,8 +249,8 @@ const moneyLabel=baseToman=>{const x=foreignPrice(baseToman);return x.priced?(is
 const foreignNoteText=()=>isForeignLang()?t().foreignNote.replace('{markup}',String(foreignMarkup())):'';
 const pricingCategory=item=>(Number(item[5])&4)?'rare':'shop';
 let pricingTiers=[];
-const pricingTierFor=(category,currency,price)=>pricingTiers.find(x=>x.category===category&&x.currency===currency&&price>=x.min_value&&(x.max_value===null||price<=x.max_value))||null;
-function pricingTierAmount(category,currency,price,qty){const row=pricingTierFor(category,currency,price);if(!row)return null;const q=Math.max(1,Math.floor(+qty)||1);if(row.mode==='rate'){const units=price*q;return currency==='coins'?Math.round(units/1000*row.toman):units*row.toman}return row.toman*q}
+const pricingTierFor=(category,currency,price)=>currency!=='coins'?null:(pricingTiers.find(x=>x.category===category&&x.currency==='coins'&&price>=x.min_value&&(x.max_value===null||price<=x.max_value))||null);
+function pricingTierAmount(category,currency,price,qty){const row=pricingTierFor(category,currency,price);if(!row)return null;const q=Math.max(1,Math.floor(+qty)||1);if(row.mode==='rate')return Math.round(price*q/1000*row.toman);return row.toman*q}
 const categoryLabel=item=>pricingCategory(item)==='rare'?t().rareItem:t().shopItem;
 const pricingNote=item=>pricingCategory(item)==='rare'?t().pricingRare:t().pricingShop;
 const cartPricingNote=entries=>{const cats=new Set(entries.map(({item})=>pricingCategory(item)));return !cats.size?'':cats.size>1?t().pricingMixed:(cats.has('rare')?t().pricingCartRare:t().pricingCartShop)};
@@ -591,14 +591,14 @@ async function loadShopConfig(){
       const tiers=[];
       for(const x of cfg.pricing_tiers){
         if(!x||typeof x!=='object'||Array.isArray(x))continue;
-        if(!['shop','rare'].includes(x.category)||!['coins','pips'].includes(x.currency)||!['fixed','rate'].includes(x.mode))continue;
+        if(!['shop','rare'].includes(x.category)||x.currency!=='coins'||!['fixed','rate'].includes(x.mode))continue;
         const min=cfgNum(x.min_value,1000000000),max=x.max_value===null?null:cfgNum(x.max_value,1000000000),toman=cfgNum(x.toman,1000000000000);
         if(min===null||!Number.isInteger(min)||min<1||toman===null||!Number.isInteger(toman)||toman<1)continue;
         if(max!==null&&(!Number.isInteger(max)||max<min))continue;
         tiers.push({category:x.category,currency:x.currency,min_value:min,max_value:max,mode:x.mode,toman});
         if(tiers.length>=10000)break;
       }
-      pricingTiers=tiers.sort((a,b)=>a.category.localeCompare(b.category)||a.currency.localeCompare(b.currency)||a.min_value-b.min_value);
+      pricingTiers=tiers.sort((a,b)=>a.category.localeCompare(b.category)||a.min_value-b.min_value);
     }
     if(Array.isArray(cfg.packs)){
       /* Integer amounts only, deduped by cat+amount (first wins), explicit
