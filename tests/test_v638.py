@@ -20,7 +20,7 @@ class V638(unittest.TestCase):
   prof=(R/'assets/app-profile.js').read_text()
   for s in ['pbWmEmbedVideo(cv,wmPayload)','captureStream(60)','captureStream(0)',
             'track.requestFrame','videoBitsPerSecond:mime.includes(','resizeWidth:maxW',
-            'desynchronized:true','ceil(total/240)']:
+            'desynchronized:true','ceil(total/120)']:
    self.assertIn(s,prof,s)
   seg=prof[prof.index('async function downloadProfileVideo()'):]
   self.assertNotIn('captureStream(30)',seg)

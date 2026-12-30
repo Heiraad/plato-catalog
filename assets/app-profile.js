@@ -1778,7 +1778,7 @@ async function pbExportScene(){
   else if(snapProfile.bubble&&!miniIm)missing=t('chatBubble');
   else if(snapProfile.bubble&&!bubbleIm)missing=t('chatBubble');
   const urls={banner:assetUrl('banner',snapProfile.banner),frame:assetUrl('frame',snapProfile.frame),avatar:snapAvatar||PB_DEFAULT_AVATAR,badge:assetUrl('badge',snapProfile.badge),mini:snapProfile.bubble?assetUrl('bubble',snapProfile.bubble,true):null,bubble:assetUrl('bubble',snapProfile.bubble)};
-  return{snapProfile,snapUser,snapAvatar,pngStars,missing,urls,ims:{banner:bannerIm,frame:frameIm,avatar:avatarIm,star:sim,badge:badgeIm,mini:miniIm,bubble:bubbleIm}};
+  return{snapProfile,snapUser,snapAvatar,avatarBlob:snapAvatar?(pbAvatarBlob||dataUrlToBlob(snapAvatar)):null,pngStars,missing,urls,ims:{banner:bannerIm,frame:frameIm,avatar:avatarIm,star:sim,badge:badgeIm,mini:miniIm,bubble:bubbleIm}};
 }
 /* v636: one card renderer for PNG + video. No set-value pill in
    downloads (owner: pill stays preview-only). ims values may be
@@ -2039,23 +2039,33 @@ async function downloadProfilePng(){
    (GIF/WebP/APNG), composited on the same card renderer and recorded
    with MediaRecorder: MP4 where supported (Safari/new Chrome), else
    WebM. No library, no server. Static set -> {none:true}. */
-async function pbDecodeFrames(url,maxW){
-  if(!url||typeof ImageDecoder==='undefined')return null;
+async function pbDecodeFrames(url,maxW,blob){
+  if((!url&&!blob)||typeof ImageDecoder==='undefined')return null;
   try{
-    const res=await fetch(url,{mode:'cors'}); if(!res.ok)return null;
-    const buf=await res.arrayBuffer();
-    const type=(res.headers.get('content-type')||'').split(';')[0]||(url.startsWith('data:image/gif')?'image/gif':url.startsWith('data:image/webp')?'image/webp':'image/webp');
+    /* v640 P1-01: uploaded avatar bytes go straight to ImageDecoder;
+       fetch(blob:/data:) is CSP-blocked, so a GIF avatar never animated. */
+    let buf,type;
+    if(blob){buf=await blob.arrayBuffer();type=(blob.type||'').split(';')[0]}
+    else if(url.startsWith('data:')){const b=dataUrlToBlob(url);if(!b)return null;buf=await b.arrayBuffer();type=b.type}
+    else{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
+      try{const res=await fetch(url,{mode:'cors',signal:ctl.signal});if(!res.ok)return null;
+      buf=await res.arrayBuffer();type=(res.headers.get('content-type')||'').split(';')[0]}finally{clearTimeout(timer)}}
+    type=type||'image/webp';
     if(!(await ImageDecoder.isTypeSupported(type).catch(()=>false)))return null;
     const dec=new ImageDecoder({data:buf,type});
     await dec.tracks.ready;
     const track=dec.tracks.selectedTrack;
     if(!track||track.frameCount<2){dec.close();return null}
-    const total=track.frameCount,step=Math.max(1,Math.ceil(total/240)),frames=[];
+    const total=track.frameCount,step=Math.max(1,Math.ceil(total/120)),frames=[];let retained=0;const deadline=Date.now()+15000;
     let dur=0;
     for(let i=0;i<total;i+=step){
+      if(Date.now()>deadline)break; /* v640 P1-02: stalled decode must not pin Download */
       const {image}=await dec.decode({frameIndex:i});
       const d=Math.max(20,(image.duration||100000)/1000)*step;
-      frames.push({bmp:await createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined),dur:d}); dur+=d; image.close();
+      const bmp=await createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined);
+      retained+=bmp.width*bmp.height*4; image.close();
+      if(retained>96*1024*1024){bmp.close?.();break} /* retained-bitmap cap per layer */
+      frames.push({bmp,dur:d}); dur+=d;
     }
     dec.close();
     return frames.length>1?{frames,dur}:null;
@@ -2069,11 +2079,11 @@ async function downloadProfileVideo(){
   const layers=['banner','frame','avatar','badge','mini','bubble'];
   const anim={};
   const layerW={banner:1080,frame:420,avatar:300,badge:64,mini:64,bubble:960};
-  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k])}));
+  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null)}));
   const active=layers.filter(k=>anim[k]);
   if(!active.length)return{ok:false,none:true};
   const durMs=Math.min(6000,Math.max(1500,...active.map(k=>anim[k].dur)));
-  const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
+  const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=1008; /* even height for AVC */
   const x=cv.getContext('2d',{alpha:false,desynchronized:true});
   /* v638 smooth 60fps: sequential frame pointers (no per-frame scan),
      reused ims object, fast watermark, opaque desync canvas. */
