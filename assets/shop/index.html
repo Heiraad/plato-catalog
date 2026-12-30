@@ -87,7 +87,7 @@ const R = {
   coin1000: parseFloat(Q.get('coin1000')) || 0,
   pip: parseFloat(Q.get('pip')) || 0,
 };
-const CATALOG = Q.get('catalog') || 'https://heiraad.github.io/plato-catalog/data/items.json';
+const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG = 'https://profile.platocdn.com/';
 const I18N = {
   fa:{dir:'rtl',sub:'آیتم رو سرچ کن، انتخاب کن، سفارش بده',search:'🔍 سرچ آیتم، مثلا star',all:'همه',coins:'🪙 کوین',pips:'💎 پیپ',
@@ -107,6 +107,7 @@ let lang = ['fa','en','ar'].includes(Q.get('lang')) ? Q.get('lang') : 'fa';
 let items = [], types = [], cur = '', typeFilter = -1, sel = null;
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('en-US');
+const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function t(){ return I18N[lang]; }
 function applyLang(){
@@ -125,7 +126,7 @@ function renderChips(){
   const chips = [{v:-2,label:t().all},{v:-3,label:t().coins},{v:-4,label:t().pips}]
     .concat(types.map((x,i)=>({v:i,label:x})));
   $('chips').innerHTML = chips.map(c =>
-    `<button data-v="${c.v}" class="${typeFilter===c.v?'on':''}">${c.label}</button>`).join('');
+    `<button data-v="${c.v}" class="${typeFilter===c.v?'on':''}">${esc(c.label)}</button>`).join('');
   $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { typeFilter = +b.dataset.v; renderChips(); render(); });
 }
 function priceLabel(it){ return `${fmt(it[3])} ${it[4] ? '💎' : '🪙'}`; }
@@ -138,8 +139,8 @@ function render(){
   list = list.slice(0, 120);
   $('grid').innerHTML = list.length ? list.map(it =>
     `<div class="item ${sel && sel[0]===it[0] ? 'sel':''}" data-id="${it[0]}">
-       <img loading="lazy" src="${IMG}${it[6]}" alt="">
-       <div class="n">${it[1].replace(/</g,'&lt;')}</div><div class="p" dir="ltr">${priceLabel(it)}</div>
+       <img loading="lazy" src="${IMG}${esc(it[6])}" alt="">
+       <div class="n">${esc(it[1])}</div><div class="p" dir="ltr">${priceLabel(it)}</div>
      </div>`).join('')
     : `<div class="empty">${t().none}</div>`;
   $('grid').querySelectorAll('.item').forEach(el => el.onclick = () => select(items.find(i => i[0] === el.dataset.id)));
