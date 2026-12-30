@@ -37,6 +37,8 @@ const ORIGIN = 'https://heiraad.github.io';
 const SCOPE = ORIGIN + '/plato-catalog/';
 const CAT = SCOPE + 'categories/badge.html';
 const CDN = 'https://profile.platocdn.com/badges/x.png';
+const ASSET_H_TOP=(()=>{const ah=(code.match(/const ASSET_H=(\{[^}]*\});/)||[])[1];return ah?new Function('return '+ah)():{}})();
+const SHELL_MARK='<meta name="platodex-version" content="'+version+'">'+['styles.css','assets/styles-views.css','app.js','assets/app-views.js'].map(p=>p+'?v='+version.slice(1)+'&h='+ASSET_H_TOP[p]).join(' ');
 const listConst = name => {
   const m = code.match(new RegExp('const ' + name + '=(\\[[^\\]]*\\])'));
   assert(m, name + ' list found in sw.js');
@@ -50,7 +52,7 @@ let passed = 0;
 function ok(cond, msg) { assert(cond, msg); passed++; console.log('ok - ' + msg); }
 async function bodyIs(res, expected, msg) {
   const t = await res.text();
-  ok(t === expected, msg + ' (got ' + JSON.stringify(t.slice(0, 90)) + ')');
+  ok(t.startsWith(expected), msg + ' (got ' + JSON.stringify(t.slice(0, 90)) + ')');
 }
 
 class FakeResponse {
@@ -77,7 +79,7 @@ class FakeResponse {
     r.type = 'error'; r.ok = false; return r;
   }
 }
-const html = (body, init = {}) => new FakeResponse(body, {
+const html = (body, init = {}) => new FakeResponse(body+SHELL_MARK, {
   headers: { 'content-type': 'text/html; charset=utf-8' }, ...init,
 });
 const opaque = body => new FakeResponse(body, { status: 0, type: 'opaque' });
@@ -105,8 +107,11 @@ const typedOk = req => {
     : u.endsWith('.woff2') ? 'font/woff2'
     : /\.(?:png|jpe?g|webp)$/.test(u) ? 'image/png'
     : 'text/html; charset=utf-8';
+  const rel=u.replace(SCOPE,'').split('?')[0];
   const body = (u.endsWith('.json') || u.endsWith('.webmanifest'))
-    ? jsonBodyFor(u) : 'OK';
+    ? jsonBodyFor(u)
+    : (ASSET_H_TOP[rel]||rel==='index.html')
+      ? fs.readFileSync(require('path').join(require('path').dirname(process.argv[2]),rel),'utf8') : 'OK';
   return new FakeResponse(body, { headers: { 'content-type': type } });
 };
 const corsImg = (body, init = {}) => new FakeResponse(body, {
@@ -207,13 +212,14 @@ function makeEnv(seed, handlerRef, opts = {}) {
     registration: { scope: SCOPE },
     skipped: false, claimed: false,
     navigator: { connection: { saveData: !!opts.saveData } },
+    crypto: require('crypto').webcrypto,
     addEventListener: (t, f) => { listeners[t] = f; },
     skipWaiting: async () => { self.skipped = true; },
     clients: { claim: async () => { self.claimed = true; } },
   };
   const sandbox = {
     self, location: self.location, caches, fetch: fetchFn,
-    Request: FakeRequest, Response: FakeResponse, Headers, URL, console,
+    Request: FakeRequest, Response: FakeResponse, Headers, URL, console, crypto: require('crypto').webcrypto,
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);

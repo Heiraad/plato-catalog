@@ -48,7 +48,7 @@ class V306(unittest.TestCase):
   self.assertIn('prefers-reduced-data',h);self.assertIn("connect-src https://cloudflareinsights.com",h)
   self.assertNotIn('blob:',h.split('Content-Security-Policy')[1].split('>')[0])
  def test_sw_cross_version_guard(self):
-  self.assertIn(r"app\.js\?v=",read('sw.js'))
+  self.assertIn("bodyOk('index.html',r)",read('sw.js'))
  def test_boot_parse_before_render(self):
   js=read('assets/app-views.js')
   self.assertIn('applyHash(true)',js);self.assertIn('TYPE_SLUGS',js)

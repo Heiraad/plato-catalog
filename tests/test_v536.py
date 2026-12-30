@@ -56,12 +56,12 @@ const load=p=>JSON.parse(fs.readFileSync(p,'utf8'));
   sw=read('sw.js')
   # install: soft items/manifest, valid-old fallback, no store when invalid
   self.assertIn("const soft=u==='data/items.json'||u==='manifest.webmanifest'",sw)
-  self.assertIn("if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))){",sw)
+  self.assertIn("if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))||!(await bodyOk(u,r))){",sw)
   self.assertIn("for(const [u,r] of staged)if(r)await cache.put(u,r);",sw)
   # preserve/warm + generic manifest store/revalidate shape-checked
-  self.assertIn("if(old&&expectedType(u,old)&&await shapeOk(u,old,true))",sw)
-  self.assertIn("if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r)))throw new Error(r.status);",sw)
-  self.assertIn("&&await shapeOk(rel,r)){ /* v536 G2: no cache shape-invalid */",sw)
+  self.assertIn("if(old&&expectedType(u,old)&&await shapeOk(u,old,true)&&await bodyOk(u,old))",sw)
+  self.assertIn("if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))||!(await bodyOk(u,r)))throw new Error(r.status);",sw)
+  self.assertIn("&&await shapeOk(rel,r)&&await bodyOk(rel,r)){ /* v536 G2 + v664 hash verify */",sw)
   # data(): invalid legacy evicted everywhere, invalid network never stored
   self.assertIn("if((cached&&!hit)||(hit&&!(await shapeOk(key.pathname,hit,true)))){",sw)
   self.assertIn("await (await caches.open(name)).delete(key.href).catch(()=>{});",sw)

@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v663';
-const ASSET_H={'app.js':'ea729615174573ba','assets/app-views.js':'8f4f9260757cbf4a','assets/app-profile.js':'a41677309782a971','styles.css':'002fecf8be44da40','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
+const VERSION='v664';
+const ASSET_H={'app.js':'fae9b6ab9975f5b9','assets/app-views.js':'8f4f9260757cbf4a','assets/app-profile.js':'a41677309782a971','styles.css':'002fecf8be44da40','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -208,6 +208,25 @@ async function marked(r){
     {status:r.status,statusText:r.statusText,headers});
 }
 const storeCopy=async(path,r)=>isShapePath(path)?marked(r):r.clone();
+/* v664 audit: verify before store. Hash key must equal body hash;
+   shell must carry this version marker + this version's asset refs.
+   A deploy-race/stale-CDN body can no longer poison the cache. */
+const SHELL_ASSETS=['styles.css','assets/styles-views.css','app.js','assets/app-views.js'];
+async function bodyOk(rel,r){
+  rel=String(rel).split('?')[0];
+  try{
+    if(rel==='index.html'){
+      const text=await r.clone().text();
+      return text.includes('name="platodex-version" content="'+VERSION+'"')
+        &&SHELL_ASSETS.every(p=>new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\?(?:v=\\d+&)?h='+ASSET_H[p]+'(?![0-9a-f])').test(text));
+    }
+    const want=ASSET_H[rel];if(!want)return true;
+    if(!(self.crypto&&crypto.subtle))return true;
+    const buf=await (await r.clone().blob()).arrayBuffer();
+    const dig=await crypto.subtle.digest('SHA-256',buf);
+    return [...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16)===want;
+  }catch(err){return false}
+}
 const trimLocks=new Map(),trimPending=new Set();
 function trim(cacheName,cap){ /* merge concurrent trims: one run + at most one rerun */
   if(trimLocks.has(cacheName)){trimPending.add(cacheName+'|'+cap);return trimLocks.get(cacheName)}
@@ -300,16 +319,16 @@ self.addEventListener('install',e=>{
         const validOld=async()=>{
           if(!oldChecked){oldChecked=true;
             const old=await caches.match(u,{ignoreSearch:true});
-            if(old&&expectedType(u,old)&&await shapeOk(u,old,true))
+            if(old&&expectedType(u,old)&&await shapeOk(u,old,true)&&await bodyOk(u,old))
               oldCopy=await storeCopy(u,new Response(await old.blob(),{status:old.status,statusText:old.statusText,headers:old.headers}));}
           return oldCopy||null;
         };
-        if(u.includes('?h=')){const exact=await caches.match(u);if(exact&&expectedType(u,exact)&&await shapeOk(u,exact,true))return [u,await storeCopy(u,new Response(await exact.blob(),{status:exact.status,statusText:exact.statusText,headers:exact.headers}))];} /* v609 same hash = same bytes: copy forward, zero network */
+        if(u.includes('?h=')){const exact=await caches.match(u);if(exact&&expectedType(u,exact)&&await shapeOk(u,exact,true)&&await bodyOk(u,exact))return [u,await storeCopy(u,new Response(await exact.blob(),{status:exact.status,statusText:exact.statusText,headers:exact.headers}))];} /* v609 same hash = same bytes: copy forward, zero network */
         if(!fresh.has(u)){const old=await validOld();if(old)return [u,old];}
         let r;
         try{r=await fetch(new Request(u,{cache:'no-cache'}))} /* revalidate, not reload: page just downloaded these, unchanged bytes come back 304 */
         catch(err){if(soft)return [u,await softFallback()];throw err}
-        if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))){
+        if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))||!(await bodyOk(u,r))){
           if(soft)return [u,await softFallback()];
           throw new Error(u+' '+r.status+' '+typeOf(r));
         }
@@ -340,7 +359,7 @@ async function preserveOptional(cache,u){
   if(cur&&expectedType(u,cur)&&await shapeOk(u,cur,true))return;
   if(cur)await cache.delete(u).catch(()=>{}); /* wrong type/shape: never preserved */
   const old=await caches.match(u,{ignoreSearch:true});
-  if(old&&expectedType(u,old)&&await shapeOk(u,old,true))
+  if(old&&expectedType(u,old)&&await shapeOk(u,old,true)&&await bodyOk(u,old))
     await cache.put(u,await storeCopy(u,old)).catch(()=>{});
 }
 async function warmExact(cache,u){ /* v607 PROFILE pair exact ?v= only, never preserveOptional/ignoreSearch (v544) */
@@ -348,7 +367,7 @@ async function warmExact(cache,u){ /* v607 PROFILE pair exact ?v= only, never pr
   if(cur&&expectedType(u,cur))return;
   if(cur)await cache.delete(u).catch(()=>{});
   try{const r=await fetch(u,{cache:'no-cache'});
-    if(!r.ok||r.status!==200||!expectedType(u,r))throw new Error(r.status);
+    if(!r.ok||r.status!==200||!expectedType(u,r)||!(await bodyOk(u,r)))throw new Error(r.status);
     await cache.put(u,r);}
   catch(err){/* on-demand loader owns recovery; never substitute old version */}
 }
@@ -357,7 +376,7 @@ async function warmOptional(cache,u){
   const cur=await cache.match(u);
   if(cur&&expectedType(u,cur)&&await shapeOk(u,cur,true))return;
   try{const r=await fetch(u,{cache:'no-cache'});
-    if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r)))throw new Error(r.status);
+    if(!r.ok||!expectedType(u,r)||!(await shapeOk(u,r))||!(await bodyOk(u,r)))throw new Error(r.status);
     await cache.put(u,isShapePath(u)?await marked(r):r);}
   catch(err){await preserveOptional(cache,u);}
 }
@@ -495,14 +514,7 @@ async function navigation(e,url){
         if(finalPath!==url.pathname&&!(home&&isHomePath(finalPath)))return;
       }catch(err){return}
     }
-    if(home){ /* cross-version guard: an old worker must not store a
-       newer shell (its ?v= assets are not in this cache) over its own */
-      try{const text=await r.clone().text();
-        const m=text.match(/app\.js\?h=([0-9a-f]{16})/);
-        if(m&&m[1]!==ASSET_H['app.js'])return;
-        const mv=text.match(/app\.js\?v=(\d+)/);
-        if(mv&&mv[1]!==VERSION.slice(1))return;}catch(err){return}
-    }
+    if(home&&!(await bodyOk('index.html',r)))return; /* v664 shell marker+refs verified */
     await cache.put(home?'index.html':key,r.clone()).then(()=>trim(C,140)).catch(()=>{});
   };
 
@@ -656,7 +668,7 @@ self.addEventListener('fetch',e=>{
       const cur=await cache.match(norm.href);
       if(cur&&expectedType(rel,cur))return cur;
       const prev=await caches.match(norm.href);
-      if(prev&&expectedType(rel,prev)){await cache.put(norm.href,prev.clone()).catch(()=>{});return prev;}
+      if(prev&&expectedType(rel,prev)&&await bodyOk(rel,prev)){await cache.put(norm.href,prev.clone()).catch(()=>{});return prev;}
     }
     /* Old tabs: exact versioned JS/CSS only, never ignore the query. */
     const requested=url.searchParams.get('v');
@@ -705,7 +717,7 @@ self.addEventListener('fetch',e=>{
         ||['index.html','manifest.webmanifest','robots.txt','sitemap.xml',
            'styles.css','app.js'].includes(rel);
       if(r.ok&&r.status===200&&storable&&!futureVersion&&expectedType(rel,r)
-         &&await shapeOk(rel,r)){ /* v536 G2: no cache shape-invalid */
+         &&await shapeOk(rel,r)&&await bodyOk(rel,r)){ /* v536 G2 + v664 hash verify */
         const cl=isShapePath(rel)?await marked(r):r.clone();
         e.waitUntil(cache.put(e.request,cl).then(()=>trim(C,140)).catch(()=>{}));
       }
