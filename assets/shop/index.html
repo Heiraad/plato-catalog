@@ -27,6 +27,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 .rates{margin:12px 16px 0;padding:10px;background:linear-gradient(135deg,#1c2450,#122a2a);border:1px solid var(--line);border-radius:var(--radius);display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rate{background:rgba(0,0,0,.18);border-radius:12px;padding:9px 10px;text-align:center;font-size:12px;color:var(--mut);line-height:1.55}.rate b{color:var(--gold);font-size:14px}
 .rates .src{grid-column:1/-1;color:var(--mut);font-size:11px;text-align:center;line-height:1.6}.rates .warn{color:var(--gold)}
+.packs{margin:14px 16px 0}.packsHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.packsHead h2{margin:0;font-size:16px}.packsHead span{color:var(--mut);font-size:11px}.packGroup{margin-top:10px}.packGroup h3{margin:0 0 8px;font-size:13px;color:var(--mut)}.packGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pack{min-height:92px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(160deg,var(--card2),var(--card));color:var(--txt);padding:10px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.pack:active{transform:scale(.97)}.pack .amt{font-size:16px;font-weight:900;white-space:nowrap}.pack .price{color:var(--gold);font-size:11px;font-weight:800;white-space:nowrap}.pack .usd{color:var(--mut);font-size:10px;white-space:nowrap}.pack:disabled{opacity:.42;cursor:not-allowed}@media(max-width:380px){.packs{margin-inline:12px}.packGrid{gap:7px}.pack .amt{font-size:14px}}
 .segment{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 16px 0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .segment button{min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:13px;font-weight:700}.segment button.on{background:var(--acc2);color:#04241b}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -86,6 +87,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   </div>
 </header>
 <section class="rates" id="rates" aria-live="polite"></section>
+<section class="packs" id="packs"></section>
 <nav class="segment" id="currency"></nav>
 <nav class="chips" id="chips"></nav>
 <div class="meta"><span id="resultMeta"></span><span id="catalogMeta"></span></div>
@@ -108,6 +110,21 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
     <button class="primary" id="buyNow"></button>
   </div>
   <div class="note" id="itemNote"></div>
+</section>
+
+<section class="sheet" id="packSheet" role="dialog" aria-modal="true" aria-labelledby="packName">
+  <button class="close" data-close aria-label="Close">×</button>
+  <div class="name" id="packName" style="font-size:19px"></div><div class="mut" id="packMeta"></div>
+  <div class="calc">
+    <div><label id="lPackQty" for="packQty"></label><div class="stepper"><button id="packMinus" type="button">−</button><input id="packQty" type="number" min="1" max="999" value="1" inputmode="numeric"><button id="packPlus" type="button">+</button></div></div>
+    <div><label id="lPackUnit"></label><div class="total" id="packUnit" style="margin:0;min-height:46px;display:grid;align-items:center"></div></div>
+  </div>
+  <div class="field"><label id="lPackPlato" for="packPlatoId"></label>
+    <input id="packPlatoId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" minlength="3" maxlength="12" pattern="[A-Za-z0-9_]{3,12}" placeholder="3ox">
+    <div class="hint" id="packPlatoHint"></div></div>
+  <div class="total" id="packTotal"></div>
+  <div class="actions"><button class="primary wide" id="packBuy"></button></div>
+  <div class="note" id="packNote"></div>
 </section>
 
 <section class="sheet" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
@@ -143,17 +160,17 @@ fa:{dir:'rtl',sub:'آیتم رو سرچ کن، به سبد اضافه کن و س
  qty:'تعداد',plato:'آیدی پلاتو',platoHint:'بین 3 تا 12 کاراکتر، فقط حرف انگلیسی و عدد و _',buy:'✅ ثبت سفارش',buyNow:'خرید فوری',add:'افزودن به سبد',added:'به سبد اضافه شد',cart:'سبد خرید',viewCart:'دیدن سبد',clearCart:'خالی کردن سبد',remove:'حذف',emptyCart:'سبدت خالیه',
  loading:'در حال بارگذاری آیتمها…',none:'آیتمی پیدا نشد',retry:'تلاش دوباره',loadMore:'نمایش بیشتر',results:'نتیجه',showing:'نمایش',items:'آیتم',
  rate:'نرخ امروز',usd:'دلار',usdt:'تتر',toman:'تومان',total:'مبلغ قابل پرداخت',needId:'آیدی پلاتو رو درست وارد کن',priceMissing:'قیمت این بخش هنوز تنظیم نشده',stale:'نرخ قدیمیه؛ ربات رو دوباره باز کن تا نرخ تازه بیاد',
- shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…',credit:'کاتالوگ زنده از',powered:'قدرت گرفته از کاتالوگ زنده',visit:'مشاهده سایت'},
+ shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…',packs:'پکهای کوین و پیپ',packHint:'قیمت لحظه‌ای، سفارش داخل ربات',inStock:'موجود',outStock:'ناموجود',pack:'پک',credit:'کاتالوگ زنده از',powered:'قدرت گرفته از کاتالوگ زنده',visit:'مشاهده سایت'},
 en:{dir:'ltr',sub:'Search items, add them to cart and order',search:'🔍 Search items, e.g. star',all:'All',coins:'🪙 Coins',pips:'💎 Pips',categories:'Categories',
  qty:'Quantity',plato:'Plato ID',platoHint:'3 to 12 characters, English letters, numbers and _ only',buy:'✅ Place order',buyNow:'Buy now',add:'Add to cart',added:'Added to cart',cart:'Cart',viewCart:'View cart',clearCart:'Clear cart',remove:'Remove',emptyCart:'Your cart is empty',
  loading:'Loading items…',none:'No items found',retry:'Try again',loadMore:'Show more',results:'results',showing:'Showing',items:'items',
  rate:'Today rate',usd:'USD',usdt:'USDT',toman:'Toman',total:'Total to pay',needId:'Enter a valid Plato ID',priceMissing:'This price is not set yet',stale:'Rates may be old; reopen from the bot for fresh rates',
- shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…',credit:'Live catalog by',powered:'Powered by the live catalog',visit:'Visit site'},
+ shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…',packs:'Coin & Pip packs',packHint:'Live price, order in the bot',inStock:'In stock',outStock:'Out of stock',pack:'pack',credit:'Live catalog by',powered:'Powered by the live catalog',visit:'Visit site'},
 ar:{dir:'rtl',sub:'ابحث عن العناصر وأضفها إلى السلة ثم اطلب',search:'🔍 ابحث عن عنصر، مثلا star',all:'الكل',coins:'🪙 عملات',pips:'💎 نقاط',categories:'الفئات',
  qty:'الكمية',plato:'معرف بلاتو',platoHint:'من 3 إلى 12 حرفا، حروف إنجليزية وأرقام و _ فقط',buy:'✅ تأكيد الطلب',buyNow:'اشتر الآن',add:'أضف إلى السلة',added:'تمت الإضافة إلى السلة',cart:'سلة التسوق',viewCart:'عرض السلة',clearCart:'إفراغ السلة',remove:'حذف',emptyCart:'سلتك فارغة',
  loading:'جار تحميل العناصر…',none:'لم يتم العثور على عناصر',retry:'حاول مجددا',loadMore:'عرض المزيد',results:'نتيجة',showing:'عرض',items:'عنصر',
  rate:'سعر اليوم',usd:'دولار',usdt:'USDT',toman:'تومان',total:'المبلغ المستحق',needId:'أدخل معرف بلاتو صحيحا',priceMissing:'سعر هذا القسم غير مضبوط بعد',stale:'قد تكون الأسعار قديمة؛ افتح من البوت مجددا',
- shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…',credit:'الكتالوج المباشر من',powered:'مدعوم بالكتالوج المباشر',visit:'زيارة الموقع'}
+ shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…',packs:'حزم العملات والنقاط',packHint:'السعر المباشر، الطلب داخل البوت',inStock:'متوفر',outStock:'غير متوفر',pack:'حزمة',credit:'الكتالوج المباشر من',powered:'مدعوم بالكتالوج المباشر',visit:'زيارة الموقع'}
 };
 const store={get(k,d){try{const v=localStorage.getItem('exq_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('exq_'+k,JSON.stringify(v))}catch(e){}}};
 let lang=['fa','en','ar'].includes(Q.get('lang'))?Q.get('lang'):(store.get('lang','fa'));
@@ -196,6 +213,39 @@ function renderRates(){
      <div class="rate">🟢 ${t().usdt}<br><b dir="ltr">${R.usdt?fmt(R.usdt):'—'}</b> ${t().toman}</div>
      <div class="src"><span dir="ltr">${esc(R.source||'—')}${R.rtime?' · '+esc(R.rtime):''}</span>${stale?`<br><span class="warn">⚠️ ${t().stale}</span>`:''}</div>`
    :`<div class="rate">💱 ${t().rate}: —</div><div class="rate">💎 ${t().pips}<br><b dir="ltr">${R.pip_sell?fmt(R.pip_sell):'—'}</b> ${t().toman}</div>`;
+}
+const PACK_FALLBACK={pips:[10,50,100,250,500,1000],coins:[1000,5500,12500,35000,85000,200000]};
+function packPrice(cat,amount){return cat==='pips'?(R.pip_sell?amount*R.pip_sell:0):(R.coin1000_sell?Math.round(amount/1000*R.coin1000_sell/1000)*1000:0)}
+function packData(){
+  const raw=(Q.get('packs')||'').split(',').map(x=>x.split(':')).filter(x=>x.length===4&&(x[0]==='pips'||x[0]==='coins')&&+x[1]>0)
+    .map(([cat,amount,price,stock])=>({cat,amount:+amount,price:+price||packPrice(cat,+amount),stock:stock==='1'}));
+  if(raw.length)return raw;
+  return ['pips','coins'].flatMap(cat=>PACK_FALLBACK[cat].map(amount=>({cat,amount,price:packPrice(cat,amount),stock:true})));
+}
+let selPack=null;
+function packTitle(p){return `${p.cat==='pips'?'💎':'🪙'} ${fmt(p.amount)} ${p.cat==='pips'?t().pips.replace(/^💎\s*/,''):t().coins.replace(/^🪙\s*/,'')}`}
+function renderPacks(){
+  const packs=packData();
+  $('packs').innerHTML=`<div class="packsHead"><h2>🎁 ${t().packs}</h2><span>${t().packHint}</span></div>`+
+   ['pips','coins'].map(cat=>`<div class="packGroup"><h3>${cat==='pips'?t().pips:t().coins}</h3><div class="packGrid">`+
+    packs.filter(p=>p.cat===cat).map(p=>{const usd=R.usd&&p.price?p.price/R.usd:0,usdt=R.usdt&&p.price?p.price/R.usdt:0;
+      return `<button class="pack" data-cat="${cat}" data-amount="${p.amount}" ${!p.stock||!p.price?'disabled':''} aria-label="${esc(packTitle(p))}">
+      <span class="amt" dir="ltr">${cat==='pips'?'💎':'🪙'} ${fmt(p.amount)}</span>
+      <span class="price" dir="ltr">${p.price?fmt(p.price)+' '+t().toman:t().priceMissing}</span>
+      <span class="usd" dir="ltr">${p.stock?(usd?'$'+usd.toFixed(2)+' · '+usdt.toFixed(2)+' USDT':t().inStock):t().outStock}</span></button>`}).join('')+
+    `</div></div>`).join('');
+  $('packs').querySelectorAll('.pack').forEach(el=>el.onclick=()=>selectPack(packs.find(p=>p.cat===el.dataset.cat&&p.amount===+el.dataset.amount)));
+}
+function selectPack(p){if(!p)return;selPack=p;$('packQty').value=1;$('packPlatoId').value=$('platoId').value||store.get('platoId','')||'';
+  $('packName').textContent=packTitle(p);$('packMeta').textContent=t().packHint;calcPack();openSheet('packSheet');
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();}
+function calcPack(){
+  if(!selPack)return;const qty=clampQty($('packQty').value),total=selPack.price*qty,pid=$('packPlatoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid);
+  $('packUnit').innerHTML=selPack.price?`<b dir="ltr">${fmt(selPack.price)}</b> ${t().toman}`:'—';
+  $('packTotal').innerHTML=selPack.price?`${t().total}: <b dir="ltr">${fmt(total)}</b> ${t().toman}<br><span dir="ltr">${R.usd?'$'+(total/R.usd).toFixed(2):''}${R.usdt?' · '+(total/R.usdt).toFixed(2)+' USDT':''}</span>`:`⚠️ ${t().priceMissing}`;
+  $('packPlatoHint').textContent=ok?t().platoHint:t().needId;$('packPlatoHint').classList.toggle('bad',!!pid&&!ok);
+  $('packBuy').disabled=sending||!selPack.price||!selPack.stock||!ok;$('packBuy').textContent=sending?t().sending:(ok?t().buy:t().needId);
+  store.set('platoId',pid);
 }
 function renderFilters(){
   $('currency').innerHTML=[[-1,t().all],[0,t().coins],[1,t().pips]].map(([v,l])=>`<button data-v="${v}" class="${currency===v?'on':''}" aria-pressed="${currency===v}">${l}</button>`).join('');
@@ -301,7 +351,7 @@ function applyLang(){
   $('clearCart').textContent=t().clearCart;$('itemNote').textContent=t().note;$('cartNote').textContent=t().note;
   $('sort').innerHTML=[['rel',t().sortRel],['cheap',t().sortCheap],['exp',t().sortExp],['name',t().sortName]].map(([v,l])=>`<option value="${v}" ${sortMode===v?'selected':''}>${l}</option>`).join('');
   document.querySelectorAll('#langs button').forEach(b=>{b.classList.toggle('on',b.dataset.l===lang);b.setAttribute('aria-pressed',b.dataset.l===lang)});
-  renderRates();renderFilters();render();updateCartBar();if(sel)calcItem();renderCart();
+   $('lPackQty').textContent=t().qty;$('lPackUnit').textContent=t().unit;$('lPackPlato').textContent=t().plato;$('packNote').textContent=t().note;renderRates();renderPacks();renderFilters();render();updateCartBar();if(sel)calcItem();renderCart();
 }
 let deb;$('q').addEventListener('input',()=>{visible=PAGE;$('clearQ').classList.toggle('show',!!$('q').value);clearTimeout(deb);deb=setTimeout(render,70)});
 $('clearQ').onclick=()=>{$('q').value='';visible=PAGE;render();$('q').focus()};
@@ -320,6 +370,22 @@ $('platoId').addEventListener('input',calcCheckout);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('backdrop').onclick=closeSheets;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+$('packQty').addEventListener('input',calcPack);$('packQty').addEventListener('change',()=>{$('packQty').value=clampQty($('packQty').value);calcPack()});
+$('packMinus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)-1);calcPack()};
+$('packPlus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)+1);calcPack()};
+$('packPlatoId').addEventListener('input',calcPack);
+$('packBuy').onclick=()=>{
+  if(!selPack||sending)return;const pid=$('packPlatoId').value.trim(),qty=clampQty($('packQty').value);
+  if(!/^[A-Za-z0-9_]{3,12}$/.test(pid))return;sending=true;calcPack();
+  const payload={type:'pack_order',lang,cat:selPack.cat,pack_amount:selPack.amount,qty,plato_id:pid};
+  const queryId=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.query_id;
+  if(tg&&queryId){
+    const pid64=btoa(pid).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=p_${lang}_${selPack.cat}_${selPack.amount}_${qty}_${pid64}`);return;
+  }
+  if(tg&&tg.sendData){tg.sendData(JSON.stringify(payload));return}
+  sending=false;calcPack();alert(JSON.stringify(payload));
+};
 $('checkout').onclick=()=>{
   const entries=activeEntries(),pid=$('platoId').value.trim();
   if(sending||!entries.length||!/^[A-Za-z0-9_]{3,12}$/.test(pid))return;
