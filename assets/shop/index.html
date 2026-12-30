@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://profile.platocdn.com data:; connect-src https://heiraad.github.io; base-uri 'none'; form-action 'none'">
 <title>PLATO eXQ Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -148,7 +149,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try{tg.setHeaderColor('#0b0e1a');tg.setBackgroundColor('#0b0e1a')}catch(e){} }
 const Q = new URLSearchParams(location.search);
-const rate = k => { const v = parseFloat(Q.get(k)); return Number.isFinite(v) && v > 0 ? v : 0; };
+const rate = k => { const raw=Q.get(k); if(raw===null||!/^\d+(\.\d+)?$/.test(raw.trim()))return 0; const v=+raw; const cap=k.includes('markup')?1000:1e9; return Number.isFinite(v)&&v>0&&v<=cap?v:0; };
 const R = {usd:rate('usd'),usdt:rate('usdt'),coin1000:rate('coin1000'),pip:rate('pip'),
   pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),
   source:Q.get('source')||'',rtime:Q.get('rtime')||'',mode:Q.get('mode')||'',rts:rate('rts')};
@@ -160,27 +161,29 @@ fa:{dir:'rtl',sub:'آیتم رو سرچ کن، به سبد اضافه کن و س
  qty:'تعداد',plato:'آیدی پلاتو',platoHint:'بین 3 تا 12 کاراکتر، فقط حرف انگلیسی و عدد و _',buy:'✅ ثبت سفارش',buyNow:'خرید فوری',add:'افزودن به سبد',added:'به سبد اضافه شد',cart:'سبد خرید',viewCart:'دیدن سبد',clearCart:'خالی کردن سبد',remove:'حذف',emptyCart:'سبدت خالیه',
  loading:'در حال بارگذاری آیتمها…',none:'آیتمی پیدا نشد',retry:'تلاش دوباره',loadMore:'نمایش بیشتر',results:'نتیجه',showing:'نمایش',items:'آیتم',
  rate:'نرخ امروز',usd:'دلار',usdt:'تتر',toman:'تومان',total:'مبلغ قابل پرداخت',needId:'آیدی پلاتو رو درست وارد کن',priceMissing:'قیمت این بخش هنوز تنظیم نشده',stale:'نرخ قدیمیه؛ ربات رو دوباره باز کن تا نرخ تازه بیاد',
- shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…',packs:'پکهای کوین و پیپ',packHint:'قیمت لحظه‌ای، سفارش داخل ربات',inStock:'موجود',outStock:'ناموجود',pack:'پک',credit:'کاتالوگ زنده از',powered:'قدرت گرفته از کاتالوگ زنده',visit:'مشاهده سایت'},
+ shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…',splitOrder:'سفارش بزرگه؛ کمترش کن یا جدا جدا ثبت کن',packs:'پکهای کوین و پیپ',packHint:'قیمت لحظه‌ای، سفارش داخل ربات',inStock:'موجود',outStock:'ناموجود',pack:'پک',credit:'کاتالوگ زنده از',powered:'قدرت گرفته از کاتالوگ زنده',visit:'مشاهده سایت'},
 en:{dir:'ltr',sub:'Search items, add them to cart and order',search:'🔍 Search items, e.g. star',all:'All',coins:'🪙 Coins',pips:'💎 Pips',categories:'Categories',
  qty:'Quantity',plato:'Plato ID',platoHint:'3 to 12 characters, English letters, numbers and _ only',buy:'✅ Place order',buyNow:'Buy now',add:'Add to cart',added:'Added to cart',cart:'Cart',viewCart:'View cart',clearCart:'Clear cart',remove:'Remove',emptyCart:'Your cart is empty',
  loading:'Loading items…',none:'No items found',retry:'Try again',loadMore:'Show more',results:'results',showing:'Showing',items:'items',
  rate:'Today rate',usd:'USD',usdt:'USDT',toman:'Toman',total:'Total to pay',needId:'Enter a valid Plato ID',priceMissing:'This price is not set yet',stale:'Rates may be old; reopen from the bot for fresh rates',
- shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…',packs:'Coin & Pip packs',packHint:'Live price, order in the bot',inStock:'In stock',outStock:'Out of stock',pack:'pack',credit:'Live catalog by',powered:'Powered by the live catalog',visit:'Visit site'},
+ shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…',splitOrder:'Order too large; remove an item or split it',packs:'Coin & Pip packs',packHint:'Live price, order in the bot',inStock:'In stock',outStock:'Out of stock',pack:'pack',credit:'Live catalog by',powered:'Powered by the live catalog',visit:'Visit site'},
 ar:{dir:'rtl',sub:'ابحث عن العناصر وأضفها إلى السلة ثم اطلب',search:'🔍 ابحث عن عنصر، مثلا star',all:'الكل',coins:'🪙 عملات',pips:'💎 نقاط',categories:'الفئات',
  qty:'الكمية',plato:'معرف بلاتو',platoHint:'من 3 إلى 12 حرفا، حروف إنجليزية وأرقام و _ فقط',buy:'✅ تأكيد الطلب',buyNow:'اشتر الآن',add:'أضف إلى السلة',added:'تمت الإضافة إلى السلة',cart:'سلة التسوق',viewCart:'عرض السلة',clearCart:'إفراغ السلة',remove:'حذف',emptyCart:'سلتك فارغة',
  loading:'جار تحميل العناصر…',none:'لم يتم العثور على عناصر',retry:'حاول مجددا',loadMore:'عرض المزيد',results:'نتيجة',showing:'عرض',items:'عنصر',
  rate:'سعر اليوم',usd:'دولار',usdt:'USDT',toman:'تومان',total:'المبلغ المستحق',needId:'أدخل معرف بلاتو صحيحا',priceMissing:'سعر هذا القسم غير مضبوط بعد',stale:'قد تكون الأسعار قديمة؛ افتح من البوت مجددا',
- shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…',packs:'حزم العملات والنقاط',packHint:'السعر المباشر، الطلب داخل البوت',inStock:'متوفر',outStock:'غير متوفر',pack:'حزمة',credit:'الكتالوج المباشر من',powered:'مدعوم بالكتالوج المباشر',visit:'زيارة الموقع'}
+ shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…',splitOrder:'الطلب كبير؛ احذف عنصرا أو قسمه',packs:'حزم العملات والنقاط',packHint:'السعر المباشر، الطلب داخل البوت',inStock:'متوفر',outStock:'غير متوفر',pack:'حزمة',credit:'الكتالوج المباشر من',powered:'مدعوم بالكتالوج المباشر',visit:'زيارة الموقع'}
 };
 const store={get(k,d){try{const v=localStorage.getItem('exq_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('exq_'+k,JSON.stringify(v))}catch(e){}}};
 let lang=['fa','en','ar'].includes(Q.get('lang'))?Q.get('lang'):(store.get('lang','fa'));
 if(!I18N[lang])lang='fa';
 let items=[],types=[],byId=new Map(),sel=null,currency=-1,typeFilter=-1,visible=PAGE,sortMode='rel',loadState='loading';
-let cart=new Map(Object.entries(store.get('cart',{})).filter(([id,q])=>/^\d+$/.test(id)&&Number.isFinite(+q)).map(([id,q])=>[id,Math.max(1,Math.min(999,+q))]));
+let cart=new Map(Object.entries(store.get('cart',{})).filter(([id,q])=>/^\d+$/.test(id)&&Number.isFinite(+q)).slice(0,6).map(([id,q])=>[id,Math.max(1,Math.min(999,Math.floor(+q)))]));
 let checkoutEntries=null,sending=false,toastTimer=0;
+function resetSending(){sending=false;try{calcCheckout()}catch(e){}try{calcPack()}catch(e){}}
+function armSendingReset(){setTimeout(resetSending,3000);const onVis=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',onVis);resetSending()}};document.addEventListener('visibilitychange',onVis)}
 const $=id=>document.getElementById(id);
 const t=()=>I18N[lang];
-const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'—';
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
 const clampQty=v=>Math.max(1,Math.min(999,parseInt(v)||1));
@@ -200,11 +203,13 @@ function totals(entries){
       toman+=Math.round(base*(1+markup/100));}
     else{const rate=R[cat+'_item_coin1000']||R.coin1000_sell;
       if(rate)base=units/1000*rate;else if(R.coin1000&&R.usd){const u=units/1000*R.coin1000;rawUsd+=u;base=u*R.usd}else priced=false;
-      toman+=Math.round((base*(1+markup/100))/1000)*1000;}}
+      toman+=Math.ceil((base*(1+markup/100))/1000)*1000;}}
+  if(priced&&(!Number.isFinite(toman)||toman<=0))priced=false;
   const usd=priced?(R.usd?toman/R.usd:rawUsd):0,usdt=priced?(R.usdt?toman/R.usdt:usd):0;
-  return {coins,pips,toman:priced?toman:0,usd,usdt,priced};
+  if(priced&&(!Number.isFinite(usd)||!Number.isFinite(usdt)))priced=false;
+  return {coins,pips,toman:priced?toman:0,usd:priced?usd:0,usdt:priced?usdt:0,priced};
 }
-function priceLabel(it){return `${fmt(it[3])} ${it[4]?'💎':'🪙'}`+(Number.isFinite(it[9])&&it[9]>0?` / ${fmt(it[9])} 💎`:'')}
+function priceLabel(it){return `${fmt(it[3])} ${it[4]?'💎':'🪙'}`}
 function tomanLabel(it){const x=totals([{item:it,qty:1}]);return x.priced&&x.toman?`${fmt(x.toman)} ${t().toman}`:''}
 function renderRates(){
   const stale=R.mode==='auto'&&R.rts&&Date.now()/1000-R.rts>600;
@@ -217,8 +222,10 @@ function renderRates(){
 const PACK_FALLBACK={pips:[10,50,100,250,500,1000],coins:[1000,5500,12500,35000,85000,200000]};
 function packPrice(cat,amount){return cat==='pips'?(R.pip_sell?amount*R.pip_sell:0):(R.coin1000_sell?Math.round(amount/1000*R.coin1000_sell/1000)*1000:0)}
 function packData(){
-  const raw=(Q.get('packs')||'').split(',').map(x=>x.split(':')).filter(x=>x.length===4&&(x[0]==='pips'||x[0]==='coins')&&+x[1]>0)
-    .map(([cat,amount,price,stock])=>({cat,amount:+amount,price:+price||packPrice(cat,+amount),stock:stock==='1'}));
+  const seen=new Set();
+  const raw=(Q.get('packs')||'').split(',').map(x=>x.split(':')).filter(x=>x.length===4&&(x[0]==='pips'||x[0]==='coins')&&/^\d+$/.test(x[1])&&+x[1]>=1&&+x[1]<=1000000&&(!x[2]||(/^\d+(\.\d+)?$/.test(x[2])&&+x[2]>0&&+x[2]<=1e12)))
+    .map(([cat,amount,price,stock])=>({cat,amount:+amount,price:+price||packPrice(cat,+amount),stock:stock==='1'}))
+    .filter(p=>Number.isFinite(p.price)&&p.price>0&&!seen.has(p.cat+':'+p.amount)&&seen.add(p.cat+':'+p.amount)).slice(0,24);
   if(raw.length)return raw;
   return ['pips','coins'].flatMap(cat=>PACK_FALLBACK[cat].map(amount=>({cat,amount,price:packPrice(cat,amount),stock:true})));
 }
@@ -258,9 +265,10 @@ function filtered(){
   const q=norm($('q').value),tokens=q?q.split(' '):[];
   let list=items.filter(it=>(currency===-1||it[4]===currency)&&(typeFilter===-1||it[2]===typeFilter)&&tokens.every(x=>it._q.includes(x)));
   const score=it=>{if(!q)return 0;const n=it._name;return n===q?0:n.startsWith(q)?1:n.includes(q)?2:3};
-  const est=it=>{const x=totals([{item:it,qty:1}]);return x.priced?x.toman:Number.MAX_SAFE_INTEGER};
-  if(sortMode==='cheap')list.sort((a,b)=>est(a)-est(b)||a[1].localeCompare(b[1]));
-  else if(sortMode==='exp')list.sort((a,b)=>est(b)-est(a)||a[1].localeCompare(b[1]));
+  const estMap=new Map(list.map(it=>{const x=totals([{item:it,qty:1}]);return[it[0],x.priced?x.toman:null]}));
+  const est=it=>estMap.get(it[0]);
+  if(sortMode==='cheap')list.sort((a,b)=>(est(a)===null)-(est(b)===null)||(est(a)||0)-(est(b)||0)||a[1].localeCompare(b[1])||a[0]-b[0]);
+  else if(sortMode==='exp')list.sort((a,b)=>(est(a)===null)-(est(b)===null)||(est(b)||0)-(est(a)||0)||a[1].localeCompare(b[1])||a[0]-b[0]);
   else if(sortMode==='name')list.sort((a,b)=>a[1].localeCompare(b[1]));
   else if(q)list.sort((a,b)=>score(a)-score(b)||a[1].length-b[1].length||a[1].localeCompare(b[1]));
   return list;
@@ -299,7 +307,7 @@ function select(it){
 function totalHtml(x,qty){
   if(!x.priced)return `⚠️ ${t().priceMissing}`;
   const parts=[];if(x.coins)parts.push(`${fmt(x.coins)} 🪙`);if(x.pips)parts.push(`${fmt(x.pips)} 💎`);
-  return `<span dir="ltr">${parts.join(' + ')}</span>${qty?` × ${qty}`:''}<br>${t().total}: <b dir="ltr">${fmt(x.toman)}</b> ${t().toman}<br><span dir="ltr">$${x.usd.toFixed(2)} · ${x.usdt.toFixed(2)} USDT</span>`;
+  return `<span dir="ltr">${parts.join(' + ')}</span>${qty?` × ${qty}`:''}<br>${t().total}: <b dir="ltr">${fmt(x.toman)}</b> ${t().toman}`+(x.usd>0?`<br><span dir="ltr">$${x.usd.toFixed(2)} · ${x.usdt.toFixed(2)} USDT</span>`:'');
 }
 function calcItem(){
   if(!sel)return;const qty=clampQty($('qty').value),x=totals([{item:sel,qty}]),u=totals([{item:sel,qty:1}]);
@@ -379,11 +387,15 @@ $('packBuy').onclick=()=>{
   if(!/^[A-Za-z0-9_]{3,12}$/.test(pid))return;sending=true;calcPack();
   const payload={type:'pack_order',lang,cat:selPack.cat,pack_amount:selPack.amount,qty,plato_id:pid};
   const queryId=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.query_id;
+  try{
   if(tg&&queryId){
     const pid64=btoa(pid).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=p_${lang}_${selPack.cat}_${selPack.amount}_${qty}_${pid64}`);return;
+    const start=`p_${lang}_${selPack.cat}_${selPack.amount}_${qty}_${pid64}`;
+    if(start.length>64||!/^[A-Za-z0-9_.-]+$/.test(start)){resetSending();toast(t().splitOrder);return}
+    tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);armSendingReset();return;
   }
-  if(tg&&tg.sendData){tg.sendData(JSON.stringify(payload));return}
+  if(tg&&tg.sendData){tg.sendData(JSON.stringify(payload));armSendingReset();return}
+  }catch(e){resetSending();toast(t().splitOrder);return}
   sending=false;calcPack();alert(JSON.stringify(payload));
 };
 $('checkout').onclick=()=>{
@@ -391,14 +403,18 @@ $('checkout').onclick=()=>{
   if(sending||!entries.length||!/^[A-Za-z0-9_]{3,12}$/.test(pid))return;
   sending=true;calcCheckout();
   const payload={type:'cart_order',lang,items:entries.map(({item,qty})=>({item_id:item[0],qty})),plato_id:pid};
+  if(!totals(entries).priced||entries.length>MAX_CART_KINDS){resetSending();toast(t().priceMissing);return}
   const queryId=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.query_id;
+  try{
   if(tg&&queryId){
     const pid64=btoa(pid).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    const specs=entries.map(({item,qty})=>(+item[0]).toString(36)+'.'+qty.toString(36)).join('-');
+    const specs=entries.map(({item,qty})=>(+item[0]).toString(36)+'.'+clampQty(qty).toString(36)).join('-');
     const start=`c_${lang}_${specs}_${pid64}`;
-    if(start.length<=64){tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);return}
+    if(start.length>64){resetSending();toast(t().splitOrder);return}
+    tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);armSendingReset();return;
   }
-  if(tg&&tg.sendData){tg.sendData(JSON.stringify(payload));return}
+  if(tg&&tg.sendData){tg.sendData(JSON.stringify(payload));armSendingReset();return}
+  }catch(e){resetSending();toast(t().splitOrder);return}
   sending=false;calcCheckout();alert(JSON.stringify(payload));
 };
 async function loadCatalog(){
@@ -407,9 +423,9 @@ async function loadCatalog(){
     const r=await fetch(CATALOG,{headers:{Accept:'application/json'}});
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();
-    types=Array.isArray(d.types)?d.types.filter(x=>typeof x==='string').slice(0,100):[];
-    const ok=i=>Array.isArray(i)&&i.length>=7&&/^\d+$/.test(String(i[0]))&&typeof i[1]==='string'&&Number.isInteger(i[2])&&i[2]>=0&&i[2]<types.length&&Number.isFinite(i[3])&&i[3]>0&&(i[4]===0||i[4]===1)&&typeof i[6]==='string'&&/^[A-Za-z0-9_./-]+$/.test(i[6])&&!i[6].includes('..')&&!(i[4]?i[3]===999:(i[3]===99999||i[3]===999999));
-    items=(Array.isArray(d.items)?d.items:[]).filter(ok);
+    types=Array.isArray(d.types)?d.types.slice(0,100).map(x=>typeof x==='string'?x:''):[];
+    const ok=i=>Array.isArray(i)&&i.length>=7&&/^\d+$/.test(String(i[0]))&&typeof i[1]==='string'&&i[1].length<=200&&Number.isInteger(i[2])&&i[2]>=0&&i[2]<types.length&&Number.isInteger(i[3])&&i[3]>0&&i[3]<=1e9&&(i[4]===0||i[4]===1)&&(i[5]===undefined||Number.isInteger(i[5]))&&typeof i[6]==='string'&&/^[A-Za-z0-9_./-]+$/.test(i[6])&&!i[6].includes('..')&&!i[6].startsWith('/')&&!(i[4]?i[3]===999:(i[3]===99999||i[3]===999999));
+    const seenIds=new Set();items=(Array.isArray(d.items)?d.items:[]).filter(ok).map(i=>{i[0]=String(i[0]);return i}).filter(i=>!seenIds.has(i[0])&&seenIds.add(i[0]));
     items.forEach(i=>{i._name=norm(i[1]);i._q=i._name+' '+norm(types[i[2]]||'')+' '+i[0]});
     byId=new Map(items.map(i=>[i[0],i]));
     for(const id of [...cart.keys()])if(!byId.has(id))cart.delete(id);
