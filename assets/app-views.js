@@ -987,7 +987,23 @@ function bindDrawerAndCart(tabsFilters){
   $('#cartImportReplace')?.addEventListener('click',()=>finishCartImport('replace'));
   $('#cartImportCancel')?.addEventListener('click',()=>{finishCartImport('cancel');$('#cartDrawer .close')?.focus()});
   $('#cartClear')?.addEventListener('click',async()=>{cart=latestCart();if(!cart.length||!(await darkConfirm(t('clearCartConfirm')))){renderCart();syncCartBtn();syncQuickAdd();return}
-    const before=[...cart];cart=[];
+    const before=[...cart];
+    /* v681 owner: Clear cart animates (rows stagger out like single
+       remove, totals/actions fade); Your set Clear stays no-animation
+       per his separate rule. Reduced motion clears at once. */
+    if(!reduceMotion.matches){
+      const rows=[...document.querySelectorAll('#cartList .cart-row')];
+      if(rows.length){
+        $('#cartList')?.classList.add('cart-clearing');
+        $('#cartDrawer')?.classList.add('cart-clearing');
+        $('#cartClear').disabled=true;$('#cartShare').disabled=true;
+        rows.forEach((row,i)=>{row.style.transitionDelay=Math.min(i*45,270)+'ms';row.classList.add('leaving')});
+        await new Promise(r=>setTimeout(r,320+Math.min((rows.length-1)*45,270)));
+        $('#cartList')?.classList.remove('cart-clearing');
+        $('#cartDrawer')?.classList.remove('cart-clearing');
+      }
+    }
+    cart=[];
     if(!saveCart()){cart=before;renderCart();syncCartBtn();syncQuickAdd();toast(t('saveFailed'));return} /* v425 */
     renderCart();syncCartBtn();syncQuickAdd();toast(t('cartCleared'),t('undo'),()=>{
       const concurrent=latestCart(); /* v425: another tab may have added since the clear; undo merges, never wipes those */

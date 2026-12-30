@@ -1179,12 +1179,17 @@ html[data-saver="on"] .topbar #langBtn,html[data-saver="on"] .lang-menu{
 @keyframes cartRowRestore{0%{opacity:0;transform:translateY(46px) scale(.92)}45%{opacity:1;transform:translateY(-7px) scale(1.025)}72%{transform:translateY(3px) scale(.994)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes cartRowRestoreGlow{0%{box-shadow:inset 0 0 0 2px rgba(245,197,66,.85)}100%{box-shadow:inset 0 0 0 2px rgba(245,197,66,0)}}
 .cart-row-restoring{animation:cartRowRestore .72s cubic-bezier(.22,1,.36,1) both,cartRowRestoreGlow 1.15s ease-out both;will-change:transform,opacity}
+/* v681 Clear cart: rows stagger out (.leaving), totals/actions fade.
+   Cart only; Your set Clear remains no-animation (owner rule). */
+#cartList.cart-clearing .cart-row{pointer-events:none}
+#cartDrawer.cart-clearing .cart-totals,#cartDrawer.cart-clearing .cart-actions{opacity:0;transition:opacity .3s ease}
 .cart-total-row strong,.cart-note [data-count-kind]{font-variant-numeric:tabular-nums}
 .cart-total-row strong{display:inline-block;min-width:2ch}
 #toast{opacity:0;transform:translate(-50%,18px) scale(.97);will-change:transform,opacity}
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 @media(prefers-reduced-motion:reduce){
  .cart-row-restoring{animation:none!important}
+ #cartDrawer.cart-clearing .cart-totals,#cartDrawer.cart-clearing .cart-actions{transition:none}
  #toast{transform:translate(-50%,0)!important}}
 
 /* v334 EN pill true black Liquid Glass. The old .62-.80 black
