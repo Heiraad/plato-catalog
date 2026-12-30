@@ -123,6 +123,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   <div class="field"><label id="lPackPlato" for="packPlatoId"></label>
     <input id="packPlatoId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" minlength="3" maxlength="12" pattern="[A-Za-z0-9_]{3,12}" placeholder="3ox">
     <div class="hint" id="packPlatoHint"></div></div>
+  <div class="field"><label id="lPackFriend" for="packFriendLink"></label>
+    <input id="packFriendLink" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="500" inputmode="url" placeholder="https://platoapp.com/…">
+    <div class="hint" id="packFriendHint"></div></div>
   <div class="total" id="packTotal"></div>
   <div class="actions"><button class="primary wide" id="packBuy"></button></div>
   <div class="note" id="packNote"></div>
@@ -135,6 +138,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   <div class="field"><label id="lPlato" for="platoId"></label>
     <input id="platoId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" minlength="3" maxlength="12" pattern="[A-Za-z0-9_]{3,12}" placeholder="3ox">
     <div class="hint" id="platoHint"></div>
+  </div>
+  <div class="field"><label id="lFriend" for="friendLink"></label>
+    <input id="friendLink" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="500" inputmode="url" placeholder="https://platoapp.com/…">
+    <div class="hint" id="friendHint"></div>
   </div>
   <div class="total" id="cartTotal"></div>
   <div class="actions">
@@ -158,17 +165,17 @@ const IMG='https://profile.platocdn.com/';
 const PAGE=60, MAX_CART_KINDS=6;
 const I18N={
 fa:{dir:'rtl',sub:'آیتم رو سرچ کن، به سبد اضافه کن و سفارش بده',search:'🔍 سرچ آیتم، مثلا star',all:'همه',coins:'🪙 کوین',pips:'💎 پیپ',categories:'دسته ها',
- qty:'تعداد',plato:'آیدی پلاتو',platoHint:'بین 3 تا 12 کاراکتر، فقط حرف انگلیسی و عدد و _',buy:'✅ ثبت سفارش',buyNow:'خرید فوری',add:'افزودن به سبد',added:'به سبد اضافه شد',cart:'سبد خرید',viewCart:'دیدن سبد',clearCart:'خالی کردن سبد',remove:'حذف',emptyCart:'سبدت خالیه',
+ qty:'تعداد',plato:'آیدی پلاتو',platoHint:'بین 3 تا 12 کاراکتر، فقط حرف انگلیسی و عدد و _',friend:'🔗 لینک دوستی پلاتو (اختیاری)',friendHint:'اگه داری بذار، تحویل راحتتر میشه. نداری خالی بذار.',friendBad:'این لینک دوستی پلاتو نیست؛ درستش کن یا خالی بذار',buy:'✅ ثبت سفارش',buyNow:'خرید فوری',add:'افزودن به سبد',added:'به سبد اضافه شد',cart:'سبد خرید',viewCart:'دیدن سبد',clearCart:'خالی کردن سبد',remove:'حذف',emptyCart:'سبدت خالیه',
  loading:'در حال بارگذاری آیتمها…',none:'آیتمی پیدا نشد',retry:'تلاش دوباره',loadMore:'نمایش بیشتر',results:'نتیجه',showing:'نمایش',items:'آیتم',
  rate:'نرخ امروز',usd:'دلار',usdt:'تتر',toman:'تومان',total:'مبلغ قابل پرداخت',needId:'آیدی پلاتو رو درست وارد کن',priceMissing:'قیمت تنظیم نشده',stale:'نرخ قدیمیه؛ ربات رو دوباره باز کن تا نرخ تازه بیاد',
  shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…',splitOrder:'سفارش بزرگه؛ کمترش کن یا جدا جدا ثبت کن',oneOnly:'هر آیتم فقط یکبار برای خودت میشه گرفت',packs:'پکهای کوین و پیپ',packHint:'قیمت لحظه‌ای، سفارش داخل ربات',inStock:'موجود',outStock:'ناموجود',pack:'پک',closed:'فروشگاه فعلا بسته است',credit:'کاتالوگ زنده از',powered:'قدرت گرفته از کاتالوگ زنده',visit:'مشاهده سایت'},
 en:{dir:'ltr',sub:'Search items, add them to cart and order',search:'🔍 Search items, e.g. star',all:'All',coins:'🪙 Coins',pips:'💎 Pips',categories:'Categories',
- qty:'Quantity',plato:'Plato ID',platoHint:'3 to 12 characters, English letters, numbers and _ only',buy:'✅ Place order',buyNow:'Buy now',add:'Add to cart',added:'Added to cart',cart:'Cart',viewCart:'View cart',clearCart:'Clear cart',remove:'Remove',emptyCart:'Your cart is empty',
+ qty:'Quantity',plato:'Plato ID',platoHint:'3 to 12 characters, English letters, numbers and _ only',friend:'🔗 Plato friend link (optional)',friendHint:'Add it if you have one; delivery gets easier. Leave empty if not.',friendBad:'That is not a Plato friend link; fix it or leave it empty',buy:'✅ Place order',buyNow:'Buy now',add:'Add to cart',added:'Added to cart',cart:'Cart',viewCart:'View cart',clearCart:'Clear cart',remove:'Remove',emptyCart:'Your cart is empty',
  loading:'Loading items…',none:'No items found',retry:'Try again',loadMore:'Show more',results:'results',showing:'Showing',items:'items',
  rate:'Today rate',usd:'USD',usdt:'USDT',toman:'Toman',total:'Total to pay',needId:'Enter a valid Plato ID',priceMissing:'Price not set',stale:'Rates may be old; reopen from the bot for fresh rates',
  shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…',splitOrder:'Order too large; remove an item or split it',oneOnly:'Each item can be bought once for yourself',packs:'Coin & Pip packs',packHint:'Live price, order in the bot',inStock:'In stock',outStock:'Out of stock',pack:'pack',closed:'Shop is closed right now',credit:'Live catalog by',powered:'Powered by the live catalog',visit:'Visit site'},
 ar:{dir:'rtl',sub:'ابحث عن العناصر وأضفها إلى السلة ثم اطلب',search:'🔍 ابحث عن عنصر، مثلا star',all:'الكل',coins:'🪙 عملات',pips:'💎 نقاط',categories:'الفئات',
- qty:'الكمية',plato:'معرف بلاتو',platoHint:'من 3 إلى 12 حرفا، حروف إنجليزية وأرقام و _ فقط',buy:'✅ تأكيد الطلب',buyNow:'اشتر الآن',add:'أضف إلى السلة',added:'تمت الإضافة إلى السلة',cart:'سلة التسوق',viewCart:'عرض السلة',clearCart:'إفراغ السلة',remove:'حذف',emptyCart:'سلتك فارغة',
+ qty:'الكمية',plato:'معرف بلاتو',platoHint:'من 3 إلى 12 حرفا، حروف إنجليزية وأرقام و _ فقط',friend:'🔗 رابط صداقة بلاتو (اختياري)',friendHint:'أضفه إن كان لديك؛ يسهل التسليم. اتركه فارغا إن لم يوجد.',friendBad:'هذا ليس رابط صداقة بلاتو؛ صححه أو اتركه فارغا',buy:'✅ تأكيد الطلب',buyNow:'اشتر الآن',add:'أضف إلى السلة',added:'تمت الإضافة إلى السلة',cart:'سلة التسوق',viewCart:'عرض السلة',clearCart:'إفراغ السلة',remove:'حذف',emptyCart:'سلتك فارغة',
  loading:'جار تحميل العناصر…',none:'لم يتم العثور على عناصر',retry:'حاول مجددا',loadMore:'عرض المزيد',results:'نتيجة',showing:'عرض',items:'عنصر',
  rate:'سعر اليوم',usd:'دولار',usdt:'USDT',toman:'تومان',total:'المبلغ المستحق',needId:'أدخل معرف بلاتو صحيحا',priceMissing:'السعر غير مضبوط',stale:'قد تكون الأسعار قديمة؛ افتح من البوت مجددا',
  shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…',splitOrder:'الطلب كبير؛ احذف عنصرا أو قسمه',oneOnly:'كل عنصر يمكن شراؤه مرة واحدة لنفسك',packs:'حزم العملات والنقاط',packHint:'السعر المباشر، الطلب داخل البوت',inStock:'متوفر',outStock:'غير متوفر',pack:'حزمة',closed:'المتجر مغلق حاليا',credit:'الكتالوج المباشر من',powered:'مدعوم بالكتالوج المباشر',visit:'زيارة الموقع'}
@@ -176,6 +183,10 @@ ar:{dir:'rtl',sub:'ابحث عن العناصر وأضفها إلى السلة �
 const store={get(k,d){try{const v=localStorage.getItem('exq_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('exq_'+k,JSON.stringify(v))}catch(e){}}};
 let lang=['fa','en','ar'].includes(Q.get('lang'))?Q.get('lang'):(store.get('lang','fa'));
 if(!I18N[lang])lang='fa';
+const FRIEND_HOSTS=new Set(['platoapp.com','www.platoapp.com','platoapp.page.link','plato.page.link']);
+function normalizeFriendLink(v){const raw=String(v||'').trim();if(!raw)return'';if(raw.length>2000)return null;const m=raw.match(/https?:\/\/[^\s<>"']+/);if(!m)return null;try{const u=new URL(m[0].replace(/[).,،؛]+$/,''));if(!FRIEND_HOSTS.has(u.hostname.toLowerCase())||u.username||u.password||(u.port&&u.port!=='80'&&u.port!=='443')||!u.pathname||u.pathname==='/')return null;const out='https://'+u.hostname.toLowerCase()+u.pathname+u.search;return out.length<=500?out:null}catch(e){return null}}
+function friendSuffix(link){if(!link)return'.n';const raw=link.replace(/^https:\/\//,'');return'.f'+btoa(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function syncFriend(value){$('friendLink').value=value;$('packFriendLink').value=value;store.set('friendLink',value)}
 let items=[],types=[],byId=new Map(),sel=null,currency=-1,typeFilter=-1,visible=PAGE,sortMode='rel',loadState='loading';
 let cart=new Map(Object.entries(store.get('cart',{})).filter(([id,q])=>/^\d+$/.test(id)&&Number.isFinite(+q)).slice(0,6).map(([id,q])=>[id,Math.max(1,Math.min(999,Math.floor(+q)))]));
 let checkoutEntries=null,sending=false,toastTimer=0;
@@ -256,15 +267,16 @@ function renderPacks(){
     `</div></div>`).join('');
   $('packs').querySelectorAll('.pack').forEach(el=>el.onclick=()=>selectPack(packs.find(p=>p.cat===el.dataset.cat&&p.amount===+el.dataset.amount)));
 }
-function selectPack(p){if(!p)return;selPack=p;$('packQty').value=1;$('packPlatoId').value=$('platoId').value||store.get('platoId','')||'';
+function selectPack(p){if(!p)return;selPack=p;$('packQty').value=1;$('packPlatoId').value=$('platoId').value||store.get('platoId','')||'';$('packFriendLink').value=$('friendLink').value||store.get('friendLink','')||'';
   $('packName').textContent=packTitle(p);$('packMeta').textContent=t().packHint;calcPack();openSheet('packSheet');
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();}
 function calcPack(){
-  if(!selPack)return;const qty=clampQty($('packQty').value),total=selPack.price*qty,pid=$('packPlatoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid);
+  if(!selPack)return;const qty=clampQty($('packQty').value),total=selPack.price*qty,pid=$('packPlatoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid),flink=normalizeFriendLink($('packFriendLink').value),fok=flink!==null;
   $('packUnit').innerHTML=selPack.price?`<b dir="ltr">${fmt(selPack.price)}</b> ${t().toman}`:'—';
   $('packTotal').innerHTML=selPack.price?`${t().total}: <b dir="ltr">${fmt(total)}</b> ${t().toman}<br><span dir="ltr">${R.usd?'$'+(total/R.usd).toFixed(2):''}${R.usdt?' · '+(total/R.usdt).toFixed(2)+' USDT':''}</span>`:`⚠️ ${t().priceMissing}`;
   $('packPlatoHint').textContent=ok?t().platoHint:t().needId;$('packPlatoHint').classList.toggle('bad',!!pid&&!ok);
-  $('packBuy').disabled=!shopOpen||sending||!selPack.price||!selPack.stock||!ok;$('packBuy').textContent=sending?t().sending:(ok?t().buy:t().needId);
+  $('packFriendHint').textContent=fok?t().friendHint:t().friendBad;$('packFriendHint').classList.toggle('bad',!fok);
+  $('packBuy').disabled=!shopOpen||sending||!selPack.price||!selPack.stock||!ok||!fok;$('packBuy').textContent=sending?t().sending:(!ok?t().needId:(!fok?t().friendBad:t().buy));
   store.set('platoId',pid);
 }
 function renderFilters(){
@@ -368,20 +380,21 @@ function renderCart(){
   calcCheckout();
 }
 function calcCheckout(){
-  const entries=activeEntries(),x=totals(entries),pid=$('platoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid);
+  const entries=activeEntries(),x=totals(entries),pid=$('platoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid),flink=normalizeFriendLink($('friendLink').value),fok=flink!==null;
   $('platoHint').textContent=ok?t().platoHint:t().needId;$('platoHint').classList.toggle('bad',!!pid&&!ok);
-  $('checkout').disabled=!shopOpen||sending||!entries.length||!x.priced||!ok;
-  $('checkout').textContent=sending?t().sending:(ok?t().buy:t().needId);
+  $('friendHint').textContent=fok?t().friendHint:t().friendBad;$('friendHint').classList.toggle('bad',!fok);
+  $('checkout').disabled=!shopOpen||sending||!entries.length||!x.priced||!ok||!fok;
+  $('checkout').textContent=sending?t().sending:(!ok?t().needId:(!fok?t().friendBad:t().buy));
   store.set('platoId',pid);
 }
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=t().dir;store.set('lang',lang);
   $('sub').textContent=t().sub;$('creditText').textContent=t().credit;$('creditFoot').innerHTML=`${t().powered} <a href="https://heiraad.github.io/plato-catalog/" target="_blank" rel="noopener" dir="ltr">PlatoDex ↗</a>`;$('q').placeholder=t().search;$('lQty').textContent=t().qty;$('lUnit').textContent=t().unit;
-  $('lPlato').textContent=t().plato;$('addCart').textContent=`🛒 ${t().add}`;$('buyNow').textContent=`⚡ ${t().buyNow}`;
+  $('lPlato').textContent=t().plato;$('lFriend').textContent=t().friend;$('addCart').textContent=`🛒 ${t().add}`;$('buyNow').textContent=`⚡ ${t().buyNow}`;
   $('clearCart').textContent=t().clearCart;$('itemNote').textContent=sel&&!allowsMultiple(sel)?t().oneOnly+' · '+t().note:t().note;$('cartNote').textContent=t().note;
   $('sort').innerHTML=[['rel',t().sortRel],['cheap',t().sortCheap],['exp',t().sortExp],['name',t().sortName]].map(([v,l])=>`<option value="${v}" ${sortMode===v?'selected':''}>${l}</option>`).join('');
   document.querySelectorAll('#langs button').forEach(b=>{b.classList.toggle('on',b.dataset.l===lang);b.setAttribute('aria-pressed',b.dataset.l===lang)});
-   $('lPackQty').textContent=t().qty;$('lPackUnit').textContent=t().unit;$('lPackPlato').textContent=t().plato;$('packNote').textContent=t().note;renderRates();renderPacks();renderFilters();render();updateCartBar();if(sel)calcItem();renderCart();
+   $('lPackQty').textContent=t().qty;$('lPackUnit').textContent=t().unit;$('lPackPlato').textContent=t().plato;$('lPackFriend').textContent=t().friend;$('packNote').textContent=t().note;renderRates();renderPacks();renderFilters();render();updateCartBar();if(sel)calcItem();renderCart();
 }
 let deb;$('q').addEventListener('input',()=>{visible=PAGE;$('clearQ').classList.toggle('show',!!$('q').value);clearTimeout(deb);deb=setTimeout(render,70)});
 $('clearQ').onclick=()=>{$('q').value='';visible=PAGE;render();$('q').focus()};
@@ -397,6 +410,7 @@ const openCart=()=>{checkoutEntries=null;renderCart();openSheet('cartSheet')};
 $('cartTop').onclick=openCart;$('cartBar').onclick=openCart;
 $('clearCart').onclick=()=>{cart.clear();saveCart();render();renderCart()};
 $('platoId').addEventListener('input',calcCheckout);
+$('friendLink').addEventListener('input',()=>{syncFriend($('friendLink').value);calcCheckout()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('backdrop').onclick=closeSheets;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
@@ -404,15 +418,17 @@ $('packQty').addEventListener('input',calcPack);$('packQty').addEventListener('c
 $('packMinus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)-1);calcPack()};
 $('packPlus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)+1);calcPack()};
 $('packPlatoId').addEventListener('input',calcPack);
+$('packFriendLink').addEventListener('input',()=>{syncFriend($('packFriendLink').value);calcPack()});
 $('packBuy').onclick=()=>{
-  if(!selPack||sending)return;const pid=$('packPlatoId').value.trim(),qty=clampQty($('packQty').value);
-  if(!/^[A-Za-z0-9_]{3,12}$/.test(pid))return;sending=true;calcPack();
-  const payload={type:'pack_order',lang,cat:selPack.cat,pack_amount:selPack.amount,qty,plato_id:pid};
+  if(!selPack||sending)return;const pid=$('packPlatoId').value.trim(),qty=clampQty($('packQty').value),flink=normalizeFriendLink($('packFriendLink').value);
+  if(!/^[A-Za-z0-9_]{3,12}$/.test(pid)||flink===null)return;sending=true;calcPack();
+  const payload={type:'pack_order',lang,cat:selPack.cat,pack_amount:selPack.amount,qty,plato_id:pid,friend_link:flink};
   const queryId=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.query_id;
   try{
   if(tg&&queryId){
     const pid64=btoa(pid).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    const start=`p_${lang}_${selPack.cat}_${selPack.amount}_${qty}_${pid64}`;
+    let start=`p_${lang}_${selPack.cat}_${selPack.amount}_${qty}_${pid64}${friendSuffix(flink)}`;
+    if(start.length>64)start=`p_${lang}_${selPack.cat}_${selPack.amount}_${qty}_${pid64}`; // bot asks for the link instead
     if(start.length>64||!/^[A-Za-z0-9_.-]+$/.test(start)){resetSending();toast(t().splitOrder);return}
     tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);armSendingReset();return;
   }
@@ -421,17 +437,18 @@ $('packBuy').onclick=()=>{
   sending=false;calcPack();alert(JSON.stringify(payload));
 };
 $('checkout').onclick=()=>{
-  const entries=activeEntries(),pid=$('platoId').value.trim();
-  if(sending||!entries.length||!/^[A-Za-z0-9_]{3,12}$/.test(pid))return;
+  const entries=activeEntries(),pid=$('platoId').value.trim(),flink=normalizeFriendLink($('friendLink').value);
+  if(sending||!entries.length||!/^[A-Za-z0-9_]{3,12}$/.test(pid)||flink===null)return;
   sending=true;calcCheckout();
-  const payload={type:'cart_order',lang,items:entries.map(({item,qty})=>({item_id:item[0],qty})),plato_id:pid};
+  const payload={type:'cart_order',lang,items:entries.map(({item,qty})=>({item_id:item[0],qty})),plato_id:pid,friend_link:flink};
   if(!totals(entries).priced||entries.length>MAX_CART_KINDS){resetSending();toast(t().priceMissing);return}
   const queryId=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.query_id;
   try{
   if(tg&&queryId){
     const pid64=btoa(pid).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     const specs=entries.map(({item,qty})=>(+item[0]).toString(36)+'.'+clampQty(qty).toString(36)).join('-');
-    const start=`c_${lang}_${specs}_${pid64}`;
+    let start=`c_${lang}_${specs}_${pid64}${friendSuffix(flink)}`;
+    if(start.length>64)start=`c_${lang}_${specs}_${pid64}`; // bot asks for the link instead
     if(start.length>64){resetSending();toast(t().splitOrder);return}
     tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);armSendingReset();return;
   }
@@ -454,7 +471,7 @@ async function loadCatalog(){
     loadState='ready';saveCart();applyLang();
   }catch(e){loadState='error';render()}
 }
-$('platoId').value=store.get('platoId','')||'';
+$('platoId').value=store.get('platoId','')||'';syncFriend(store.get('friendLink','')||'');
 async function loadShopConfig(){
   // Live admin pricing/settings, published by the bot next to this page.
   // Query-string prices are only a fallback: old buttons carry stale URLs,
