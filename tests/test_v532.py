@@ -11,7 +11,7 @@ class V532Tests(unittest.TestCase):
   self.assertIn('pbClip(pbCleanText(o.bio),PB_BIO_MAX)',a)
   self.assertIn("if(existing&&!existing.hidden)return Promise.resolve(false);",a)
   self.assertIn('renderProfile._warned=false',v)
-  self.assertIn('else store.set(\'plato-profile-local-sig\',pbParams())',v)
+  self.assertIn("store.set('plato-profile-local-sig',pbParams())",v)
   self.assertIn('.audio-seek:focus-visible{outline:2px solid var(--gold2)',css)
  def test_version(self):
   self.assertIn('platodex-version',read('app.js'))

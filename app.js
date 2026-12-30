@@ -155,9 +155,9 @@ function sanitizeProfile(v){
   return {banner:id(o.banner),frame:id(o.frame),bubble:id(o.bubble),
     badge:id(o.badge),
     stars:Number.isFinite(+o.stars)&&o.stars!==null&&o.stars!==''?Math.max(0,Math.min(5,Math.round(+o.stars))):0, /* v534: no stars by default */
-    starskin:typeof o.starskin==='string'?o.starskin.slice(0,40):'',
+    starskin:typeof o.starskin==='string'&&/^[a-z0-9-]{0,40}$/.test(o.starskin)?o.starskin:'', /* v673 whitelist shape */
     color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:PB_DEFAULT_COLOR,
-    colorName:typeof o.colorName==='string'?o.colorName.slice(0,60):'Default White',
+    colorName:typeof o.colorName==='string'&&pbCleanText(o.colorName).trim()?pbCleanText(o.colorName).slice(0,60):'Default White', /* v673 */
     bio:typeof o.bio==='string'?pbClip(pbCleanText(o.bio),PB_BIO_MAX):''};
 }
 const pbStoredProfile=store.get('plato-profile',{});let profile=sanitizeProfile(pbStoredProfile);if(JSON.stringify(profile)!==JSON.stringify(pbStoredProfile))store.set('plato-profile',profile);

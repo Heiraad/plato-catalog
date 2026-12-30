@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v672';
-const ASSET_H={'app.js':'ed3287302dc8c435','assets/app-views.js':'0ecb93acfba69d9b','assets/app-profile.js':'7c8f077a96f83403','styles.css':'19eebe123c5d5a0b','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
+const VERSION='v673';
+const ASSET_H={'app.js':'162947b98f04f248','assets/app-views.js':'f5afe5d9025f86f1','assets/app-profile.js':'7c8f077a96f83403','styles.css':'19eebe123c5d5a0b','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -362,10 +362,15 @@ async function preserveOptional(cache,u){
   if(old&&expectedType(u,old)&&await shapeOk(u,old,true)&&await bodyOk(u,old))
     await cache.put(u,await storeCopy(u,old)).catch(()=>{});
 }
-async function warmExact(cache,u){ /* v607 PROFILE pair exact ?v= only, never preserveOptional/ignoreSearch (v544) */
+async function warmExact(cache,u){ /* v607 PROFILE pair exact ?h= only, never preserveOptional/ignoreSearch (v544) */
   const cur=await cache.match(u);
   if(cur&&expectedType(u,cur))return;
   if(cur)await cache.delete(u).catch(()=>{});
+  /* v673: unchanged hash = same exact URL in the old cache; copy it
+     (hash-verified by bodyOk) instead of re-downloading ~79KB gz on
+     every unrelated version bump. Exact match only, never ignoreSearch. */
+  const old=await caches.match(u);
+  if(old&&expectedType(u,old)&&await bodyOk(u,old)){await cache.put(u,await storeCopy(u,old)).catch(()=>{});return}
   try{const r=await fetch(u,{cache:'no-cache'});
     if(!r.ok||r.status!==200||!expectedType(u,r)||!(await bodyOk(u,r)))throw new Error(r.status);
     await cache.put(u,r);}

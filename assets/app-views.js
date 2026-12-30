@@ -1088,7 +1088,7 @@ function bindProfileControls(showInAppNotice){
     }
   });
   let pbSaveDeb;
-  const pbLightSave=()=>{clearTimeout(pbSaveDeb);pbSaveDeb=setTimeout(()=>{if(!pbSharedView){const ok=store.set('plato-profile',profile)&&store.set('plato-pb-user',pbUser);if(!ok)toast(t('saveFailed'));else store.set('plato-profile-local-sig',pbParams())}if(!pbSharedView)pbSyncHash()},250)};
+  const pbLightSave=()=>{clearTimeout(pbSaveDeb);pbSaveDeb=setTimeout(()=>{if(!pbSharedView){const ok=store.set('plato-profile',profile)&&store.set('plato-pb-user',pbUser);if(!ok)toast(t('saveFailed'));else{store.set('plato-profile-local-sig',pbParams());const pa=store.get('plato-pb-preview-art',null);if(pa&&typeof pa==='object')store.set('plato-pb-preview-art',{...pa,user:pbUser||PB_DEFAULT_USER,bio:profile.bio||'',color:profile.color||PB_DEFAULT_COLOR})} /* v673 preview-art never holds stale identity */}if(!pbSharedView)pbSyncHash()},250)};
   /* name/bio undo: one history step per edit session (focus..blur),
      snapshot taken before the first keystroke, empty values included */
   let pbTextSnap=null;
