@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v659';
-const ASSET_H={'app.js':'e44462393479d52a','assets/app-views.js':'cb01642701001f0b','assets/app-profile.js':'f5cc9492410926ac','styles.css':'002fecf8be44da40','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
+const VERSION='v660';
+const ASSET_H={'app.js':'e44462393479d52a','assets/app-views.js':'bf39a8de54a683d8','assets/app-profile.js':'f5cc9492410926ac','styles.css':'002fecf8be44da40','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -49,7 +49,7 @@ const PROFILE_DATA=['data/profile-assets.json','data/id-colors.json']; /* v607 b
    details are sharded and fetched on demand, never precached whole. */
 const OPTIONAL=['data/events.json']; /* v630 audit: maskable 51KB gzip install-only, DEFERRED preserve-only, never idle-warmed */ /* v544/v573: lazy profile code/styles are never OPTIONAL: preserveOptional copies by ignoreSearch, so a version change stored the previous version's profile JS/CSS under the new ?v= key - mismatched builder code on refresh, tabs over the bio. See PROFILE above. */ /* profile-assets (143 KB) + id-colors fetch on first profile open and cache then, not for every catalog visitor */
 const DEFERRED=['assets/logo-maskable-512.png','assets/fonts/inter-latin-ext.woff2','assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2','assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2']; /* social-preview is crawler-only, never warmed for users */
-const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin.woff2','assets/fonts/inter-latin-ext.woff2'],fr:['assets/fonts/inter-latin.woff2','assets/fonts/inter-latin-ext.woff2'],en:['assets/fonts/inter-latin.woff2']};
+const LANG_FONTS={fa:['assets/fonts/vazirmatn-arabic.woff2','assets/fonts/vazirmatn-latin.woff2'],ar:['assets/fonts/notosansarabic-arabic.woff2','assets/fonts/notosansarabic-latin.woff2'],es:['assets/fonts/inter-latin.woff2'],fr:['assets/fonts/inter-latin.woff2'] /* v660: latin-ext loads on demand via unicode-range, not idle-warmed (~85KB gz) */,en:['assets/fonts/inter-latin.woff2']};
 
 /* Scope is the repo root on GitHub Pages (/plato-catalog/) or / on a custom
    domain. Home is exactly that root, the root without its trailing slash,

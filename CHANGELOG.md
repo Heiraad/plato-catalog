@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v660: audit v656 stage 5 warm diet: ES/FR latin-ext no longer idle-warmed, speculative warm only when truly idle.
 - v659: audit v656 stage 3 shuffle touch target, RTL letter-spacing, changelog backfill, stamp-flow docs, exact perf sizes.
 - v658: audit v656 stage 2 video degraded toast, deadline races, watermark dark-block fix, badge/avatar reduced-motion freeze.
 - v657: audit v656 stage 1 shop checkout config gate, friend-link warning, stale-rate warning, config validation, SW shop-config bypass.

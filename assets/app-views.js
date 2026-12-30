@@ -1583,7 +1583,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})});
     document.addEventListener('visibilitychange',()=>{if(document.hidden||saveData()||Date.now()-lastUpdateCheck<3600000)return;lastUpdateCheck=Date.now();reg.update().catch(()=>{})});
     let warmTries=0;const warm=()=>{const et=navigator.connection&&navigator.connection.effectiveType;if(saveData()||['slow-2g','2g','3g'].includes(et))return;if(!DATA||state.view!=='catalog'){if(++warmTries<12)setTimeout(warm,5000);return}navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})}; /* v646 re-arm + slow gate */
-    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);
+    if('requestIdleCallback' in window)requestIdleCallback(warm);else setTimeout(warm,2500); /* v660: speculative warm only when truly idle, no forced 4s timeout */
   }).catch(()=>{});
 init();
 /* v260 header hide on scroll down, show on scroll up (owner order
