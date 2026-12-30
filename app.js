@@ -516,6 +516,7 @@ Object.assign(I18N.fa,{editSlot:'ویرایش {name}'});
 Object.assign(I18N.es,{editSlot:'Editar {name}'});
 Object.assign(I18N.fr,{editSlot:'Modifier {name}'});
 Object.assign(I18N.ar,{editSlot:'تحرير {name}'});
+Object.assign(I18N.en,{tryFailed:'Could not apply this item to your profile'});Object.assign(I18N.fa,{tryFailed:'این آیتم روی پروفایلت اعمال نشد'});Object.assign(I18N.es,{tryFailed:'No se pudo aplicar este objeto a tu perfil'});Object.assign(I18N.fr,{tryFailed:'Impossible d’appliquer cet objet à votre profil'});Object.assign(I18N.ar,{tryFailed:'تعذّر تطبيق هذا العنصر على ملفك'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice,deferCatalog){

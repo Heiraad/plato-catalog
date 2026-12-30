@@ -16,7 +16,7 @@ const slotType={banner:'Banner',frame:'Frame',bubble:'Chat',badge:'Badge'};
 const PB_PAGE=48;
 const PB_SAMPLE_BIOS={en:'Hey! This is my profile, what do you think?',fa:'سلام! این پروفایل منه، نظرت چیه؟',ar:'مرحبًا! هذا ملفي الشخصي، ما رأيك؟',es:'¡Hola! Este es mi perfil, ¿qué te parece?',fr:'Salut ! Voici mon profil, tu en penses quoi ?'};
 const sampleBio=()=>PB_SAMPLE_BIOS[lang]||PB_SAMPLE_BIOS.en;
-const STAR_SKINS=[['','Default',PB_GOLD_STAR,''],['snowflake','Snowflake Star','star_skins/iap_star_snowflake2_54x54.webp','70008'],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp','70007'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp','70004'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp','70001'],['og-gold','OG Gold Star','star_skins/iap_badge_oggoldstar_54x54.webp','70003'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp','70005'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp','70006']];
+const STAR_SKINS=[['','Default',PB_GOLD_STAR,''],['2027','2027 Star','star_skins/iap_star_2027_54x54.webp','70009'],['snowflake','Snowflake Star','star_skins/iap_star_snowflake2_54x54.webp','70008'],['fuzzy','Fuzzy Star','star_skins/iap_badge_fuzzystar_54x54.webp','70007'],['birthday','Birthday Star','star_skins/iap_badge_birthdaystar2_54x54.webp','70004'],['black','Black Star','star_skins/iap_badge_blackstar_54x54.webp','70001'],['og-gold','OG Gold Star','star_skins/iap_badge_oggoldstar_54x54.webp','70003'],['plato-blue','Plato Blue Star','star_skins/iap_badge_platobluestar2_54x54.webp','70005'],['verified','Verified Star','star_skins/iap_badge_verifiedstar_54x54.webp','70006']];
 let pbColorQuery='';
 const pbShown={banner:PB_PAGE,frame:PB_PAGE,bubble:PB_PAGE,badge:PB_PAGE};
 const pbStart={banner:0,frame:0,bubble:0,badge:0}; /* windowed picker DOM, like the catalog grid */
@@ -1011,6 +1011,7 @@ function bindProfileControls(showInAppNotice){
       if(skin&&!pbGuardShared()){pbPushHistory();profile.starskin=skin[0];if(!profile.stars)profile.stars=5;renderProfile()}
       else applied=false; /* unknown skin / shared lock: no fake success toast */
     }else{const before=profile[slot];pbSetSlot(slot,it[0],false);if(profile[slot]!==it[0]&&before!==it[0])applied=false}
+    if(!applied)toast(t('tryFailed')); /* v628: never silent Try-on failure */
     pbSyncHash();
   });
   $('#downloadProfile').addEventListener('click',async e=>{
