@@ -1573,7 +1573,7 @@ function renderPbIdentity(){
     }
   }
   const cur=PB_COLORS.find(([n,c])=>String(c).toLowerCase()===curColor&&(!profile.colorName||n===profile.colorName))||PB_COLORS.find(([,c])=>String(c).toLowerCase()===curColor);
-  const colorName=$('#pbColorName'); if(colorName){colorName.textContent=cur?(cur[0]==='Default White'?t('defaultWhite'):(cur[0].includes(' - ')?cur[0].split(' - ').slice(1).join(' - '):cur[0])):(profile.color||PB_DEFAULT_COLOR);colorName.title=cur?cur[0]:''}
+  const colorName=$('#pbColorName'); if(colorName){colorName.textContent=cur?(cur[0]==='Default White'?t('defaultWhite'):(cur[0].includes(' - ')?cur[0].split(' - ').slice(1).join(' - '):cur[0])):(profile.color||PB_DEFAULT_COLOR);colorName.title=cur?cur[0]:'';colorName.style.color=curColor}
   const colorHex=$('#pbColorHex'); if(colorHex)colorHex.textContent=curColor;
   const sw=$('#pbColorSwatch'); if(sw)sw.style.background=profile.color||PB_DEFAULT_COLOR;
   const pbNameEl=$('#pbName');pbNameEl.textContent=pbUser||PB_DEFAULT_USER;pbNameEl.setAttribute('aria-label',t('editSlot',{name:t('username')})+': '+(pbUser||PB_DEFAULT_USER));pbNameEl.style.color=profile.color||PB_DEFAULT_COLOR;
