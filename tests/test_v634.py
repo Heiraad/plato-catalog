@@ -16,6 +16,8 @@ class V634(unittest.TestCase):
    self.assertIn(s,seg)
   # contain-fit like preview object-fit, no footer line
   self.assertIn('drawContain(ims.frame,fx,fy,frameSize,frameSize)',seg)
-  self.assertNotIn('PlatoDex by Heiraad',seg)
+  # no visible footer; the string may appear once, in v637 PNG metadata only
+  self.assertEqual(seg.count('PlatoDex by Heiraad'),1)
+  self.assertIn('hidden watermark PDX1',seg)
   self.assertNotIn('W=900',seg)
 if __name__=='__main__':unittest.main()

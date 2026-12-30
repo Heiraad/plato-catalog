@@ -3,6 +3,7 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+- v637: hidden watermark on profile downloads (PNG + video): invisible block-mean + blue-LSB pixel layers encoding PDX1 + creation time (no personal data), plus PNG tEXt metadata; survives metadata stripping, half-size resize and JPEG recompression; tools/verify_watermark.py reads it back.
 - v636: profile downloads no longer carry the Set value pill (preview keeps it); new Download video button composites animated banner/frame/avatar/badge/bubble frames (ImageDecoder) on the same card renderer and records MP4/WebM client-side via MediaRecorder, static sets get a clear toast in five languages.
 - v631: audit v627 stage 3: perf soak reads tools/soak-budget.json, counts detached DOM nodes from a heap snapshot, and compares listener/detached/node growth afterScroll to afterDrawer. CI wiring still needs a GitHub-web workflow edit.
 - v630: audit v627 stage 4: maskable icon (51KB gzip) moved OPTIONAL to DEFERRED preserve-only; never idle-warmed, existing copies kept across versions, FA/AR first session back inside 700KB budget.

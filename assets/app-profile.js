@@ -1888,13 +1888,105 @@ function pbDrawCard(x,W,scene,ims){
   x.strokeStyle='#1c1c22';x.lineWidth=1;x.stroke();x.restore();
 }
 
+/* v637: hidden watermark on every profile download (PNG + video).
+   Invisible, three layers, no visible mark:
+   1) Block-mean layer (robust): the card is split into a 40x24 grid;
+      each block's mean blue value is nudged (at most +-4/255) so it
+      sits on an even or odd step of 8, encoding one payload bit.
+      Survives metadata stripping, mild recompression and resizing;
+      decoded by majority vote over 12 repeats of the payload.
+   2) LSB layer (exact): payload bits hidden in the least significant
+      bit of the blue channel at pseudo-random pixel positions,
+      5 repeats. Invisible (+-1/255), survives lossless PNG copies.
+   3) PNG tEXt metadata chunk naming PlatoDex (strippable, so it is
+      only a bonus; layers 1-2 live in the pixels themselves).
+   Payload: "PDX1" + creation time (minutes) + CRC16. No username,
+   no personal data. tools/verify_watermark.py reads it back. */
+/*WM-BEGIN*/
+function pbWmCrc16(bytes){let crc=0xFFFF;for(const b of bytes){crc^=b<<8;for(let i=0;i<8;i++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF}return crc}
+function pbWmPayload(nowMs){
+  const mins=Math.floor((nowMs||Date.now())/60000)>>>0;
+  const body=[0x50,0x44,0x58,0x31,(mins>>>24)&255,(mins>>>16)&255,(mins>>>8)&255,mins&255];
+  const crc=pbWmCrc16(body);return [...body,(crc>>8)&255,crc&255];
+}
+function pbWmBits(payload){const bits=[];for(const b of payload)for(let i=7;i>=0;i--)bits.push((b>>i)&1);return bits}
+function pbWmEmbedData(data,W,H,payload){
+  const bits=pbWmBits(payload),cols=40,rows=24;
+  /* layer 1: block-mean blue quantization, step 8, offset 0 or 4 */
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const bit=bits[(r*cols+c)%bits.length];
+    const bw=W/cols,bh=H/rows; /* inner 50% only: survives resize bleed */
+    const x0=Math.floor((c+.25)*bw),x1=Math.floor((c+.75)*bw);
+    const y0=Math.floor((r+.25)*bh),y1=Math.floor((r+.75)*bh);
+    let sum=0,n=0;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*W+x)*4;if(data[i+3]>200){sum+=data[i+2];n++}}
+    if(n<((x1-x0)*(y1-y0))/2)continue;
+    const mean=sum/n,off=bit?4:0;
+    const target=Math.round((mean-off)/8)*8+off;
+    const delta=Math.max(-4,Math.min(4,target-mean));
+    if(!delta)continue;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*W+x)*4;if(data[i+3]>200)data[i+2]+=delta}
+  }
+  /* layer 2: blue LSB at seeded pseudo-random positions, 5 repeats */
+  let seed=0x50445831;const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+  const used=new Set(),total=W*H;
+  for(let rep=0;rep<5;rep++)for(let k=0;k<bits.length;k++){
+    let pos;do{pos=Math.floor(rnd()*total)}while(used.has(pos));
+    used.add(pos);const i=pos*4;
+    if(data[i+3]>200)data[i+2]=(data[i+2]&0xFE)|bits[k];
+  }
+}
+function pbWmDecodeData(data,W,H){
+  const cols=40,rows=24,nbits=80,votes=new Array(nbits).fill(0);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const bw=W/cols,bh=H/rows; /* inner 50% only: survives resize bleed */
+    const x0=Math.floor((c+.25)*bw),x1=Math.floor((c+.75)*bw);
+    const y0=Math.floor((r+.25)*bh),y1=Math.floor((r+.75)*bh);
+    let sum=0,n=0;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*W+x)*4;if(data[i+3]>200){sum+=data[i+2];n++}}
+    if(n<((x1-x0)*(y1-y0))/2)continue;
+    const m=((sum/n)%8+8)%8,bit=(m>2&&m<6)?1:0;
+    votes[(r*cols+c)%nbits]+=bit?1:-1;
+  }
+  const bytes=[];
+  for(let k=0;k<nbits;k+=8){let b=0;for(let i=0;i<8;i++)b=(b<<1)|(votes[k+i]>0?1:0);bytes.push(b)}
+  if(bytes[0]!==0x50||bytes[1]!==0x44||bytes[2]!==0x58||bytes[3]!==0x31)return null;
+  if(pbWmCrc16(bytes.slice(0,8))!==((bytes[8]<<8)|bytes[9]))return null;
+  return bytes;
+}
+/*WM-END*/
+function pbWmEmbedCanvas(cv,payload){
+  const x=cv.getContext('2d');
+  const img=x.getImageData(0,0,cv.width,cv.height);
+  pbWmEmbedData(img.data,cv.width,cv.height,payload||pbWmPayload());
+  x.putImageData(img,0,0);
+}
+const PB_WM_CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t.push(c>>>0)}return t})();
+async function pbPngMeta(blob){
+  try{
+    const buf=new Uint8Array(await blob.arrayBuffer());
+    if(buf.length<33||buf[0]!==0x89||buf[1]!==0x50)return blob;
+    const text='PlatoDex\0PlatoDex by Heiraad - hidden watermark PDX1 - '+new Date().toISOString();
+    const body=new TextEncoder().encode(text);
+    const chunk=new Uint8Array(12+body.length);
+    const dv=new DataView(chunk.buffer);
+    dv.setUint32(0,body.length);chunk.set([0x74,0x45,0x58,0x74],4);chunk.set(body,8);
+    let crc=0xFFFFFFFF;
+    for(let i=4;i<8+body.length;i++)crc=PB_WM_CRC_TABLE[(crc^chunk[i])&255]^(crc>>>8);
+    dv.setUint32(8+body.length,(crc^0xFFFFFFFF)>>>0);
+    const ihdrEnd=8+12+13; /* signature + IHDR chunk */
+    return new Blob([buf.slice(0,ihdrEnd),chunk,buf.slice(ihdrEnd)],{type:'image/png'});
+  }catch{return blob}
+}
 async function downloadProfilePng(){
   const scene=await pbExportScene();
   if(scene.missing){dbg('PNG FAIL missing '+scene.missing);return{ok:false,missing:scene.missing}}
   const W=1800,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
   try{
     pbDrawCard(cv.getContext('2d'),W,scene,scene.ims);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;
+    pbWmEmbedCanvas(cv); /* v637 hidden watermark */
+    let blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(blob)blob=await pbPngMeta(blob);cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
     const a=document.createElement('a');a.download='plato-profile.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
@@ -1940,7 +2032,8 @@ async function downloadProfileVideo(){
   const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
   const x=cv.getContext('2d');
   const frameAt=(k,t)=>{const a=anim[k];if(!a)return scene.ims[k];let tt=t%a.dur;for(const f of a.frames){if(tt<f.dur)return f.bmp;tt-=f.dur}return a.frames[a.frames.length-1].bmp};
-  const drawAt=t=>{const ims={...scene.ims};for(const k of layers)ims[k]=frameAt(k,t);pbDrawCard(x,W,scene,ims)};
+  const wmPayload=pbWmPayload();
+  const drawAt=t=>{const ims={...scene.ims};for(const k of layers)ims[k]=frameAt(k,t);pbDrawCard(x,W,scene,ims);pbWmEmbedCanvas(cv,wmPayload)};
   try{
     drawAt(0);
     const mime=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm']
