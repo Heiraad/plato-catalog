@@ -1662,8 +1662,10 @@ function renderProfile(){
   const badgeSig=badge?badge[0]+'|'+(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'none';
   if(badgeSig!==lastBadgeSig){
     lastBadgeSig=badgeSig;
+    const badgeUrl=badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'';
+    const badgePoster=badge&&badge[8]?(weservStatic(badgeUrl)||((saveData()||reduceMotion.matches)?'':badgeUrl)):badgeUrl;
     pbSwapArt($('#pbBadgeArt'),badge
-      ?(badge[8]?`<img class="pb2-badgeImg anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" src="${esc(weservStatic(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))||'')}" alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="" title="${esc(badge[1])}">`):'',
+      ?(badge[8]?`<img class="pb2-badgeImg anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeUrl)}"${badgePoster?` src="${esc(badgePoster)}"`:''} alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeUrl)}" alt="" title="${esc(badge[1])}">`):'',
       badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
   }
   /* v250: remember exact preview art so the boot script can preload
@@ -2001,7 +2003,7 @@ function pbWmEmbedVideo(cv,payload){
   const paths={};
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const mean=innerMean(c,r),off=bits[(r*cols+c)%bits.length]?4:0;
-    const delta=Math.max(-4,Math.min(4,Math.round((mean-off)/8)*8+off-mean));
+    const delta=Math.round(Math.max(-4,Math.min(4,Math.round((mean-off)/8)*8+off-mean))); /* v655 integer: <=8 path groups, predictable shift */
     if(!delta)continue;
     const bw=W/cols,bh=H/rows;
     (paths[delta]||(paths[delta]=new Path2D()))
@@ -2045,6 +2047,7 @@ async function downloadProfilePng(){
    WebM. No library, no server. Static set -> {none:true}. */
 async function pbDecodeFrames(url,maxW,blob,shareBytes){
   if((!url&&!blob)||typeof ImageDecoder==='undefined')return null;
+  const deadline=Date.now()+15000; /* v655 deadline covers fetch+decode */
   try{
     /* v640 P1-01: uploaded avatar bytes go straight to ImageDecoder;
        fetch(blob:/data:) is CSP-blocked, so a GIF avatar never animated. */
@@ -2052,7 +2055,7 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     if(blob){buf=await blob.arrayBuffer();type=(blob.type||'').split(';')[0]}
     else if(url.startsWith('data:')){const b=dataUrlToBlob(url);if(!b)return null;buf=await b.arrayBuffer();type=b.type}
     else{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
-      try{const res=await fetch(url,{mode:'cors',signal:ctl.signal});if(!res.ok)return null;
+      try{const res=await fetch(url,{mode:'cors',signal:ctl.signal});if(!res.ok)return{failed:true};
       buf=await res.arrayBuffer();type=(res.headers.get('content-type')||'').split(';')[0]}finally{clearTimeout(timer)}}
     type=type||'image/webp';
     if(!(await ImageDecoder.isTypeSupported(type).catch(()=>false)))return null;
@@ -2060,12 +2063,15 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     await dec.tracks.ready;
     const track=dec.tracks.selectedTrack;
     if(!track||track.frameCount<2){dec.close();return null}
-    const total=track.frameCount,step=Math.max(1,Math.ceil(total/120)),frames=[];let retained=0;const deadline=Date.now()+15000;
+    const total=track.frameCount,step=Math.max(1,Math.ceil(total/120)),frames=[];let retained=0;
     let dur=0;
     for(let i=0;i<total;i+=step){
       if(Date.now()>deadline){frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}}
-      const {image}=await dec.decode({frameIndex:i});
+      const {image}=await Promise.race([dec.decode({frameIndex:i}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('decode deadline')),Math.max(1,deadline-Date.now())))]);
       const d=Math.max(20,(image.duration||100000)/1000)*step;
+      const scale=maxW&&image.displayWidth>maxW?maxW/image.displayWidth:1;
+      const projected=Math.ceil(image.displayWidth*scale)*Math.ceil(image.displayHeight*scale)*4;
+      if(retained+projected>(shareBytes||96*1024*1024)){image.close();frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}}
       const bmp=await createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined);
       retained+=bmp.width*bmp.height*4; image.close();
       if(retained>(shareBytes||96*1024*1024)){bmp.close?.();frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}} /* v646 global share cap */
@@ -2085,14 +2091,16 @@ async function downloadProfileVideo(){
   const layerW={banner:1080,frame:420,avatar:300,badge:64,mini:64,bubble:960};
   const share={banner:40,frame:20,avatar:16,bubble:12,badge:4,mini:4}; /* MiB, sums 96 */
   await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null,share[k]*1024*1024)}));
+  const degraded=layers.filter(k=>anim[k]&&!anim[k].frames);
+  for(const k of degraded)anim[k]=null; /* v655 one bad layer must not crash/leak the rest */
   const active=layers.filter(k=>anim[k]&&anim[k].frames);
-  if(!active.length)return layers.some(k=>anim[k]&&anim[k].failed)?{ok:false,missing:''}:{ok:false,none:true};
+  if(!active.length)return degraded.length?{ok:false,missing:''}:{ok:false,none:true};
   const durMs=Math.min(6000,Math.max(1500,...active.map(k=>anim[k].dur)));
   const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=1008; /* even height for AVC */
   const x=cv.getContext('2d',{alpha:false,desynchronized:true});
   /* v638 smooth 60fps: sequential frame pointers (no per-frame scan),
      reused ims object, fast watermark, opaque desync canvas. */
-  const ptr={};for(const k of layers)ptr[k]={i:0,end:anim[k]?anim[k].frames[0].dur:0};
+  const ptr={};for(const k of layers)ptr[k]={i:0,end:anim[k]?.frames[0].dur??0};
   const frameAt=(k,t)=>{const a=anim[k];if(!a)return scene.ims[k];
     const tt=t%a.dur,p=ptr[k];
     if(tt<p.end-a.frames[p.i].dur){p.i=0;p.end=a.frames[0].dur}
@@ -2114,20 +2122,24 @@ async function downloadProfileVideo(){
        60fps capture and visual quality at ~45% fewer bytes. */
     const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:mime.includes('vp9')?7000000:9000000});
     const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    const done=new Promise(r=>{rec.onstop=r});
+    const done=new Promise((res,rej)=>{rec.onstop=res;rec.onerror=e=>rej(e.error||new Error('recorder'))});
     rec.start(200);
     const t0=performance.now();
-    await new Promise(resolve=>{
-      const tick=()=>{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();
-        if(t>=durMs){resolve();return}if(document.hidden)setTimeout(tick,50);else requestAnimationFrame(tick)}; /* v647 background tab still finishes */
-      requestAnimationFrame(tick);
+    await new Promise((resolve,reject)=>{
+      let gen=0;
+      const schedule=()=>{const g=++gen;if(document.hidden)setTimeout(()=>tick(g),50);else requestAnimationFrame(()=>tick(g))};
+      const onVis=()=>schedule();
+      const tick=g=>{if(g!==gen)return;try{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();
+        if(t>=durMs){document.removeEventListener('visibilitychange',onVis);resolve();return}schedule()}catch(e){document.removeEventListener('visibilitychange',onVis);reject(e)}};
+      document.addEventListener('visibilitychange',onVis);schedule(); /* v655 hidden at start or mid-frame still finishes */
     });
-    rec.stop();await done;
+    if(rec.state!=='inactive')rec.stop();await done;
+    if(!chunks.length)return{ok:false,missing:''};
     const ext=mime.startsWith('video/mp4')?'mp4':'webm';
     const blob=new Blob(chunks,{type:mime.split(';')[0]});
     const a=document.createElement('a');a.download='plato-profile.'+ext;a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    return{ok:true,ext};
+    return{ok:true,ext,degraded};
   }catch(e){dbg('VIDEO FAIL '+(e&&e.message));return{ok:false,missing:''}}
   finally{for(const k of active)for(const f of anim[k].frames)f.bmp.close?.();cv.width=0;cv.height=0}
 }
