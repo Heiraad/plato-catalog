@@ -87,6 +87,8 @@ const R = {
   usdt: parseFloat(Q.get('usdt')) || 0,
   coin1000: parseFloat(Q.get('coin1000')) || 0,
   pip: parseFloat(Q.get('pip')) || 0,
+  pip_sell: parseFloat(Q.get('pip_sell')) || 0,
+  coin1000_sell: parseFloat(Q.get('coin1000_sell')) || 0,
   source: Q.get('source') || '', rtime: Q.get('rtime') || '',
 };
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
@@ -160,13 +162,14 @@ function calc(){
   if (!sel) return;
   const qty = Math.max(1, Math.min(999, parseInt($('qty').value) || 1));
   const coins = sel[4] ? 0 : sel[3] * qty, pips = sel[4] ? sel[3] * qty : 0;
-  const usd = usdOf(coins, pips), toman = usd * R.usd;
+  const costToman = (pips && R.pip_sell ? pips * R.pip_sell : 0) + (coins && R.coin1000_sell ? Math.round(coins / 1000 * R.coin1000_sell / 1000) * 1000 : 0);
+  const usdRaw = usdOf(coins, pips), toman = costToman || usdRaw * R.usd, usd = R.usd ? toman / R.usd : usdRaw;
   const usdt = R.usdt ? toman / R.usdt : usd;
   $('total').innerHTML =
     `<span dir="ltr">${coins ? fmt(coins)+' 🪙' : fmt(pips)+' 💎'}</span> × ${qty}<br>` +
     `${t().total}: <b dir="ltr">${fmt(toman)}</b> ${t().toman}` +
     ` · <b dir="ltr">$${usd.toFixed(2)}</b> · <b dir="ltr">${usdt.toFixed(2)} USDT</b>`;
-  $('buy').disabled = !$('platoId').value.trim() || !R.usd;
+  $('buy').disabled = !$('platoId').value.trim() || !toman;
   $('buy').textContent = $('platoId').value.trim() ? t().buy : t().needId;
 }
 $('qty').oninput = calc; $('platoId').oninput = calc;
