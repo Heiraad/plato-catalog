@@ -3,13 +3,52 @@
 Notable releases of PlatoDex. The live site version is the `?v=`
 number in `index.html`, matched by the service worker cache name.
 
+Entries v618-v656 were backfilled on 2026-12-31 from the git log
+(grouped summaries; shop-only commits between versions are not
+listed separately).
+
+- v659: audit v656 stage 3 shuffle touch target, RTL letter-spacing, changelog backfill, stamp-flow docs, exact perf sizes.
+- v658: audit v656 stage 2 video degraded toast, deadline races, watermark dark-block fix, badge/avatar reduced-motion freeze.
+- v657: audit v656 stage 1 shop checkout config gate, friend-link warning, stale-rate warning, config validation, SW shop-config bypass.
+- v656: popover aria, RTL letter-spacing resets, touch targets, New-rail tie-break, performance doc refresh.
+- v655: video download background/degraded/recorder handling, animated badge poster, integer watermark delta.
+- v654: shop checkout deep-link length, stuck-sending guard, money guards.
+- v653: New-rail tie-break, Inter font warm for ES/FR, avatar watermark, animated badge poster.
+- v652: shop safety test updated to match the rewritten shop mini app.
+- v651: e2e animated banner timing.
+- v650: saver/reduced-motion guard test fix.
+- v649: proxy-down animated banner stays visible.
+- v648: e2e accepts granted animated banner.
+- v647: audit stage 3 download/a11y: background video, chooser arrows, translated sort, 44px Undo.
+- v646: audit stage 2 edges: bounded profile-assets wait, warm re-arm, summary animation, decode share cap.
+- v645: rail order matches See-all, saver blur kill complete, Inter precache diet.
+- v644: stale shop XSS surface removed; shop catalog and rates validated.
+- v643: bounded profile-assets wait, idle warm gated, saver blur kill last surfaces.
+- v642: download chooser APG keys, zero-count contrast, reduced-motion summary thumbs.
+- v641: rail dedup first in catalog New, reserved recency -1, Hype transitive pricing, video watermark inner mean.
+- v640: GIF avatar animates in video download; decode timeout and frame cap.
+- v639: reserved badge ids out of New top; smaller picture/video downloads.
 - v638: one Download button in Your set opening a PNG/Video chooser (no separate video button; Add set back beside it); video recording is smooth 60fps: manual per-frame capture (60fps fallback), pre-scaled decoded frames, sequential frame pointers, 16Mbps, and a fast downscale-based watermark instead of full-frame readback every frame.
 - v637: hidden watermark on profile downloads (PNG + video): invisible block-mean + blue-LSB pixel layers encoding PDX1 + creation time (no personal data), plus PNG tEXt metadata; survives metadata stripping, half-size resize and JPEG recompression; tools/verify_watermark.py reads it back.
 - v636: profile downloads no longer carry the Set value pill (preview keeps it); new Download video button composites animated banner/frame/avatar/badge/bubble frames (ImageDecoder) on the same card renderer and records MP4/WebM client-side via MediaRecorder, static sets get a clear toast in five languages.
+- v635: catalog New new-to-old inside curated rank groups.
+- v634: PNG export matches preview card at 1800px.
+- v633: catalog order restored; profile New recency kept.
+- v632: New sort is new-to-old by id-rank recency, not A-Z.
 - v631: audit v627 stage 3: perf soak reads tools/soak-budget.json, counts detached DOM nodes from a heap snapshot, and compares listener/detached/node growth afterScroll to afterDrawer. CI wiring still needs a GitHub-web workflow edit.
 - v630: audit v627 stage 4: maskable icon (51KB gzip) moved OPTIONAL to DEFERRED preserve-only; never idle-warmed, existing copies kept across versions, FA/AR first session back inside 700KB budget.
 - v629: audit v627 P3 bundle: health.json no longer publishes a local workspace path (builder fixed), Clear set keeps keyboard focus and announces via sr-only live region (no noisy toast), cart restore will-change layers cleaned on animation end, swipe-close resets on pointerleave/lostpointercapture.
 - v628: audit v627 P2-01: 2027 Star integrated into Profile Builder (picker, Try-on, share links; CDN 54x54 asset verified), Try-on failure now shows a toast in five languages, guard test covers every Star Skins catalog item.
+- v627: Your set Clear set instant, no animation (owner; supersedes v624-v626).
+- v626: Your set Clear animation actually runs on phones, stronger.
+- v625: cart Undo restore animation actually runs, stronger slide.
+- v624: animate cart Undo restore and Your set clear.
+- v623: audit v621 stage 1: contrast-safe ID color label.
+- v622: filter sheet swipe start dies on scroll cancel.
+- v621: ID color selector name uses selected color.
+- v620: audit v617 stage 4: docs and comment refresh.
+- v619: audit v617 stage 3: Arabic font subset 166KB to 68KB.
+- v618: audit v617 stage 1: perf budget and CDP soak script.
 - v617: audit v603 P3 fonts: cached woff2 fonts background-revalidate like manifest/icons, so a same-name font replacement reaches existing users on next load (font-display swap unchanged, offline/bad-type keeps old font). Cost is one conditional request per used font per load, off critical path.
 - v616: audit v603 P3 avatar: magic-byte type validation (PNG/JPEG/WebP/GIF) with a clear invalid-file toast in five languages, sniffed MIME stored for kept animation, Apply double-click/cancel-during-save guard with try/catch, and pbAvatarReq bumps on close/undo/snapshot/restore closing avatar-resurrection races. No geometry/animation change.
 - v615: audit v603 P3 swatch/hint: selected ID-color swatch gets a distinct inset keyboard focus ring; avatar editor stage is described by its hint and the hint now documents arrow-key move and +/− zoom in all five languages. No geometry/animation change; hint may wrap one extra line.

@@ -1792,3 +1792,9 @@ html[data-saver="on"] :is(.back-top,.sort-menu,.lang-menu,.install-prompt){-webk
 /* v656 RTL letter-spacing + touch */
 [dir="rtl"] :is(.new-week.is-compact .card .badge,.ev-hero .ev-hero-title,.install-prompt-copy strong,.card .source-line,.pb2-item .source-line,.pb2-setvalue-pill,#pbSummary .pb2-summary-slot){letter-spacing:0}
 [dir="rtl"] #pbSummary .pb2-summary-slot{text-transform:none}
+
+/* v659 audit P2-14: one late RTL letter-spacing reset for the
+   remaining tracked/negative-tracked labels (badge, topbar tab,
+   events kicker, new-week heading). Arabic-script text must never
+   be letter-spaced; earlier per-component resets stay as-is. */
+[dir="rtl"] :is(.badge,.topbar .tab,.ev-kicker,.new-week-head h2){letter-spacing:0}

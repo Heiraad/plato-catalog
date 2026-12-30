@@ -24,10 +24,15 @@ Thanks for helping improve PlatoDex.
    `python3 -m py_compile *.py tests/*.py`
    and `python3 -m unittest discover -s tests -v`
    (the browser smoke test in `tests/e2e_smoke.py` runs in CI).
-4. If you change shipped code or preview assets, bump every `?v=`
-   version together (`index.html`, the lazy profile references in
-   `assets/app-views.js`, category pages, README preview, and
-   `build_seo.py`) and the cache name in `sw.js`, or visitors and share
-   previews will keep the old cached build.
+4. If you change shipped code or preview assets, do not hand-edit
+   `?v=`/`?h=` stamps. Run the stamp flow instead:
+   `python3 stamp_assets.py --version <next>` recomputes the
+   per-file content hashes (`?h=sha256[:16]`) and rewrites every
+   stamped URL together (`index.html`, the lazy profile references
+   in `assets/app-views.js`, category pages, README preview), the
+   version meta, and the `sw.js` `VERSION`/`ASSET_H` map. Verify
+   with `python3 stamp_assets.py --check` (also enforced in tests)
+   before committing, or visitors and share previews will keep the
+   old cached build.
 5. Open a pull request describing what changed and how you tested it,
    ideally with a mobile screenshot for UI changes.

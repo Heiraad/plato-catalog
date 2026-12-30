@@ -58,7 +58,10 @@ console.error=(...args)=>{try{const first=args.find(a=>a instanceof Error)||args
   debugError('console',first&&first.message||first,first&&first.stack)}catch(e){}
   nativeConsoleError(...args)};
 /* PlatoDex — vanilla JS, no build step.
-   Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,info] */
+   Item tuple: [id,name,typeIdx,price,currency(0 Coins,1 Pips),flagsMask,imageUri,hueIdx,animated,dualPrice?]
+   dualPrice (index 9, optional, dual-currency items only) is the
+   second price, in the other currency. Item info/audio live in
+   the data/details shards, not in this tuple. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* v520 dropdown touch scroll (owner report: dragging inside the
    profile sort menu selected an option instead of scrolling).

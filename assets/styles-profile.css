@@ -2103,4 +2103,8 @@ html[data-saver="on"] #view-profile .pb2-editor .pb2-tabs,html[data-saver="on"] 
 html[data-saver="on"] :is(.avatar-editor-scrim,.pb2-setvalue-pill){-webkit-backdrop-filter:none;backdrop-filter:none}
 
 body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle{position:relative}body.pb-compact .pb-bar .pb2-picker-tools .pb2-search-toggle::after{content:"";position:absolute;inset:-1px}
-body:not(.pb-compact) .pb2-shuffle::after{inset:-6px -2px}
+/* v659 audit P2-09: shuffle hit area 40x44 -> 44x56 via pseudo
+   (was dead: no content/position, so it never generated).
+   Painted 40px width, gap and alignment unchanged. */
+body:not(.pb-compact) .pb2-shuffle{position:relative}
+body:not(.pb-compact) .pb2-shuffle::after{content:"";position:absolute;inset:-6px -2px}
