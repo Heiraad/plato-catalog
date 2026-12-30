@@ -90,6 +90,7 @@ select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);ba
 
 ::selection{background:#c9a227;color:#111}
 .card .name{font-weight:700;letter-spacing:-.01em}
+.card .name:dir(rtl){letter-spacing:0} /* v676: Arabic-script names must not be letter-spaced */
 
 @media(max-width:860px){
  html,body{overflow-x:hidden}

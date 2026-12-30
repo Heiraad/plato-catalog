@@ -28,7 +28,7 @@ let pbSharedView=false, pbSharedLeft=false, pbOwnBackup=null; /* viewing someone
   leaving to the catalog and coming back restores their own set */
 let pbBubbleCanvas=null, pbBubbleCanvasSrc='', pbBubblePaintedSrc='';
 let pbCompact=false,pbKeyboard=false;
-let profileLoaded=false,profileLoadPromise=null,profileJsOk=false,profileCssOk=false;
+let profileLoaded=false,profileLoadPromise=null,profileJsOk=false,profileCssOk=false,profileJsFlight=null; /* v676: single-flight JS, a timed-out script may still execute */
 /* v544: a part that already landed is never fetched again (re-running
    app-profile.js dies on duplicate let/const), a failed/timed-out part
    is removed and retried once cache-busted, and success needs BOTH
@@ -36,18 +36,32 @@ let profileLoaded=false,profileLoadPromise=null,profileJsOk=false,profileCssOk=f
    other half running, so refresh could render the builder unstyled
    or with the sticky tabs on the 340px fallback over the bio. */
 function loadProfilePart(kind,retry){
+  if(kind==='js'){
+    if(profileJsOk||window.__pbJsLoaded){profileJsOk=true;return Promise.resolve(true)}
+    if(!profileJsFlight){
+      profileJsFlight=new Promise(res=>{
+        const el=document.createElement('script');
+        el.src='assets/app-profile.js?h=7c8f077a96f83403';
+        el.onload=()=>{profileJsOk=true;res(true)};
+        el.onerror=()=>{el.remove();profileJsFlight=null;res(false)}; /* definitive failure: reinsertion safe */
+        document.head.appendChild(el);
+      });
+    }
+    /* v676: race the one flight against 15s for UI timing; never insert
+       a second script while the first may still execute (duplicate let) */
+    return Promise.race([profileJsFlight,new Promise(res=>setTimeout(()=>res(profileJsOk||!!window.__pbJsLoaded),15000))])
+      .then(ok=>{if(ok)profileJsOk=true;return ok});
+  }
   return new Promise(res=>{
-    if(kind==='js'&&(profileJsOk||window.__pbJsLoaded)){profileJsOk=true;res(true);return}
     if(kind==='css'&&profileCssOk){res(true);return}
     const el=document.createElement(kind==='js'?'script':'link');
     let done=false;
     const fin=ok=>{if(done)return;done=true;clearTimeout(timer);
-      if(ok){if(kind==='js')profileJsOk=true;else profileCssOk=true}
+      if(ok)profileCssOk=true
       else el.remove();
       res(ok)};
-    const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=7c8f077a96f83403'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=4bc987a5c1e581ec'+(retry?'&r=1':'')}
+    const timer=setTimeout(()=>fin(false),15000);
+    el.rel='stylesheet';el.href='assets/styles-profile.css?h=4bc987a5c1e581ec'+(retry?'&r=1':'')
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
