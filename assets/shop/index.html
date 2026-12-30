@@ -49,6 +49,7 @@ h1{margin:0;font-size:20px;letter-spacing:.3px}h1 span{color:var(--acc2)}
 </style>
 <link rel="preload" href="https://heiraad.github.io/plato-catalog/data/items.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://profile.platocdn.com">
+<link rel="preconnect" href="https://heiraad.github.io" crossorigin>
 </head>
 <body>
 <header>
@@ -135,11 +136,11 @@ function render(){
   const q = $('q').value.trim().toLowerCase();
   let list = items.filter(it =>
     (typeFilter === -2 || (typeFilter === -3 && !it[4]) || (typeFilter === -4 && it[4]) || it[2] === typeFilter) &&
-    (!q || it[1].toLowerCase().includes(q)));
-  list = list.slice(0, 120);
+    (!q || it._q.includes(q)));
+  list = list.slice(0, 60);
   $('grid').innerHTML = list.length ? list.map(it =>
     `<div class="item ${sel && sel[0]===it[0] ? 'sel':''}" data-id="${it[0]}">
-       <img loading="lazy" src="${IMG}${esc(it[6])}" alt="">
+       <img loading="lazy" decoding="async" width="72" height="72" src="${IMG}${esc(it[6])}" alt="">
        <div class="n">${esc(it[1])}</div><div class="p" dir="ltr">${priceLabel(it)}</div>
      </div>`).join('')
     : `<div class="empty">${t().none}</div>`;
@@ -167,7 +168,7 @@ function calc(){
   $('buy').textContent = $('platoId').value.trim() ? t().buy : t().needId;
 }
 $('qty').oninput = calc; $('platoId').oninput = calc;
-$('q').oninput = render;
+let _deb; $('q').oninput = () => { clearTimeout(_deb); _deb = setTimeout(render, 80); };
 document.querySelectorAll('#langs button').forEach(b => b.onclick = () => { lang = b.dataset.l; applyLang(); if (sel) select(sel); });
 $('buy').onclick = () => {
   if (!sel) return;
@@ -187,7 +188,7 @@ $('buy').onclick = () => {
   else alert(JSON.stringify(payload));
 };
 fetch(CATALOG).then(r => r.json()).then(d => {
-  items = d.items; types = d.types; typeFilter = -2; applyLang();
+  items = d.items; items.forEach(i => i._q = i[1].toLowerCase()); types = d.types; typeFilter = -2; applyLang();
 }).catch(() => { $('loading').textContent = t().none; });
 applyLang();
 </script>
