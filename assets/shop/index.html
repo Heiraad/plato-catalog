@@ -82,13 +82,10 @@ const Q = new URLSearchParams(location.search);
 // Rates are set by the seller in the bot admin panel and passed in the URL.
 // usd = Toman per 1 USD, usdt = Toman per 1 USDT,
 // coin1000 = USD price of 1000 Coins, pip = USD price of 1 Pip.
+const rate=k=>{const v=parseFloat(Q.get(k));return Number.isFinite(v)&&v>0?v:0};
 const R = {
-  usd: parseFloat(Q.get('usd')) || 0,
-  usdt: parseFloat(Q.get('usdt')) || 0,
-  coin1000: parseFloat(Q.get('coin1000')) || 0,
-  pip: parseFloat(Q.get('pip')) || 0,
-  pip_sell: parseFloat(Q.get('pip_sell')) || 0,
-  coin1000_sell: parseFloat(Q.get('coin1000_sell')) || 0,
+  usd: rate('usd'), usdt: rate('usdt'), coin1000: rate('coin1000'), pip: rate('pip'),
+  pip_sell: rate('pip_sell'), coin1000_sell: rate('coin1000_sell'),
   source: Q.get('source') || '', rtime: Q.get('rtime') || '',
 };
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
@@ -134,7 +131,7 @@ function renderChips(){
     `<button data-v="${c.v}" class="${typeFilter===c.v?'on':''}">${esc(c.label)}</button>`).join('');
   $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { typeFilter = +b.dataset.v; renderChips(); render(); });
 }
-function priceLabel(it){ return `${fmt(it[3])} ${it[4] ? '💎' : '🪙'}`; }
+function priceLabel(it){ return `${fmt(it[3])} ${it[4] ? '💎' : '🪙'}` + (Number.isFinite(it[9])&&it[9]>0 ? ` / ${fmt(it[9])} 💎` : ''); }
 function render(){
   if (!items.length) return;
   const q = $('q').value.trim().toLowerCase();
@@ -170,7 +167,7 @@ function calc(){
     `${t().total}: <b dir="ltr">${fmt(toman)}</b> ${t().toman}<br>` +
     `<span dir="ltr">$${usd.toFixed(2)} · ${usdt.toFixed(2)} USDT</span>`;
   const pidOk = /^[A-Za-z0-9_]{3,12}$/.test($('platoId').value.trim());
-  $('buy').disabled = !pidOk || !toman;
+  $('buy').disabled = !pidOk || !(toman>0);
   $('buy').textContent = pidOk ? t().buy : t().needId;
 }
 $('qty').oninput = calc; $('platoId').oninput = calc;
@@ -197,7 +194,10 @@ $('buy').onclick = () => {
   else alert(JSON.stringify(payload));
 };
 fetch(CATALOG).then(r => r.json()).then(d => {
-  items = d.items; items.forEach(i => i._q = i[1].toLowerCase()); types = d.types; typeFilter = -2; applyLang();
+  types = Array.isArray(d.types) ? d.types.filter(x=>typeof x==='string').slice(0,100) : [];
+  const ok=i=>Array.isArray(i)&&i.length>=7&&/^\d+$/.test(String(i[0]))&&typeof i[1]==='string'&&Number.isInteger(i[2])&&i[2]>=0&&i[2]<types.length&&Number.isFinite(i[3])&&i[3]>0&&(i[4]===0||i[4]===1)&&typeof i[6]==='string'&&/^[A-Za-z0-9_./-]+$/.test(i[6])&&!i[6].includes('..')&&!(i[4]?i[3]===999:(i[3]===99999||i[3]===999999));
+  items = (Array.isArray(d.items)?d.items:[]).filter(ok);
+  items.forEach(i => i._q = i[1].toLowerCase()); typeFilter = -2; applyLang();
 }).catch(() => { $('loading').textContent = t().none; });
 applyLang();
 </script>
