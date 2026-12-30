@@ -61,7 +61,7 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(false),15000);
-    el.rel='stylesheet';el.href='assets/styles-profile.css?h=6ef53c45698b6458'+(retry?'&r=1':'')
+    el.rel='stylesheet';el.href='assets/styles-profile.css?h=38de531498481f33'+(retry?'&r=1':'')
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */

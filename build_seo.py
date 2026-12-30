@@ -42,7 +42,7 @@ CSS = """
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-background:#0a0a0c;color:#f2f0e6;line-height:1.55}
+background:#0a0a0c;color:#EAE8EF;line-height:1.55}
 a{color:#d8c690;text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 18px 56px}
 header nav{font-size:.9rem;color:#b9b4a3;margin-bottom:18px}
@@ -56,7 +56,7 @@ padding:10px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
 gap:14px;margin:22px 0}
 .card{background:#16161c;border:1px solid #2a2a33;border-radius:14px;
-padding:12px;color:#f2f0e6;display:block}
+padding:12px;color:#EAE8EF;display:block}
 .card:hover{border-color:#d8c690;text-decoration:none}
 .card img{width:100%;aspect-ratio:7/5;object-fit:contain;background:#0d0d10;
 border-radius:9px}
@@ -70,7 +70,7 @@ text-transform:uppercase;background:#2a2a33;border-radius:99px;
 padding:1px 8px;margin-top:6px;color:#cfc9b8}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .cats a{background:#16161c;border:1px solid #2a2a33;border-radius:99px;
-padding:5px 13px;font-size:.88rem;color:#f2f0e6}
+padding:5px 13px;font-size:.88rem;color:#EAE8EF}
 .cats a[aria-current]{border-color:#d8c690;color:#d8c690}
 footer{color:#8f8a7a;font-size:.86rem;border-top:1px solid #2a2a33;
 margin-top:36px;padding-top:18px}
