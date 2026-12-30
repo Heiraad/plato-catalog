@@ -131,7 +131,7 @@ if (tg) { tg.ready(); tg.expand(); try{tg.setHeaderColor('#0b0e1a');tg.setBackgr
 const Q = new URLSearchParams(location.search);
 const rate = k => { const v = parseFloat(Q.get(k)); return Number.isFinite(v) && v > 0 ? v : 0; };
 const R = {usd:rate('usd'),usdt:rate('usdt'),coin1000:rate('coin1000'),pip:rate('pip'),
-  pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),
+  pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),
   source:Q.get('source')||'',rtime:Q.get('rtime')||'',mode:Q.get('mode')||'',rts:rate('rts')};
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG='https://profile.platocdn.com/';
@@ -141,17 +141,17 @@ fa:{dir:'rtl',sub:'آیتم رو سرچ کن، به سبد اضافه کن و س
  qty:'تعداد',plato:'آیدی پلاتو',platoHint:'بین 3 تا 12 کاراکتر، فقط حرف انگلیسی و عدد و _',buy:'✅ ثبت سفارش',buyNow:'خرید فوری',add:'افزودن به سبد',added:'به سبد اضافه شد',cart:'سبد خرید',viewCart:'دیدن سبد',clearCart:'خالی کردن سبد',remove:'حذف',emptyCart:'سبدت خالیه',
  loading:'در حال بارگذاری آیتمها…',none:'آیتمی پیدا نشد',retry:'تلاش دوباره',loadMore:'نمایش بیشتر',results:'نتیجه',showing:'نمایش',items:'آیتم',
  rate:'نرخ امروز',usd:'دلار',usdt:'تتر',toman:'تومان',total:'مبلغ قابل پرداخت',needId:'آیدی پلاتو رو درست وارد کن',priceMissing:'قیمت این بخش هنوز تنظیم نشده',stale:'نرخ قدیمیه؛ ربات رو دوباره باز کن تا نرخ تازه بیاد',
- note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…'},
+ shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…'},
 en:{dir:'ltr',sub:'Search items, add them to cart and order',search:'🔍 Search items, e.g. star',all:'All',coins:'🪙 Coins',pips:'💎 Pips',categories:'Categories',
  qty:'Quantity',plato:'Plato ID',platoHint:'3 to 12 characters, English letters, numbers and _ only',buy:'✅ Place order',buyNow:'Buy now',add:'Add to cart',added:'Added to cart',cart:'Cart',viewCart:'View cart',clearCart:'Clear cart',remove:'Remove',emptyCart:'Your cart is empty',
  loading:'Loading items…',none:'No items found',retry:'Try again',loadMore:'Show more',results:'results',showing:'Showing',items:'items',
  rate:'Today rate',usd:'USD',usdt:'USDT',toman:'Toman',total:'Total to pay',needId:'Enter a valid Plato ID',priceMissing:'This price is not set yet',stale:'Rates may be old; reopen from the bot for fresh rates',
- note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…'},
+ shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…'},
 ar:{dir:'rtl',sub:'ابحث عن العناصر وأضفها إلى السلة ثم اطلب',search:'🔍 ابحث عن عنصر، مثلا star',all:'الكل',coins:'🪙 عملات',pips:'💎 نقاط',categories:'الفئات',
  qty:'الكمية',plato:'معرف بلاتو',platoHint:'من 3 إلى 12 حرفا، حروف إنجليزية وأرقام و _ فقط',buy:'✅ تأكيد الطلب',buyNow:'اشتر الآن',add:'أضف إلى السلة',added:'تمت الإضافة إلى السلة',cart:'سلة التسوق',viewCart:'عرض السلة',clearCart:'إفراغ السلة',remove:'حذف',emptyCart:'سلتك فارغة',
  loading:'جار تحميل العناصر…',none:'لم يتم العثور على عناصر',retry:'حاول مجددا',loadMore:'عرض المزيد',results:'نتيجة',showing:'عرض',items:'عنصر',
  rate:'سعر اليوم',usd:'دولار',usdt:'USDT',toman:'تومان',total:'المبلغ المستحق',needId:'أدخل معرف بلاتو صحيحا',priceMissing:'سعر هذا القسم غير مضبوط بعد',stale:'قد تكون الأسعار قديمة؛ افتح من البوت مجددا',
- note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…'}
+ shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…'}
 };
 const store={get(k,d){try{const v=localStorage.getItem('exq_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('exq_'+k,JSON.stringify(v))}catch(e){}}};
 let lang=['fa','en','ar'].includes(Q.get('lang'))?Q.get('lang'):(store.get('lang','fa'));
@@ -168,11 +168,20 @@ const clampQty=v=>Math.max(1,Math.min(999,parseInt(v)||1));
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function saveCart(){store.set('cart',Object.fromEntries(cart));updateCartBar()}
 function entriesFromCart(){return [...cart].map(([id,qty])=>({item:byId.get(id),qty})).filter(x=>x.item)}
+const pricingCategory=item=>(Number(item[5])&4)?'rare':'shop';
+const categoryLabel=item=>pricingCategory(item)==='rare'?t().rareItem:t().shopItem;
 function totals(entries){
-  let coins=0,pips=0;for(const {item,qty} of entries){if(item[4])pips+=item[3]*qty;else coins+=item[3]*qty}
+  let coins=0,pips=0;const buckets=new Map();
+  for(const {item,qty} of entries){const units=item[3]*qty;if(item[4])pips+=units;else coins+=units;
+    const key=pricingCategory(item)+':'+(item[4]?'pips':'coins');buckets.set(key,(buckets.get(key)||0)+units)}
   let toman=0,priced=true,rawUsd=0;
-  if(pips){if(R.pip_sell)toman+=pips*R.pip_sell;else if(R.pip&&R.usd){rawUsd+=pips*R.pip;toman+=Math.round(rawUsd*R.usd)}else priced=false}
-  if(coins){if(R.coin1000_sell)toman+=Math.round((coins/1000*R.coin1000_sell)/1000)*1000;else if(R.coin1000&&R.usd){const u=coins/1000*R.coin1000;rawUsd+=u;toman+=Math.round(u*R.usd)}else priced=false}
+  for(const [key,units] of buckets){const [cat,cur]=key.split(':');const markup=R[cat+'_item_markup']||0;let base=0;
+    if(cur==='pips'){const rate=R[cat+'_item_pip']||R.pip_sell;
+      if(rate)base=units*rate;else if(R.pip&&R.usd){rawUsd+=units*R.pip;base=units*R.pip*R.usd}else priced=false;
+      toman+=Math.round(base*(1+markup/100));}
+    else{const rate=R[cat+'_item_coin1000']||R.coin1000_sell;
+      if(rate)base=units/1000*rate;else if(R.coin1000&&R.usd){const u=units/1000*R.coin1000;rawUsd+=u;base=u*R.usd}else priced=false;
+      toman+=Math.round((base*(1+markup/100))/1000)*1000;}}
   const usd=priced?(R.usd?toman/R.usd:rawUsd):0,usdt=priced?(R.usdt?toman/R.usdt:usd):0;
   return {coins,pips,toman:priced?toman:0,usd,usdt,priced};
 }
@@ -231,7 +240,7 @@ function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classLis
 function select(it){
   if(!it)return;sel=it;$('qty').value=cart.get(it[0])||1;
   $('sImg').src=IMG+it[6];$('sImg').onerror=()=>{$('sImg').style.opacity=.15};$('sImg').style.opacity=1;
-  $('sName').textContent=it[1];$('sMeta').textContent=`${types[it[2]]||''} · ${t().per}: ${priceLabel(it)}`;
+  $('sName').textContent=it[1];$('sMeta').textContent=`${types[it[2]]||''} · ${categoryLabel(it)} · ${t().per}: ${priceLabel(it)}`;
   calcItem();openSheet('itemSheet');
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();
 }
@@ -259,7 +268,7 @@ function renderCart(){
   $('cartTitle').textContent=`🛒 ${t().cart}`;
   $('cartList').innerHTML=entries.length?entries.map(({item,qty})=>`<div class="cartRow" data-id="${item[0]}">
     <img src="${IMG}${esc(item[6])}" alt="" onerror="this.style.opacity=.15">
-    <div><div class="cn">${esc(item[1])}</div><div class="cp" dir="ltr">${priceLabel(item)} · ${esc(tomanLabel(item))}</div></div>
+    <div><div class="cn">${esc(item[1])}</div><div class="cp">${esc(categoryLabel(item))} · <span dir="ltr">${priceLabel(item)} · ${esc(tomanLabel(item))}</span></div></div>
     <div class="miniStep"><button data-act="minus" aria-label="-">−</button><span dir="ltr">${qty}</span><button data-act="plus" aria-label="+">+</button></div>
     ${checkoutEntries?'':`<button class="remove" data-act="remove">${t().remove}</button>`}</div>`).join('')
     :`<div class="empty">${t().emptyCart}</div>`;
@@ -296,7 +305,7 @@ let deb;$('q').addEventListener('input',()=>{visible=PAGE;$('clearQ').classList.
 $('clearQ').onclick=()=>{$('q').value='';visible=PAGE;render();$('q').focus()};
 $('sort').onchange=()=>{sortMode=$('sort').value;visible=PAGE;render()};
 $('loadMore').onclick=()=>{visible+=PAGE;render()};
-document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;applyLang();if(sel)$('sMeta').textContent=`${types[sel[2]]||''} · ${t().per}: ${priceLabel(sel)}`});
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;applyLang();if(sel)$('sMeta').textContent=`${types[sel[2]]||''} · ${categoryLabel(sel)} · ${t().per}: ${priceLabel(sel)}`});
 $('qty').addEventListener('input',calcItem);$('qty').addEventListener('change',()=>{$('qty').value=clampQty($('qty').value);calcItem()});
 $('qtyMinus').onclick=()=>{$('qty').value=clampQty(clampQty($('qty').value)-1);calcItem()};
 $('qtyPlus').onclick=()=>{$('qty').value=clampQty(clampQty($('qty').value)+1);calcItem()};
