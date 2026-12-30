@@ -2087,7 +2087,7 @@ function renderDrawerAudio(it){
   const player=`<div class="audio-player audio-player-hybrid"><button type="button" class="audio-play" aria-label="${esc(t('play'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5 19 12 7.5 19.5Z" fill="currentColor"/></svg></button><input type="range" class="audio-seek" min="0" max="100" value="0" aria-label="${esc(t('audioSample'))}"><span class="audio-time">0:00 / 0:00</span><audio preload="none" src="${esc(DATA.meta.audio_base)}${esc(list[pickedIndex][1])}"></audio></div>`;
   box.classList.add('audio-hybrid-mode');
   /* v398 custom in-site sound selector: no native Android picker */
-  box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
+  box.innerHTML=`<div class="audio-hybrid-head"><span class="audio-hybrid-title">${esc(t('soundPreview'))}</span>${list.length>1?`<button type="button" id="dAudioSelBtn" class="audio-hybrid-sel" aria-haspopup="listbox" aria-expanded="false" aria-controls="dAudioMenu" aria-label="${esc(label(0))} · ${esc(t('audioSample'))}"><span class="audio-hybrid-sel-label">${esc(label(0))}</span><span class="audio-hybrid-chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>`:`<span class="audio-hybrid-kind">${esc(label(0))}</span>`}</div>${list.length>1?`<div id="dAudioMenu" class="audio-hybrid-menu" role="listbox" aria-label="${esc(t('audioSample'))}" hidden>${opts}</div>`:''}`+player;
   const selBtn=box.querySelector('#dAudioSelBtn'),menu=box.querySelector('#dAudioMenu');
   guardMenuTap(menu); /* v520 drag scrolls, tap selects */
   const a=box.querySelector('audio'),play=box.querySelector('.audio-play'),seek=box.querySelector('.audio-seek'),time=box.querySelector('.audio-time');
@@ -2100,7 +2100,7 @@ function renderDrawerAudio(it){
     menu.onclick=e=>{const opt=e.target.closest('.audio-hybrid-option');if(!opt)return;
       const picked=list[Number(opt.dataset.index)];if(!picked)return;
       stopDrawerAudio();a.src=DATA.meta.audio_base+picked[1];seek.value='0';seek.style.setProperty('--p','0%');time.textContent='0:00 / 0:00';
-      selBtn.querySelector('.audio-hybrid-sel-label').textContent=label(Number(opt.dataset.index));
+      selBtn.querySelector('.audio-hybrid-sel-label').textContent=label(Number(opt.dataset.index));selBtn.setAttribute('aria-label',label(Number(opt.dataset.index))+' · '+t('audioSample')); /* v672 */
       menu.querySelectorAll('.audio-hybrid-option').forEach(o=>{const on=o===opt;o.setAttribute('aria-selected',String(on));
         o.querySelector('.audio-hybrid-check')?.remove();
         if(on)o.insertAdjacentHTML('beforeend','<span class="audio-hybrid-check" aria-hidden="true">✓</span>')});
@@ -2214,7 +2214,7 @@ function closeDrawer(){
    (profile-set ids, undo merges) can persist an alias or a
    canonical+alias duplicate even if it built cart by hand. */
 function saveCart(){cart=[...new Set(cart.map(canonicalId))].slice(0,CART_MAX);refreshCartSet();return store.set('plato-cart',cart)}
-function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;refreshCartSet();const inC=cartSet.has(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('removeCart'):t('addCart'))+': '+current[1])}
+function syncCartBtn(){const b=$('#dCart');if(!b||!current)return;refreshCartSet();const inC=cartSet.has(current[0]);b.textContent=inC?t('inCart'):t('addCart');b.classList.toggle('in-cart',inC);b.setAttribute('aria-pressed',String(inC));b.setAttribute('aria-label',(inC?t('inCart')+' ('+t('removeCart')+')':t('addCart'))+': '+current[1]) /* v672 label-in-name */}
 function cartItems(){return cart.map(id=>byId.get(id)).filter(Boolean)}
 function syncCartCount(){
   const cb=$('#cartBtn');if(!cb)return;

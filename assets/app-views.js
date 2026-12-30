@@ -673,7 +673,7 @@ function initUx316(closeSidebar){
  const btn=$('#langBtn'),menu=$('#langMenu'),sel=$('#langSel');
  const LANG_NAMES={fa:'فارسی',en:'English',ar:'العربية',es:'Español',fr:'Français'};
  const syncLang=()=>{const code=btn&&btn.querySelector('.lang-code');if(code)code.textContent=lang.toUpperCase();if(btn)btn.setAttribute('aria-label',lang.toUpperCase()+' · Language / زبان / Idioma / Langue / اللغة: '+LANG_NAMES[lang]) /* v430 audit: visible code in accessible name */;if(menu)menu.querySelectorAll('button').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})};
- if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="${l}" lang="${l}" aria-label="${LANG_NAMES[l]}">${l.toUpperCase()}</button>`).join('');
+ if(btn&&menu&&sel){menu.innerHTML=['fa','en','ar','es','fr'].map(l=>`<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="${l}" lang="${l}" aria-label="${l.toUpperCase()} · ${LANG_NAMES[l]}">${l.toUpperCase()}</button>`).join('');
   /* v519: menu lived inside .topbar, whose backdrop-filter makes it
      the containing block + stacking context for fixed descendants;
      in Profile Builder it clipped to the first item (FA only).
@@ -1025,11 +1025,11 @@ function bindProfileControls(showInAppNotice){
     showInAppNotice(); dlClose();
     if(!dlBtn||dlAbort)return;
     dlAbort=new AbortController();const signal=dlAbort.signal;
-    dlBtn.setAttribute('aria-busy','true');dlBtn.setAttribute('aria-label',t('cancel'));const live=$('#srLive');if(live)live.textContent=t('pngBusy');
+    dlBtn.setAttribute('aria-busy','true');dlBtn.setAttribute('aria-label','0% ✕ '+t('cancel')); /* v672 label-in-name */const live=$('#srLive');if(live)live.textContent=t('pngBusy');
     /* v669: percent on the same button (fixed height, chevron hidden
        while busy); srLive only at quarter steps, not every frame. */
     const dlLabel=dlBtn.querySelector('span');let dlPct=-1,dlSr=-1;
-    const onProgress=pct=>{if(signal.aborted)return; /* v671 late progress must not overwrite restored label */const v=Math.max(0,Math.min(100,Math.round(pct)));if(v===dlPct)return;dlPct=v;if(dlLabel)dlLabel.textContent=v+'% ✕'; /* v671 tap to cancel */const q=Math.floor(v/25)*25;if(live&&q!==dlSr){dlSr=q;live.textContent=t('pngBusy')+' '+v+'%'}};
+    const onProgress=pct=>{if(signal.aborted)return; /* v671 late progress must not overwrite restored label */const v=Math.max(0,Math.min(100,Math.round(pct)));if(v===dlPct)return;dlPct=v;if(dlLabel)dlLabel.textContent=v+'% ✕'; /* v671 tap to cancel */const q=Math.floor(v/25)*25;if(q!==dlSr){dlSr=q;dlBtn.setAttribute('aria-label',v+'% ✕ '+t('cancel'));if(live)live.textContent=t('pngBusy')+' '+v+'%'} /* v672 */};
     onProgress(0);
     try{await loadPbAssets();
       if(kind==='video'){const r=await downloadProfileVideo(onProgress,signal);
