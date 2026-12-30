@@ -1314,7 +1314,7 @@ img.anim-paused[data-poster="1"]{visibility:visible!important}
 #sort:focus-visible,.pb2-sort:focus-visible,html body #sort:focus-visible{
  outline-color:rgba(201,162,39,.75)!important;box-shadow:0 0 0 1px rgba(201,162,39,.25)!important}
 .sort-menu button:focus-visible{outline:2px solid rgba(201,162,39,.75);outline-offset:-2px}
-.check.zero{opacity:.58}
+.check.zero{opacity:.8} /* v642 zero-count contrast */
 #toast>span{white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;
  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .filter-chip{position:relative}
