@@ -1334,9 +1334,12 @@ function pbPickerList(slot){
     'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    /* New: this week's drop (flag bit 1) first, then search score, then
-       discounted, then name. No per-item date exists in the data. */
-    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||((b[1][5]&2)-(a[1][5]&2))||nameCmp(a[1],b[1])};
+    /* New (v632): this week's drop (flag bit 1) first, then search
+       score, then new-to-old by id-rank recency (ids are sequential
+       inside a type), name only as tie-break. Before this the order
+       after the flagged drop was discounted-then-A-Z, which read as
+       Name A-Z, not New. */
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||recencyCmp(a[1],b[1])||nameCmp(a[1],b[1])};
   if(pbSort[slot]==='name'||pbSort[slot]==='name-desc')ensureNameRank(); /* v425: New picker sort does not force the name rank */
   const result=list.sort(by[pbSort[slot]]||by.new).map(x=>x[1]);
   pbListCache.set(cacheKey,result);
