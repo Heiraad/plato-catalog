@@ -12,7 +12,13 @@ local copy. Cold-load timings taken from the audit machine carry
 roughly 1–1.25 s of extra network latency from its egress proxy, so
 cold LCP is reported with that caveat and repeat-visit numbers are
 the honest CPU-side truth. Re-measure cold LCP with PageSpeed
-Insights before quoting it publicly.
+Insights before quoting it publicly. Since v618 the repo carries
+`budget.json` (repeat LCP ≤1,200 ms, CLS ≤0.05, INP ≤200 ms) and
+`tools/perf_soak.mjs` (Playwright+CDP heap/listener soak) so the
+next scorecard can be measured in CI where Chromium exists;
+until that run lands, the v533 table above stays dated evidence.
+Since v619 the Arabic font is subset to U+0600–06FF
+(165,960 → 67,544 B; rarer glyphs fall back to system fonts).
 
 ## Scorecard (v533)
 
@@ -44,8 +50,8 @@ Insights before quoting it publicly.
 - **v538 — lazy profile split.** Profile Builder JS/CSS (~68 KB gz
   combined) left the catalog cold path; catalog encoded transfer
   521,418 → 457,834 B (−12.2%), FCP 2,276 → 1,708 ms in the same
-  throttled local setup (single runs). Idle prefetch keeps the first
-  profile switch instant; Data Saver skips the prefetch.
+  throttled local setup (single runs). Since v607 idle warm is byte-only (code never executes at idle)
+  and keeps the first profile switch instant; Data Saver skips it.
 - **v528 — duplicate images.** Duplicate and excess preloads removed;
   mobile cold transfer dropped ~29%.
 - **v529–v533 — audit remainder.** Filter sort chevron restored,
@@ -63,18 +69,18 @@ Heap stays at ~10 MB, so the benefit of trimming is small and the
 scroll-regression risk is real. This is revisited only if heap or
 scroll jank measurably worsens on a real phone.
 
-## Architecture review (2026-12-26, file sizes refreshed 2026-12-28 at v566)
+## Architecture review (2026-12-26, file sizes refreshed 2026-12-30 at v619)
 
 | File | Lines | Size | Role |
 |---|---|---|---|
-| `app.js` | 2,312 | 230 KB | Catalog, search, filters, cart, i18n core |
-| `assets/app-views.js` | 1,583 | 114 KB | Events, drawer, toasts, lazy-profile loader |
-| `assets/app-profile.js` | 1,834 | 118 KB | Profile Builder (lazy, v538) |
-| `styles.css` | 1,568 | 117 KB | Base + catalog styles |
-| `assets/styles-views.css` | 1,854 | 126 KB | Events/drawer styles |
-| `assets/styles-profile.css` | 2,098 | 140 KB | Profile Builder styles (lazy, v538) |
-| `index.html` | 287 | 41 KB | Shell, CSP, preloads |
-| `sw.js` | 647 | 36 KB | Service worker, offline core |
+| `app.js` | 2,330 | 233 KB | Catalog, search, filters, cart, i18n core |
+| `assets/app-views.js` | 1,642 | 119 KB | Events, drawer, toasts, lazy-profile loader |
+| `assets/app-profile.js` | 1,847 | 120 KB | Profile Builder (lazy, v538) |
+| `styles.css` | 1,420 | 94 KB | Base + catalog styles |
+| `assets/styles-views.css` | 1,785 | 118 KB | Events/drawer styles |
+| `assets/styles-profile.css` | 2,083 | 133 KB | Profile Builder styles (lazy, v538) |
+| `index.html` | 289 | 41 KB | Shell, CSP, preloads |
+| `sw.js` | 713 | 40 KB | Service worker, offline core |
 
 Findings:
 
@@ -88,7 +94,7 @@ Findings:
   and `--verify-live` fingerprints the lazy pair too. Since v573
   (audit B1) the pair is not install-precached either (~70 KB gzip
   speculative download removed from every version bump); the page
-  idle-warms it after the catalog is ready (never Data Saver), an
+  byte-warms it after the catalog is ready (never Data Saver), an
   immediate tap loads it on demand, and the service worker
   runtime-caches the exact versioned pair, trim-protected. Accepted
   trade-off: a first-ever visit that goes offline before idle warm
