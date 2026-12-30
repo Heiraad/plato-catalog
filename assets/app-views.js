@@ -46,7 +46,7 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=f5cc9492410926ac'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=a41677309782a971'+(retry?'&r=1':'')}
     else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=4bc987a5c1e581ec'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
@@ -1030,7 +1030,7 @@ function bindProfileControls(showInAppNotice){
       else{const r=await downloadProfilePng();
         toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}}
     catch(err){toast(t('downloadFailed'))}
-    finally{dlBtn.disabled=false;dlBtn.removeAttribute('aria-busy');dlBtn.focus({preventScroll:true})} /* v642 focus restored */
+    finally{dlBtn.disabled=false;dlBtn.removeAttribute('aria-busy');if(!document.activeElement||document.activeElement===document.body||document.activeElement===dlBtn)dlBtn.focus({preventScroll:true})} /* v663 restore only if user has not moved focus during export */
   };
   dlWrap?.addEventListener('click',e=>{
     if(e.target.closest('#downloadProfilePng')){dlRun('png');return}
@@ -1296,7 +1296,7 @@ function bind(){initUx316(()=>setSide(false));
     e.preventDefault();
     const next=items[(n+items.length)%items.length];
     items.forEach(x=>x.tabIndex=x===next?0:-1);
-    next.focus({preventScroll:true});next.click();
+    next.focus({preventScroll:true});if(group.id!=='pbStarSkinPicker')next.click(); /* v663 skin arrows browse, Enter/Space commits */
   });
   /* v479: in-app notice, dismissible for 30 days, copy-link action;
      upload/download taps re-show it (non-blocking: the action still

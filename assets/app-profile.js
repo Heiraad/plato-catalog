@@ -486,7 +486,7 @@ async function openAvatarEditor(file,returnFocus){
     if(im.naturalWidth>maxSide||im.naturalHeight>maxSide||im.naturalWidth*im.naturalHeight>maxPx){URL.revokeObjectURL(url);toast(t('avatarTooBig'));return}
     avatarEditorState={file,kind,url,img:im,animated,returnFocus,pointers:new Map(),pinchDist:0,zoom:1,scale:1,baseScale:1,x:0,y:0,rot:0,flipX:1,flipY:1};
     const box=$('#avatarEditor'),img=$('#avatarEditorImg');
-    img.src=url;
+    if(animated&&matchMedia('(prefers-reduced-motion: reduce)').matches){try{const pc=document.createElement('canvas');pc.width=im.naturalWidth;pc.height=im.naturalHeight;pc.getContext('2d').drawImage(im,0,0);img.src=pc.toDataURL('image/png');pc.width=0}catch{img.src=url}}else img.src=url; /* v663 editor stage respects reduced motion; original bytes kept for apply */
     $('#avatarKeepGifRow').hidden=!animated;
     $('#avatarKeepGif').checked=animated; /* keep-motion defaults on only for a truly animated file */
     box.hidden=false;syncDialogInert();
@@ -508,7 +508,7 @@ async function downloadAvatarEditor(){
   const e=avatarEditorState;if(!e)return;
   try{
     const cv=avatarEditorCanvas(1024);pbWmEmbedCanvas(cv); /* v653 avatar download watermarked too */
-    let blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(blob)blob=await pbPngMeta(blob);cv.width=0;cv.height=0;
+    let blob=await Promise.race([new Promise(r=>cv.toBlob(r,'image/png')),new Promise(r=>setTimeout(()=>r(null),10000))]);if(blob)blob=await pbPngMeta(blob); /* v663 */cv.width=0;cv.height=0;
     if(!blob)throw new Error('no blob');
     const a=document.createElement('a');a.download='plato-avatar.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1559,7 +1559,7 @@ function renderPbIdentity(){
   const skinIcon=$('#pbStarSkinIcon'); if(skinIcon&&skinIcon.getAttribute('src')!==cdn(starUri))skinIcon.src=cdn(starUri);
   const bioIn=$('#pbBio'); if(bioIn&&document.activeElement!==bioIn)bioIn.value=profile.bio||'';
   const curColor=String(profile.color||PB_DEFAULT_COLOR).toLowerCase();
-  const colorsBox=$('#pbColors');
+  const colorsBox=$('#pbColors');if(colorsBox){colorsBox.setAttribute('role','radiogroup');colorsBox.setAttribute('aria-label',t('idColor'))} /* v663 roving tabindex, one tab stop */
   if(colorsBox){
     const cols=PB_COLORS.filter(([n,c])=>!pbColorQuery||n.toLowerCase().includes(pbColorQuery)||String(c).toLowerCase().includes(pbColorQuery));
     const sig=pbColorQuery+'|'+PB_COLORS.length+'|'+lang;
@@ -1570,13 +1570,13 @@ function renderPbIdentity(){
          palette scroll position reset on every pick. */
       colorsBox.querySelectorAll('.pb2-color').forEach(b=>{
         const on=String(b.dataset.color).toLowerCase()===curColor&&(!profile.colorName||b.dataset.name===profile.colorName);
-        b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on));
+        b.classList.toggle('active',on); b.setAttribute('aria-checked',String(on)); b.tabIndex=on?0:-1;
       });
     }else{
     colorsBox.dataset.sig=sig;
     const groups=new Map();
     for(const entry of cols){const g=entry[0].includes(' - ')?entry[0].split(' - ')[0]:'Default';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(entry)}
-    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h4>${esc(group)}</h4><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;const on=curColor===String(col).toLowerCase()&&(!profile.colorName||name===profile.colorName);return /* duplicate hexes: name decides */ `<button type="button" class="pb2-color ${on?'active':''}" data-color="${esc(col)}" data-name="${esc(name)}" title="${esc(name)} ${esc(col)}" aria-label="${t('idColor')} ${esc(name)}" aria-pressed="${on}"><span class="pb2-color-dot" style="background:${esc(col)}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
+    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h4>${esc(group)}</h4><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;const on=curColor===String(col).toLowerCase()&&(!profile.colorName||name===profile.colorName);return /* duplicate hexes: name decides */ `<button type="button" class="pb2-color ${on?'active':''}" data-color="${esc(col)}" data-name="${esc(name)}" title="${esc(name)} ${esc(col)}" aria-label="${t('idColor')} ${esc(name)}" role="radio" aria-checked="${on}" tabindex="${on?0:-1}"><span class="pb2-color-dot" style="background:${esc(col)}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
       :`<div class="pb2-no-results">${t('noResults')}</div>`;
     colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=e=>{
       e.stopPropagation();
@@ -1586,6 +1586,7 @@ function renderPbIdentity(){
     });
     }
   }
+  if(colorsBox&&colorsBox.querySelector('.pb2-color')&&!colorsBox.querySelector('.pb2-color[tabindex="0"]'))colorsBox.querySelector('.pb2-color').tabIndex=0; /* v663 filtered-out selection keeps one tab stop */
   const cur=PB_COLORS.find(([n,c])=>String(c).toLowerCase()===curColor&&(!profile.colorName||n===profile.colorName))||PB_COLORS.find(([,c])=>String(c).toLowerCase()===curColor);
   const colorName=$('#pbColorName'); if(colorName){colorName.textContent=cur?(cur[0]==='Default White'?t('defaultWhite'):(cur[0].includes(' - ')?cur[0].split(' - ').slice(1).join(' - '):cur[0])):(profile.color||PB_DEFAULT_COLOR);colorName.title=cur?cur[0]:'';colorName.style.color=pbLabelColor(curColor)}
   const colorHex=$('#pbColorHex'); if(colorHex)colorHex.textContent=curColor;
@@ -2058,10 +2059,10 @@ async function downloadProfilePng(){
        visually identical (same pixels geometry, alpha kept, block
        watermark survives lossy encode) at a fraction of the bytes.
        Browsers without canvas WebP fall back to PNG + metadata. */
-    let blob=await new Promise(r=>cv.toBlob(r,'image/webp',0.96));
+    let blob=await Promise.race([new Promise(r=>cv.toBlob(r,'image/webp',0.96)),new Promise(r=>setTimeout(()=>r(null),10000))]); /* v663 toBlob timeout */
     let ext='webp';
     if(!blob||blob.type!=='image/webp'){
-      blob=await new Promise(r=>cv.toBlob(r,'image/png'));ext='png';
+      blob=await Promise.race([new Promise(r=>cv.toBlob(r,'image/png')),new Promise(r=>setTimeout(()=>r(null),10000))]);ext='png';
       if(blob)blob=await pbPngMeta(blob);
     }
     cv.width=0;cv.height=0;
@@ -2094,6 +2095,7 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     else{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
       try{const res=await raceDeadline(fetch(url,{mode:'cors',signal:ctl.signal}));if(!res.ok)return{failed:true};
       buf=await raceDeadline(res.arrayBuffer());type=(res.headers.get('content-type')||'').split(';')[0]}finally{clearTimeout(timer)}}
+    const sniffedKind=typeof avatarFileKind==='function'?await raceDeadline(avatarFileKind(new Blob([buf]))).catch(()=> ''):'';if(sniffedKind)type=sniffedKind; /* v663 magic bytes beat mislabelled MIME */
     type=type||'image/webp';
     /* v658: an unsupported codec is only "static" when the bytes really
        are. An animated layer this browser cannot decode is a failed
@@ -2107,7 +2109,7 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     const track=dec.tracks.selectedTrack;
     if(!track)return (await sniffAnimated())?{failed:true}:null;
     if(track.frameCount<2){dec.close();dec=null;return null} /* truly static */
-    const total=track.frameCount,step=Math.max(1,Math.ceil(total/120));let retained=0;
+    const total=track.frameCount;let step=Math.max(1,Math.ceil(total/120)),stepAdjusted=false;let retained=0; /* v663 decimate to byte cap */
     let dur=0;
     for(let i=0;i<total;i+=step){
       if(Date.now()>deadline)throw new Error('pb decode deadline');
@@ -2115,7 +2117,7 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
       const decodeP=dec.decode({frameIndex:i}).then(r=>{if(decodeLate)r.image.close?.();return r});
       try{({image}=await raceDeadline(decodeP))}catch(e){decodeLate=true;throw e}
       try{
-        const d=Math.max(20,(image.duration||100000)/1000)*step;
+        let d=Math.max(20,(image.duration||100000)/1000)*step;
         /* v658 transient cap: a single full-size frame is bounded
            before it is materialised as a retained bitmap or any
            later frame is decoded (a 4096px avatar, 16Mpx, stays
@@ -2126,6 +2128,8 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
           throw new Error('pb frame oversize');
         const scale=maxW&&image.displayWidth>maxW?maxW/image.displayWidth:1;
         const projected=Math.ceil(image.displayWidth*scale)*Math.ceil(image.displayHeight*scale)*4;
+        if(!stepAdjusted){stepAdjusted=true;const cap=shareBytes||96*1024*1024,maxFrames=Math.max(2,Math.floor(cap/Math.max(1,projected)));if(Math.ceil(total/step)>maxFrames)step=Math.max(step,Math.ceil(total/maxFrames))} /* v663 fewer frames, not a static layer */
+        d=Math.max(20,(image.duration||100000)/1000)*step;
         if(retained+projected>(shareBytes||96*1024*1024))throw new Error('pb retained cap');
         let bmp=null,bmpLate=false;
         const bmpP=createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined)
