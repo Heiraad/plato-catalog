@@ -2017,12 +2017,12 @@ html[data-saver="on"] body.pb-compact #view-profile .pb-bar:has(.pb2-picker-tool
 #pb-panel-set{margin-top:0}
 #pb-panel-set>h3{margin:2px 2px 12px;line-height:1.2}
 #pb-panel-set .pb2-action-icon{width:18px;height:18px;display:block;flex:none}
-#downloadProfile,#clearProfile,#pbAddSetCart{gap:8px}
+#downloadProfile,#clearProfile,#pbAddSetCart,#shareProfile{gap:8px}
 #downloadProfile>span,#clearProfile>span,#shareProfile>span,#pbAddSetCart>span{min-width:0;text-align:center;white-space:nowrap}
 #shareProfile{padding-block:0!important}
 #shareProfile>span{display:block;line-height:1;transform:translateY(-.5px)}
 #clearProfile{border-color:rgba(255,92,92,.42)!important;opacity:1}
-@media(max-width:380px){#pb-panel-set .pb2-action-icon{width:16px;height:16px}#downloadProfile,#clearProfile,#pbAddSetCart{gap:6px}}
+@media(max-width:380px){#pb-panel-set .pb2-action-icon{width:16px;height:16px}#downloadProfile,#clearProfile,#pbAddSetCart,#shareProfile{gap:6px}}
 
 /* v562 Clear set: charcoal inside like Download, red text/icon kept,
    red stroke only while touched/held (and keyboard focus). */

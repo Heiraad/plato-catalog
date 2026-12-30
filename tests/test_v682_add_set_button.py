@@ -10,6 +10,6 @@ class V682(unittest.TestCase):
   self.assertIn('<span data-i18n="addSetCart">Add set</span>',html)
   seg=html[html.index('id="pbAddSetCart"'):html.index('id="clearProfile"')]
   self.assertIn('class="pb2-action-icon"',seg);self.assertIn('<circle cx="9" cy="21"',seg)
-  self.assertIn('#downloadProfile,#clearProfile,#pbAddSetCart{gap:8px}',css)
+  self.assertIn('#downloadProfile,#clearProfile,#pbAddSetCart,#shareProfile{gap:8px}',css)
   self.assertIn('#pbAddSetCart>span{min-width:0;text-align:center;white-space:nowrap}',css)
 if __name__=='__main__':unittest.main()

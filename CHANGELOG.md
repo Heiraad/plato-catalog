@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v683: Persian labels رنک / متحرک / وولف; link icon on Copy profile link button.
 - v682: Add whole set button shortened to icon + short label in 5 languages, full text kept as aria-label.
 - v681: Clear cart row stagger-out animation (Your set Clear stays no-animation).
 - v680: compact rail Chat bubble bottom-aligned so the whole bubble shows; new drop first in the full catalog again, previous drop (Fawnling, Snowflake Star) kept in rail/catalog order via meta.previous_new_ids with pipeline rotation.
