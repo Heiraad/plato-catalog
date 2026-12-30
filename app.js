@@ -886,7 +886,7 @@ function faQueryToEn(raw){
 const NON_ASCII=/[^\x00-\x7F]/;
 function norm(s){s=String(s);let x=(NON_ASCII.test(s)?toLatinDigits(normFa(s)):s).toLowerCase(); /* ASCII names skip 6 no-op replaces */ /* ۳۲۰۶۰ / ٣٢٠٦٠ find item 32060 */if(NON_ASCII.test(x))x=x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');return x.replace(/[^a-z0-9|]+/g,' ').replace(/\|+/g,'|').replace(/^\||\|$/g,'').trim()} /* keep rose|pink OR groups */
 function subseq(q,s){let i=0;for(const c of s){if(c===q[i])i++;if(i===q.length)return true}return i===q.length}
-let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], TYPE_SLUG=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RECENCY=new Float64Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], nameRankReady=false;
+let NORM_NAME=[], NORM_NAME_COMPACT=[], TYPE_NORM=[], TYPE_TOKS=[], TYPE_SLUG=[], HUE_CLEAN=[], HUE_PARTS=[], ITEM_RECENCY=new Float64Array(0), ITEM_RANK=new Uint8Array(0), NAME_RANK=new Int32Array(0), BY_TYPE=[], NEW_ITEMS=[], nameRankReady=false;
 /* Item details are sharded (data/details/NN.json, int(id)%32): opening
    one drawer fetches ~28KB, not all 12k details (~888KB). Bounded LRU:
    at most 4 parsed shards stay in memory. */
@@ -956,15 +956,17 @@ async function buildNormCache(){
   const n=ITEMS.length; NORM_NAME=new Array(n); NORM_NAME_COMPACT=new Array(n);
   NAME_RANK=new Int32Array(n); nameRankReady=false; nameRankBuildGen++; scoreCache=new Int16Array(n).fill(-32768); scoreCacheKey='';
   BY_TYPE=Array.from({length:DATA.types.length},()=>[]); NEW_ITEMS=[]; similarCache.clear(); detailCache.clear(); detailShardCache.clear();
-  ITEM_RECENCY=new Float64Array(n);
-  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);
+  ITEM_RECENCY=new Float64Array(n); ITEM_RANK=new Uint8Array(n);
+  const PT=new Set(['Banner','Frame','Chat','Badge']);
+  for(let i=0;i<n;i++){const it=ITEMS[i];it._i=i;NORM_NAME[i]=norm(it[1]);NORM_NAME_COMPACT[i]=NORM_NAME[i].replace(/ /g,'');BY_TYPE[it[2]].push(it);if(it[5]&1)NEW_ITEMS.push(it);ITEM_RANK[i]=(it[5]&1)?0:(it[5]&2)?1:PT.has(DATA.types[it[2]])?2:3;
     if(i%2000===1999&&i+1<n)await yieldTask()} /* 2,000-item slices (fix-plan F3) */
   /* v632: New means new-to-old. No per-item date exists in the source,
      but ids are allocated sequentially inside each type (every current
      drop item holds its type's highest id), so an item's id rank within
      its type is its recency; the percentile makes types comparable in
-     the mixed catalog. Name is only the final tie-break, never the
-     primary order (that made New read as A-Z after the flagged drop). */
+     its type. v633: recency drives the Profile Builder picker only;
+     the catalog keeps its curated rank-group order (owner: v632
+     recency broke the catalog order he knows). */
   for(const pool of BY_TYPE){const byId=pool.slice().sort((a,b)=>+a[0]-+b[0]);const last=Math.max(1,byId.length-1);for(let i=0;i<byId.length;i++)ITEM_RECENCY[byId[i]._i]=i/last}
   normReady=true;
   /* Alphabetical rank is only a tie-break on first paint; build it in idle
@@ -1223,14 +1225,14 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     for(let i=0;i<out.length;i++){out[i][2]=val(out[i][1]);if((i&255)===255)yield* sliceTick(slice)} /* price key once, not per comparison */
   }
   const priceCmp=(dir)=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
-  const railRank=it=>dedupRail&&railIds.has(it[0])?1:0; /* rail items not repeated at grid top */
+  const rank=it=>dedupRail&&railIds.has(it[0])?4:(ITEM_RANK[it._i]||0); /* rail items not repeated at grid top */
   const by={ 'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
     'source-asc':priceCmp(1),
     'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||railRank(a[1])-railRank(b[1])||(dedupRail?0:b[0]-a[0])||recencyCmp(a[1],b[1])||(DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0)||nameCmp(a[1],b[1])}; /* v632: flagged drop, then new-to-old by id-rank recency, name only ties; v508 Hype denominations ascending kept */
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||(DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0)||nameCmp(a[1],b[1])}; /* v633: catalog order restored to pre-v632 curated groups; v508 Hype denominations ascending kept */
   if(state.sort==='name'||state.sort==='name-desc')yield* ensureNameRankGen(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   yield* sortChunkedGen(out,by[state.sort]||by.new); /* v535: stable, same order as native sort */
   if(state.sortRev)out.reverse();

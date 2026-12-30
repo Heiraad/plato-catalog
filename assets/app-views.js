@@ -1220,7 +1220,7 @@ function bind(){initUx316(()=>setSide(false));
     for(const root of [$('#newWeekRow'),$('#grid')])root?.querySelectorAll('.card-wrap').forEach(w=>{const id=w.querySelector('.card')?.dataset.id;if(id&&!reusePool.has(id)){reusePool.set(id,w);w.remove()}});
     if(plain&&DATA){ /* fast path: 42 fresh items, no 12k scan */
       ensureNameRank();
-      filtered=NEW_ITEMS.slice().sort((a,b)=>recencyCmp(a,b)||nameCmp(a,b)); /* v632 new-to-old */
+      filtered=NEW_ITEMS.slice().sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||nameCmp(a,b));
       shown=0;gridStart=0;newWeekVisible=false;if(sec){sec.hidden=true;sec.classList.add('nw-none')}
       $('#resultCount').textContent=`${fmt(filtered.length)} ${itemWord(filtered.length)}`;
       const applyEl=$('#applyBtn');if(applyEl){const label=t('apply')+' · '+fmt(filtered.length)+' '+itemWord(filtered.length);applyEl.textContent=label;applyEl.setAttribute('aria-label',label)}
