@@ -133,8 +133,10 @@ function syncSharedReadonly(){
   const shared=pbSharedView, hint=shared?t('sharedCopyFirst'):'';
   for(const id of ['#pbUsername','#pbBio']){const el=$(id);if(!el)continue;
     el.readOnly=shared; el.setAttribute('aria-readonly',String(shared));
-    if(shared){el.title=hint;el.setAttribute('aria-describedby','pbSharedText')}
-    else{el.removeAttribute('title');el.removeAttribute('aria-describedby')}}
+    const errId=el.id==='pbUsername'?'pbUsernameError':'pbBioError';
+    const ids=[shared?'pbSharedText':'',el.getAttribute('aria-invalid')==='true'?errId:''].filter(Boolean).join(' ');
+    if(shared)el.title=hint;else el.removeAttribute('title');
+    if(ids)el.setAttribute('aria-describedby',ids);else el.removeAttribute('aria-describedby')}
   for(const sel of ['#pbAvatar','#pbAvatarEdit','#pbAvatarClear','#pbStarSkinToggle','#pbColorToggle','#pbColorSearch',
       '#pbStarPicker button','#pbStarSkinPicker button','#pbColors button'])
     $$(sel).forEach(el=>{el.disabled=shared;if(shared)el.title=hint;else el.removeAttribute('title')});

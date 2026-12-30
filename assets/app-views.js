@@ -41,7 +41,7 @@ function loadProfilePart(kind,retry){
     if(!profileJsFlight){
       profileJsFlight=new Promise(res=>{
         const el=document.createElement('script');
-        el.src='assets/app-profile.js?h=7c8f077a96f83403';
+        el.src='assets/app-profile.js?h=0d8237ef9aa54f12';
         el.onload=()=>{profileJsOk=true;res(true)};
         el.onerror=()=>{el.remove();profileJsFlight=null;res(false)}; /* definitive failure: reinsertion safe */
         document.head.appendChild(el);
@@ -1108,17 +1108,25 @@ function bindProfileControls(showInAppNotice){
   let pbTextSnap=null;
   const pbTextFocus=()=>{pbTextSnap=pbSharedView?null:pbSnapshot()};
   const pbTextFirstInput=()=>{if(pbTextSnap){pbPushHistory(pbTextSnap);pbTextSnap=null}};
-  for(const id of ['#pbUsername','#pbBio']){const el=$(id);if(el){el.addEventListener('focus',pbTextFocus);el.addEventListener('blur',()=>{pbTextSnap=null});el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})}}
+  for(const id of ['#pbUsername','#pbBio']){const el=$(id);if(el){el.addEventListener('focus',pbTextFocus);el.addEventListener('blur',()=>{pbTextSnap=null;el.setAttribute('aria-invalid','false')});el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})}}
   $('#pbCopyEdit')?.addEventListener('click',pbCopyAndEdit);
   /* v558: native input also covers paste/drop/autofill/IME. Preserve the
      accepted prefix's caret instead of overriding native paste/undo. */
   let pbUsernameToastAt=-Infinity;
+  /* v677: field-level invalid state; value is valid after stripping,
+     so invalid is transient and clears on clean input/blur */
+  const pbFieldError=(el,errId,key)=>{const err=document.getElementById(errId);if(err)err.textContent=key?t(key):'';
+    el.setAttribute('aria-invalid',key?'true':'false');
+    const ids=[pbSharedView?'pbSharedText':'',key?errId:''].filter(Boolean).join(' ');
+    if(ids)el.setAttribute('aria-describedby',ids);else el.removeAttribute('aria-describedby')};
   $('#pbUsername').addEventListener('input',e=>{
     if(pbSharedView){e.target.value=pbUser||'';pbGuardShared();return}
     pbTextFirstInput();
     const raw=e.target.value,start=e.target.selectionStart??raw.length,end=e.target.selectionEnd??start,direction=e.target.selectionDirection||'none';
     const now=performance.now();
-    if(/[^A-Za-z0-9_]/.test(raw)&&now-pbUsernameToastAt>=2500){pbUsernameToastAt=now;toast(t('usernameChars'))}
+    const badChars=/[^A-Za-z0-9_]/.test(raw),tooLong=raw.replace(/[^A-Za-z0-9_]/g,'').length>PB_USERNAME_MAX;
+    pbFieldError(e.target,'pbUsernameError',badChars?'usernameChars':tooLong?'usernameMax':null);
+    if((badChars||tooLong)&&now-pbUsernameToastAt>=2500){pbUsernameToastAt=now;toast(t(badChars?'usernameChars':'usernameMax'))}
     pbUser=pbCleanUsername(raw);
     if(raw!==pbUser){e.target.value=pbUser;try{e.target.setSelectionRange(pbCleanUsername(raw.slice(0,start)).length,pbCleanUsername(raw.slice(0,end)).length,direction)}catch{}}
     if(!store.set('plato-pb-user',pbUser))toast(t('saveFailed'));
@@ -1127,7 +1135,8 @@ function bindProfileControls(showInAppNotice){
   $('#pbBio')?.addEventListener('input',e=>{
     if(pbSharedView){e.target.value=profile.bio||'';pbGuardShared();return}
     pbTextFirstInput();
-    const bv=pbCleanText(e.target.value.replace(/[\r\n]+/g,' '));if(bv!==e.target.value)e.target.value=bv;profile.bio=pbClip(bv,PB_BIO_MAX);if(e.target.value!==profile.bio)e.target.value=profile.bio;
+    const rawBio=e.target.value,bv=pbCleanText(rawBio.replace(/[\r\n]+/g,' '));if(bv!==e.target.value)e.target.value=bv;profile.bio=pbClip(bv,PB_BIO_MAX);if(e.target.value!==profile.bio)e.target.value=profile.bio;
+    pbFieldError(e.target,'pbBioError',profile.bio!==bv?'bioMax':null);
     if(!store.set('plato-profile',profile))toast(t('saveFailed'));
     $('#pbBioText').textContent=profile.bio||sampleBio();const bc=$('#pbBioCount');if(bc)bc.textContent=fmt(pbTextLen(profile.bio))+'/'+fmt(PB_BIO_MAX);pbLightSave();
   });
