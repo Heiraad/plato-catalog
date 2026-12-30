@@ -10,7 +10,7 @@ class V508Tests(unittest.TestCase):
   self.assertIn("if(dual)return{write:()=>{el.style.fontSize=''}}",app)
  def test_hype_default_order_ascending(self):
   app=read('app.js')
-  self.assertIn("DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0",app)
+  self.assertIn("DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):recencyCmp(a[1],b[1])",app)
  def test_version(self):
   self.assertIn('platodex-version',read('app.js'));self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
 if __name__=='__main__':unittest.main()

@@ -964,9 +964,8 @@ async function buildNormCache(){
      but ids are allocated sequentially inside each type (every current
      drop item holds its type's highest id), so an item's id rank within
      its type is its recency; the percentile makes types comparable in
-     its type. v633: recency drives the Profile Builder picker only;
-     the catalog keeps its curated rank-group order (owner: v632
-     recency broke the catalog order he knows). */
+     its type. v635: recency drives the Profile Builder picker and,
+     inside the catalog's curated rank groups, catalog New too. */
   for(const pool of BY_TYPE){const byId=pool.slice().sort((a,b)=>+a[0]-+b[0]);const last=Math.max(1,byId.length-1);for(let i=0;i<byId.length;i++)ITEM_RECENCY[byId[i]._i]=i/last}
   normReady=true;
   /* Alphabetical rank is only a tie-break on first paint; build it in idle
@@ -1232,7 +1231,7 @@ function* applyFiltersGen(keepScroll,fromCurrency){
     'source-desc':priceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
-    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||(DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):0)||nameCmp(a[1],b[1])}; /* v633: catalog order restored to pre-v632 curated groups; v508 Hype denominations ascending kept */
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||(dedupRail?0:b[0]-a[0])||rank(a[1])-rank(b[1])||(DATA.types[a[1][2]]==='Hype'&&DATA.types[b[1][2]]==='Hype'?parseInt(a[1][1],10)-parseInt(b[1][1],10):recencyCmp(a[1],b[1]))||nameCmp(a[1],b[1])}; /* v635: catalog New = flagged drop, then the familiar curated rank groups (new/discounted/profile/other, rail dedup last), newest-to-oldest by id-rank recency INSIDE each group; v632 recency across all types broke the order, A-Z inside groups was not new-to-old. Hype denominations ascending kept (v508) */
   if(state.sort==='name'||state.sort==='name-desc')yield* ensureNameRankGen(); /* v425: default New boot must not force the 12k name sort; nameCmp falls back to index until idle rank lands */
   yield* sortChunkedGen(out,by[state.sort]||by.new); /* v535: stable, same order as native sort */
   if(state.sortRev)out.reverse();
