@@ -38,7 +38,7 @@ class V576(unittest.TestCase):
         self.assertNotIn("addEventListener('popstate'", body)
         self.assertNotIn("$('#cartClear')", body)
         self.assertLess(body.count('\n'), 310)  # v580 shrank bind further; bound kept
-        self.assertEqual(v.count('addEventListener'), 109)
+        self.assertEqual(v.count('addEventListener'), 110)  # v622 swipe pointercancel
     def test_version(self):
         self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
         self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')

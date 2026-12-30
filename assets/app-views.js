@@ -690,7 +690,11 @@ function initUx316(closeSidebar){
   document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#langMenu,#langBtn'))closeMenu(false)});
   sel.addEventListener('change',syncLang);syncLang()} /* v410: language menu keyboard/name/current state */
  const top=$('#backTop');if(top){addEventListener('scroll',()=>{top.hidden=scrollY<900||state.view!=='catalog'},{passive:true});top.onclick=()=>scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'})}
- const swipe=(el,close)=>{if(!el)return;let x0=null,y0=null;el.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,select,.cart-import-list,.cart-list'))return;x0=e.clientX;y0=e.clientY},{passive:true});el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6)close()},{passive:true})};
+ /* v622: a scroll takeover fires pointercancel, not pointerup, so the
+    start point must die there; it used to survive and the next tap on a
+    checkbox (excluded target, pointerdown ignored) measured its distance
+    from the stale scroll start and closed the filter sheet as a swipe. */
+ const swipe=(el,close)=>{if(!el)return;let x0=null,y0=null,pid=null;const reset=()=>{x0=y0=pid=null};el.addEventListener('pointerdown',e=>{reset();if(e.target.closest('input,textarea,select,.cart-import-list,.cart-list'))return;x0=e.clientX;y0=e.clientY;pid=e.pointerId},{passive:true});el.addEventListener('pointercancel',reset,{passive:true});el.addEventListener('pointerup',e=>{if(x0===null||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0;reset();if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6)close()},{passive:true})};
  swipe($('#sidebar'),closeSidebar);swipe($('#drawer .drawer-panel'),()=>closeDrawer());swipe($('#cartDrawer .drawer-panel'),()=>closeCart());
  syncHueSelected();
 }
