@@ -1329,7 +1329,7 @@ html{scrollbar-gutter:stable}
 .footer-categories{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:30px auto 4px;padding:0 12px;font-size:13px}
 .footer-categories a{color:var(--muted);font-weight:700;text-decoration:none;padding:6px 2px}
 .footer-categories a:hover{color:#fff}
-#downloadProfile[aria-busy="true"]{opacity:.65;pointer-events:none}
+#downloadProfile[aria-busy="true"]{opacity:.85} /* v671 busy button stays tappable: tap cancels */
 #downloadProfile[aria-busy="true"] .pb2-dl-chev{display:none} /* v669 percent label stays optically centered */
 #downloadProfile[aria-busy="true"]>span{font-variant-numeric:tabular-nums}
 #downloadProfile[aria-busy="true"]::after{content:"";width:15px;height:15px;margin-inline-start:9px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:busySpin .8s linear infinite;flex:none}

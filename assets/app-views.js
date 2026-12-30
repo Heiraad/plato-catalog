@@ -46,7 +46,7 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=ce2e410cc8f4bb1d'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=7c8f077a96f83403'+(retry?'&r=1':'')}
     else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=4bc987a5c1e581ec'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
@@ -1020,26 +1020,29 @@ function bindProfileControls(showInAppNotice){
      button). Busy state lives on the main button either way. */
   const dlWrap=$('#pbDownloadWrap'),dlBtn=$('#downloadProfile'),dlMenu=$('#pbDownloadMenu');
   const dlClose=()=>{if(dlMenu)dlMenu.hidden=true;dlBtn?.setAttribute('aria-expanded','false')};
+  let dlAbort=null; /* v671: tapping the busy button cancels the export */
   const dlRun=async(kind)=>{
     showInAppNotice(); dlClose();
-    if(!dlBtn||dlBtn.disabled)return;
-    dlBtn.disabled=true;dlBtn.setAttribute('aria-busy','true');const live=$('#srLive');if(live)live.textContent=t('pngBusy');
+    if(!dlBtn||dlAbort)return;
+    dlAbort=new AbortController();const signal=dlAbort.signal;
+    dlBtn.setAttribute('aria-busy','true');dlBtn.setAttribute('aria-label',t('cancel'));const live=$('#srLive');if(live)live.textContent=t('pngBusy');
     /* v669: percent on the same button (fixed height, chevron hidden
        while busy); srLive only at quarter steps, not every frame. */
     const dlLabel=dlBtn.querySelector('span');let dlPct=-1,dlSr=-1;
-    const onProgress=pct=>{const v=Math.max(0,Math.min(100,Math.round(pct)));if(v===dlPct)return;dlPct=v;if(dlLabel)dlLabel.textContent=v+'%';const q=Math.floor(v/25)*25;if(live&&q!==dlSr){dlSr=q;live.textContent=t('pngBusy')+' '+v+'%'}};
+    const onProgress=pct=>{if(signal.aborted)return; /* v671 late progress must not overwrite restored label */const v=Math.max(0,Math.min(100,Math.round(pct)));if(v===dlPct)return;dlPct=v;if(dlLabel)dlLabel.textContent=v+'% ✕'; /* v671 tap to cancel */const q=Math.floor(v/25)*25;if(live&&q!==dlSr){dlSr=q;live.textContent=t('pngBusy')+' '+v+'%'}};
     onProgress(0);
     try{await loadPbAssets();
-      if(kind==='video'){const r=await downloadProfileVideo(onProgress);
-        toast(r&&r.ok?(r.degraded&&r.degraded.length?t('videoPartial'):t('videoDownloaded')):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))))}
-      else{const r=await downloadProfilePng(onProgress);
-        toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}}
+      if(kind==='video'){const r=await downloadProfileVideo(onProgress,signal);
+        toast(r&&r.cancelled?t('downloadCancelled'):(r&&r.ok?(r.degraded&&r.degraded.length?t('videoPartial'):t('videoDownloaded')):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed'))))))}
+      else{const r=await downloadProfilePng(onProgress,signal);
+        toast(r&&r.cancelled?t('downloadCancelled'):(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed'))))}}
     catch(err){toast(t('downloadFailed'))}
-    finally{if(dlLabel)dlLabel.textContent=t('downloadPicture');dlBtn.disabled=false;dlBtn.removeAttribute('aria-busy');if(!document.activeElement||document.activeElement===document.body||document.activeElement===dlBtn)dlBtn.focus({preventScroll:true})} /* v663 restore only if user has not moved focus during export */
+    finally{dlAbort=null;if(dlLabel)dlLabel.textContent=t('downloadPicture');dlBtn.removeAttribute('aria-busy');dlBtn.removeAttribute('aria-label');if(!document.activeElement||document.activeElement===document.body||document.activeElement===dlBtn)dlBtn.focus({preventScroll:true})} /* v663 restore only if user has not moved focus during export */
   };
   dlWrap?.addEventListener('click',e=>{
     if(e.target.closest('#downloadProfilePng')){dlRun('png');return}
     if(e.target.closest('#downloadProfileVideo')){dlRun('video');return}
+    if(e.target.closest('#downloadProfile')&&dlAbort){dlAbort.abort();return} /* v671 */
     if(e.target.closest('#downloadProfile')&&dlMenu){
       dlMenu.hidden=!dlMenu.hidden;
       dlBtn.setAttribute('aria-expanded',String(!dlMenu.hidden));
@@ -1048,9 +1051,10 @@ function bindProfileControls(showInAppNotice){
   });
   dlWrap?.addEventListener('keydown',e=>{
     if(dlMenu&&dlMenu.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&document.activeElement===dlBtn){e.preventDefault();dlMenu.hidden=false;dlBtn.setAttribute('aria-expanded','true');const it=[...dlMenu.querySelectorAll('button')];it[e.key==='ArrowDown'?0:it.length-1]?.focus();return}
+    if(e.key==='Escape'&&dlAbort){dlAbort.abort();return} /* v671 cancel while busy, menu closed */
     if(!dlMenu||dlMenu.hidden)return;
     const items=[...dlMenu.querySelectorAll('button')];const i=items.indexOf(document.activeElement);
-    if(e.key==='Escape'){dlClose();dlBtn?.focus({preventScroll:true})}
+    if(e.key==='Escape'){if(dlAbort){dlAbort.abort();return}dlClose();dlBtn?.focus({preventScroll:true})} /* v671 */
     else if(e.key==='Tab'){dlClose();dlBtn?.focus({preventScroll:true})}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus()}
     else if(e.key==='Home'){e.preventDefault();items[0]?.focus()}

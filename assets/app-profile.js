@@ -1754,7 +1754,7 @@ function roundRectPath(x,px,py,w,h,r){
   x.lineTo(px,py+rr[0]);x.arcTo(px,py,px+rr[0],py,rr[0]);x.closePath();
 }
 const firstStrongDir=s=>{const m=String(s||'').match(/[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF]/);return m&&/[\u0590-\u08FF]/.test(m[0])?'rtl':'ltr'};
-async function pbExportScene(onProgress,weight){ /* v669 progress: layer loads fill 0..weight */
+async function pbExportScene(onProgress,weight,signal){ /* v671 cancel */ /* v669 progress: layer loads fill 0..weight */
   /* v425: without profile-assets the frame/bubble/badge would fall
      back to flat catalog previews and silently export a wrong PNG. */
   if(!PB_ASSETS&&(profile.banner||profile.frame||profile.bubble||profile.badge))
@@ -1770,7 +1770,7 @@ async function pbExportScene(onProgress,weight){ /* v669 progress: layer loads f
      margin - .39 name margin + 6.67 name row + 3.29 bubble margin +
      18.52 bubble + 5 body padding. Animated art exports its first
      frame; a PNG cannot carry the preview animation. */
-  const load=async u=>{if(!u)return null;const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);const res=await fetch(u,{mode:'cors',signal:ctl.signal});if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
+  const load=async u=>{if(!u||(typeof signal!=='undefined'&&signal?.aborted))return null; /* v671 */const once=src=>new Promise(r=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;clearTimeout(timer);r(v)}};const timer=setTimeout(()=>fin(null),10000);im.crossOrigin='anonymous';im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=src});let im=await once(u);if(im)return im;try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);if(typeof signal!=='undefined'&&signal)signal.addEventListener('abort',()=>ctl.abort(),{once:true});const res=await fetch(u,{mode:'cors',signal:ctl.signal}); /* v671 */if(!res.ok){clearTimeout(timer);return null}const blob=await res.blob();clearTimeout(timer);const url=URL.createObjectURL(blob);try{im=await once(url)}finally{URL.revokeObjectURL(url)}return im}catch{return null}}; /* v425: a stalled image must not pin the download button forever */
   const assetUrl=(slot,id,preview=false)=>{const a=pbAsset(slot,id);const it=byId.get(id);return a?cdn(preview?(a[1]||a[0]):a[0]):(it?imgUrl(it):null)};
   /* v537 audit G6: every layer load starts together (Promise.all) and
      overlaps the font wait; serial awaits made worst-case export the
@@ -2048,8 +2048,10 @@ function pbWmEmbedVideo(cv,payload){
   }
   x.restore();x.globalCompositeOperation='source-over';
 }
-async function downloadProfilePng(onProgress){
-  const scene=await pbExportScene(onProgress,40);if(onProgress)onProgress(55);
+async function downloadProfilePng(onProgress,signal){ /* v671 cancel */
+  if(signal?.aborted)return{ok:false,cancelled:true};
+  const scene=await pbExportScene(onProgress,40,signal);
+  if(signal?.aborted)return{ok:false,cancelled:true};if(onProgress)onProgress(55);
   if(scene.missing){dbg('PNG FAIL missing '+scene.missing);return{ok:false,missing:scene.missing}}
   const W=1800,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
   try{
@@ -2068,6 +2070,7 @@ async function downloadProfilePng(onProgress){
     }
     cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
+    if(signal?.aborted)return{ok:false,cancelled:true}; /* v671 no file after cancel */
     if(onProgress)onProgress(100);
     const a=document.createElement('a');a.download='plato-profile.'+ext;a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
@@ -2077,7 +2080,7 @@ async function downloadProfilePng(onProgress){
    (GIF/WebP/APNG), composited on the same card renderer and recorded
    with MediaRecorder: MP4 where supported (Safari/new Chrome), else
    WebM. No library, no server. Static set -> {none:true}. */
-async function pbDecodeFrames(url,maxW,blob,shareBytes){
+async function pbDecodeFrames(url,maxW,blob,shareBytes,signal){ /* v671 cancel */
   if(!url&&!blob)return null; /* no layer at all: truly nothing to animate */
   const deadline=Date.now()+15000; /* v655 deadline covers fetch+decode */
   /* v658: every await in the video path races the same deadline, so a
@@ -2094,7 +2097,7 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     let buf,type;
     if(blob){buf=await raceDeadline(blob.arrayBuffer());type=(blob.type||'').split(';')[0]}
     else if(url.startsWith('data:')){const b=dataUrlToBlob(url);if(!b)return{failed:true};buf=await raceDeadline(b.arrayBuffer());type=b.type}
-    else{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
+    else{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);if(signal)signal.addEventListener('abort',()=>ctl.abort(),{once:true}); /* v671 */
       try{const res=await raceDeadline(fetch(url,{mode:'cors',signal:ctl.signal}));if(!res.ok)return{failed:true};
       buf=await raceDeadline(res.arrayBuffer());type=(res.headers.get('content-type')||'').split(';')[0]}finally{clearTimeout(timer)}}
     const sniffedKind=typeof avatarFileKind==='function'?await raceDeadline(avatarFileKind(new Blob([buf]))).catch(()=> ''):'';if(sniffedKind)type=sniffedKind; /* v663 magic bytes beat mislabelled MIME */
@@ -2114,6 +2117,7 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     const total=track.frameCount;let step=Math.max(1,Math.ceil(total/120)),stepAdjusted=false;let retained=0; /* v663 decimate to byte cap */
     let dur=0;
     for(let i=0;i<total;i+=step){
+      if(signal?.aborted)throw new Error('pb cancelled'); /* v671 */
       if(Date.now()>deadline)throw new Error('pb decode deadline');
       let image=null,decodeLate=false;
       const decodeP=dec.decode({frameIndex:i}).then(r=>{if(decodeLate)r.image.close?.();return r});
@@ -2152,16 +2156,19 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     return{failed:true};
   }
 }
-async function downloadProfileVideo(onProgress){
+async function downloadProfileVideo(onProgress,signal){ /* v671 cancel */
   if(typeof MediaRecorder==='undefined'||typeof ImageDecoder==='undefined'||!HTMLCanvasElement.prototype.captureStream)
     return{ok:false,unsupported:true};
-  const scene=await pbExportScene(onProgress,25);
+  if(signal?.aborted)return{ok:false,cancelled:true};
+  const scene=await pbExportScene(onProgress,25,signal);
+  if(signal?.aborted)return{ok:false,cancelled:true};
   if(scene.missing)return{ok:false,missing:scene.missing};
   const layers=['banner','frame','avatar','badge','mini','bubble'];
   const anim={};
   const layerW={banner:1080,frame:420,avatar:300,badge:64,mini:64,bubble:960};
   const share={banner:40,frame:20,avatar:16,bubble:12,badge:4,mini:4}; /* MiB, sums 96 */
-  let decodedLayers=0;await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null,share[k]*1024*1024);decodedLayers++;if(onProgress)onProgress(25+decodedLayers/layers.length*35)})); /* v669 */
+  let decodedLayers=0;await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null,share[k]*1024*1024,signal); /* v671 */decodedLayers++;if(onProgress)onProgress(25+decodedLayers/layers.length*35)})); /* v669 */
+  if(signal?.aborted){for(const k of layers)if(anim[k]?.frames)for(const f of anim[k].frames)f.bmp.close?.();return{ok:false,cancelled:true}} /* v671 free decoded frames */
   const degraded=layers.filter(k=>anim[k]&&!anim[k].frames);
   for(const k of degraded)anim[k]=null; /* v655 one bad layer must not crash/leak the rest */
   const active=layers.filter(k=>anim[k]&&anim[k].frames);
@@ -2184,7 +2191,7 @@ async function downloadProfileVideo(onProgress){
     drawAt(0);
     const mime=['video/mp4;codecs=avc1.640034','video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm']
       .find(m=>MediaRecorder.isTypeSupported(m));
-    if(!mime)return{ok:false,unsupported:true};
+    if(!mime){for(const k of active)for(const f of anim[k].frames)f.bmp.close?.();return{ok:false,unsupported:true}} /* v671 no frame leak */
     /* manual frame capture: every drawn frame is recorded exactly
        once at its real timestamp (no duplicate/drop judder) */
     stream=cv.captureStream(0);track=stream.getVideoTracks()[0];
@@ -2205,6 +2212,8 @@ async function downloadProfileVideo(onProgress){
       const onVis=()=>schedule();
       const tick=g=>{if(g!==gen)return;try{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();if(onProgress)onProgress(60+Math.min(1,t/durMs)*40); /* v669 record progress */
         if(t>=durMs){document.removeEventListener('visibilitychange',onVis);resolve();return}schedule()}catch(e){document.removeEventListener('visibilitychange',onVis);reject(e)}};
+      const onAbort=()=>{document.removeEventListener('visibilitychange',onVis);reject(new Error('pb cancelled'))}; /* v671 */
+      if(signal){if(signal.aborted){onAbort();return}signal.addEventListener('abort',onAbort,{once:true})}
       document.addEventListener('visibilitychange',onVis);schedule(); /* v655 hidden at start or mid-frame still finishes */
     });
     if(rec.state!=='inactive')rec.stop();
@@ -2216,7 +2225,7 @@ async function downloadProfileVideo(onProgress){
     const a=document.createElement('a');a.download='plato-profile.'+ext;a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     return{ok:true,ext,degraded};
-  }catch(e){dbg('VIDEO FAIL '+(e&&e.message));return{ok:false,missing:''}}
+  }catch(e){if(signal?.aborted||(e&&e.message)==='pb cancelled')return{ok:false,cancelled:true};dbg('VIDEO FAIL '+(e&&e.message));return{ok:false,missing:''}} /* v671 */
   finally{ /* v658: recorder + capture tracks always released */
     try{if(rec&&rec.state!=='inactive')rec.stop()}catch{}
     try{stream?.getTracks().forEach(t=>t.stop())}catch{}

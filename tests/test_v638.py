@@ -22,7 +22,7 @@ class V638(unittest.TestCase):
             'track.requestFrame','videoBitsPerSecond:mime.includes(','resizeWidth:maxW',
             'desynchronized:true','ceil(total/120)']:
    self.assertIn(s,prof,s)
-  seg=prof[prof.index('async function downloadProfileVideo(onProgress)'):]
+  seg=prof[prof.index('async function downloadProfileVideo(onProgress,signal)'):]
   self.assertNotIn('captureStream(30)',seg)
   self.assertNotIn('pbWmEmbedCanvas(cv,wmPayload)',seg)  # no full-frame readback per frame
 if __name__=='__main__':unittest.main()

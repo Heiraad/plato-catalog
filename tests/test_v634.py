@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V634(unittest.TestCase):
  def test_png_export_matches_preview_geometry_and_quality(self):
   prof=(R/'assets/app-profile.js').read_text()
-  seg=prof[prof.index('async function pbExportScene(onProgress,weight)'):]
+  seg=prof[prof.index('async function pbExportScene(onProgress,weight,signal)'):]
   # 1800px wide, preview card aspect 93.28cqw, high-quality scaling
   self.assertIn('const W=1800',seg);self.assertIn('const u=W/100,H=Math.round(93.28*u)',seg)
   self.assertIn("x.imageSmoothingQuality='high'",seg)
