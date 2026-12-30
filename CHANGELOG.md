@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v682: Add whole set button shortened to icon + short label in 5 languages, full text kept as aria-label.
 - v681: Clear cart row stagger-out animation (Your set Clear stays no-animation).
 - v680: compact rail Chat bubble bottom-aligned so the whole bubble shows; new drop first in the full catalog again, previous drop (Fawnling, Snowflake Star) kept in rail/catalog order via meta.previous_new_ids with pipeline rotation.
 - v663: audit v660 stage 3 video decimate/MIME sniff/toBlob timeout, color picker roving radio, skin arrows browse, avatar editor reduced-motion, export focus guard.

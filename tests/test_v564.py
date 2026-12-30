@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V564(unittest.TestCase):
  def test_clear_and_download_back_to_v562(self):
   css=(R/'assets/styles-profile.css').read_text(encoding='utf-8');tail=css.split('/* v564',1)[1]
-  self.assertIn('#downloadProfile,#downloadProfile>span,#downloadProfile .pb2-action-icon{color:#f2f0e6!important}',tail)
+  self.assertIn('#downloadProfile,#downloadProfile>span,#downloadProfile .pb2-action-icon,#pbAddSetCart,#pbAddSetCart>span,#pbAddSetCart .pb2-action-icon{color:#f2f0e6!important}',tail) # v682
   self.assertIn('#clearProfile:focus,#clearProfile:focus-visible{border-color:rgba(255,255,255,.11)!important',tail)
   self.assertIn('#clearProfile:active{border-color:rgba(255,92,92,.85)!important',css)
  def test_your_set_hide_on_scroll(self):
