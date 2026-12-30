@@ -1480,7 +1480,7 @@ function renderPbIdentity(){
     [...starsEl0.children].forEach((img,i)=>{
       const on=i<stars, was=i<prev;
       const src=cdn(starUri); if(img.getAttribute('src')!==src)img.src=src;
-      img.title=skin?skin[1]:'Gold Star';
+      img.title=skin?(skin[0]===''?t('defaultSkin'):skin[1]):t('defaultSkin'); /* v679 */
       img.style.setProperty('--d',(on!==was?(up?Math.max(0,i-prev)*10:Math.max(0,prev-1-i)*10):0)+'ms');
       img.style.insetInlineStart=(!on&&animateStars&&starW)?(i*(starW+starGap))+'px':'';
       if(animateStars&&on!==was){
@@ -1548,7 +1548,7 @@ function renderPbIdentity(){
        click stole frames from the star animation. */
     if(skinPicker.dataset.sig!==lang||!skinPicker.children.length){
       skinPicker.dataset.sig=lang;
-      skinPicker.innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" tabindex="${profile.starskin===k?0:-1}" aria-checked="${profile.starskin===k}" title="${esc(name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k===''?t('defaultSkin'):esc(name)}</span></button>`).join('');
+      skinPicker.innerHTML=STAR_SKINS.map(([k,name,uri])=>`<button type="button" class="pb2-starskin-btn ${profile.starskin===k?'active':''}" data-starskin="${k}" role="radio" tabindex="${profile.starskin===k?0:-1}" aria-checked="${profile.starskin===k}" title="${esc(k===''?t('defaultSkin'):name)}">${uri?`<img src="${cdn(uri)}" alt="">`:'<span class="pb2-default-star">★</span>'}<span>${k===''?t('defaultSkin'):esc(name)}</span></button>`).join('');
       skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.starskin!==profile.starskin&&!pbGuardShared()){pbPushHistory();profile.starskin=b.dataset.starskin;renderProfile()}pbCloseIdentityPop('pbStarSkinPop','pbStarSkinToggle');$('#pbStarSkinToggle')?.focus({preventScroll:true})});
     }else{
       skinPicker.querySelectorAll('.pb2-starskin-btn').forEach(b=>{
@@ -1578,7 +1578,7 @@ function renderPbIdentity(){
     colorsBox.dataset.sig=sig;
     const groups=new Map();
     for(const entry of cols){const g=entry[0].includes(' - ')?entry[0].split(' - ')[0]:'Default';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(entry)}
-    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h4>${esc(group)}</h4><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name;const on=curColor===String(col).toLowerCase()&&(!profile.colorName||name===profile.colorName);return /* duplicate hexes: name decides */ `<button type="button" class="pb2-color ${on?'active':''}" data-color="${esc(col)}" data-name="${esc(name)}" title="${esc(name)} ${esc(col)}" aria-label="${t('idColor')} ${esc(name)}" role="radio" aria-checked="${on}" tabindex="${on?0:-1}"><span class="pb2-color-dot" style="background:${esc(col)}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
+    colorsBox.innerHTML=cols.length?[...groups].map(([group,list])=>`<div class="pb2-color-group"><h4>${esc(group)}</h4><div class="pb2-color-grid">${list.map(([name,col])=>{const short=name==='Default White'?t('defaultWhite'):(name.includes(' - ')?name.split(' - ').slice(1).join(' - '):name);const disp=name==='Default White'?t('defaultWhite'):name;const on=curColor===String(col).toLowerCase()&&(!profile.colorName||name===profile.colorName);return /* duplicate hexes: name decides */ `<button type="button" class="pb2-color ${on?'active':''}" data-color="${esc(col)}" data-name="${esc(name)}" title="${esc(disp)} ${esc(col)}" aria-label="${t('idColor')} ${esc(disp)}" role="radio" aria-checked="${on}" tabindex="${on?0:-1}"><span class="pb2-color-dot" style="background:${esc(col)}"></span><span class="pb2-color-name">${esc(short)}</span></button>`}).join('')}</div></div>`).join('')
       :`<div class="pb2-no-results">${t('noResults')}</div>`;
     colorsBox.querySelectorAll('.pb2-color').forEach(b=>b.onclick=e=>{
       e.stopPropagation();
