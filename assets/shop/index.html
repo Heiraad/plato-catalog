@@ -68,7 +68,7 @@ h1{margin:0;font-size:20px;letter-spacing:.3px}h1 span{color:var(--acc2)}
   <div class="row"><img id="sImg" alt=""><div><div class="name" id="sName"></div><div class="mut" id="sMeta"></div></div></div>
   <div class="calc">
     <div><label id="lQty"></label><div class="stepper"><button id="qtyMinus" type="button">−</button><input id="qty" type="number" min="1" max="999" value="1" inputmode="numeric"><button id="qtyPlus" type="button">+</button></div></div>
-    <div><label id="lPlato"></label><input id="platoId" type="text" autocomplete="off" dir="ltr" minlength="3" maxlength="100" pattern="[A-Za-z0-9_]{3,100}" placeholder="Heiraad"></div>
+    <div><label id="lPlato"></label><input id="platoId" type="text" autocomplete="off" dir="ltr" minlength="3" maxlength="12" pattern="[A-Za-z0-9_]{3,12}" placeholder="Heiraad"></div>
   </div>
   <div class="total" id="total"></div>
   <button class="buy" id="buy"></button>
@@ -169,7 +169,7 @@ function calc(){
     `<span dir="ltr">${coins ? fmt(coins)+' 🪙' : fmt(pips)+' 💎'}</span> × ${qty}<br>` +
     `${t().total}: <b dir="ltr">${fmt(toman)}</b> ${t().toman}<br>` +
     `<span dir="ltr">$${usd.toFixed(2)} · ${usdt.toFixed(2)} USDT</span>`;
-  const pidOk = /^(?=.*[A-Za-z])[A-Za-z0-9_]{3,100}$/.test($('platoId').value.trim());
+  const pidOk = /^[A-Za-z0-9_]{3,12}$/.test($('platoId').value.trim());
   $('buy').disabled = !pidOk || !toman;
   $('buy').textContent = pidOk ? t().buy : t().needId;
 }
@@ -184,7 +184,7 @@ $('buy').onclick = () => {
   const qty = Math.max(1, Math.min(999, parseInt($('qty').value) || 1));
   const payload = {type:'item_order', lang, item_id:sel[0], item_name:sel[1],
     item_type:types[sel[2]] || '', price:sel[3], currency:sel[4] ? 'pips' : 'coins',
-    qty, plato_id:$('platoId').value.trim().slice(0,100)};
+    qty, plato_id:$('platoId').value.trim().slice(0,12)};
   const queryId = tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id;
   if (tg && queryId) {
     // Inline/menu-button launches cannot use sendData. Return via bot deep link;
