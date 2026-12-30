@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=4909009e531eadb8'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=1825f0a90848eeb4'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=f3661df4787e3423'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=98d1b271dfc43f8c'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1015,23 +1015,35 @@ function bindProfileControls(showInAppNotice){
     if(!applied)toast(t('tryFailed')); /* v628: never silent Try-on failure */
     pbSyncHash();
   });
-  $('#downloadProfile').addEventListener('click',async e=>{
-    showInAppNotice();
-    const btn=e.currentTarget; if(btn.disabled)return;
-    btn.disabled=true;btn.setAttribute('aria-busy','true'); /* v512: busy button is the signal, result toast kept */
-    try{await loadPbAssets();const r=await downloadProfilePng();toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}
+  /* v638: one Download button -> PNG/Video chooser (owner: no extra
+     button). Busy state lives on the main button either way. */
+  const dlWrap=$('#pbDownloadWrap'),dlBtn=$('#downloadProfile'),dlMenu=$('#pbDownloadMenu');
+  const dlClose=()=>{if(dlMenu)dlMenu.hidden=true;dlBtn?.setAttribute('aria-expanded','false')};
+  const dlRun=async(kind)=>{
+    showInAppNotice(); dlClose();
+    if(!dlBtn||dlBtn.disabled)return;
+    dlBtn.disabled=true;dlBtn.setAttribute('aria-busy','true');
+    try{await loadPbAssets();
+      if(kind==='video'){const r=await downloadProfileVideo();
+        toast(r&&r.ok?t('videoDownloaded'):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))))}
+      else{const r=await downloadProfilePng();
+        toast(r&&r.ok?t('pngDownloaded'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))}}
     catch(err){toast(t('downloadFailed'))}
-    finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
+    finally{dlBtn.disabled=false;dlBtn.removeAttribute('aria-busy')}
+  };
+  dlWrap?.addEventListener('click',e=>{
+    if(e.target.closest('#downloadProfilePng')){dlRun('png');return}
+    if(e.target.closest('#downloadProfileVideo')){dlRun('video');return}
+    if(e.target.closest('#downloadProfile')&&dlMenu){
+      dlMenu.hidden=!dlMenu.hidden;
+      dlBtn.setAttribute('aria-expanded',String(!dlMenu.hidden));
+      if(!dlMenu.hidden)$('#downloadProfilePng')?.focus({preventScroll:true});
+    }
   });
-  $('#downloadProfileVideo').addEventListener('click',async e=>{
-    showInAppNotice();
-    const btn=e.currentTarget; if(btn.disabled)return;
-    btn.disabled=true;btn.setAttribute('aria-busy','true');
-    try{await loadPbAssets();const r=await downloadProfileVideo();
-      toast(r&&r.ok?t('videoDownloaded'):(r&&r.none?t('videoNone'):(r&&r.unsupported?t('videoUnsupported'):(r&&r.missing?t('pngMissing',{layer:r.missing}):t('downloadFailed')))))}
-    catch(err){toast(t('downloadFailed'))}
-    finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
+  dlWrap?.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&dlMenu&&!dlMenu.hidden){dlClose();dlBtn?.focus({preventScroll:true})}
   });
+  document.addEventListener('click',e=>{if(dlWrap&&!dlWrap.contains(e.target))dlClose()});
   $('#pbUndo')?.addEventListener('click',pbUndo);$('#pbRedo')?.addEventListener('click',pbRedo);
   $('#pbAddSetCart')?.addEventListener('click',()=>{const beforeSet=latestCart();cart=[...beforeSet];const ids=[...new Set([...PB_SLOTS.map(([k])=>profile[k]),skinItemId()].filter(id=>id&&byId.has(id)).map(canonicalId))];let added=0,skippedFull=0; /* v536 G3: profile ids canonical before cart compare/count */
     for(const id of ids){if(cart.includes(id))continue;if(cart.length>=CART_MAX){skippedFull++;continue}cart.push(id);added++}

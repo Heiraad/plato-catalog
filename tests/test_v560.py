@@ -11,6 +11,6 @@ class V560(unittest.TestCase):
    self.assertIn(token,actions)
   self.assertNotIn('data-i18n="undo"',actions);self.assertNotIn('data-i18n="redo"',actions)
   tail=css[css.index('v560 Your set stage 2'):]
-  for token in ('grid-template-areas:"copy copy copy copy" "download download video video" "add add add add" "clear clear undo redo"','#shareProfile{grid-area:copy','#clearProfile{grid-area:clear','opacity:1','.pb2-history-btn{width:48px'):
+  for token in ('grid-template-areas:"copy copy copy copy" "download download add add" "clear clear undo redo"','#shareProfile{grid-area:copy','#clearProfile{grid-area:clear','opacity:1','.pb2-history-btn{width:48px'):
    self.assertIn(token,tail)
 if __name__=='__main__':unittest.main()

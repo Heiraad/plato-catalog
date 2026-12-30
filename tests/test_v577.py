@@ -9,7 +9,7 @@ class V577(unittest.TestCase):
         comp = v[v.index('function bindProfileControls(showInAppNotice){'):v.index('function bind(){')]
         for s in ("$('#shareProfile').addEventListener('click'",
                   "$('#dTry')?.addEventListener('click'",
-                  "$('#downloadProfile').addEventListener('click'",
+                  "dlWrap?.addEventListener('click'",
                   "$('#pbUndo')?.addEventListener('click',pbUndo)",
                   "$('#pbAddSetCart')?.addEventListener('click'",
                   "cardTap('#pbBanner','banner')",
@@ -43,7 +43,7 @@ class V577(unittest.TestCase):
         self.assertNotIn("$('#shareProfile')", body)
         self.assertNotIn("$('#pbUsername')", body)
         self.assertLess(body.count('\n'), 160)
-        self.assertEqual(v.count('addEventListener'), 113)  # v629 swipe + v636 video download
+        self.assertEqual(v.count('addEventListener'), 114)  # v638 download chooser
     def test_version(self):
         self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
         self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')

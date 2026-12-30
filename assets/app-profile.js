@@ -1978,6 +1978,39 @@ async function pbPngMeta(blob){
     return new Blob([buf.slice(0,ihdrEnd),chunk,buf.slice(ihdrEnd)],{type:'image/png'});
   }catch{return blob}
 }
+/* v638: fast per-frame watermark for video. The PNG embed reads the
+   whole 1080px frame back (getImageData) every frame, which dropped
+   the recording well under its frame rate. Here block means come
+   from a 40x24 GPU downscale (tiny readback) and the same +-4 blue
+   nudge is painted as grouped lighter/difference rects, so a frame
+   costs ~1ms and 60fps capture stays smooth. Block layer only:
+   video compression destroys LSBs anyway. */
+let pbWmSmall=null;
+function pbWmEmbedVideo(cv,payload){
+  const W=cv.width,H=cv.height,cols=40,rows=24;
+  if(!pbWmSmall){pbWmSmall=document.createElement('canvas');pbWmSmall.width=cols;pbWmSmall.height=rows}
+  const sx=pbWmSmall.getContext('2d',{willReadFrequently:true});
+  sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';
+  sx.drawImage(cv,0,0,cols,rows);
+  const px=sx.getImageData(0,0,cols,rows).data;
+  const bits=pbWmBits(payload||pbWmPayload());
+  const paths={};
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const mean=px[(r*cols+c)*4+2],off=bits[(r*cols+c)%bits.length]?4:0;
+    const delta=Math.max(-4,Math.min(4,Math.round((mean-off)/8)*8+off-mean));
+    if(!delta)continue;
+    const bw=W/cols,bh=H/rows;
+    (paths[delta]||(paths[delta]=new Path2D()))
+      .rect((c+.25)*bw,(r+.25)*bh,bw/2,bh/2);
+  }
+  const x=cv.getContext('2d');
+  x.save();roundRectPath(x,0,0,W,H,7*W/100);x.clip();
+  for(const d in paths){
+    x.globalCompositeOperation=+d>0?'lighter':'difference';
+    x.fillStyle=`rgb(0,0,${Math.abs(d)})`;x.fill(paths[d]);
+  }
+  x.restore();x.globalCompositeOperation='source-over';
+}
 async function downloadProfilePng(){
   const scene=await pbExportScene();
   if(scene.missing){dbg('PNG FAIL missing '+scene.missing);return{ok:false,missing:scene.missing}}
@@ -1996,7 +2029,7 @@ async function downloadProfilePng(){
    (GIF/WebP/APNG), composited on the same card renderer and recorded
    with MediaRecorder: MP4 where supported (Safari/new Chrome), else
    WebM. No library, no server. Static set -> {none:true}. */
-async function pbDecodeFrames(url){
+async function pbDecodeFrames(url,maxW){
   if(!url||typeof ImageDecoder==='undefined')return null;
   try{
     const res=await fetch(url,{mode:'cors'}); if(!res.ok)return null;
@@ -2007,12 +2040,12 @@ async function pbDecodeFrames(url){
     await dec.tracks.ready;
     const track=dec.tracks.selectedTrack;
     if(!track||track.frameCount<2){dec.close();return null}
-    const total=track.frameCount,step=Math.max(1,Math.ceil(total/150)),frames=[];
+    const total=track.frameCount,step=Math.max(1,Math.ceil(total/240)),frames=[];
     let dur=0;
     for(let i=0;i<total;i+=step){
       const {image}=await dec.decode({frameIndex:i});
       const d=Math.max(20,(image.duration||100000)/1000)*step;
-      frames.push({bmp:await createImageBitmap(image),dur:d}); dur+=d; image.close();
+      frames.push({bmp:await createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined),dur:d}); dur+=d; image.close();
     }
     dec.close();
     return frames.length>1?{frames,dur}:null;
@@ -2025,27 +2058,40 @@ async function downloadProfileVideo(){
   if(scene.missing)return{ok:false,missing:scene.missing};
   const layers=['banner','frame','avatar','badge','mini','bubble'];
   const anim={};
-  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k])}));
+  const layerW={banner:1080,frame:420,avatar:300,badge:64,mini:64,bubble:960};
+  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k])}));
   const active=layers.filter(k=>anim[k]);
   if(!active.length)return{ok:false,none:true};
   const durMs=Math.min(6000,Math.max(1500,...active.map(k=>anim[k].dur)));
   const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
-  const x=cv.getContext('2d');
-  const frameAt=(k,t)=>{const a=anim[k];if(!a)return scene.ims[k];let tt=t%a.dur;for(const f of a.frames){if(tt<f.dur)return f.bmp;tt-=f.dur}return a.frames[a.frames.length-1].bmp};
-  const wmPayload=pbWmPayload();
-  const drawAt=t=>{const ims={...scene.ims};for(const k of layers)ims[k]=frameAt(k,t);pbDrawCard(x,W,scene,ims);pbWmEmbedCanvas(cv,wmPayload)};
+  const x=cv.getContext('2d',{alpha:false,desynchronized:true});
+  /* v638 smooth 60fps: sequential frame pointers (no per-frame scan),
+     reused ims object, fast watermark, opaque desync canvas. */
+  const ptr={};for(const k of layers)ptr[k]={i:0,end:anim[k]?anim[k].frames[0].dur:0};
+  const frameAt=(k,t)=>{const a=anim[k];if(!a)return scene.ims[k];
+    const tt=t%a.dur,p=ptr[k];
+    if(tt<p.end-a.frames[p.i].dur){p.i=0;p.end=a.frames[0].dur}
+    while(tt>=p.end&&p.i<a.frames.length-1){p.i++;p.end+=a.frames[p.i].dur}
+    return a.frames[p.i].bmp};
+  const wmPayload=pbWmPayload(),ims={...scene.ims};
+  const drawAt=t=>{for(const k of layers)ims[k]=frameAt(k,t);pbDrawCard(x,W,scene,ims);pbWmEmbedVideo(cv,wmPayload)};
   try{
     drawAt(0);
-    const mime=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm']
+    const mime=['video/mp4;codecs=avc1.640034','video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm']
       .find(m=>MediaRecorder.isTypeSupported(m));
     if(!mime)return{ok:false,unsupported:true};
-    const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:8000000});
+    /* manual frame capture: every drawn frame is recorded exactly
+       once at its real timestamp (no duplicate/drop judder) */
+    let stream=cv.captureStream(0),track=stream.getVideoTracks()[0];
+    if(!track.requestFrame){stream=cv.captureStream(60);track=stream.getVideoTracks()[0]}
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:16000000});
     const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     const done=new Promise(r=>{rec.onstop=r});
     rec.start(200);
     const t0=performance.now();
     await new Promise(resolve=>{
-      const tick=()=>{const t=performance.now()-t0;if(t>=durMs){drawAt(durMs-1);resolve();return}drawAt(t);requestAnimationFrame(tick)};
+      const tick=()=>{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();
+        if(t>=durMs){resolve();return}requestAnimationFrame(tick)};
       requestAnimationFrame(tick);
     });
     rec.stop();await done;

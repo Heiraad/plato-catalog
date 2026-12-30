@@ -4,7 +4,7 @@ class V637(unittest.TestCase):
  def test_watermark_wired_into_png_and_video(self):
   prof=(R/'assets/app-profile.js').read_text()
   for s in ['function pbWmEmbedData','function pbWmDecodeData','pbWmEmbedCanvas(cv); /* v637',
-            'pbWmEmbedCanvas(cv,wmPayload)','pbPngMeta(blob)']:
+            'pbWmEmbedVideo(cv,wmPayload)','pbPngMeta(blob)']:
    self.assertIn(s,prof)
   self.assertTrue((R/'tools/verify_watermark.py').exists())
  def test_roundtrip_resize_and_noise(self):

@@ -10,7 +10,7 @@ class V561(unittest.TestCase):
   self.assertIn('<span data-i18n="copyProfile">',actions)
   self.assertIn('<span data-i18n="downloadPng">',actions)
   self.assertIn('<span data-i18n="clearSet">',actions)
-  self.assertEqual(actions.count('class="pb2-action-icon"'),3)
+  self.assertEqual(actions.count('class="pb2-action-icon"'),2)
   tail=css[css.index('v561 Your set polish'):]
   for token in ('#pb-panel-set{margin-top:0}','#pb-panel-set>h3{margin:2px 2px 12px','color:#ff8f8f!important','border-color:rgba(255,92,92,.42)!important','#shareProfile>span{display:block;line-height:1'):
    self.assertIn(token,tail)
