@@ -1754,7 +1754,7 @@ function roundRectPath(x,px,py,w,h,r){
   x.lineTo(px,py+rr[0]);x.arcTo(px,py,px+rr[0],py,rr[0]);x.closePath();
 }
 const firstStrongDir=s=>{const m=String(s||'').match(/[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF]/);return m&&/[\u0590-\u08FF]/.test(m[0])?'rtl':'ltr'};
-async function pbExportScene(){
+async function pbExportScene(onProgress,weight){ /* v669 progress: layer loads fill 0..weight */
   /* v425: without profile-assets the frame/bubble/badge would fall
      back to flat catalog previews and silently export a wrong PNG. */
   if(!PB_ASSETS&&(profile.banner||profile.frame||profile.bubble||profile.badge))
@@ -1778,14 +1778,15 @@ async function pbExportScene(){
      below are unchanged from the serial version. */
   const pngStars=Math.max(0,Math.min(5,+snapProfile.stars||0));
   const pngSkin=STAR_SKINS.find(([k])=>k===snapProfile.starskin);
+  let loadedLayers=0;const track=pr=>Promise.resolve(pr).then(v=>{loadedLayers++;if(onProgress)onProgress(loadedLayers/7*(weight||40));return v});
   const loadsP=Promise.all([
-    load(assetUrl('banner',snapProfile.banner)),
-    load(assetUrl('frame',snapProfile.frame)),
-    load(snapAvatar||PB_DEFAULT_AVATAR),
-    pngStars?load(cdn((pngSkin&&pngSkin[2])||PB_GOLD_STAR)):null,
-    load(assetUrl('badge',snapProfile.badge)),
-    snapProfile.bubble?load(assetUrl('bubble',snapProfile.bubble,true)):null,
-    load(assetUrl('bubble',snapProfile.bubble))]);
+    track(load(assetUrl('banner',snapProfile.banner))),
+    track(load(assetUrl('frame',snapProfile.frame))),
+    track(load(snapAvatar||PB_DEFAULT_AVATAR)),
+    track(pngStars?load(cdn((pngSkin&&pngSkin[2])||PB_GOLD_STAR)):null),
+    track(load(assetUrl('badge',snapProfile.badge))),
+    track(snapProfile.bubble?load(assetUrl('bubble',snapProfile.bubble,true)):null),
+    track(load(assetUrl('bubble',snapProfile.bubble)))]);
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])}catch{}
   const [bannerIm,frameIm,avatarIm,sim,badgeIm,miniIm,bubbleIm]=await loadsP;
   let missing='';
@@ -2047,13 +2048,13 @@ function pbWmEmbedVideo(cv,payload){
   }
   x.restore();x.globalCompositeOperation='source-over';
 }
-async function downloadProfilePng(){
-  const scene=await pbExportScene();
+async function downloadProfilePng(onProgress){
+  const scene=await pbExportScene(onProgress,40);if(onProgress)onProgress(55);
   if(scene.missing){dbg('PNG FAIL missing '+scene.missing);return{ok:false,missing:scene.missing}}
   const W=1800,cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(93.28*W/100);
   try{
     pbDrawCard(cv.getContext('2d'),W,scene,scene.ims);
-    pbWmEmbedCanvas(cv); /* v637 hidden watermark */
+    pbWmEmbedCanvas(cv); /* v637 hidden watermark */ if(onProgress)onProgress(80);
     /* v639 size: same 1800px card, WebP q.96 instead of PNG. PNG is
        lossless but a photo banner makes it ~1MB+; WebP at .96 is
        visually identical (same pixels geometry, alpha kept, block
@@ -2067,6 +2068,7 @@ async function downloadProfilePng(){
     }
     cv.width=0;cv.height=0;
     if(!blob)return{ok:false,missing:''};
+    if(onProgress)onProgress(100);
     const a=document.createElement('a');a.download='plato-profile.'+ext;a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{ok:true};
   }catch(e){dbg('PNG FAIL '+(e&&e.message));cv.width=0;cv.height=0;return{ok:false,missing:''}}
@@ -2150,16 +2152,16 @@ async function pbDecodeFrames(url,maxW,blob,shareBytes){
     return{failed:true};
   }
 }
-async function downloadProfileVideo(){
+async function downloadProfileVideo(onProgress){
   if(typeof MediaRecorder==='undefined'||typeof ImageDecoder==='undefined'||!HTMLCanvasElement.prototype.captureStream)
     return{ok:false,unsupported:true};
-  const scene=await pbExportScene();
+  const scene=await pbExportScene(onProgress,25);
   if(scene.missing)return{ok:false,missing:scene.missing};
   const layers=['banner','frame','avatar','badge','mini','bubble'];
   const anim={};
   const layerW={banner:1080,frame:420,avatar:300,badge:64,mini:64,bubble:960};
   const share={banner:40,frame:20,avatar:16,bubble:12,badge:4,mini:4}; /* MiB, sums 96 */
-  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null,share[k]*1024*1024)}));
+  let decodedLayers=0;await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null,share[k]*1024*1024);decodedLayers++;if(onProgress)onProgress(25+decodedLayers/layers.length*35)})); /* v669 */
   const degraded=layers.filter(k=>anim[k]&&!anim[k].frames);
   for(const k of degraded)anim[k]=null; /* v655 one bad layer must not crash/leak the rest */
   const active=layers.filter(k=>anim[k]&&anim[k].frames);
@@ -2201,7 +2203,7 @@ async function downloadProfileVideo(){
       let gen=0;
       const schedule=()=>{const g=++gen;if(document.hidden)setTimeout(()=>tick(g),50);else requestAnimationFrame(()=>tick(g))};
       const onVis=()=>schedule();
-      const tick=g=>{if(g!==gen)return;try{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();
+      const tick=g=>{if(g!==gen)return;try{const t=performance.now()-t0;drawAt(Math.min(t,durMs-1));track.requestFrame?.();if(onProgress)onProgress(60+Math.min(1,t/durMs)*40); /* v669 record progress */
         if(t>=durMs){document.removeEventListener('visibilitychange',onVis);resolve();return}schedule()}catch(e){document.removeEventListener('visibilitychange',onVis);reject(e)}};
       document.addEventListener('visibilitychange',onVis);schedule(); /* v655 hidden at start or mid-frame still finishes */
     });

@@ -1330,6 +1330,8 @@ html{scrollbar-gutter:stable}
 .footer-categories a{color:var(--muted);font-weight:700;text-decoration:none;padding:6px 2px}
 .footer-categories a:hover{color:#fff}
 #downloadProfile[aria-busy="true"]{opacity:.65;pointer-events:none}
+#downloadProfile[aria-busy="true"] .pb2-dl-chev{display:none} /* v669 percent label stays optically centered */
+#downloadProfile[aria-busy="true"]>span{font-variant-numeric:tabular-nums}
 #downloadProfile[aria-busy="true"]::after{content:"";width:15px;height:15px;margin-inline-start:9px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:busySpin .8s linear infinite;flex:none}
 @keyframes busySpin{to{transform:rotate(360deg)}}
 
