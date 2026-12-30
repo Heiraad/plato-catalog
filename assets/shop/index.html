@@ -15,7 +15,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 .brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand h1{margin:0;font-size:20px;line-height:1.2;letter-spacing:.2px}.brand h1 span{color:var(--acc2)}
 .cartTop{position:relative;min-width:44px;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--txt);font-size:18px;display:grid;place-items:center}
 .badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc2);color:#04241b;font-size:11px;font-weight:800;display:grid;place-items:center}
-.sub{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.5}
+.sub{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.5}.credit{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:8px 10px;border:1px solid #35507a;border-radius:999px;background:linear-gradient(135deg,rgba(0,212,166,.13),rgba(124,92,255,.16));color:#cfe9ff;text-decoration:none;font-size:12px;font-weight:800}.credit b{color:#fff}.liveDot{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 4px rgba(0,212,166,.14)}.credit:active{transform:scale(.985)}footer{padding:8px 16px 22px;text-align:center;color:var(--mut);font-size:12px;line-height:1.8}footer a{color:var(--acc2);font-weight:900;text-decoration:none}
 .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .langs button{min-height:38px;padding:7px 4px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
 .langs button.on{background:var(--acc);border-color:var(--acc);font-weight:800}
@@ -74,6 +74,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   <div class="brand"><h1 dir="ltr">👽 PLATO <span>eXQ</span></h1>
     <button class="cartTop" id="cartTop" aria-label="Cart">🛒<span class="badge" id="cartBadge" hidden>0</span></button></div>
   <div class="sub" id="sub"></div>
+  <a class="credit" id="creditTop" href="https://heiraad.github.io/plato-catalog/" target="_blank" rel="noopener"><span class="liveDot" aria-hidden="true"></span><span id="creditText"></span><b dir="ltr">PlatoDex ↗</b></a>
   <div class="langs" id="langs">
     <button data-l="fa"><span>فارسی</span><span aria-hidden="true">🇮🇷</span></button>
     <button data-l="en"><span>English</span><span aria-hidden="true">🇬🇧</span></button>
@@ -90,6 +91,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 <div class="meta"><span id="resultMeta"></span><span id="catalogMeta"></span></div>
 <main class="grid" id="grid"></main>
 <button class="loadMore" id="loadMore"></button>
+<footer id="creditFoot"></footer>
 <button class="cartBar" id="cartBar"><span id="cartBarText"></span><span id="cartBarTotal" dir="ltr"></span></button>
 <div class="backdrop" id="backdrop"></div>
 
@@ -141,17 +143,17 @@ fa:{dir:'rtl',sub:'آیتم رو سرچ کن، به سبد اضافه کن و س
  qty:'تعداد',plato:'آیدی پلاتو',platoHint:'بین 3 تا 12 کاراکتر، فقط حرف انگلیسی و عدد و _',buy:'✅ ثبت سفارش',buyNow:'خرید فوری',add:'افزودن به سبد',added:'به سبد اضافه شد',cart:'سبد خرید',viewCart:'دیدن سبد',clearCart:'خالی کردن سبد',remove:'حذف',emptyCart:'سبدت خالیه',
  loading:'در حال بارگذاری آیتمها…',none:'آیتمی پیدا نشد',retry:'تلاش دوباره',loadMore:'نمایش بیشتر',results:'نتیجه',showing:'نمایش',items:'آیتم',
  rate:'نرخ امروز',usd:'دلار',usdt:'تتر',toman:'تومان',total:'مبلغ قابل پرداخت',needId:'آیدی پلاتو رو درست وارد کن',priceMissing:'قیمت این بخش هنوز تنظیم نشده',stale:'نرخ قدیمیه؛ ربات رو دوباره باز کن تا نرخ تازه بیاد',
- shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…'},
+ shopItem:'آیتم شاپ',rareItem:'آیتم کمیاب',note:'بعد ثبت، پرداخت و رسید داخل خود ربات انجام میشه. مبلغ دقیق نهایی توی ربات نمایش داده میشه.',per:'قیمت هر آیتم',unit:'قیمت واحد',sortRel:'مرتبط ترین',sortCheap:'ارزان ترین',sortExp:'گران ترین',sortName:'نام',maxKinds:'حداکثر 6 نوع آیتم توی یک سفارش میشه',sending:'در حال انتقال به ربات…',credit:'کاتالوگ زنده از',powered:'قدرت گرفته از کاتالوگ زنده',visit:'مشاهده سایت'},
 en:{dir:'ltr',sub:'Search items, add them to cart and order',search:'🔍 Search items, e.g. star',all:'All',coins:'🪙 Coins',pips:'💎 Pips',categories:'Categories',
  qty:'Quantity',plato:'Plato ID',platoHint:'3 to 12 characters, English letters, numbers and _ only',buy:'✅ Place order',buyNow:'Buy now',add:'Add to cart',added:'Added to cart',cart:'Cart',viewCart:'View cart',clearCart:'Clear cart',remove:'Remove',emptyCart:'Your cart is empty',
  loading:'Loading items…',none:'No items found',retry:'Try again',loadMore:'Show more',results:'results',showing:'Showing',items:'items',
  rate:'Today rate',usd:'USD',usdt:'USDT',toman:'Toman',total:'Total to pay',needId:'Enter a valid Plato ID',priceMissing:'This price is not set yet',stale:'Rates may be old; reopen from the bot for fresh rates',
- shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…'},
+ shopItem:'Shop item',rareItem:'Rare item',note:'Payment and receipt happen inside the bot. The exact final amount is shown there.',per:'Price per item',unit:'Unit price',sortRel:'Most relevant',sortCheap:'Cheapest',sortExp:'Most expensive',sortName:'Name',maxKinds:'Up to 6 item kinds per order',sending:'Opening the bot…',credit:'Live catalog by',powered:'Powered by the live catalog',visit:'Visit site'},
 ar:{dir:'rtl',sub:'ابحث عن العناصر وأضفها إلى السلة ثم اطلب',search:'🔍 ابحث عن عنصر، مثلا star',all:'الكل',coins:'🪙 عملات',pips:'💎 نقاط',categories:'الفئات',
  qty:'الكمية',plato:'معرف بلاتو',platoHint:'من 3 إلى 12 حرفا، حروف إنجليزية وأرقام و _ فقط',buy:'✅ تأكيد الطلب',buyNow:'اشتر الآن',add:'أضف إلى السلة',added:'تمت الإضافة إلى السلة',cart:'سلة التسوق',viewCart:'عرض السلة',clearCart:'إفراغ السلة',remove:'حذف',emptyCart:'سلتك فارغة',
  loading:'جار تحميل العناصر…',none:'لم يتم العثور على عناصر',retry:'حاول مجددا',loadMore:'عرض المزيد',results:'نتيجة',showing:'عرض',items:'عنصر',
  rate:'سعر اليوم',usd:'دولار',usdt:'USDT',toman:'تومان',total:'المبلغ المستحق',needId:'أدخل معرف بلاتو صحيحا',priceMissing:'سعر هذا القسم غير مضبوط بعد',stale:'قد تكون الأسعار قديمة؛ افتح من البوت مجددا',
- shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…'}
+ shopItem:'عنصر المتجر',rareItem:'عنصر نادر',note:'الدفع والإيصال داخل البوت، وسيظهر المبلغ النهائي الدقيق هناك.',per:'سعر كل عنصر',unit:'سعر الوحدة',sortRel:'الأكثر صلة',sortCheap:'الأرخص',sortExp:'الأغلى',sortName:'الاسم',maxKinds:'حتى 6 أنواع في الطلب الواحد',sending:'جار فتح البوت…',credit:'الكتالوج المباشر من',powered:'مدعوم بالكتالوج المباشر',visit:'زيارة الموقع'}
 };
 const store={get(k,d){try{const v=localStorage.getItem('exq_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('exq_'+k,JSON.stringify(v))}catch(e){}}};
 let lang=['fa','en','ar'].includes(Q.get('lang'))?Q.get('lang'):(store.get('lang','fa'));
@@ -219,7 +221,7 @@ function render(){
   if(loadState==='error'){$('grid').innerHTML=`<div class="empty">⚠️ ${t().none}<br><button id="retryLoad">${t().retry}</button></div>`;$('retryLoad').onclick=loadCatalog;$('resultMeta').textContent='';return}
   const list=filtered(),shown=list.slice(0,visible);
   $('resultMeta').textContent=`${fmt(list.length)} ${t().results} · ${t().showing} ${fmt(shown.length)}`;
-  $('catalogMeta').textContent=`${fmt(items.length)} ${t().items}`;
+  $('catalogMeta').textContent=`● ${fmt(items.length)} ${t().items} · PlatoDex`;
   $('grid').innerHTML=shown.length?shown.map(it=>`<button class="item ${cart.has(it[0])?'inCart':''}" data-id="${it[0]}" aria-label="${esc(it[1])}">
     <span class="thumb"><img loading="lazy" decoding="async" width="72" height="72" src="${IMG}${esc(it[6])}" alt="" onerror="this.style.opacity=.15"></span>
     <span class="n">${esc(it[1])}</span><span class="p" dir="ltr">${priceLabel(it)}</span><span class="tp" dir="ltr">${esc(tomanLabel(it))}</span></button>`).join('')
@@ -294,7 +296,7 @@ function calcCheckout(){
 }
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=t().dir;store.set('lang',lang);
-  $('sub').textContent=t().sub;$('q').placeholder=t().search;$('lQty').textContent=t().qty;$('lUnit').textContent=t().unit;
+  $('sub').textContent=t().sub;$('creditText').textContent=t().credit;$('creditFoot').innerHTML=`${t().powered} <a href="https://heiraad.github.io/plato-catalog/" target="_blank" rel="noopener" dir="ltr">PlatoDex ↗</a>`;$('q').placeholder=t().search;$('lQty').textContent=t().qty;$('lUnit').textContent=t().unit;
   $('lPlato').textContent=t().plato;$('addCart').textContent=`🛒 ${t().add}`;$('buyNow').textContent=`⚡ ${t().buyNow}`;
   $('clearCart').textContent=t().clearCart;$('itemNote').textContent=t().note;$('cartNote').textContent=t().note;
   $('sort').innerHTML=[['rel',t().sortRel],['cheap',t().sortCheap],['exp',t().sortExp],['name',t().sortName]].map(([v,l])=>`<option value="${v}" ${sortMode===v?'selected':''}>${l}</option>`).join('');
