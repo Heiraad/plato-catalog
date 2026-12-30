@@ -174,6 +174,14 @@ $('buy').onclick = () => {
   const payload = {type:'item_order', lang, item_id:sel[0], item_name:sel[1],
     item_type:types[sel[2]] || '', price:sel[3], currency:sel[4] ? 'pips' : 'coins',
     qty, plato_id:$('platoId').value.trim().slice(0,100)};
+  const queryId = tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id;
+  if (tg && queryId) {
+    // Inline/menu-button launches cannot use sendData. Return via bot deep link;
+    // bot resolves item price from catalog and re-checks forced join.
+    const pid = btoa(unescape(encodeURIComponent(payload.plato_id))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const start = `o_${lang}_${sel[0]}_${qty}_${pid}`;
+    if (start.length <= 64) { tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`); return; }
+  }
   if (tg && tg.sendData) { tg.sendData(JSON.stringify(payload)); }
   else alert(JSON.stringify(payload));
 };
