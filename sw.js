@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v667';
-const ASSET_H={'app.js':'6a0f019e688865e4','assets/app-views.js':'5d13cfffd3b7a8cf','assets/app-profile.js':'a41677309782a971','styles.css':'002fecf8be44da40','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
+const VERSION='v668';
+const ASSET_H={'app.js':'6a0f019e688865e4','assets/app-views.js':'5d13cfffd3b7a8cf','assets/app-profile.js':'a41677309782a971','styles.css':'4d603307a471370d','assets/styles-views.css':'02c5af43970f944c','assets/styles-profile.css':'4bc987a5c1e581ec'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -426,11 +426,14 @@ const OFFLINE_IMG='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="2
    and an absolute link back to the catalog home (the scope root). Colours
    are the site's current charcoal tokens (--bg/--card/--line/--text/
    --muted/--gold/--gold2), not the retired navy/bright-gold palette. */
-function offlinePage(){
+const OFFLINE_TXT={en:['en','ltr','Offline | PlatoDex','You are offline','This page has not been saved on this device yet, so it cannot be shown without a connection. Pages you have already opened, and the catalog home, still work offline.','Open PlatoDex','Try again'],fa:['fa','rtl','آفلاین | PlatoDex','آفلاین هستید','این صفحه هنوز روی این دستگاه ذخیره نشده است، پس بدون اتصال نمایش داده نمی‌شود. صفحه‌هایی که قبلا باز کرده‌اید و صفحه اصلی کاتالوگ، آفلاین هم کار می‌کنند.','باز کردن PlatoDex','دوباره تلاش کنید'],ar:['ar','rtl','غير متصل | PlatoDex','أنت غير متصل','لم تحفظ هذه الصفحة على هذا الجهاز بعد، لذلك لا يمكن عرضها دون اتصال. الصفحات التي فتحتها من قبل والصفحة الرئيسية للكتالوج تعمل دون اتصال.','فتح PlatoDex','حاول مجددا'],es:['es','ltr','Sin conexión | PlatoDex','Estás sin conexión','Esta página aún no se ha guardado en este dispositivo, así que no puede mostrarse sin conexión. Las páginas que ya abriste y el inicio del catálogo siguen funcionando sin conexión.','Abrir PlatoDex','Reintentar'],fr:['fr','ltr','Hors ligne | PlatoDex','Tu es hors ligne','Cette page n’a pas encore été enregistrée sur cet appareil, elle ne peut donc pas s’afficher sans connexion. Les pages déjà ouvertes et l’accueil du catalogue fonctionnent hors ligne.','Ouvrir PlatoDex','Réessayer']};
+function offlinePage(req){ /* v668: language from Accept-Language; SW cannot read localStorage */
+  let pick='en';try{const al=(req&&req.headers.get('accept-language')||'').toLowerCase();for(const part of al.split(',')){const code=part.trim().slice(0,2);if(OFFLINE_TXT[code]){pick=code;break}}}catch(err){}
+  const T=OFFLINE_TXT[pick];
   const home=SCOPE_PATH.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-  const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'+
+  const html='<!DOCTYPE html><html lang="'+T[0]+'" dir="'+T[1]+'"><head><meta charset="utf-8">'+
     '<meta name="viewport" content="width=device-width, initial-scale=1">'+
-    '<meta name="color-scheme" content="dark"><title>Offline | PlatoDex</title>'+
+    '<meta name="color-scheme" content="dark"><title>'+T[2]+'</title>'+
     '<style>:root{color-scheme:dark}*{box-sizing:border-box}'+
     'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;'+
     'font-family:system-ui,-apple-system,\'Segoe UI\',Roboto,sans-serif;background:#0a0a0c;color:#ececec;line-height:1.55}'+
@@ -440,11 +443,9 @@ function offlinePage(){
     'a,button{font:inherit;font-weight:700;border-radius:12px;padding:11px 20px;cursor:pointer}'+
     'a{background:#d8c690;color:#171106;text-decoration:none}'+
     'button{background:transparent;color:#d8c690;border:1px solid #b8a15a}</style></head>'+
-    '<body><main><h1>You are offline</h1>'+
-    '<p>This page has not been saved on this device yet, so it cannot be shown without a connection. '+
-    'Pages you have already opened, and the catalog home, still work offline.</p>'+
-    '<div class="actions"><a href="'+home+'">Open PlatoDex</a>'+
-    '<a href="" style="background:transparent;color:#d8c690;border:1px solid #b8a15a">Try again</a></div>'+
+    '<body><main><h1>'+T[3]+'</h1><p>'+T[4]+'</p>'+
+    '<div class="actions"><a href="'+home+'">'+T[5]+'</a>'+
+    '<a href="" style="background:transparent;color:#d8c690;border:1px solid #b8a15a">'+T[6]+'</a></div>'+
     '</main></body></html>';
   return new Response(html,{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 }
@@ -530,7 +531,7 @@ async function navigation(e,url){
      page - never to the home shell. */
   let r;
   try{r=await fetch(e.request,{cache:'no-cache'});}
-  catch(err){return exact||offlinePage();}
+  catch(err){return exact||offlinePage(e.request);}
   if(r.ok)e.waitUntil(store(r));
   else if(r.status>=500&&exact)return exact;
   return r;

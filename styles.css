@@ -1322,6 +1322,7 @@ html{scrollbar-gutter:stable}
 .offline-bar[hidden]{display:none!important}
 .noscript-msg{margin:14px;padding:16px;border:1px solid rgba(216,198,144,.45);border-radius:14px;background:#17171d;color:#ececec;line-height:1.6}
 .noscript-msg a{color:var(--gold2);font-weight:700}
+.noscript-msg p{margin:.35em 0;text-align:start} /* v668 */
 .load-error{margin-top:14px}
 .load-retry{display:block;margin:14px auto}
 .load-retry[hidden],.load-error[hidden]{display:none!important}
