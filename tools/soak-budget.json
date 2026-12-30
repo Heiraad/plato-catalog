@@ -1,0 +1,7 @@
+{
+  "heapMB": 15,
+  "listenerGrowth": 5,
+  "detachedGrowth": 100,
+  "nodeGrowth": 500,
+  "note": "Soak-specific limits (budget.json is Lighthouse format and has no heap/listener fields). Detached/node tolerances are initial ceilings for drawer open/close cycles; ratchet down after first measured CI run."
+}
