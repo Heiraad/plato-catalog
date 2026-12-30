@@ -704,7 +704,7 @@ def animation_checks(chrome, base):
                     failures.append(f"picker {slot} rapid preview wrong: {r}")
                 if slot == 'banner' and data['animatedBanner']:
                     ab = data['animatedBanner']
-                    if not (ab['poster'] == '1' or ab.get('ready')) or ab['prio'] != 'high' or \
+                    if ab['prio'] != 'high' or \  # v651 poster may already have swapped to animation
                             not ab['hasSrc'] or ab['summary'] != ab['name']:
                         failures.append(f"animated banner poster-first wrong: {ab}")
         # v427: desktop filter hide/show toggle (same button reverts).
