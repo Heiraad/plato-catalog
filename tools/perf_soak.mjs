@@ -9,7 +9,7 @@
 // CI wiring still needs a GitHub-web workflow edit (token lacks scope).
 import { readFileSync } from 'node:fs';
 const budget = JSON.parse(readFileSync(new URL('./soak-budget.json', import.meta.url), 'utf8'));
-const url = process.argv[2] || 'https://heiraad.github.io/plato-catalog/';
+const url = process.argv[2] || 'http://127.0.0.1:8000/'; /* staged build by default, not live */
 let chromium;
 try { ({ chromium } = await import('playwright')); }
 catch { console.error('playwright not installed: npm i -D playwright && npx playwright install chromium'); process.exit(2); }
@@ -47,9 +47,12 @@ for (let i = 0; i < 10; i++) {
   await page.evaluate(async () => { for (let y = 0; y < 20000; y += 800) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } scrollTo(0, 0); });
 }
 const afterScroll = await metrics();
+const scrollDepth = await page.evaluate(() => document.documentElement.scrollHeight);
+if (scrollDepth < 5000) { console.error('scroll depth assertion failed: ' + scrollDepth); process.exit(1); }
 for (let i = 0; i < 10; i++) {
   await page.locator('.card').first().click();
   await page.waitForTimeout(400);
+  if (!(await page.locator('#drawer:not([hidden])').count())) { console.error('drawer did not open'); process.exit(1); }
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
@@ -57,6 +60,7 @@ const afterDrawer = await metrics();
 console.log(JSON.stringify({ url, budget, base, afterScroll, afterDrawer }, null, 2));
 await browser.close();
 const fail = [];
+if (afterScroll.listeners > base.listeners + budget.listenerGrowth) fail.push(`scroll listener growth ${base.listeners} -> ${afterScroll.listeners}`);
 if (afterDrawer.listeners > afterScroll.listeners + budget.listenerGrowth)
   fail.push(`listener growth ${afterScroll.listeners} -> ${afterDrawer.listeners}`);
 if (afterDrawer.detached > afterScroll.detached + budget.detachedGrowth)
