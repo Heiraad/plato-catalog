@@ -1308,7 +1308,7 @@ function renderNewWeek(){
   const sec=$('#newWeek'); if(!sec||!DATA){newWeekVisible=false;return null}
   syncNewWeekLayout();
   const plain=!state.q&&!state.types.size&&!state.min&&!state.max&&!state.flags.size&&!state.hues.size&&!state.animated;
-  const fresh=plain?(state.currency===''?NEW_ITEMS.slice().sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||recencyCmp(a,b)||nameCmp(a,b)):NEW_ITEMS.filter(it=>priceForCurrency(it,+state.currency)!==null).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||recencyCmp(a,b)||nameCmp(a,b))):[]; /* v645 rail = See-all order */ /* 42 cached, no 12k scan per filter */
+  const fresh=plain?(state.currency===''?NEW_ITEMS.slice().sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||recencyCmp(a,b)||COLLATOR.compare(a[1],b[1])):NEW_ITEMS.filter(it=>priceForCurrency(it,+state.currency)!==null).sort((a,b)=>(ITEM_RANK[a._i]||0)-(ITEM_RANK[b._i]||0)||recencyCmp(a,b)||COLLATOR.compare(a[1],b[1]))):[]; /* v653 rail tie-break = See-all before name rank */ /* v645 rail = See-all order */ /* 42 cached, no 12k scan per filter */
   if(!fresh.length){sec.hidden=true;sec.classList.add('nw-none');newWeekVisible=false;return null}
   sec.classList.remove('nw-none');
   const sig=lang+'|'+state.currency+'|'+fresh.length+'|'+fresh.slice(0,16).map(x=>x[0]).join(',');

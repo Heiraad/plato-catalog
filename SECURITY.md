@@ -50,4 +50,4 @@ Only the latest deployed version on GitHub Pages is supported.
 
 Profile picture/video downloads carry an invisible watermark encoding only
 the PlatoDex marker and creation minute. It contains no username or personal
-data. The avatar-editor crop download is not watermarked.
+data. The avatar-editor crop download is watermarked too.

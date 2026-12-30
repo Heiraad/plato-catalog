@@ -507,8 +507,8 @@ function avatarEditorCanvas(size){
 async function downloadAvatarEditor(){
   const e=avatarEditorState;if(!e)return;
   try{
-    const cv=avatarEditorCanvas(1024);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;cv.height=0;
+    const cv=avatarEditorCanvas(1024);pbWmEmbedCanvas(cv); /* v653 avatar download watermarked too */
+    let blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(blob)blob=await pbPngMeta(blob);cv.width=0;cv.height=0;
     if(!blob)throw new Error('no blob');
     const a=document.createElement('a');a.download='plato-avatar.png';a.href=URL.createObjectURL(blob);a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1663,7 +1663,7 @@ function renderProfile(){
   if(badgeSig!==lastBadgeSig){
     lastBadgeSig=badgeSig;
     pbSwapArt($('#pbBadgeArt'),badge
-      ?`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="" title="${esc(badge[1])}">`:'',
+      ?(badge[8]?`<img class="pb2-badgeImg anim" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" src="${esc(weservStatic(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))||'')}" alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge))}" alt="" title="${esc(badge[1])}">`):'',
       badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
   }
   /* v250: remember exact preview art so the boot script can preload
