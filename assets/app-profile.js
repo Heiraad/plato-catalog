@@ -31,6 +31,17 @@ function starSkinItem(){
   return (skin[3]&&byId.get(skin[3]))||null;
 }
 let PB_COLORS=[['Default White',PB_DEFAULT_COLOR]]; let pbColorsLoaded=false;
+/* v623 audit P2-01: selector name keeps the selected color's hue, but
+   dark colors are mixed toward white until readable (>=4.5:1) on the
+   #0a0a0c selector. Swatch, hex and the profile ID color stay exact. */
+function pbLabelColor(hex){
+  const m=/^#([0-9a-f]{6})$/i.exec(String(hex||'')); if(!m)return hex;
+  let rgb=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));
+  const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+  const bg=lum([10,10,12]);
+  for(let i=0;i<20&&(lum(rgb)+.05)/(bg+.05)<4.5;i++)rgb=rgb.map(v=>Math.round(v+(255-v)*.18));
+  return '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
 const idColorsShapeOk=c=>Array.isArray(c)&&c.length>0&&c.length<=1000&&c.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&!!x[0].trim()&&x[0].length<=120&&/^#[0-9a-f]{6}$/i.test(x[1]||'')); /* v614 P3 mirror SW + cap; bump both together */
 function loadPbColors(){
   if(pbColorsLoaded)return; pbColorsLoaded=true;
@@ -1573,7 +1584,7 @@ function renderPbIdentity(){
     }
   }
   const cur=PB_COLORS.find(([n,c])=>String(c).toLowerCase()===curColor&&(!profile.colorName||n===profile.colorName))||PB_COLORS.find(([,c])=>String(c).toLowerCase()===curColor);
-  const colorName=$('#pbColorName'); if(colorName){colorName.textContent=cur?(cur[0]==='Default White'?t('defaultWhite'):(cur[0].includes(' - ')?cur[0].split(' - ').slice(1).join(' - '):cur[0])):(profile.color||PB_DEFAULT_COLOR);colorName.title=cur?cur[0]:'';colorName.style.color=curColor}
+  const colorName=$('#pbColorName'); if(colorName){colorName.textContent=cur?(cur[0]==='Default White'?t('defaultWhite'):(cur[0].includes(' - ')?cur[0].split(' - ').slice(1).join(' - '):cur[0])):(profile.color||PB_DEFAULT_COLOR);colorName.title=cur?cur[0]:'';colorName.style.color=pbLabelColor(curColor)}
   const colorHex=$('#pbColorHex'); if(colorHex)colorHex.textContent=curColor;
   const sw=$('#pbColorSwatch'); if(sw)sw.style.background=profile.color||PB_DEFAULT_COLOR;
   const pbNameEl=$('#pbName');pbNameEl.textContent=pbUser||PB_DEFAULT_USER;pbNameEl.setAttribute('aria-label',t('editSlot',{name:t('username')})+': '+(pbUser||PB_DEFAULT_USER));pbNameEl.style.color=profile.color||PB_DEFAULT_COLOR;
