@@ -1472,7 +1472,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
           sel.value=opt.value;
           sel.dispatchEvent(new Event('change',{bubbles:true}));
         }
-        close(e.detail===0);
+        close(kbNav); /* v665 pointer select leaves no focus ring; keyboard nav restores focus */
       });
       menu.appendChild(b);
     }

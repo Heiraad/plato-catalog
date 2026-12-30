@@ -5,7 +5,7 @@ read=lambda p:(R/p).read_text(encoding='utf-8')
 class V604(unittest.TestCase):
  def test_menu_focus(self):
   v=read('assets/app-views.js')
-  for s in ['close(e.detail===0)','closeMenu(e.detail===0)','close(kbNav&&menu.contains(document.activeElement))','closeMenu(kbNav&&menu.contains(document.activeElement))',"if(e.key==='Tab'){close(true);return}","else if(e.key==='Tab'){closeMenu(true)}"]:self.assertIn(s,v)
+  for s in ['close(kbNav)','closeMenu(e.detail===0)','close(kbNav&&menu.contains(document.activeElement))','closeMenu(kbNav&&menu.contains(document.activeElement))',"if(e.key==='Tab'){close(true);return}","else if(e.key==='Tab'){closeMenu(true)}"]:self.assertIn(s,v)
  def test_labels(self):
   v=read('assets/app-views.js');p=read('assets/app-profile.js');a=read('app.js')
   self.assertIn("t('editSlot',{name:t('stars')})+': '+fmt(stars)",p)

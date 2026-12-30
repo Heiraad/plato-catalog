@@ -11,11 +11,11 @@ let handler,closed=null,changed=0;
 const b={addEventListener:(t,f)=>handler=f};
 const sel={value:'new',dispatchEvent:()=>changed++};
 const opt={value:'price'};const Event=class{constructor(t){this.type=t}};
-const close=v=>closed=v;
+const close=v=>closed=v;let kbNav=true;
 eval(seg);
 handler({detail:0});
 if(sel.value!=='price'||changed!==1||closed!==true)throw new Error(JSON.stringify({v:sel.value,changed,closed}));
-handler({detail:1});
+kbNav=false;handler({detail:1});
 if(closed!==false)throw new Error('pointer click must not restore focus');
 console.log('sort click ok');'''
   r=subprocess.run(['node','-e',js],cwd=R,capture_output=True,text=True)
