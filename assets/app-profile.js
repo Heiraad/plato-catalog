@@ -14,7 +14,7 @@ window.__pbJsLoaded=true; /* v544: loadProfile must never execute this file twic
 let PB_ASSETS=null, pbAssetsPromise=null;
 function loadPbAssets(){
   if(PB_ASSETS)return Promise.resolve(PB_ASSETS);
-  if(!pbAssetsPromise)pbAssetsPromise=fetchJsonTimeout('data/profile-assets.json',2500) /* v643 bounded wait */
+  if(!pbAssetsPromise)pbAssetsPromise=fetchJsonTimeout('data/profile-assets.json',4000) /* v646 > SW 2.5s race */
     .then(d=>{const uriOk=u=>typeof u==='string'&&!!u&&u.length<=300&&!u.includes('..')&&SAFE_URI_RE.test(u);
       const entryOk=v=>uriOk(v)||(Array.isArray(v)&&v.length>=1&&v.length<=3&&uriOk(v[0])
         &&(v[1]===undefined||v[1]===''||v[1]==='u'||uriOk(v[1]))
@@ -1676,11 +1676,12 @@ function renderProfile(){
      explicit Change/Choose and Remove, empty hint. Total stays in normal
      flow (no sticky overlap); buttons/error/banner are later stages. */
   const pbSetEmpty=!PB_SLOTS.some(([key])=>profile[key])&&!(profile.starskin&&skinItem);
-  const pbSummaryRow=(slot,label,it,clearCls,clearAttr)=>`<div class="pb2-summary-row${it?'':' is-empty'}" data-summary-slot="${slot}"><span class="pb2-summary-thumb">${it?`<img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(it,288))}" ${it[8]?'data-anim-src="'+esc(imgUrl(it))+'"':''} data-orig="${esc(imgUrl(it))}">`:'<span class="pb2-summary-plus" aria-hidden="true">+</span>'}</span><span class="pb2-summary-main"><span class="pb2-summary-slot">${label}</span><strong dir="auto">${it?'<bdi>'+esc(it[1])+'</bdi>':t('none')}</strong><span class="pb2-summary-price ${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span></span><span class="pb2-summary-actions"><button type="button" class="pb2-summary-go pb2-summary-change" aria-label="${esc(it?t('change'):t('choose'))}: ${esc(label)}${it?': '+esc(it[1]):''}">${it?t('change'):t('choose')}</button>${it?`<button type="button" class="${clearCls} pb2-summary-remove" ${clearAttr} aria-label="${esc(t('remove'))}: ${esc(it[1])}">${t('remove')}</button>`:''}</span></div>`;
-  $('#pbSummary').innerHTML=(pbSetEmpty?`<p class="pb2-summary-hint">${t('setEmptyHint')}</p>`:'')+PB_SLOTS.map(([key])=>{
+  const pbSummaryRow=(slot,label,it,clearCls,clearAttr)=>`<div class="pb2-summary-row${it?'':' is-empty'}" data-summary-slot="${slot}"><span class="pb2-summary-thumb">${it?(it[8]?`<img loading="lazy" decoding="async" alt="" class="anim anim-paused" crossorigin="anonymous" data-anim-src="${esc(thumbUrl(it,180))}" data-orig="${esc(imgUrl(it))}">`:`<img loading="lazy" decoding="async" alt="" src="${esc(thumbUrl(it,288))}" data-orig="${esc(imgUrl(it))}">`):'<span class="pb2-summary-plus" aria-hidden="true">+</span>'}</span><span class="pb2-summary-main"><span class="pb2-summary-slot">${label}</span><strong dir="auto">${it?'<bdi>'+esc(it[1])+'</bdi>':t('none')}</strong><span class="pb2-summary-price ${it&&it[4]?'pips':''}">${it?priceLabel(it):''}</span></span><span class="pb2-summary-actions"><button type="button" class="pb2-summary-go pb2-summary-change" aria-label="${esc(it?t('change'):t('choose'))}: ${esc(label)}${it?': '+esc(it[1]):''}">${it?t('change'):t('choose')}</button>${it?`<button type="button" class="${clearCls} pb2-summary-remove" ${clearAttr} aria-label="${esc(t('remove'))}: ${esc(it[1])}">${t('remove')}</button>`:''}</span></div>`;
+  unwatchImgs($('#pbSummary')); $('#pbSummary').innerHTML=(pbSetEmpty?`<p class="pb2-summary-hint">${t('setEmptyHint')}</p>`:'')+PB_SLOTS.map(([key])=>{
     const it=byId.get(profile[key]);
     return pbSummaryRow(key,t({banner:'banner',frame:'frame',bubble:'chatBubble',badge:'badge'}[key]),it,'pb2-clear-slot',`data-slot="${key}"`);
   }).join('')+(profile.starskin&&skinItem?pbSummaryRow('identity',t('starSkin'),skinItem,'pb2-clear-skin',''):'')+`<div class="pb2-summary-row total"><span></span><span>${t('total')}</span><strong></strong><span class="pb2-total-value"><span class="pb2-total-part"><img class="curIcon" src="assets/coin.png" alt="${t('coins')}"><span>${fmt(c)}</span><span>${t('coins')}</span></span><span class="pb2-total-dot" aria-hidden="true">·</span><span class="pb2-total-part"><img class="curIcon" src="assets/pip.png" alt="${t('pips')}"><span>${fmt(p)}</span><span>${t('pips')}</span></span></span><span></span></div>`;
+  watchAnim($('#pbSummary'));scheduleAnim();
   $$('#pbSummary .pb2-clear-slot').forEach(b=>b.onclick=e=>{e.stopPropagation();const slot=b.dataset.slot;pbSetSlot(slot,'',false);document.querySelector('[data-pb-tab="'+slot+'"]')?.focus({preventScroll:true})});
   const clearSkin=$('#pbSummary .pb2-clear-skin');if(clearSkin)clearSkin.onclick=e=>{e.stopPropagation();if(pbGuardShared())return;pbPushHistory();profile.starskin='';renderProfile();document.querySelector('[data-pb-tab="identity"]')?.focus({preventScroll:true})};
   /* v530 audit P2-01: no nested interactive. Row is plain, label is a
@@ -2042,7 +2043,7 @@ async function downloadProfilePng(){
    (GIF/WebP/APNG), composited on the same card renderer and recorded
    with MediaRecorder: MP4 where supported (Safari/new Chrome), else
    WebM. No library, no server. Static set -> {none:true}. */
-async function pbDecodeFrames(url,maxW,blob){
+async function pbDecodeFrames(url,maxW,blob,shareBytes){
   if((!url&&!blob)||typeof ImageDecoder==='undefined')return null;
   try{
     /* v640 P1-01: uploaded avatar bytes go straight to ImageDecoder;
@@ -2062,17 +2063,17 @@ async function pbDecodeFrames(url,maxW,blob){
     const total=track.frameCount,step=Math.max(1,Math.ceil(total/120)),frames=[];let retained=0;const deadline=Date.now()+15000;
     let dur=0;
     for(let i=0;i<total;i+=step){
-      if(Date.now()>deadline)break; /* v640 P1-02: stalled decode must not pin Download */
+      if(Date.now()>deadline){frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}}
       const {image}=await dec.decode({frameIndex:i});
       const d=Math.max(20,(image.duration||100000)/1000)*step;
       const bmp=await createImageBitmap(image,maxW&&image.displayWidth>maxW?{resizeWidth:maxW,resizeQuality:'high'}:undefined);
       retained+=bmp.width*bmp.height*4; image.close();
-      if(retained>96*1024*1024){bmp.close?.();break} /* retained-bitmap cap per layer */
+      if(retained>(shareBytes||96*1024*1024)){bmp.close?.();frames.forEach(f=>f.bmp.close?.());dec.close();return{failed:true}} /* v646 global share cap */
       frames.push({bmp,dur:d}); dur+=d;
     }
     dec.close();
     return frames.length>1?{frames,dur}:null;
-  }catch{return null}
+  }catch{return{failed:true}}
 }
 async function downloadProfileVideo(){
   if(typeof MediaRecorder==='undefined'||typeof ImageDecoder==='undefined'||!HTMLCanvasElement.prototype.captureStream)
@@ -2082,9 +2083,10 @@ async function downloadProfileVideo(){
   const layers=['banner','frame','avatar','badge','mini','bubble'];
   const anim={};
   const layerW={banner:1080,frame:420,avatar:300,badge:64,mini:64,bubble:960};
-  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null)}));
-  const active=layers.filter(k=>anim[k]);
-  if(!active.length)return{ok:false,none:true};
+  const share={banner:40,frame:20,avatar:16,bubble:12,badge:4,mini:4}; /* MiB, sums 96 */
+  await Promise.all(layers.map(async k=>{anim[k]=await pbDecodeFrames(scene.urls[k],layerW[k],k==='avatar'?scene.avatarBlob:null,share[k]*1024*1024)}));
+  const active=layers.filter(k=>anim[k]&&anim[k].frames);
+  if(!active.length)return layers.some(k=>anim[k]&&anim[k].failed)?{ok:false,missing:''}:{ok:false,none:true};
   const durMs=Math.min(6000,Math.max(1500,...active.map(k=>anim[k].dur)));
   const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=1008; /* even height for AVC */
   const x=cv.getContext('2d',{alpha:false,desynchronized:true});

@@ -19,8 +19,8 @@
    CDN images: only CORS-readable copies are ever stored (verified before
    caching), so one runtime cache safely answers both no-cors and CORS
    requests; an opaque response is never stored or replayed. */
-const VERSION='v645';
-const ASSET_H={'app.js':'e80aad6e8821c419','assets/app-views.js':'447dc022cac31ec3','assets/app-profile.js':'cd0ed33114a1ba27','styles.css':'c20e58be71e982b8','assets/styles-views.css':'611d19f33955b702','assets/styles-profile.css':'5daf6312a23f23f0'};
+const VERSION='v646';
+const ASSET_H={'app.js':'e80aad6e8821c419','assets/app-views.js':'7ebab1788fc0017a','assets/app-profile.js':'1e912772dab2317b','styles.css':'c20e58be71e982b8','assets/styles-views.css':'d0fe57a55174dc8b','assets/styles-profile.css':'47ee635319dd8105'};
 const assetUrl=p=>p+'?h='+ASSET_H[p];
 const C='plato-catalog-'+VERSION;
 const IMG_CACHE='plato-catalog-runtime-images-v1';
@@ -556,7 +556,7 @@ async function data(e){
      fell back to their _preview marketing image over the avatar.
      Network-first here (143 KB, profile-open only), cache offline. */
   const networkFirst=/\/data\/(?:profile-assets\.json|details\.json|details\/\d\d\.json)$/.test(key.pathname);
-  const detailsFirst=networkFirst&&!key.pathname.endsWith('/data/profile-assets.json'); /* v610 G1: details pair with fresh items, bounded wait */
+  const detailsFirst=networkFirst; /* v646 bounded wait incl profile-assets: slow link serves cache, fresh lands behind */
   /* v250 weekly data delay root: large data was served blind for 6h
      with no network check, so a weekly refresh could reach a user
      6 hours late. Now every load serves cache instantly and

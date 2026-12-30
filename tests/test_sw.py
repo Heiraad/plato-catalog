@@ -613,8 +613,8 @@ const offline = () => { throw new Error('offline'); };
     ok((await kept.text()) === 'CACHED', 'cached fa font not refetched');
     await env.message({ type: 'WARM_OPTIONAL', lang: 'xx' });
     await env.message({ type: 'WARM_OPTIONAL', lang: 'en' });
-    ok(env.fetchCalls.length === 6,
-       'WARM_OPTIONAL unknown/en language fetches nothing new (all cached)');
+    ok(env.fetchCalls.length === 7,
+       'WARM_OPTIONAL en fetches Inter once (v645 not precached), unknown nothing');
     await env.message({ type: 'SKIP_WAITING' });
     ok(env.self.skipped, 'SKIP_WAITING message skips waiting');
   }

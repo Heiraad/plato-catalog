@@ -46,8 +46,8 @@ function loadProfilePart(kind,retry){
       else el.remove();
       res(ok)};
     const timer=setTimeout(()=>fin(kind==='js'&&!!window.__pbJsLoaded),15000);
-    if(kind==='js'){el.src='assets/app-profile.js?h=cd0ed33114a1ba27'+(retry?'&r=1':'')}
-    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=5daf6312a23f23f0'+(retry?'&r=1':'')}
+    if(kind==='js'){el.src='assets/app-profile.js?h=1e912772dab2317b'+(retry?'&r=1':'')}
+    else{el.rel='stylesheet';el.href='assets/styles-profile.css?h=47ee635319dd8105'+(retry?'&r=1':'')}
     el.onload=()=>fin(true);
     el.onerror=()=>fin(false);
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
@@ -1581,9 +1581,8 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
     if(reg.waiting)showUpdate();
     reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})});
     document.addEventListener('visibilitychange',()=>{if(document.hidden||saveData()||Date.now()-lastUpdateCheck<3600000)return;lastUpdateCheck=Date.now();reg.update().catch(()=>{})});
-    const warm=()=>{if(saveData()||!DATA||state.view!=='catalog')return; /* v643 idle warm gated on catalog-ready */navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})};
-    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});
-    else setTimeout(warm,2500);
+    let warmTries=0;const warm=()=>{const et=navigator.connection&&navigator.connection.effectiveType;if(saveData()||['slow-2g','2g','3g'].includes(et))return;if(!DATA||state.view!=='catalog'){if(++warmTries<12)setTimeout(warm,5000);return}navigator.serviceWorker.ready.then(r=>{const sw=navigator.serviceWorker.controller||r.active;if(sw&&!saveData())sw.postMessage({type:'WARM_OPTIONAL',lang})}).catch(()=>{})}; /* v646 re-arm + slow gate */
+    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);
   }).catch(()=>{});
 init();
 /* v260 header hide on scroll down, show on scroll up (owner order
