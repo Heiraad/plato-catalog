@@ -261,6 +261,7 @@ class BadgeBannerAvatar(unittest.TestCase):
 let still=true;
 const saveData=()=>false;
 const reduceMotion={get matches(){return still;}};
+const animStill=()=>still;
 const pbEffectiveAvatar=()=>'blob:avatar';
 global.document={createElement:()=>({width:0,height:0,
   getContext:()=>({drawImage(){}}),toDataURL:()=>'data:image/png;base64,still'})};

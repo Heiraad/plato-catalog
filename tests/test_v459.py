@@ -14,10 +14,10 @@ function env(hidden,staticUrl){
     removeAttribute(n){if(n==='src')this._src=null},
     getBoundingClientRect:()=>({top:100,bottom:300,height:200,left:0,right:100}),closest:()=>null};
   const document={hidden,body:{classList:{contains:()=>false}},querySelectorAll:()=>[img]};
-  const fns=new Function('Image','document','weservStatic','saveData','reduceMotion','freezeAnim','state','$','innerWidth','innerHeight','performance','requestAnimationFrame','setTimeout','clearTimeout','addEventListener','gridFastUntil',
+  const fns=new Function('Image','document','weservStatic','saveData','reduceMotion','freezeAnim','state','$','innerWidth','innerHeight','performance','requestAnimationFrame','setTimeout','clearTimeout','addEventListener','gridFastUntil','animPaused','animStill',
     code+';return{animNear,animGranted,applyAnimState,scheduleAnim,animPoster};')(
     FakeImage,document,()=>staticUrl,()=>false,{matches:false},()=>{},{view:'catalog'},()=>null,390,844,
-    {now:()=>1000},f=>f(),()=>0,()=>{},()=>{},0);
+    {now:()=>1000},f=>f(),()=>0,()=>{},()=>{},0,false,()=>false);
   return{img,preloads,...fns,document};
 }
 // 03a: full animation download error keeps healthy poster, no ready, no immediate retry

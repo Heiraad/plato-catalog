@@ -26,7 +26,7 @@ function runScenario(compact){
       querySelectorAll:()=>[]},
     $:()=>({getBoundingClientRect:()=>({bottom:300})}),
     animNear:near, animGranted:granted, animDetachedAt:new WeakMap(), animIO:null,
-    applyAnimState:()=>{}, gridFastUntil:0,
+    applyAnimState:()=>{}, gridFastUntil:0, animPaused:false,
     innerWidth:390, innerHeight:844, performance:{now:()=>1000},
     requestAnimationFrame:f=>f(), setTimeout:()=>0, clearTimeout:()=>{},
   };

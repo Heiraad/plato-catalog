@@ -78,6 +78,7 @@ margin-top:36px;padding-top:18px}
 border-radius:12px;padding:11px 20px;margin:14px 0 4px}
 .cta:hover{text-decoration:none;filter:brightness(1.07)}
 a:focus-visible{outline:2px solid #d8c690;outline-offset:2px}
+.fa-name{color:#d8c690;font-size:.62em;font-weight:600}
 """.strip()
 
 
@@ -184,6 +185,39 @@ def display_type(type_name):
     return type_name[7:] if type_name.startswith("Game - ") else type_name
 
 
+# v685 Persian category names (mirror TYPE_FA in app.js): category
+# pages keep English SEO title/h1 and carry the Persian name beside it.
+TYPE_FA = {
+    "Badge": "نشان", "Banner": "بنر", "Frame": "قاب", "Chat": "تم چت",
+    "Game - Pool (Cue)": "چوب بیلیارد", "Bundle": "باندل",
+    "Game - Ocho": "اوچو", "Game - Bowling": "بولینگ",
+    "Game - Pool (Table)": "میز بیلیارد",
+    "Game - Table Soccer (Team)": "مهره فوتبال",
+    "Game - Table Soccer (Stadium)": "زمین فوتبال",
+    "Game - Ludo": "منچ", "Game - Match Monsters": "مچ مانستر",
+    "Game - Cup Pong": "کاپ‌پونگ", "Game - Dice Party": "دایس پارتی",
+    "Game - Basketball": "بسکتبال",
+    "Game - 4 in a Row (Token)": "مهره دوز چهارتایی",
+    "Game - Pool (Effect)": "افکت بیلیارد", "Game - Bingo": "بینگو",
+    "Game - Skeeball (Ball)": "توپ اسکی‌بال",
+    "Game - Carrom (Striker)": "مهره کارم",
+    "Game - Dominoes (Tile)": "مهره دومینو",
+    "Game - Carrom (Table)": "میز کارم",
+    "Game - 4 in a Row (Theme)": "تم دوز چهارتایی",
+    "Game - Skeeball (Theme)": "تم اسکی‌بال", "Game - Card": "کارت",
+    "Game - Dominoes (Mat)": "زمین دومینو", "Hype": "هایپ",
+    "Game - Brawlbots": "تانک", "Game - Legions": "لژیون",
+    "Game - Archery": "تیراندازی با کمان", "Star Skins": "استار اسکین",
+    "Game - Werewolf": "وولف",
+}
+
+
+def fa_name(type_name):
+    fa = TYPE_FA.get(type_name)
+    return (f' <span class="fa-name" lang="fa" dir="rtl">{html.escape(fa)}</span>'
+            if fa else "")
+
+
 # Category-page image script. The <img> src in the HTML is always the
 # STILL weserv URL (no &n=-1, so weserv flattens to one frame): no-JS,
 # reduced-motion and Save-Data visitors never download every animated
@@ -205,6 +239,7 @@ _FALLBACK_JS = (
     # modes never fall back to it; the still weserv frame failing
     # leaves the alt text instead of a multi-MB download.
     "if(im.dataset.anim&&((navigator.connection&&navigator.connection.saveData)"
+    "||(()=>{try{return JSON.parse(localStorage.getItem('plato-anim-paused'))===true}catch(e){return false}})()"
     "||matchMedia('(prefers-reduced-motion: reduce)').matches"
     "||matchMedia('(prefers-reduced-data: reduce)').matches))return;"
     "im.dataset.fb='1';im.onload=null;im.removeAttribute('crossorigin');"
@@ -218,7 +253,8 @@ ANIM_SCRIPT = (
       "if(!imgs.length||!('IntersectionObserver' in window))return;"
       "const rm=matchMedia('(prefers-reduced-motion: reduce)');"
       "const rd=matchMedia('(prefers-reduced-data: reduce)');"
-      "const sd=!!(navigator.connection&&navigator.connection.saveData);"
+      "const sd=!!(navigator.connection&&navigator.connection.saveData)"
+      "||(()=>{try{return JSON.parse(localStorage.getItem('plato-anim-paused'))===true}catch(e){return false}})();"
       "let vis=!document.hidden;"
       "const cap=innerWidth<=700?4:8;"
       "const apply=()=>{let used=0;for(const im of imgs){"
@@ -366,7 +402,7 @@ def render_category(type_name, items, all_types, image_base, total_count,
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
         + (' aria-current="page"' if t == type_name else '')
-        + f'>{html.escape(display_type(t))}</a>' for t in all_types)
+        + f'>{html.escape(display_type(t))}{fa_name(t)}</a>' for t in all_types)
     stat_cells = [(f"{stats['count']:,}", "items")]
     for key, label in (("coins", "priced in Coins"),
                        ("pips", "priced in Pips"),
@@ -419,9 +455,9 @@ def render_category(type_name, items, all_types, image_base, total_count,
 </head>
 <body>
 <div class="wrap">
-<header><nav aria-label="Breadcrumb"><a href="../">PlatoDex</a> / {html.escape(disp)}</nav></header>
+<header><nav aria-label="Breadcrumb"><a href="../">PlatoDex</a> / {html.escape(disp)}{fa_name(type_name)}</nav></header>
 <main>
-<h1>Plato {html.escape(disp)} items</h1>
+<h1>Plato {html.escape(disp)} items{fa_name(type_name)}</h1>
 <p class="lede">{html.escape(description)} Search, filter by color and
 price, and save items to a cart{", or try them in the profile builder" if type_name in PROFILE_TYPES else ""}.</p>
 <a class="cta" href="../#type={slug}">Open in the catalog</a>
@@ -430,7 +466,7 @@ price, and save items to a cart{", or try them in the profile builder" if type_n
 <div class="grid{" wide" if type_name == "Banner" else ""}">
 {''.join(cards)}
 </div>
-<h2>All categories</h2>
+<h2>All categories <span class="fa-name" lang="fa" dir="rtl">دسته‌ها</span></h2>
 <nav class="cats" aria-label="All categories">{nav}</nav>
 </main>
 <footer>PlatoDex is an independent, fan-made project, not affiliated

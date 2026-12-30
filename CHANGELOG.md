@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v685: animated-art pause toggle (catalog/profile, persisted, drawer/avatar/category pages respect it); animated avatar download saves the original animated file when Keep GIF animation is on; Persian category names on category pages; compact Chat bubble shown whole at full card width; raw not-for-sale items sink below sellable ones in Profile Builder New (kept, not removed).
 - v684: site warm-white #f2f0e6 replaced with #EAE8EF everywhere; bio text colour unchanged (already #EAE8EF, own code path).
 - v683: Persian labels رنک / متحرک / وولف; link icon on Copy profile link button.
 - v682: Add whole set button shortened to icon + short label in 5 languages, full text kept as aria-label.

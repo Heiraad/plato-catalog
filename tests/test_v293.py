@@ -80,7 +80,7 @@ class UiFixSourceTests(unittest.TestCase):
         self.assertIn("applyFilters(true,true)", self.app)
 
     def test_saver_and_reduce_never_download_animation(self):
-        self.assertIn("if(saveData()||reduceMotion.matches)", self.app)
+        self.assertIn("if(animStill())", self.app) # v685 pause joins saver/reduced
         self.assertNotIn("saveData()&&!reduceMotion.matches", self.app)
 
     def test_escape_closes_topmost_only(self):

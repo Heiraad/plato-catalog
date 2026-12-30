@@ -37,7 +37,7 @@ class V436FastScrollTests(unittest.TestCase):
         self.assertNotIn("WESERV_TYPES", app)
         self.assertNotIn("fetchpriority=\"low\"", app)
         self.assertIn("rootMargin:'200px 0px'", app)
-        self.assertIn("const cap=innerWidth<=700?6:12;", app)
+        self.assertIn("const cap=animPaused?0:(innerWidth<=700?6:12);", app)
         self.assertNotIn("function prefetchGridImages()", app)
 
     def test_ghost_overlap_geometry(self):

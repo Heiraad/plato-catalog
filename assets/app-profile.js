@@ -488,7 +488,7 @@ async function openAvatarEditor(file,returnFocus){
     if(im.naturalWidth>maxSide||im.naturalHeight>maxSide||im.naturalWidth*im.naturalHeight>maxPx){URL.revokeObjectURL(url);toast(t('avatarTooBig'));return}
     avatarEditorState={file,kind,url,img:im,animated,returnFocus,pointers:new Map(),pinchDist:0,zoom:1,scale:1,baseScale:1,x:0,y:0,rot:0,flipX:1,flipY:1};
     const box=$('#avatarEditor'),img=$('#avatarEditorImg');
-    if(animated&&matchMedia('(prefers-reduced-motion: reduce)').matches){try{const pc=document.createElement('canvas');pc.width=im.naturalWidth;pc.height=im.naturalHeight;pc.getContext('2d').drawImage(im,0,0);img.src=pc.toDataURL('image/png');pc.width=0}catch{img.src=url}}else img.src=url; /* v663 editor stage respects reduced motion; original bytes kept for apply */
+    if(animated&&animStill()){try{const pc=document.createElement('canvas');pc.width=im.naturalWidth;pc.height=im.naturalHeight;pc.getContext('2d').drawImage(im,0,0);img.src=pc.toDataURL('image/png');pc.width=0}catch{img.src=url}}else img.src=url; /* v663 editor stage respects reduced motion; original bytes kept for apply */
     $('#avatarKeepGifRow').hidden=!animated;
     $('#avatarKeepGif').checked=animated; /* keep-motion defaults on only for a truly animated file */
     box.hidden=false;syncDialogInert();
@@ -509,6 +509,12 @@ function avatarEditorCanvas(size){
 async function downloadAvatarEditor(){
   const e=avatarEditorState;if(!e)return;
   try{
+    if(e.animated&&$('#avatarKeepGif').checked){ /* v685: the animated file itself, original bytes/format */
+      const ext=e.kind.split('/')[1].replace('jpeg','jpg');
+      const a=document.createElement('a');a.download='plato-avatar.'+ext;a.href=URL.createObjectURL(e.file);a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      toast(t('avatarAnimatedDownloaded'));return;
+    }
     const cv=avatarEditorCanvas(1024);pbWmEmbedCanvas(cv); /* v653 avatar download watermarked too */
     let blob=await Promise.race([new Promise(r=>cv.toBlob(r,'image/png')),new Promise(r=>setTimeout(()=>r(null),10000))]);if(blob)blob=await pbPngMeta(blob); /* v663 */cv.width=0;cv.height=0;
     if(!blob)throw new Error('no blob');
@@ -1340,8 +1346,11 @@ function pbPickerList(slot){
        score, then new-to-old by id-rank recency (ids are sequential
        inside a type), name only as tie-break. Before this the order
        after the flagged drop was discounted-then-A-Z, which read as
-       Name A-Z, not New. */
-    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||recencyCmp(a[1],b[1])||nameCmp(a[1],b[1])};
+       Name A-Z, not New. Owner 2026-12-31: raw not-for-sale items
+       (placeholder price, e.g. S23 frames) stay in the picker but
+       sink below every sellable item at the same score, newest
+       first among themselves. */
+    'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||(isNotForSale(a[1])-isNotForSale(b[1]))||recencyCmp(a[1],b[1])||nameCmp(a[1],b[1])};
   if(pbSort[slot]==='name'||pbSort[slot]==='name-desc')ensureNameRank(); /* v425: New picker sort does not force the name rank */
   const result=list.sort(by[pbSort[slot]]||by.new).map(x=>x[1]);
   pbListCache.set(cacheKey,result);
@@ -1608,7 +1617,7 @@ const pbArtTokens=new WeakMap();
    froze. Freeze its first frame to a still (display only; exports
    still read the original avatar bytes). Failure leaves it as-is. */
 function pbMaybeFreezeAvatar(root){
-  if(!(saveData()||reduceMotion.matches)||!pbEffectiveAvatar())return;
+  if(!animStill()||!pbEffectiveAvatar())return;
   const img=root&&root.querySelector&&root.querySelector('img.pb2-avatarImg');
   if(!img||img.dataset.pbFrozen)return;
   const freeze=()=>{if(img.dataset.pbFrozen||!img.naturalWidth)return;
@@ -1629,7 +1638,7 @@ function pbSwapArt(el,html,srcs){
     return}
   const apply=()=>{if(pbArtTokens.get(el)===token){el.classList.remove('pb-reserve');el.innerHTML=html;watchAnim(el);pbMaybeFreezeAvatar(el)}};
   let urls=(srcs||[]).filter(Boolean);
-  if(html.includes('class="anim')&&(saveData()||reduceMotion.matches))
+  if(html.includes('class="anim')&&animStill())
     urls=urls.map(u=>weservStatic(u)).filter(Boolean); /* preload poster, never full animation in saver/reduced */
   if(!urls.length||!el.querySelector('img')){apply();return}
   /* v409: animated preview html already carries a visible static
@@ -1661,14 +1670,14 @@ function renderProfile(){
   if(bannerSig!==lastBannerSig){ /* rewriting innerHTML restarted animated banner/frame (GIF avatar included) on every render */
     lastBannerSig=bannerSig;
     const bannerUrl=banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'';
-    const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||((saveData()||reduceMotion.matches)?'':bannerUrl)):bannerUrl; /* v567 F-01: saver/reduced + proxy down = no animated original as poster */
+    const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||(animStill()?'':bannerUrl)):bannerUrl; /* v567 F-01: saver/reduced + proxy down = no animated original as poster */
     pbSwapArt($('#pbBanner'),banner
       ?`<img ${banner[8]?`class="anim${bannerPoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}"${bannerPoster?` src="${esc(bannerPoster)}"`:``}`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
       :`<span>${t('banner')}</span>`,banner?[bannerUrl]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
   const layer=frameAsset?(frameAsset[2]||'over'):'over';
-  const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer)+(pbEffectiveAvatar()?'|motion:'+((saveData()||reduceMotion.matches)?'still':'anim'):''); /* v658 freeze follows reduced-motion/saver */
+  const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer)+(pbEffectiveAvatar()?'|motion:'+(animStill()?'still':'anim'):''); /* v658 freeze follows reduced-motion/saver */
   if(frameSig!==lastFrameSig){
     lastFrameSig=frameSig;
     const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
@@ -1681,7 +1690,7 @@ function renderProfile(){
   if(badgeSig!==lastBadgeSig){
     lastBadgeSig=badgeSig;
     const badgeUrl=badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'';
-    const badgePoster=badge&&badge[8]?(weservStatic(badgeUrl)||((saveData()||reduceMotion.matches)?'':badgeUrl)):badgeUrl;
+    const badgePoster=badge&&badge[8]?(weservStatic(badgeUrl)||(animStill()?'':badgeUrl)):badgeUrl;
     pbSwapArt($('#pbBadgeArt'),badge
       ?(badge[8]?`<img class="pb2-badgeImg anim${badgePoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeUrl)}"${badgePoster?` src="${esc(badgePoster)}"`:''} alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeUrl)}" alt="" title="${esc(badge[1])}">`):'',
       badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
