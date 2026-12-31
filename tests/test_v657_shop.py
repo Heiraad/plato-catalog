@@ -133,7 +133,6 @@ async function scenarioConfigRace() {
             { cat: 'coins', amount: 1000, price: 200000, stock: true }] }));
   await flush();
   ok(s.run('selPack.price') === 345000, 'selPack re-resolved from fresh packData on config load');
-  s.els.get('packEmail').value='buyer@gmail.com';s.run('calcPack()');
   ok(s.els.get('packTotal').innerHTML.includes('7.59'), 'open pack sheet shows fresh price');
   ok(s.els.get('packBuy').disabled === false, 'packBuy enabled after config loads');
   ok(s.els.get('checkout').disabled === false, 'checkout enabled after config loads');
@@ -161,7 +160,6 @@ async function scenarioHandlerRechecks() {
   const s = makeShop({ config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
   await flush();
   s.run("selectPack(packData().find(p => p.cat === 'pips' && p.amount === 10))");
-  s.els.get('packEmail').value='buyer@gmail.com';s.run('calcPack()');
   s.run('shopOpen = false'); // closed after the sheet rendered; button state is stale
   s.els.get('packBuy').onclick();
   ok(s.calls.links.length === 0 && s.els.get('toast').textContent.includes('closed'),
@@ -198,7 +196,6 @@ async function scenarioFriendOverflow() {
   ok(start.length <= 64 && !start.includes('.f'), 'overflow order sends bare start within 64 chars');
   s.run('resetSending()');
   s.run("selectPack(packData().find(p => p.cat === 'pips' && p.amount === 10))");
-  s.els.get('packEmail').value='buyer@gmail.com';
   s.els.get('packFriendLink').value = longLink;
   s.run('calcPack()');
   ok(s.els.get('packFriendHint').textContent.includes("won't fit"), 'pack friend-overflow warning shown');
@@ -285,7 +282,6 @@ async function scenarioConfigValidation() {
   passed++; console.log('ok - packs: integer amounts, dedupe first-wins, explicit 0 honoured, ' +
     'invalid price/cat dropped, missing price from sell rates');
   s.run('selectPack(configPacks[0])');
-  s.els.get('packEmail').value='buyer@gmail.com';s.run('calcPack()');
   ok(s.els.get('packBuy').disabled === true &&
      s.els.get('packBuy').textContent.includes('Price not set'),
      'explicit zero-price pack is not buyable at a recomputed price');
