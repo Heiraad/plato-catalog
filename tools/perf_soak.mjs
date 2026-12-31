@@ -1,20 +1,47 @@
-// PlatoDex performance soak (audit v617 P1-01, v627 stage 3).
-// Requires Playwright + Chromium:
-//   npm i -D playwright && npx playwright install chromium
-//   node tools/perf_soak.mjs [url]
+// PlatoDex Quality Engine — CDP soak (audit v617 P1-01, v627 stage 3,
+// extended with long tasks + report artifact).
+//   npm ci && npx playwright install chromium   (or set CHROME_BIN)
+//   node tools/perf_soak.mjs [url]              (default: local server)
 // Baseline -> 10 scroll cycles -> 10 drawer open/close -> force GC -> compare.
 // Growth is compared afterScroll -> afterDrawer (retained scroll cards
 // legitimately grow DOM to the accepted ~1,993; drawer cycles must be
 // net-zero). Heap is absolute. Limits: tools/soak-budget.json.
-// CI wiring still needs a GitHub-web workflow edit (token lacks scope).
-import { readFileSync } from 'node:fs';
+// Writes quality-report/soak.json. CI wiring: docs/QUALITY.md.
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const budget = JSON.parse(readFileSync(new URL('./soak-budget.json', import.meta.url), 'utf8'));
-const url = process.argv[2] || 'http://127.0.0.1:8000/'; /* staged build by default, not live */
+let server = null;
+let url = process.argv[2] || process.env.BASE_URL;
+if (!url) {
+  url = 'http://127.0.0.1:4175/';
+  server = spawn('python3', ['-m', 'http.server', '4175', '--bind', '127.0.0.1'],
+    { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(url)).ok) break; } catch { /* not up yet */ }
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
 let chromium;
-try { ({ chromium } = await import('playwright')); }
-catch { console.error('playwright not installed: npm i -D playwright && npx playwright install chromium'); process.exit(2); }
-const browser = await chromium.launch();
+try { ({ chromium } = await import('@playwright/test')); }
+catch { console.error('@playwright/test not installed: npm ci && npx playwright install chromium'); if (server) server.kill(); process.exit(2); }
+const browser = await chromium.launch({
+  args: ['--no-sandbox'],
+  ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {}),
+});
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await page.route('**/*', route => {
+  const u = route.request().url();
+  if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(u)) return route.continue();
+  return route.abort(); /* deterministic: app, not CDN weather */
+});
+await page.addInitScript(() => {
+  window.__longTasks = [];
+  try {
+    new PerformanceObserver(list => {
+      for (const e of list.getEntries()) window.__longTasks.push(Math.round(e.duration));
+    }).observe({ type: 'longtask', buffered: true });
+  } catch { /* longtask unsupported: reported as empty, budget check skips */ }
+});
 const cdp = await page.context().newCDPSession(page);
 await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable');
 async function detachedCount() {
@@ -35,39 +62,64 @@ const metrics = async () => {
   await cdp.send('HeapProfiler.collectGarbage');
   const { metrics } = await cdp.send('Performance.getMetrics');
   const m = Object.fromEntries(metrics.map(x => [x.name, x.value]));
+  const longTasks = await page.evaluate(() => window.__longTasks || []);
+  /* CDP Nodes counts text/detached/snapshot-retained nodes and
+     swings thousands between identical DOMs (measured: elements
+     1206->1215 while Nodes 3312->6634). Budget DOM elements;
+     CDP Nodes stays reported for context. */
+  const domElements = await page.evaluate(() => document.querySelectorAll('*').length);
   return { heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(2), nodes: m.Nodes,
            listeners: m.JSEventListeners, documents: m.Documents,
-           detached: await detachedCount() };
+           detached: await detachedCount(), domElements,
+           longTaskCount: longTasks.length,
+           longTaskMaxMs: longTasks.length ? Math.max(...longTasks) : 0,
+           longTaskTotalMs: longTasks.reduce((a, b) => a + b, 0) };
 };
-await page.goto(url, { waitUntil: 'networkidle' });
+await page.goto(url, { waitUntil: 'load' });
 await page.waitForSelector('.card', { timeout: 30000 });
 await page.waitForTimeout(1500); /* idle warm / filter build settle */
 const base = await metrics();
+let scrollDepth = 0;
 for (let i = 0; i < 10; i++) {
-  await page.evaluate(async () => { for (let y = 0; y < 20000; y += 800) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } scrollTo(0, 0); });
+  /* Real wheel input: programmatic scrollTo jumps past the append
+     trigger in headless shells and the grid never grows. Depth is
+     measured at the bottom of each cycle: the jump back to top
+     rebuilds the first window and height legitimately resets. */
+  await page.mouse.move(195, 400);
+  for (let y = 0; y < 21000; y += 3000) { await page.mouse.wheel(0, 3000); await page.waitForTimeout(300); }
+  await page.waitForTimeout(400);
+  scrollDepth = Math.max(scrollDepth, await page.evaluate(() => document.documentElement.scrollHeight));
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(200);
 }
+await page.waitForTimeout(3000); /* idle preload/warm settles, else its legitimate grid growth lands in the drawer phase and reads as node leak */
 const afterScroll = await metrics();
-const scrollDepth = await page.evaluate(() => document.documentElement.scrollHeight);
-if (scrollDepth < 5000) { console.error('scroll depth assertion failed: ' + scrollDepth); process.exit(1); }
+if (scrollDepth < 5000) { console.error('scroll depth assertion failed: ' + scrollDepth); await browser.close(); if (server) server.kill(); process.exit(1); }
 for (let i = 0; i < 10; i++) {
   await page.locator('.card').first().click();
   await page.waitForTimeout(400);
-  if (!(await page.locator('#drawer:not([hidden])').count())) { console.error('drawer did not open'); process.exit(1); }
+  if (!(await page.locator('#drawer:not([hidden])').count())) { console.error('drawer did not open'); await browser.close(); if (server) server.kill(); process.exit(1); }
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
 const afterDrawer = await metrics();
-console.log(JSON.stringify({ url, budget, base, afterScroll, afterDrawer }, null, 2));
 await browser.close();
+if (server) server.kill();
 const fail = [];
 if (afterScroll.listeners > base.listeners + budget.listenerGrowth) fail.push(`scroll listener growth ${base.listeners} -> ${afterScroll.listeners}`);
 if (afterDrawer.listeners > afterScroll.listeners + budget.listenerGrowth)
   fail.push(`listener growth ${afterScroll.listeners} -> ${afterDrawer.listeners}`);
 if (afterDrawer.detached > afterScroll.detached + budget.detachedGrowth)
   fail.push(`detached growth ${afterScroll.detached} -> ${afterDrawer.detached}`);
-if (afterDrawer.nodes > afterScroll.nodes + budget.nodeGrowth)
-  fail.push(`node growth ${afterScroll.nodes} -> ${afterDrawer.nodes}`);
+if (afterDrawer.domElements > afterScroll.domElements + budget.nodeGrowth)
+  fail.push(`DOM element growth ${afterScroll.domElements} -> ${afterDrawer.domElements}`);
 if (afterDrawer.heapMB > budget.heapMB)
   fail.push(`heap ${afterDrawer.heapMB}MB > ${budget.heapMB}MB budget`);
+if (budget.longTaskMaxMs && afterDrawer.longTaskMaxMs > budget.longTaskMaxMs)
+  fail.push(`long task max ${afterDrawer.longTaskMaxMs}ms > ${budget.longTaskMaxMs}ms budget`);
+const report = { generatedAt: new Date().toISOString(), url, budget, base, afterScroll, afterDrawer, pass: fail.length === 0, failed: fail };
+mkdirSync(new URL('../quality-report', import.meta.url), { recursive: true });
+writeFileSync(new URL('../quality-report/soak.json', import.meta.url), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report, null, 2));
 if (fail.length) { console.error('FAIL:', fail.join('; ')); process.exit(1); }
-console.log('OK: no listener/detached/node growth beyond tolerance, heap within budget');
+console.log('OK: no listener/detached/node growth beyond tolerance, heap + long tasks within budget');

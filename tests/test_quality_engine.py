@@ -7,7 +7,7 @@ class QualityEngine(unittest.TestCase):
         self.assertTrue(pkg['private'])
         for script in ('test:e2e', 'test:a11y', 'test:soak', 'test:lighthouse', 'quality:report', 'quality'):
             self.assertIn(script, pkg['scripts'])
-        for dep in ('@playwright/test', '@axe-core/playwright'):
+        for dep in ('@playwright/test', '@axe-core/playwright', 'lighthouse', 'chrome-launcher'):
             self.assertIn(dep, pkg['devDependencies'])
             self.assertRegex(pkg['devDependencies'][dep], r'^\d+\.\d+\.\d+$')  # pinned exact
         self.assertNotIn('dependencies', pkg)  # site ships zero deps
@@ -24,6 +24,29 @@ class QualityEngine(unittest.TestCase):
                        'cart: quick-add', 'shop shell renders', 'RTL (fa) catalog',
                        '@a11y catalog', 'AxeBuilder', 'wcag2aa'):
             self.assertIn(needle, specs)
+
+    def test_lighthouse_and_soak_budgets_wired(self):
+        lh = (R / 'tools/lighthouse.mjs').read_text()
+        self.assertIn('budget.json', lh)
+        self.assertIn('quality-report/lighthouse.json', lh)
+        soak = (R / 'tools/perf_soak.mjs').read_text()
+        for needle in ('soak-budget.json', 'longtask', 'quality-report/soak.json',
+                       'takeHeapSnapshot', 'JSEventListeners'):
+            self.assertIn(needle, soak)
+
+    def test_report_aggregator_honest_unverified(self):
+        rep = (R / 'tools/quality_report.mjs').read_text()
+        self.assertIn('UNVERIFIED', rep)
+        self.assertIn('QUALITY-REPORT.md', rep)
+
+    def test_workflow_patch_for_owner(self):
+        wf = (R / 'docs/github-workflow-quality.yml').read_text()
+        for needle in ('actions/upload-artifact', 'quality-report/', 'npm ci',
+                       'playwright install', 'npm run test:e2e'):
+            self.assertIn(needle, wf)
+        doc = (R / 'docs/QUALITY.md').read_text()
+        self.assertIn('workflow', doc)
+        self.assertIn('UNVERIFIED', doc)
 
 if __name__ == '__main__':
     unittest.main()

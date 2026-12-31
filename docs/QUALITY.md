@@ -13,10 +13,7 @@ dependencies; everything here is dev-only tooling (`package.json`).
 | CDP soak | `npm run test:soak` | Heap/listener/detached/node growth + long tasks over scroll + drawer cycles vs `tools/soak-budget.json` |
 | Report | `npm run quality:report` | Aggregates `quality-report/` into `quality-report/QUALITY-REPORT.md` (+ JSON), UNVERIFIED for any gate that did not run |
 
-Stage A (this commit) lands Playwright E2E + axe; Lighthouse, the
-CDP soak extension, the report aggregator and the workflow patch
-follow in stage B. `npm run quality` runs all of it once stage B
-lands. External hosts are blocked in E2E
+`npm run quality` runs all of it. External hosts are blocked in E2E
 specs so results assert the app, not CDN/network weather; local
 data loads for real.
 
@@ -52,3 +49,20 @@ UNVERIFIED, never as a pass.
   reason (missing browser, missing dependency, offline).
 - Budgets ratchet: tighten `budget.json` / `tools/soak-budget.json`
   only from measured runs, never from targets alone.
+
+## Measured baseline (2026-12-31, local headless shell, v694)
+
+- Playwright: 36 passed / 9 skipped across desktop+mobile+rtl
+  (axe tab-contrast false positive documented in the spec; rendered
+  blend contrast asserted separately).
+- Lighthouse: mobile-cold perf 79-82, resource total 464.5 KB vs
+  700 KB budget (gzip serving mirrored from GitHub Pages);
+  repeat-visit LCP 41-73 ms mobile / 70-123 ms desktop vs 1,200 ms
+  budget; INP UNVERIFIED (field metric).
+- Soak: heap 7.38 MB, detached 0, listeners flat over drawer
+  cycles, DOM elements 1206->1215, long-task max 225 ms vs
+  500 ms ceiling. (CDP Nodes swings thousands on identical DOMs
+  after heap snapshots, so elements are the budgeted count.)
+- Existing headless-Chrome smoke (`tests/e2e_smoke.py`) locally:
+  routes render, animation check timed out under the headless
+  shell; CI (full Chrome) is the authority for that check.

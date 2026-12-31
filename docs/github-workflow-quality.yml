@@ -1,0 +1,57 @@
+# PlatoDex Quality Engine workflow.
+# OWNER ACTION: copy this file to .github/workflows/quality.yml
+# (GitHub web UI or a clone whose token has `workflow` scope).
+# The automation token has `repo` scope only, so it cannot create
+# workflow files; until this paste lands, the gates run locally
+# and CI absence is UNVERIFIED, not a pass. See docs/QUALITY.md.
+name: Quality Engine
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install Quality Engine deps
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Playwright E2E + axe
+        run: npm run test:e2e
+      - name: Lighthouse budgets
+        if: ${{ !cancelled() }}
+        run: npm run test:lighthouse
+      - name: CDP soak
+        if: ${{ !cancelled() }}
+        run: npm run test:soak
+      - name: Quality report
+        if: ${{ !cancelled() }}
+        run: npm run quality:report
+      - name: Upload quality report artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quality-report
+          path: quality-report/
+          if-no-files-found: warn
+          retention-days: 30

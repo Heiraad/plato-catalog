@@ -2,7 +2,9 @@
   "description": "PlatoDex Quality Engine: Playwright E2E, axe a11y, Lighthouse budgets, CDP soak. Tooling only; the site itself ships zero dependencies.",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1"
   },
   "name": "platodex-quality-engine",
   "private": true,
