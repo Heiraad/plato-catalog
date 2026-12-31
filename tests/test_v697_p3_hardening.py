@@ -23,9 +23,9 @@ class V697Tests(unittest.TestCase):
         self.assertNotIn('alert(JSON.stringify(payload))', self.shop)
         self.assertNotIn('alert(', self.shop)
         self.assertEqual(self.shop.count('toast(t().openInBot)'), 4)
-        for frag in ('از داخل ربات تلگرام بازش کن',
-                     'Open the shop from inside the Telegram bot',
-                     'افتح المتجر من داخل بوت تيليجرام'):
+        for frag in ('از توی ربات بازش کن',
+                     'Open in bot',
+                     'افتح من البوت'):
             self.assertIn(frag, self.shop)
 
     def test_shop_friend_link_not_persisted(self):
