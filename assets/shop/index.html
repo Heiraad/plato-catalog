@@ -65,7 +65,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 .payChoice{margin-top:14px}.payChoice label{font-size:12px;color:var(--mut);display:block;margin-bottom:6px}.payOptions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.payOptions button{min-height:58px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--txt);padding:9px;font-weight:900;line-height:1.5}.payOptions button small{display:block;color:var(--gold);font-size:12px}.payOptions button.on{border-color:var(--acc2);background:linear-gradient(135deg,rgba(0,212,166,.2),rgba(124,92,255,.22));box-shadow:0 0 0 1px var(--acc2) inset}.payChoice[hidden]{display:none}
 .remove{grid-column:2/4;justify-self:start;border:0;background:transparent;color:var(--red);font-size:12px;padding:2px 0}
 .note{font-size:11px;color:var(--mut);text-align:center;margin-top:9px;line-height:1.7}
-.toast{position:fixed;z-index:50;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:calc(100% - 32px);padding:11px 16px;border-radius:999px;background:#f4f6ff;color:#11172b;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.22s;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;z-index:50;left:50%;bottom:calc(152px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:calc(100% - 32px);padding:11px 16px;border-radius:999px;background:#f4f6ff;color:#11172b;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.22s;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:380px){.toolbar{grid-template-columns:minmax(0,1fr) 104px}.grid{gap:8px;padding-inline:12px}.rates,.segment{margin-inline:12px}.chips,.meta{padding-inline:12px}.item{min-height:148px;padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -125,9 +125,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   <div class="field"><label id="lPackPlato" for="packPlatoId"></label>
     <input id="packPlatoId" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" minlength="3" maxlength="12" pattern="[A-Za-z0-9_]{3,12}" placeholder="3ox">
     <div class="hint" id="packPlatoHint"></div></div>
-  <div class="field"><label id="lPackEmail" for="packEmail"></label>
-    <input id="packEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="254" inputmode="email" placeholder="name@gmail.com">
-    <div class="hint" id="packEmailHint"></div></div>
   <div class="field"><label id="lPackFriend" for="packFriendLink"></label>
     <input id="packFriendLink" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="500" inputmode="url" placeholder="https://platoapp.com/…">
     <div class="hint" id="packFriendHint"></div></div>
@@ -345,23 +342,22 @@ function renderPacks(){
     `</div></div>`).join('');
   $('packs').querySelectorAll('.pack').forEach(el=>el.onclick=()=>selectPack(packs.find(p=>p.cat===el.dataset.cat&&p.amount===+el.dataset.amount)));
 }
-function selectPack(p){if(!p)return;selPack=p;$('packQty').value=1;$('packPlatoId').value=$('platoId').value||store.get('platoId','')||'';$('packFriendLink').value=$('friendLink').value||'';$('packEmail').value='';
+function selectPack(p){if(!p)return;selPack=p;$('packQty').value=1;$('packPlatoId').value=$('platoId').value||store.get('platoId','')||'';$('packFriendLink').value=$('friendLink').value||'';
   $('packName').textContent=packTitle(p);$('packMeta').textContent=t().packHint;calcPack();openSheet('packSheet');
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();}
 function calcPack(){
-  if(!selPack)return;const qty=clampQty($('packQty').value),total=selPack.price*qty,pid=$('packPlatoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid),flink=normalizeFriendLink($('packFriendLink').value),fok=flink!==null,email=$('packEmail').value.trim().toLowerCase(),eok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)&&email.length<=254;
+  if(!selPack)return;const qty=clampQty($('packQty').value),total=selPack.price*qty,pid=$('packPlatoId').value.trim(),ok=/^[A-Za-z0-9_]{3,12}$/.test(pid),flink=normalizeFriendLink($('packFriendLink').value),fok=flink!==null,eok=true;
   const unitPrice=foreignPrice(selPack.price),totalPrice=foreignPrice(total);
   $('packUnit').innerHTML=unitPrice.priced?`<b dir="ltr">${esc(moneyLabel(selPack.price))}</b>`:'—';
-  $('packTotal').innerHTML=totalPrice.priced?`${t().total}: <b dir="ltr">${esc(moneyLabel(total))}</b><br><span dir="ltr">${fmt(totalPrice.payable)} ${t().toman}${foreignNoteText()?' · '+esc(foreignNoteText()):''}</span>`:`⚠️ ${t().priceMissing}`;
+  $('packTotal').innerHTML=totalPrice.priced?`${t().total}: <b dir="ltr">${esc(moneyLabel(total))}</b>${isForeignLang()?`<br><span dir="ltr">${fmt(totalPrice.payable)} ${t().toman}</span>`:''}`:`⚠️ ${t().priceMissing}`;
   $('packNote').textContent=(foreignNoteText()?foreignNoteText()+' ':'')+t().note;
   const fit=(ok&&fok)?linkFit(packStart(selPack,qty,pid,flink),flink):'ok';
   $('packPlatoHint').textContent=ok?t().platoHint:t().needId;$('packPlatoHint').classList.toggle('bad',!!pid&&!ok);
   $('packFriendHint').textContent=!fok?t().friendBad:(fit==='friend-overflow'?'⚠️ '+t().friendOverflow:t().friendHint);
   $('packFriendHint').classList.toggle('bad',!fok);$('packFriendHint').classList.toggle('warn',fok&&fit==='friend-overflow');
-  $('packEmailHint').textContent=eok?t().emailHint:(email?t().emailBad:t().emailHint);$('packEmailHint').classList.toggle('bad',!!email&&!eok);
-  $('packBuy').disabled=!configSettled()||!shopOpen||sending||!totalPrice.priced||!selPack.stock||!ok||!eok||!fok||fit==='too-large';
-  $('packBuy').textContent=sending?t().sending:(!configSettled()?t().configLoading:(!ok?t().needId:(!eok?t().needEmail:(!fok?t().friendBad:(fit==='too-large'?t().splitOrder:(!shopOpen?t().closed:(!selPack.stock?t().outStock:(!totalPrice.priced?t().priceMissing:t().buy))))))));
-  store.set('platoId',pid);
+  $('packBuy').disabled=!configSettled()||!shopOpen||sending||!totalPrice.priced||!selPack.stock||!ok||!fok||fit==='too-large';
+  $('packBuy').textContent=sending?t().sending:(!configSettled()?t().configLoading:(!ok?t().needId:(!fok?t().friendBad:(fit==='too-large'?t().splitOrder:(!shopOpen?t().closed:(!selPack.stock?t().outStock:(!totalPrice.priced?t().priceMissing:t().buy)))))));
+  store.set('platoId',pid);if($('platoId').value!==pid)$('platoId').value=pid;
 }
 function renderFilters(){
   $('currency').innerHTML=[[-1,t().all],[0,t().coins],[1,t().pips]].map(([v,l])=>`<button data-v="${v}" class="${currency===v?'on':''}" aria-pressed="${currency===v}">${l}</button>`).join('');
@@ -415,7 +411,7 @@ let sheetOpener=null; /* v699: closed sheets were keyboard-reachable (transform 
 function openSheet(id){const ae=document.activeElement;if(ae&&!ae.closest('.sheet'))sheetOpener=ae;
   document.querySelectorAll('.sheet').forEach(s=>{const on=s.id===id;s.classList.toggle('open',on);s.inert=!on;s.setAttribute('aria-hidden',String(!on))});
   $('backdrop').classList.add('show');const c=$(id).querySelector('.close');if(c)c.focus({preventScroll:true})}
-function closeSheets(){const wasOpen=document.querySelector('.sheet.open');
+function closeSheets(){const wasOpen=document.querySelector('.sheet.open');sending=false;try{calcCheckout()}catch(e){}try{calcPack()}catch(e){}
   document.querySelectorAll('.sheet').forEach(s=>{s.classList.remove('open');s.inert=true;s.setAttribute('aria-hidden','true')});
   $('backdrop').classList.remove('show');
   if(wasOpen&&sheetOpener&&sheetOpener.isConnected)sheetOpener.focus({preventScroll:true});sheetOpener=null}
@@ -435,7 +431,7 @@ function select(it){
 function totalHtml(x,qty){
   if(!x.priced)return `⚠️ ${t().priceMissing}`;
   const parts=[];if(x.coins)parts.push(`${fmt(x.coins)} 🪙`);if(x.pips)parts.push(`${fmt(x.pips)} 💎`);
-  return `<span dir="ltr">${parts.join(' + ')}</span>${qty?` × ${qty}`:''}<br>${t().total}: <b dir="ltr">${isForeignLang()?fmtUsdt(x.usdt)+' USDT':fmt(x.toman)+' '+t().toman}</b><br><span dir="ltr">${fmt(x.toman)} ${t().toman}${isForeignLang()?'':' · '+fmtUsdt(x.usdt)+' USDT'}</span>`;
+  return `<span dir="ltr">${parts.join(' + ')}${qty?` × ${qty}`:''}</span><br>${t().total}: <b dir="ltr">${isForeignLang()?fmtUsdt(x.usdt)+' USDT':fmt(x.toman)+' '+t().toman}</b>${isForeignLang()?`<br><span dir="ltr">${fmt(x.toman)} ${t().toman}</span>`:(x.usdt?`<br><span dir="ltr">${fmtUsdt(x.usdt)} USDT</span>`:'')}`;
 }
 function calcItem(){
   if(!sel)return;const qty=itemQty(sel,$('qty').value);$('qty').value=qty;const x=totals([{item:sel,qty,currency:selCurrency}]),u=totals([{item:sel,qty:1,currency:selCurrency}]);
@@ -459,12 +455,12 @@ function renderCart(){
     <img loading="lazy" decoding="async" width="52" height="52" src="${IMG}${esc(item[6])}" alt="" onerror="this.style.opacity=.15">
     <div><div class="cn">${esc(item[1])}</div><div class="cp">${esc(categoryLabel(item))} · <span dir="ltr">${priceLabel(item,currency)} · ${tomanLabel(item,currency)}</span></div></div>
     ${allowsMultiple(item)?`<div class="miniStep"><button data-act="minus" aria-label="-">−</button><span dir="ltr">${qty}</span><button data-act="plus" aria-label="+">+</button></div>`:`<div class="qtyBadge" dir="ltr" title="${esc(t().oneOnly)}">× 1</div>`}
-    ${checkoutEntries?'':`<button class="remove" data-act="remove">${t().remove}</button>`}</div>`).join('')
+    <button class="remove" data-act="remove">${t().remove}</button></div>`).join('')
     :`<div class="empty">${t().emptyCart}</div>`;
   $('cartList').querySelectorAll('.cartRow').forEach(row=>{
     const id=row.dataset.id,key=row.dataset.key,currency=row.dataset.currency;
     row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-      if(checkoutEntries){const e=checkoutEntries.find(x=>String(x.item[0])===id&&x.currency===currency);if(e)e.qty=itemQty(e.item,e.qty+(b.dataset.act==='plus'?1:-1))}
+      if(checkoutEntries){if(b.dataset.act==='remove')checkoutEntries=checkoutEntries.filter(x=>!(String(x.item[0])===id&&x.currency===currency));else{const e=checkoutEntries.find(x=>String(x.item[0])===id&&x.currency===currency);if(e)e.qty=itemQty(e.item,e.qty+(b.dataset.act==='plus'?1:-1))}}
       else if(b.dataset.act==='remove')cart.delete(key);
       else{const item=byId.get(id);cart.set(key,itemQty(item,(cart.get(key)||1)+(b.dataset.act==='plus'?1:-1)))}
       if(!checkoutEntries){saveCart();render()}renderCart();
@@ -483,7 +479,7 @@ function calcCheckout(){
   $('friendHint').classList.toggle('bad',!fok);$('friendHint').classList.toggle('warn',fok&&fit==='friend-overflow');
   $('checkout').disabled=!configSettled()||!shopOpen||sending||!entries.length||!x.priced||!ok||!fok||fit==='too-large';
   $('checkout').textContent=sending?t().sending:(!configSettled()&&entries.length?t().configLoading:(!ok?t().needId:(!fok?t().friendBad:(fit==='too-large'?t().splitOrder:(!shopOpen?t().closed:t().buy)))));
-  store.set('platoId',pid);
+  store.set('platoId',pid);if($('packPlatoId').value!==pid)$('packPlatoId').value=pid;
 }
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=t().dir;store.set('lang',lang);
@@ -492,7 +488,7 @@ function applyLang(){
   $('clearCart').textContent=t().clearCart;$('itemNote').textContent=itemNoteText();$('cartNote').textContent=t().note;
   $('sort').innerHTML=[['rel',t().sortRel],['cheap',t().sortCheap],['exp',t().sortExp],['name',t().sortName]].map(([v,l])=>`<option value="${v}" ${sortMode===v?'selected':''}>${l}</option>`).join('');
   document.querySelectorAll('#langs button').forEach(b=>{b.classList.toggle('on',b.dataset.l===lang);b.setAttribute('aria-pressed',b.dataset.l===lang)});
-   $('lPackQty').textContent=t().qty;$('lPackUnit').textContent=t().unit;$('lPackPlato').textContent=t().plato;$('lPackEmail').textContent=t().email;$('lPackFriend').textContent=t().friend;$('packNote').textContent=t().note;renderRates();renderPacks();renderFilters();render();updateCartBar();if(sel){renderPayChoice();calcItem()}renderCart();
+   $('lPackQty').textContent=t().qty;$('lPackUnit').textContent=t().unit;$('lPackPlato').textContent=t().plato;$('lPackFriend').textContent=t().friend;$('packNote').textContent=t().note;renderRates();renderPacks();renderFilters();render();updateCartBar();if(sel){renderPayChoice();calcItem()}renderCart();
   if(selPack){$('packName').textContent=packTitle(selPack);$('packMeta').textContent=!shopOpen?t().closed:(selPack.stock?t().packHint:t().outStock);calcPack()} /* v666: open pack sheet follows language */
 }
 let deb;$('q').addEventListener('input',()=>{visible=PAGE;$('clearQ').classList.toggle('show',!!$('q').value);clearTimeout(deb);deb=setTimeout(render,70)});
@@ -524,11 +520,11 @@ document.addEventListener('keydown',e=>{
 $('packQty').addEventListener('input',calcPack);$('packQty').addEventListener('change',()=>{$('packQty').value=clampQty($('packQty').value);calcPack()});
 $('packMinus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)-1);calcPack()};
 $('packPlus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)+1);calcPack()};
-$('packPlatoId').addEventListener('input',calcPack);$('packEmail').addEventListener('input',calcPack);
+$('packPlatoId').addEventListener('input',calcPack);
 $('packFriendLink').addEventListener('input',()=>{syncFriend($('packFriendLink').value);calcPack()});
 $('packBuy').onclick=()=>{
-  if(!selPack||sending)return;const pid=$('packPlatoId').value.trim(),qty=clampQty($('packQty').value),flink=normalizeFriendLink($('packFriendLink').value),email=$('packEmail').value.trim().toLowerCase();
-  if(!/^[A-Za-z0-9_]{3,12}$/.test(pid)||flink===null||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){calcPack();return}
+  if(!selPack||sending)return;const pid=$('packPlatoId').value.trim(),qty=clampQty($('packQty').value),flink=normalizeFriendLink($('packFriendLink').value);
+  if(!/^[A-Za-z0-9_]{3,12}$/.test(pid)||flink===null){calcPack();return}
   /* In-handler rechecks, not just the disabled button: config may have
      landed (or the shop closed / pack sold out / price moved) since the
      sheet was rendered. */
@@ -539,7 +535,7 @@ $('packBuy').onclick=()=>{
   if(fresh.price!==selPack.price){selPack=fresh;toast(t().refreshed);calcPack();return}
   if(!foreignPrice(fresh.price*qty).priced){toast(t().priceMissing);calcPack();return}
   selPack=fresh;
-  const payload={type:'pack_order',lang,cat:selPack.cat,pack_amount:selPack.amount,qty,plato_id:pid,account_email:email,friend_link:flink};
+  const payload={type:'pack_order',lang,cat:selPack.cat,pack_amount:selPack.amount,qty,plato_id:pid,account_email:'',friend_link:flink};
   try{
   if(deepLinkMode()){
     const link=packStart(selPack,qty,pid,flink);
