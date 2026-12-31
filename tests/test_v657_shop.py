@@ -95,7 +95,7 @@ function makeShop(opts = {}) {
   if (opts.tg !== 'none') {
     const webApp = {
       ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {},
-      initDataUnsafe: opts.tg === 'send' ? {} : { query_id: 'q1' },
+      initData: 'test', initDataUnsafe: opts.tg === 'send' ? {} : { query_id: 'q1' },
       openTelegramLink: u => calls.links.push(u),
       sendData: d => calls.sendData.push(d),
       HapticFeedback: { selectionChanged() {}, notificationOccurred() {} },
