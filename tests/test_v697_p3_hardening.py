@@ -22,7 +22,7 @@ class V697Tests(unittest.TestCase):
     def test_shop_no_alert_payload_localized_toast(self):
         self.assertNotIn('alert(JSON.stringify(payload))', self.shop)
         self.assertNotIn('alert(', self.shop)
-        self.assertEqual(self.shop.count('toast(t().openInBot)'), 2)
+        self.assertEqual(self.shop.count('toast(t().openInBot)'), 4)
         for frag in ('برای ثبت سفارش، فروشگاه رو از داخل ربات تلگرام باز کن',
                      'Open the shop from inside the Telegram bot',
                      'افتح المتجر من داخل بوت تيليجرام'):
