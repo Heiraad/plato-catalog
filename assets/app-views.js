@@ -35,14 +35,28 @@ let profileLoaded=false,profileLoadPromise=null,profileJsOk=false,profileCssOk=f
    parts - v539 resolved on whichever error came first and left the
    other half running, so refresh could render the builder unstyled
    or with the sticky tabs on the 340px fallback over the bio. */
+/* v697 P3: a part that lands after the 15s UI timeout (error card
+   already shown, loadProfile settled false) used to sit there until
+   the user tapped Retry. When the second part arrives, finish the
+   load and open the builder instead. */
+function recoverProfileLateArrival(){
+  if(profileLoaded||profileLoadPromise||profileVersionStale)return;
+  if(!profileJsOk||!profileCssOk)return;
+  profileLoaded=true;document.querySelector('#pbCodeError')?.remove();
+  try{initAvatarEditor()}catch(e){}
+  if(DATA&&state.view==='profile'){
+    if(location.hash==='#profile'||location.hash.startsWith('#profile?'))applyHash();
+    else openProfile();
+  }
+}
 function loadProfilePart(kind,retry){
   if(kind==='js'){
     if(profileJsOk||window.__pbJsLoaded){profileJsOk=true;return Promise.resolve(true)}
     if(!profileJsFlight){
       profileJsFlight=new Promise(res=>{
         const el=document.createElement('script');
-        el.src='assets/app-profile.js?h=5deb3dd2c6e24f3e';
-        el.onload=()=>{profileJsOk=true;res(true)};
+        el.src='assets/app-profile.js?h=2a67bf51bf4308cb';
+        el.onload=()=>{profileJsOk=true;recoverProfileLateArrival();res(true)}; /* v697 late arrival */
         el.onerror=()=>{el.remove();profileJsFlight=null;res(false)}; /* definitive failure: reinsertion safe */
         document.head.appendChild(el);
       });
@@ -56,14 +70,14 @@ function loadProfilePart(kind,retry){
     if(kind==='css'&&profileCssOk){res(true);return}
     const el=document.createElement(kind==='js'?'script':'link');
     let done=false;
-    const fin=ok=>{if(done)return;done=true;clearTimeout(timer);
-      if(ok)profileCssOk=true
-      else el.remove();
-      res(ok)};
+    const fin=ok=>{if(done)return;done=true;clearTimeout(timer);res(ok)};
+    /* v697: on timeout keep the link in the document so a late
+       arrival still applies and can auto-recover; only a definitive
+       error removes it. */
     const timer=setTimeout(()=>fin(false),15000);
     el.rel='stylesheet';el.href='assets/styles-profile.css?h=38de531498481f33'+(retry?'&r=1':'')
-    el.onload=()=>fin(true);
-    el.onerror=()=>fin(false);
+    el.onload=()=>{profileCssOk=true;recoverProfileLateArrival();fin(true)};
+    el.onerror=()=>{el.remove();fin(false)};
     document.head.appendChild(el); /* css after styles-views: profile rules keep winning ties */
   });
 }
@@ -547,7 +561,7 @@ function* buildFiltersGen(){
   yield; /* v526 slice: counts done, type list next */
   const idx=name=>DATA.types.indexOf(name);
   const row=name=>{const i=idx(name);return i<0?'':`<label class="check"><input type="checkbox" data-type="${i}" ${state.types.has(i)?'checked':''}> ${esc(typeLabel(name).replace(/^Game - /,''))}<span class="n">${fmt(typeCounts.get(i)||0)}</span></label>`};
-  const sec=(key,rows,open=true)=>`<div class="type-group"><button type="button" class="type-sec" aria-expanded="${open}">${t(key)}<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="type-rows" ${open?'':'hidden'}>${rows.join('')}</div></div>`;
+  const sec=(key,rows,open=true)=>`<div class="type-group"><button type="button" class="type-sec" aria-expanded="${open}" aria-controls="typeRows-${key}">${t(key)}<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="type-rows" id="typeRows-${key}" ${open?'':'hidden'}>${rows.join('')}</div></div>`;
   const sub=(game,names)=>`<div class="type-sub">${esc(typeLabel(game))}</div>`+names.map(row).join('');
   const grouped=[
     sec('secProfile',['Banner','Frame','Chat','Badge','Star Skins'].map(row)),
@@ -730,10 +744,16 @@ function bindDelegatedCards(){
   document.addEventListener('error',e=>{
     const im=e.target;
     if(!im||im.tagName!=='IMG')return;
-    if(im.src&&im.src.includes('images.weserv.nl'))weservFail(); /* timed breaker: future thumbs skip the dead proxy for 60s */
-    if(im.dataset.saverStatic||im.dataset.poster){ /* saver/poster: never fall back to the full animated original, that bypassed the light-animation cap for every card when the proxy hiccuped */
+    const proxySrc=!!(im.src&&im.src.includes('images.weserv.nl'));
+    if(im.dataset.saverStatic||im.dataset.poster){ /* saver/poster: never fall back to the full animated original, that bypassed the light-animation cap for every card when the proxy hiccuped; v697: no origin probe here, so this failure is unclassifiable and never counts toward the breaker */
       if(im.dataset.poster){im.removeAttribute('src');im.classList.add('anim-paused')} return}
-    if(im.dataset.orig&&im.src!==im.dataset.orig){if(im.dataset.animSrc)im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return} /* v430 audit: static fallback gained data-anim-src and joined the animation queue */
+    if(im.dataset.orig&&im.src!==im.dataset.orig){
+      /* v697 proxy-class only: count the failure toward the breaker
+         only once the origin fallback actually loads (proxy dead,
+         origin alive). A dead origin item fails both and must not
+         push every thumb onto originals for 60s. */
+      if(proxySrc)im.addEventListener('load',()=>{if(im.src===im.dataset.orig)weservFail()},{once:true});
+      if(im.dataset.animSrc)im.dataset.animSrc=im.dataset.orig;im.src=im.dataset.orig;return} /* v430 audit: static fallback gained data-anim-src and joined the animation queue */
     if(im.dataset.imgFallback==='dim')im.style.opacity=.15;
   },true);
   document.addEventListener('click',e=>{
@@ -1018,7 +1038,7 @@ function bindDrawerAndCart(tabsFilters){
   $('#cartImportReplace')?.addEventListener('click',()=>finishCartImport('replace'));
   $('#cartImportCancel')?.addEventListener('click',()=>{finishCartImport('cancel');$('#cartDrawer .close')?.focus()});
   $('#cartClear')?.addEventListener('click',async()=>{cart=latestCart();if(!cart.length||!(await darkConfirm(t('clearCartConfirm')))){renderCart();syncCartBtn();syncQuickAdd();return}
-    const before=[...cart];
+    let before=[...cart];
     /* v681 owner: Clear cart animates (rows stagger out like single
        remove, totals/actions fade); Your set Clear stays no-animation
        per his separate rule. Reduced motion clears at once. */
@@ -1034,6 +1054,10 @@ function bindDrawerAndCart(tabsFilters){
         $('#cartDrawer')?.classList.remove('cart-clearing');
       }
     }
+    /* v697: re-read after the confirm + stagger window -- another
+       tab may have added/removed during it, and clearing the stale
+       snapshot would wipe those adds with no Undo trace. */
+    cart=latestCart();before=[...cart];
     cart=[];
     if(!saveCart()){cart=before;renderCart();syncCartBtn();syncQuickAdd();toast(t('saveFailed'));return} /* v425 */
     renderCart();syncCartBtn();syncQuickAdd();toast(t('cartCleared'),t('undo'),()=>{
@@ -1504,7 +1528,7 @@ function applyHash(bootOnly){
       if(q.get('stars')!==null)profile.stars=Math.max(0,Math.min(5,+toLatinDigits(q.get('stars'))||0));
       if(STAR_SKINS.some(([k])=>k===q.get('starskin')))profile.starskin=q.get('starskin');
       if(/^#[0-9a-f]{6}$/i.test(q.get('color')||''))profile.color=q.get('color');
-      if(q.get('cname'))profile.colorName=q.get('cname').slice(0,60);
+      if(q.get('cname')){const cn=pbCleanText(q.get('cname')).slice(0,60);if(cn.trim())profile.colorName=cn} /* v697: shared cname gets the same bidi/control strip as bio */
       if(q.get('bio'))profile.bio=pbClip(pbCleanText(q.get('bio')),PB_BIO_MAX);
     }
     if(bootOnly){state.view='profile';return true}
@@ -1512,7 +1536,13 @@ function applyHash(bootOnly){
   }
   return false;
 }
-function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigator.onLine;const tx=$('#offlineText');if(tx)tx.textContent=t('offline');else bar.textContent=t('offline')}document.documentElement.dataset.saver=saveData()?'on':'off'}
+let wasOffline=!navigator.onLine;
+function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigator.onLine;const tx=$('#offlineText');if(tx)tx.textContent=t('offline');else bar.textContent=t('offline')}
+  /* v697 a11y: going offline announces via the status bar, coming
+     back only hid it silently. Announce the return once. */
+  if(wasOffline&&navigator.onLine){const live=$('#srLive');if(live){live.textContent='';requestAnimationFrame(()=>live.textContent=t('online'))}}
+  wasOffline=!navigator.onLine;
+  document.documentElement.dataset.saver=saveData()?'on':'off'}
 
 
 /* Custom compact glass sort menu on mobile (owner 2026-12-19: native
@@ -1520,7 +1550,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
 (function(){
   const sortLabel=opt=>opt.dataset.i18n?t(opt.dataset.i18n):opt.textContent;
   let menu=null,anchor=null,kbNav=false;
-  function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a)a.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true});else if(a&&document.activeElement===a)a.blur()}}
+  function close(restoreFocus){if(menu){const a=anchor;menu.remove();menu=null;anchor=null;if(a){a.setAttribute('aria-expanded','false');a.removeAttribute('aria-controls')}document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);if(restoreFocus&&a&&a.isConnected)a.focus({preventScroll:true});else if(a&&document.activeElement===a)a.blur()}}
   function outside(e){if(menu&&!menu.contains(e.target)&&e.target!==anchor)close()}
   function keys(e){
     if(!menu)return;
@@ -1538,7 +1568,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
   function open(sel){
     close();anchor=sel;kbNav=false;
     menu=document.createElement('div');
-    menu.className='sort-menu';menu.setAttribute('role','listbox');guardMenuTap(menu); /* v520 */
+    menu.className='sort-menu';menu.id='sortMenu';menu.setAttribute('role','listbox');guardMenuTap(menu); /* v520 */
     menu.setAttribute('aria-label',sel.getAttribute('aria-label')||'Sort');
     for(const opt of sel.options){
       const b=document.createElement('button');
@@ -1555,7 +1585,7 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
       });
       menu.appendChild(b);
     }
-    sel.setAttribute('aria-haspopup','listbox');sel.setAttribute('aria-expanded','true');
+    sel.setAttribute('aria-haspopup','listbox');sel.setAttribute('aria-expanded','true');sel.setAttribute('aria-controls','sortMenu'); /* v697 */
     document.body.appendChild(menu);
     const r=sel.getBoundingClientRect();
     const w=Math.max(210,r.width+90);
@@ -1687,9 +1717,23 @@ async function init(){
   if(state.view==='events')renderEvents(); /* v430 audit: 682B calendar must not wait on / die with items.json */
   if(location.hash==='#profile'||location.hash.startsWith('#profile?'))loadProfile(); /* v538 direct entry: builder code downloads beside items.json, awaited by applyHash guard */
   try{
-    let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:undefined);if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status); /* v430: a hung fetch must not blank the page forever */
-    const candidate=await res.json();
-    validateItemsData(candidate);
+    /* v697: retry covers the body too -- a truncated/corrupt JSON
+       or a shape-invalid payload used to fail boot outright while
+       only network errors retried. Retries go no-store so the SW
+       network-first path (v662) cannot replay a poisoned SWR copy. */
+    let candidate,bootErr;
+    for(let i=0;i<3;i++){
+      try{
+        const opts={};if(i)opts.cache='no-store';
+        if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(20000); /* v430: a hung fetch must not blank the page forever */
+        const res=await fetch('data/items.json',opts);
+        if(!res.ok)throw new Error(res.status);
+        candidate=await res.json();
+        validateItemsData(candidate);
+        break;
+      }catch(e){bootErr=e;candidate=undefined;if(i<2)await new Promise(r=>setTimeout(r,600))}
+    }
+    if(!candidate)throw bootErr||new Error('items load failed');
     DATA=candidate; catalogFreshAt=Date.now(); /* v692 P2-01 freshness clock starts at boot load */
     /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
     dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); await buildNormCache(); /* v526: sliced, yields between 2,000-item chunks */ /* details: one shard on drawer open only, via ensureDetails */

@@ -38,7 +38,7 @@ class V576(unittest.TestCase):
         self.assertNotIn("addEventListener('popstate'", body)
         self.assertNotIn("$('#cartClear')", body)
         self.assertLess(body.count('\n'), 310)  # v580 shrank bind further; bound kept
-        self.assertEqual(v.count('addEventListener'), 115)  # v638 download chooser; v692 catalog freshness visibility
+        self.assertEqual(v.count('addEventListener'), 116)  # v638 download chooser; v692 catalog freshness visibility; v697 weserv origin-load probe
     def test_version(self):
         self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
         self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')

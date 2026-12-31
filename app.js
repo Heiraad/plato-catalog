@@ -318,7 +318,7 @@ const imgUrl=it=>hypeIcon(it)||DATA.meta.image_base+it[6];
    Animated art, drawer and profile preview keep the original CDN
    file; any proxy failure falls back to the original (error
    handler below), so a dead proxy can never blank a card. */
-let weservFails=0,weservDownUntil=0; /* timed circuit breaker: 3 proxy failures -> originals for 60s, then retry; online resets */
+let weservFails=0,weservDownUntil=0; /* timed circuit breaker: 3 proxy-class failures (v697: weserv failed AND the origin fallback loaded, so a dead origin item cannot trip it) -> originals for 60s, then retry; online resets */
 const weservDown=()=>Date.now()<weservDownUntil;
 function weservFail(){if(!navigator.onLine)return;if(++weservFails>=3){weservDownUntil=Date.now()+60000;weservFails=0}}
 addEventListener('online',()=>{weservFails=0;weservDownUntil=0});
