@@ -255,7 +255,7 @@ function armSendingReset(){setTimeout(resetSending,3000);const onVis=()=>{if(!do
    overlay or resubmits the same cart. */
 function finishSubmit(start,payload,clearCartAfter){
   if(clearCartAfter){cart.clear();checkoutEntries=null;saveCart()}
-  closeSheets();sending=true;try{updateCartBar()}catch(e){}
+  try{closeSheets()}catch(e){}sending=true;try{updateCartBar()}catch(e){}
   if(deepLinkMode()){
     tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);
     setTimeout(()=>{try{tg.close()}catch(e){}},450);

@@ -73,7 +73,7 @@ const SIMPLE_CFG = { mode: 'auto', shop_open: true, rates: { foreign_markup: 10 
 function makeShop(opts = {}) {
   const els = new Map();
   const getEl = id => { if (!els.has(id)) els.set(id, new El(id)); return els.get(id); };
-  const calls = { links: [], sendData: [], alerts: [], fetches: [] };
+  const calls = { links: [], sendData: [], alerts: [], fetches: [], closes: 0 };
   const storage = new Map(Object.entries(opts.storage || {
     exq_cart: '{"10001:c":1}', exq_platoId: '"abc123"',
   }));
@@ -98,6 +98,7 @@ function makeShop(opts = {}) {
       initData: 'test', initDataUnsafe: opts.tg === 'send' ? {} : { query_id: 'q1' },
       openTelegramLink: u => calls.links.push(u),
       sendData: d => calls.sendData.push(d),
+      close: () => { calls.closes += 1; },
       HapticFeedback: { selectionChanged() {}, notificationOccurred() {} },
     };
     ctx.window = { Telegram: { WebApp: webApp } };
@@ -143,6 +144,8 @@ async function scenarioConfigRace() {
   s.els.get('checkout').onclick();
   ok(s.calls.links.length === 2 && startOf(s.calls.links[1]).startsWith('c_en_'),
      'cart deep link format unchanged');
+  await new Promise(r => setTimeout(r, 600));
+  ok(s.calls.closes >= 1, 'mini app closes after deep-link order so bot payment shows');
 }
 
 async function scenarioConfigFailure() {
