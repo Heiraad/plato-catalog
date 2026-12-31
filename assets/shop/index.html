@@ -227,7 +227,12 @@ const b64url=s=>btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
    bare = order without any friend suffix; full = bare + suffix. */
 function cartStart(entries,pid,flink){const specs=entries.map(({item,qty,currency})=>(+item[0]).toString(36)+'.'+clampQty(qty).toString(36)+'.'+(currency==='pips'?'p':'c')).join('-');const bare=`c_${lang}_${specs}_${b64url(pid)}`;return{bare,full:bare+friendSuffix(flink)}}
 function packStart(p,qty,pid,flink){const bare=`p_${lang}_${p.cat}_${p.amount}_${qty}_${b64url(pid)}`;return{bare,full:bare+friendSuffix(flink)}}
-const deepLinkMode=()=>!!(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.query_id);
+/* sendData only works from a reply-keyboard launch; menu-button, inline,
+   main-app and old cached buttons have no query_id either, so query_id
+   cannot tell them apart and sendData silently closed the app with no
+   order (2026-12-31). The bot marks keyboard launches src=kb; every
+   other launch (including no src at all) uses the ?start= deep link. */
+const deepLinkMode=()=>Q.get('src')!=='kb';
 /* 'too-large': even the bare order exceeds Telegram's 64-char start limit,
    so it cannot be placed this way at all. 'friend-overflow': the order
    fits but the friend suffix does not; the bot asks for the link instead
