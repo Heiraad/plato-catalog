@@ -18,6 +18,6 @@ class V501Tests(unittest.TestCase):
   self.assertNotIn('sourceSortNote:',views)
   # exact catalog raw behaviour, no conversion
   self.assertIn("sourceSortValue(x[1],'')",views)
-  self.assertIn("'source-asc':priceCmp(1)",views);self.assertIn("'source-desc':priceCmp(-1)",views)
+  self.assertIn("'source-asc':sourceCmp(1)",views);self.assertIn("'source-desc':sourceCmp(-1)",views)
   self.assertIn('.pb2-item .source-line',css)
 if __name__=='__main__':unittest.main()

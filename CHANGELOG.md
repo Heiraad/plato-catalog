@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v687: Raw (Source) sort orders not-for-sale ranked items newest season first, then Elite, Gold, Silver, Bronze (catalog and Profile Builder picker); sellable raw order unchanged; sort note updated in five languages.
 - v686: compact Chat bubble root fix (min-width/min-height guard, same as v486 Monster fix, whole bubble shows); pause button removed entirely (button, labels, stored state cleared; system reduced-motion/data-saver still respected); smoother Hide/Show filters animation; banner detail image fixed box so poster-to-full swap no longer zooms out then in.
 - v685: animated-art pause toggle (catalog/profile, persisted, drawer/avatar/category pages respect it); animated avatar download saves the original animated file when Keep GIF animation is on; Persian category names on category pages; compact Chat bubble shown whole at full card width; raw not-for-sale items sink below sellable ones in Profile Builder New (kept, not removed).
 - v684: site warm-white #f2f0e6 replaced with #EAE8EF everywhere; bio text colour unchanged (already #EAE8EF, own code path).

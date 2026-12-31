@@ -366,6 +366,13 @@ const priceForCurrency=(it,cur)=>{
    Compare raw published amounts, without the cross-currency conversion. */
 const sourceSortValue=(it,cur)=>cur===''||it[4]===+cur?it[3]:typeof it[9]==='number'?it[9]:null;
 const isSourceSort=sort=>sort==='source-asc'||sort==='source-desc';
+/* Owner 2026-12-31: in Raw sort, not-for-sale ranked items order
+   newest season first, then Elite, Gold, Silver, Bronze (season
+   items with no tier word last in their season). Only ties on the
+   listed raw amount are reordered; sellable order is unchanged. */
+const nfsRankKey=it=>{const m=/^S(\d+)\b.*?\b(Elite|Gold(?:en)?|Silver|Bronze)\b/.exec(it[1]);if(m)return[+m[1],m[2]==='Elite'?0:m[2].startsWith('Gold')?1:m[2]==='Silver'?2:3];const s=/^S(\d+)\b/.exec(it[1]);return s?[+s[1],4]:null};
+const nfsCmp=(a,b)=>{const ka=nfsRankKey(a),kb=nfsRankKey(b);if(ka&&kb)return kb[0]-ka[0]||ka[1]-kb[1]||a[2]-b[2]||(+b[0]-+a[0]);if(ka)return-1;if(kb)return 1;return a[2]-b[2]||(+b[0]-+a[0])};
+const sourceCmp=dir=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return-1;if(va===vb&&isNotForSale(a[1])&&isNotForSale(b[1]))return dir<0?nfsCmp(a[1],b[1]):nfsCmp(b[1],a[1]);return dir*(va-vb)||nameCmp(a[1],b[1])};
 const priceValue=it=>{
   let v=null;
   if(!isPlaceholderPrice(it[3],it[4]))v=it[4]?it[3]*250:it[3];
@@ -391,11 +398,11 @@ ar:{notForSale:'غير معروض للبيع',bundleExclusive:'حصري للحز
 };
 Object.assign(I18N.en,{keysOff:'Turn keys off',keysOn:'Turn keys on'});Object.assign(I18N.fa,{keysOff:'خاموش کردن کلیدها',keysOn:'روشن کردن کلیدها'});Object.assign(I18N.es,{keysOff:'Desactivar teclas',keysOn:'Activar teclas'});Object.assign(I18N.fr,{keysOff:'Désactiver les touches',keysOn:'Activer les touches'});Object.assign(I18N.ar,{keysOff:'إيقاف المفاتيح',keysOn:'تشغيل المفاتيح'});
 Object.assign(I18N.en,{previousPrice:'Previous price'});Object.assign(I18N.fa,{previousPrice:'قیمت قبلی'});Object.assign(I18N.es,{previousPrice:'Precio anterior'});Object.assign(I18N.fr,{previousPrice:'Prix précédent'});Object.assign(I18N.ar,{previousPrice:'السعر السابق'});
-Object.assign(I18N.en,{"sortSourceDesc":"Source (raw) ↓","sortSourceAsc":"Source (raw) ↑","sourceSortNote":"Sort by prices listed on Platopedia, including items not for sale. Coin and Pip amounts are compared by their listed numbers, without currency conversion. Price and currency filters only include valid prices."});
-Object.assign(I18N.fa,{"sortSourceDesc":"منبع (خام) ↓","sortSourceAsc":"منبع (خام) ↑","sourceSortNote":"مرتب‌سازی بر اساس قیمت‌های ثبت‌شده در پلاتوپدیا، حتی برای آیتم‌های غیرقابل فروش. سکه و پیپ بر اساس عدد ثبت‌شده و بدون تبدیل واحد به یکدیگر مقایسه میشوند. فیلترهای قیمت و نوع ارز فقط قیمت‌های معتبر را در نظر میگیرند."});
-Object.assign(I18N.es,{"sortSourceDesc":"Fuente (bruto) ↓","sortSourceAsc":"Fuente (bruto) ↑","sourceSortNote":"Ordena por los precios registrados en Platopedia, incluidos los artículos no disponibles para la venta. Las cantidades de Coins y Pips se comparan por su número registrado, sin conversión de moneda. Los filtros de precio y moneda solo incluyen precios válidos."});
-Object.assign(I18N.fr,{"sortSourceDesc":"Source (brut) ↓","sortSourceAsc":"Source (brut) ↑","sourceSortNote":"Tri selon les prix indiqués sur Platopedia, y compris les articles non vendus. Les montants en Coins et en Pips sont comparés selon leur nombre indiqué, sans conversion de devise. Les filtres de prix et de devise n'incluent que les prix valides."});
-Object.assign(I18N.ar,{"sortSourceDesc":"المصدر (خام) ↓","sortSourceAsc":"المصدر (خام) ↑","sourceSortNote":"الترتيب حسب الأسعار المسجلة في Platopedia، بما في ذلك العناصر غير المعروضة للبيع. تتم مقارنة مبالغ Coins وPips حسب الرقم المسجل، دون تحويل العملة. تشمل فلاتر السعر والعملة الأسعار الصالحة فقط."});
+Object.assign(I18N.en,{"sortSourceDesc":"Source (raw) ↓","sortSourceAsc":"Source (raw) ↑","sourceSortNote":"Sort by prices listed on Platopedia, including items not for sale. Coin and Pip amounts are compared by their listed numbers, without currency conversion. Price and currency filters only include valid prices. Not-for-sale ranked items are ordered by newest season first, then Elite, Gold, Silver and Bronze."});
+Object.assign(I18N.fa,{"sortSourceDesc":"منبع (خام) ↓","sortSourceAsc":"منبع (خام) ↑","sourceSortNote":"مرتب‌سازی بر اساس قیمت‌های ثبت‌شده در پلاتوپدیا، حتی برای آیتم‌های غیرقابل فروش. سکه و پیپ بر اساس عدد ثبت‌شده و بدون تبدیل واحد به یکدیگر مقایسه میشوند. فیلترهای قیمت و نوع ارز فقط قیمت‌های معتبر را در نظر میگیرند. آیتم‌های رنک فروشی‌نیست از آخرین سیزن به قدیم میان و داخل هر سیزن اول الیت، بعد گلد، سیلور و برنز."});
+Object.assign(I18N.es,{"sortSourceDesc":"Fuente (bruto) ↓","sortSourceAsc":"Fuente (bruto) ↑","sourceSortNote":"Ordena por los precios registrados en Platopedia, incluidos los artículos no disponibles para la venta. Las cantidades de Coins y Pips se comparan por su número registrado, sin conversión de moneda. Los filtros de precio y moneda solo incluyen precios válidos. Los artículos ranked no disponibles se ordenan por temporada más reciente primero, luego Elite, Gold, Silver y Bronze."});
+Object.assign(I18N.fr,{"sortSourceDesc":"Source (brut) ↓","sortSourceAsc":"Source (brut) ↑","sourceSortNote":"Tri selon les prix indiqués sur Platopedia, y compris les articles non vendus. Les montants en Coins et en Pips sont comparés selon leur nombre indiqué, sans conversion de devise. Les filtres de prix et de devise n'incluent que les prix valides. Les articles ranked non vendus sont triés par saison la plus récente d'abord, puis Elite, Gold, Silver et Bronze."});
+Object.assign(I18N.ar,{"sortSourceDesc":"المصدر (خام) ↓","sortSourceAsc":"المصدر (خام) ↑","sourceSortNote":"الترتيب حسب الأسعار المسجلة في Platopedia، بما في ذلك العناصر غير المعروضة للبيع. تتم مقارنة مبالغ Coins وPips حسب الرقم المسجل، دون تحويل العملة. تشمل فلاتر السعر والعملة الأسعار الصالحة فقط. تُرتَّب عناصر الرتب غير المعروضة للبيع من أحدث موسم أولًا، ثم Elite وGold وSilver وBronze."});
 /* v521: Profile Builder sort labels drop Source (owner); catalog keeps Source (raw). */
 Object.assign(I18N.en,{sortRawDesc:'Raw ↓',sortRawAsc:'Raw ↑'});
 Object.assign(I18N.fa,{sortRawDesc:'خام ↓',sortRawAsc:'خام ↑'});
@@ -1258,8 +1265,8 @@ function* applyFiltersGen(keepScroll,fromCurrency){
   const rank=it=>ITEM_RANK[it._i]||0;
   const by={ 'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
-    'source-asc':priceCmp(1),
-    'source-desc':priceCmp(-1),
+    'source-asc':sourceCmp(1),
+    'source-desc':sourceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     'new':(a,b)=>((b[1][5]&1)-(a[1][5]&1))||b[0]-a[0]||rank(a[1])-rank(b[1])||recencyCmp(a[1],b[1])||COLLATOR.compare(a[1][1],b[1][1])||a[1]._i-b[1]._i}; /* Owner 2026-12-31: flagged new drop first in the full catalog too, even though the rail above repeats it (reverses v641 rail dedup). v635: then the familiar curated rank groups, newest-to-oldest by id-rank recency INSIDE each group; Hype denominations ascending kept (v508) */

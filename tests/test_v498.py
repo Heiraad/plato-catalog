@@ -13,5 +13,5 @@ class V498Tests(unittest.TestCase):
   for k in ('sortSourceDesc','sortSourceAsc','sourceSortNote'): self.assertEqual(app.count('"'+k+'"'),5)
   for phrase in ('without currency conversion','بدون تبدیل واحد به یکدیگر','sin conversión de moneda','sans conversion de devise','دون تحويل العملة'): self.assertIn(phrase,app)
   self.assertIn("const sourceSortValue=",app)
-  self.assertIn("'source-asc':priceCmp(1)",app);self.assertIn("'source-desc':priceCmp(-1)",app)
+  self.assertIn("'source-asc':sourceCmp(1)",app);self.assertIn("'source-desc':sourceCmp(-1)",app)
 if __name__=='__main__':unittest.main()

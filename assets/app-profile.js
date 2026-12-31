@@ -1338,8 +1338,8 @@ function pbPickerList(slot){
   const priceCmp=dir=>(a,b)=>{const va=a[2],vb=b[2];if(va===null&&vb===null)return nameCmp(a[1],b[1]);if(va===null)return 1;if(vb===null)return -1;return dir*(va-vb)||nameCmp(a[1],b[1])};
   const by={'price-asc':priceCmp(1),
     'price-desc':priceCmp(-1),
-    'source-asc':priceCmp(1),
-    'source-desc':priceCmp(-1),
+    'source-asc':sourceCmp(1), /* v687: same raw order as catalog, ranked NFS by season/tier */
+    'source-desc':sourceCmp(-1),
     'name':(a,b)=>nameCmp(a[1],b[1]),
     'name-desc':(a,b)=>nameCmp(b[1],a[1]),
     /* New (v632): this week's drop (flag bit 1) first, then search
