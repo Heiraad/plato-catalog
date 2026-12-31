@@ -411,10 +411,10 @@ function updateCartBar(){
 let sheetOpener=null; /* v699: closed sheets were keyboard-reachable (transform only); inert+visibility+aria-hidden now agree, focus traps inside the open sheet and returns to the opener */
 function openSheet(id){const ae=document.activeElement;if(ae&&!ae.closest('.sheet'))sheetOpener=ae;
   document.querySelectorAll('.sheet').forEach(s=>{const on=s.id===id;s.classList.toggle('open',on);s.inert=!on;s.setAttribute('aria-hidden',String(!on))});
-  $('backdrop').classList.add('show');document.body.style.overflow='hidden';const c=$(id).querySelector('.close');if(c)c.focus({preventScroll:true})}
+  $('backdrop').classList.add('show');if(document.body)document.body.style.overflow='hidden';const c=$(id).querySelector('.close');if(c)c.focus({preventScroll:true})}
 function closeSheets(){const wasOpen=document.querySelector('.sheet.open');sending=false;try{calcCheckout()}catch(e){}try{calcPack()}catch(e){}
   document.querySelectorAll('.sheet').forEach(s=>{s.classList.remove('open');s.inert=true;s.setAttribute('aria-hidden','true')});
-  $('backdrop').classList.remove('show');document.body.style.overflow='';
+  $('backdrop').classList.remove('show');if(document.body)document.body.style.overflow='';
   if(wasOpen&&sheetOpener&&sheetOpener.isConnected)sheetOpener.focus({preventScroll:true});sheetOpener=null}
 function renderPayChoice(){
   if(!sel){$('payChoice').hidden=true;return}
