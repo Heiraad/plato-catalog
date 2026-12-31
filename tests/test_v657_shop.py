@@ -223,7 +223,7 @@ async function scenarioMaxCartSplit() {
   deep.els.get('checkout').onclick();
   ok(deep.calls.links.length === 0 && deep.els.get('toast').textContent.includes('Order too large'),
      'split toast still guards the handler');
-  const send = makeShop({ storage, tg: 'send', config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
+  const send = makeShop({ storage, tg: 'send', search: BASE_Q + '&src=kb', config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
   await flush();
   send.run('calcCheckout()');
   ok(send.els.get('checkout').disabled === false, 'same cart is orderable via sendData (no 64 cap)');
