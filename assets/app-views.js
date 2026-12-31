@@ -1587,6 +1587,90 @@ function syncOfflineBar(){const bar=$('#offlineBar');if(bar){bar.hidden=navigato
   addEventListener('resize',()=>close(true));
 })();
 
+/* v692 audit P2-01: an open tab kept the catalog it booted with
+   forever (the hourly visibility handler only checked for a new
+   service worker), so a weekly data refresh never reached a tab
+   left open. On visibility return, if the catalog in memory is
+   over an hour old, refetch items.json network-first (cache:
+   'no-store' is the SW's network-first signal, v662, so the
+   stale-while-revalidate copy cannot answer), compare
+   meta.catalog_fingerprint, and re-apply chunked only when it
+   changed. Unchanged fingerprint = zero DOM work. A failed or
+   shape-invalid fetch keeps the current catalog and retries on a
+   later return (5 min throttle, never a hammer loop). */
+let catalogFreshAt=0, catalogFreshBusy=false, catalogFreshRetryAt=0;
+function catalogFocusKey(){
+  const ae=document.activeElement;
+  if(!ae||ae===document.body)return '';
+  if(ae.id)return '#'+ae.id;
+  const d=ae.dataset||{};
+  if(d.type!==undefined)return '#typeList input[data-type="'+d.type+'"]';
+  if(d.flag!==undefined)return '#flagList input[data-flag="'+d.flag+'"]';
+  if(d.hue!==undefined)return '#hueList [data-hue="'+d.hue+'"]';
+  const tile=ae.closest&&ae.closest('.pb2-item[data-slot][data-id]');
+  if(tile)return '.pb2-item[data-slot="'+tile.dataset.slot+'"][data-id="'+tile.dataset.id+'"]';
+  const card=ae.closest&&ae.closest('.card[data-id]');
+  if(card)return '.card[data-id="'+card.dataset.id+'"]';
+  const row=ae.closest&&ae.closest('.cart-row[data-id]');
+  if(row&&ae.classList.length)return '.cart-row[data-id="'+row.dataset.id+'"] .'+ae.classList[0];
+  return '';
+}
+async function refreshCatalogIfStale(){
+  if(catalogFreshBusy||document.hidden||!DATA||!catalogFreshAt)return;
+  const now=Date.now();
+  if(now-catalogFreshAt<3600000||now<catalogFreshRetryAt)return;
+  catalogFreshBusy=true;
+  try{
+    const res=await fetch('data/items.json',{cache:'no-store',
+      ...(typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:{})});
+    if(!res.ok)throw new Error(res.status);
+    const candidate=await res.json();
+    validateItemsData(candidate); /* same fail-closed contract as boot */
+    catalogFreshAt=Date.now();
+    const fp=candidate.meta.catalog_fingerprint;
+    if(!fp||fp===DATA.meta.catalog_fingerprint)return; /* unchanged: no re-apply */
+    /* Filter indices are positions in types/hues; remap the user's
+       selection by name so a reordered list cannot silently
+       re-point a filter at a different type/hue. */
+    const oldTypes=[...state.types].map(i=>DATA.types[i]).filter(Boolean);
+    const oldHues=[...state.hues].map(i=>DATA.hues[i]).filter(Boolean);
+    const focusKey=catalogFocusKey();
+    const oldCurrent=current?JSON.stringify(current):'';
+    DATA=candidate; ITEMS=DATA.items;
+    byId=new Map(ITEMS.map(i=>[i[0],i]));
+    for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId));
+    state.types=new Set(oldTypes.map(n=>DATA.types.indexOf(n)).filter(i=>i>=0));
+    state.hues=new Set(oldHues.map(n=>DATA.hues.indexOf(n)).filter(i=>i>=0));
+    await buildNormCache(); /* chunked: 2,000-item slices, as boot */
+    renderMetaLine(); renderDataSync();
+    const sr=$('#search'); if(sr)sr.placeholder=t('search',{n:fmt(DATA.meta.count)});
+    if(current)current=byId.get(current[0])||current;
+    renderCart(); syncCartBtn(); /* prices/totals read byId; prunes vanished ids */
+    if(state.view==='catalog'){
+      if(filtersBuilt)await buildFiltersChunked();
+      await applyFiltersChunked(true); /* keep scroll, chunked scan/sort */
+    }else{
+      catalogStale=true; /* catalog rebuilds chunked on return */
+      if(state.view==='profile'&&profileLoaded&&typeof renderProfile==='function'){
+        if(typeof pbLists!=='undefined')for(const k of Object.keys(pbLists))delete pbLists[k];
+        $$('#pbPickers .pb2-results').forEach(b=>{delete b.dataset.sig;delete b.dataset.listSig});
+        renderProfile();
+      }
+    }
+    if(current&&!$('#drawer').hidden&&JSON.stringify(current)!==oldCurrent)
+      openDrawer(current,true); /* same item, keep focus/scroll */
+    if(focusKey&&(document.activeElement===document.body||!document.contains(document.activeElement))){
+      const el=document.querySelector(focusKey);
+      if(el)el.focus({preventScroll:true});
+    }
+    dbg('catalog refreshed '+fp);
+  }catch(err){
+    catalogFreshRetryAt=Date.now()+300000;
+    dbg('catalog refresh failed '+(err&&err.message||err));
+  }finally{catalogFreshBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCatalogIfStale()});
+
 let bindDone=false, initRunning=false;
 async function init(){
   if(initRunning)return; initRunning=true;
@@ -1600,7 +1684,8 @@ async function init(){
     let res; for(let i=0;i<3;i++){try{res=await fetch('data/items.json',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:undefined);if(res.ok)break}catch(e){if(i===2)throw e} await new Promise(r=>setTimeout(r,600))} if(!res||!res.ok)throw new Error(res&&res.status); /* v430: a hung fetch must not blank the page forever */
     const candidate=await res.json();
     validateItemsData(candidate);
-    DATA=candidate; /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
+    DATA=candidate; catalogFreshAt=Date.now(); /* v692 P2-01 freshness clock starts at boot load */
+    /* v531 audit P2-03: full tuple contract before byId/buildNormCache */
     dbg('data loaded '+DATA.items.length); /* v430: .data-ready only after the first complete render below, so refresh paints the page once */ ITEMS=DATA.items; byId=new Map(ITEMS.map(i=>[i[0],i])); for(const [oldId,newId] of Object.entries(ITEM_ALIASES))if(byId.has(newId))byId.set(oldId,byId.get(newId)); await buildNormCache(); /* v526: sliced, yields between 2,000-item chunks */ /* details: one shard on drawer open only, via ensureDetails */
     renderMetaLine();
     const earlyQ=$('#search').value; if(earlyQ)state.q=earlyQ;

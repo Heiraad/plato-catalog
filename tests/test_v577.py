@@ -43,7 +43,7 @@ class V577(unittest.TestCase):
         self.assertNotIn("$('#shareProfile')", body)
         self.assertNotIn("$('#pbUsername')", body)
         self.assertLess(body.count('\n'), 160)
-        self.assertEqual(v.count('addEventListener'), 114)  # v638 download chooser
+        self.assertEqual(v.count('addEventListener'), 115)  # v638 download chooser; v692 catalog freshness visibility
     def test_version(self):
         self.assertRegex(read('sw.js'),r"VERSION='v\d+'")
         self.assertRegex(read('index.html'),r'\?h=[0-9a-f]{16}')

@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v692: audit v688 stage 2 (P2-01): an open tab no longer keeps a stale catalog forever; on visibility return after 1h it refetches data/items.json network-first, compares meta.catalog_fingerprint, and re-applies chunked (norm cache, filters, grid) only when changed, preserving scroll, filter selection (remapped by name) and focus.
 - v691: Raw (Source) sort note replaced in five languages; English text is the owner wording verbatim.
 - v690: Raw (Source) sort puts the not-for-sale block first in descending order (last in ascending), so sellable Hype packs no longer sit above ranked not-for-sale items; sellable relative order unchanged.
 - v689: Hide/Show filters FLIP now slides in RTL too (FA/AR measure the right edge, where the sidebar column sits; v688 measured left and never animated there).
