@@ -15,6 +15,22 @@ listed separately).
 - v682: Add whole set button shortened to icon + short label in 5 languages, full text kept as aria-label.
 - v681: Clear cart row stagger-out animation (Your set Clear stays no-animation).
 - v680: compact rail Chat bubble bottom-aligned so the whole bubble shows; new drop first in the full catalog again, previous drop (Fawnling, Snowflake Star) kept in rail/catalog order via meta.previous_new_ids with pipeline rotation.
+- v679: audio sample labels translated in five languages; Default White and star-skin Default labels use translated keys.
+- v678: idle-warm bypasses closed (hidden/slow-network gates, SW warm dedupe and timeout).
+- v677: username/bio field-level error aria and limit toasts in five languages.
+- v676: profile JS single-flight on slow networks; RTL catalog card name letter-spacing reset.
+- v675: fix a JS-style comment that broke a test import (v674 follow-up).
+- v674: badge label clip headroom and compact badge-row fit; mobile h1 guard test.
+- v673: idle warm copies exact-hash profile pair from old cache; preview identity sync; stricter share-field sanitizing.
+- v672: boot no longer flashes own profile on legacy shared links; label-in-name for drawer/language/audio/download controls.
+- v671: profile download export can be cancelled (button tap or Escape), no file after cancel.
+- v670: animated-avatar still-download toast wording in five languages.
+- v669: download progress percent on the Download button.
+- v668: noscript, 404 and SW offline page in five languages.
+- v667: dead and duplicate i18n keys removed, parity kept.
+- v666: shop corrupt-cart guard, stock string handling, USDT zero display, pack sheet language switch.
+- v665: sort menu pointer selection closes without a focus ring.
+- v664: audit v660 stage 4 SW hashed-code verification, PNG wording ES/FR/AR, localized title.
 - v663: audit v660 stage 3 video decimate/MIME sniff/toBlob timeout, color picker roving radio, skin arrows browse, avatar editor reduced-motion, export focus guard.
 - v662: audit v660 stage 2 shop freshness/config zero/empty packs, auto rates on load with timeout+generation guard, SW no-store network-first.
 - v661: audit v660 stage 1 mobile sort menu click fix, single-key shortcuts off toggle + modifier guard.

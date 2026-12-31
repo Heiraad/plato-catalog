@@ -69,18 +69,18 @@ Heap stays at ~10 MB, so the benefit of trimming is small and the
 scroll-regression risk is real. This is revisited only if heap or
 scroll jank measurably worsens on a real phone.
 
-## Architecture review (2026-12-26, exact KiB file sizes refreshed 2026-12-31 at v659)
+## Architecture review (2026-12-26, exact KiB file sizes refreshed 2026-12-31 at v687)
 
 | File | Lines | Size | Role |
 |---|---|---|---|
-| `app.js` | 2,348 | 237.7 KiB | Catalog, search, filters, cart, i18n core |
-| `assets/app-views.js` | 1,679 | 123.1 KiB | Events, drawer, toasts, lazy-profile loader |
-| `assets/app-profile.js` | 2,218 | 142.7 KiB | Profile Builder (lazy, v538) |
-| `styles.css` | 1,421 | 94.0 KiB | Base + catalog styles |
-| `assets/styles-views.css` | 1,800 | 119.0 KiB | Events/drawer styles |
-| `assets/styles-profile.css` | 2,110 | 135.5 KiB | Profile Builder styles (lazy, v538) |
-| `index.html` | 294 | 41.9 KiB | Shell, CSP, preloads |
-| `sw.js` | 719 | 41.1 KiB | Service worker, offline core |
+| `app.js` | 2,384 | 238.6 KiB | Catalog, search, filters, cart, i18n core |
+| `assets/app-views.js` | 1,730 | 128.3 KiB | Events, drawer, toasts, lazy-profile loader |
+| `assets/app-profile.js` | 2,244 | 147.1 KiB | Profile Builder (lazy, v538) |
+| `styles.css` | 1,426 | 94.6 KiB | Base + catalog styles |
+| `assets/styles-views.css` | 1,817 | 120.2 KiB | Events/drawer styles |
+| `assets/styles-profile.css` | 2,110 | 135.8 KiB | Profile Builder styles (lazy, v538) |
+| `index.html` | 300 | 44.2 KiB | Shell, CSP, preloads |
+| `sw.js` | 741 | 44.5 KiB | Service worker, offline core |
 
 Findings:
 
