@@ -21,6 +21,14 @@ const top=desc.slice(0,30).map(it=>it[1]);
 const s23=top.filter(n=>n.startsWith('S23 '));
 const tier=n=>n.includes(' Elite ')?0:n.includes(' Gold ')?1:n.includes(' Silver ')?2:3;
 const firstNfs=desc.find(isNotForSale);if(!firstNfs[1].startsWith('S23 Elite'))throw new Error('first NFS not S23 Elite: '+firstNfs[1]);
+// v690: NFS block is the very top of raw-desc; no sellable Hype above it
+if(!desc[0][1].startsWith('S23 Elite'))throw new Error('raw-desc top not S23 Elite: '+desc[0][1]);
+const nfsCount=desc.filter(isNotForSale).length;
+if(desc.slice(0,nfsCount).some(it=>!isNotForSale(it)))throw new Error('sellable inside NFS top block');
+if(desc.slice(0,nfsCount).some(it=>/ Hype$/.test(it[1])))throw new Error('Hype in NFS top block');
+if(!desc[nfsCount][1].endsWith(' Hype'))throw new Error('first sellable after NFS block should be top Hype: '+desc[nfsCount][1]);
+if(asc.slice(-nfsCount).some(it=>!isNotForSale(it)))throw new Error('asc NFS not the bottom block');
+if(asc.slice(0,asc.length-nfsCount).some(isNotForSale))throw new Error('asc NFS leaked above sellable');
 for(let i=1;i<s23.length;i++)if(tier(s23[i])<tier(s23[i-1]))throw new Error('S23 tier order '+s23);
 const firstS22=desc.findIndex(it=>it[1].startsWith('S22 '));
 const lastS23=desc.map((it,i)=>it[1].startsWith('S23 ')?i:-1).reduce((a,b)=>Math.max(a,b));
