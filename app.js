@@ -595,7 +595,7 @@ function applyLang(saveChoice,deferCatalog){
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
   requestAnimationFrame(()=>{if(typeof moveTopPill==='function')moveTopPill();if(typeof movePbPill==='function')movePbPill()});
   if(saveChoice)store.set('plato-lang',lang); /* only explicit picks override browser default */
-  if(DATA){renderMetaLine();if(state.view==='profile'){cancelApplyFilters();catalogStale=true;if(profileLoaded)renderProfile()}else if(state.view==='events'){cancelApplyFilters();catalogStale=true;renderEvents()}else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)} /* v430: filters complete before first paint, schedule only warms profile/events; v526 boot defers catalog to the chunked first render in init, still before .data-ready paint */renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
+  if(DATA){renderMetaLine();if(state.view==='profile'){cancelApplyFilters();catalogStale=true;if(profileLoaded)renderProfile()}else if(state.view==='events'){cancelApplyFilters();catalogStale=true;renderEvents()}else if(!deferCatalog){scheduleFilters();/* v695 audit P2-02: a language switch already paints the new labels/dir in this task, so the 12k filter rebuild no longer has to block that paint: filter lists and grid rebuild in yielded slices (aria-busy via applyFiltersChunked), superseded cleanly by a newer switch/filter/view change. Boot still defers to the chunked first render in init, before .data-ready paint (v526). */buildFiltersChunked().then(ok=>{if(ok&&state.view==='catalog'&&!filterActive&&!filterDebTimer)return applyFiltersChunked(true) /* a currency/filter run already in flight renders the new language; do not cancel its fade */}).catch(()=>{})}renderCart();syncCartBtn();if(current&&!$('#drawer').hidden)openDrawer(current,true)}
 }
 
 let toastTimer=0,toastClearTimer=0,toastGen=0,toastLastMsg='',toastAnim=null,toastProgressAnim=null,toastExitAnim=null,toastDeadline=0,toastRemaining=0,toastHover=false,toastFocus=false,toastRingObserver=null;
@@ -835,6 +835,7 @@ function animateCurrencyGrid(){
   const grid=$('#grid'),rail=$('#newWeek');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(state.view!=='catalog'){catalogStale=true;return} /* v567 A-01 */
+  /* v695 P2-02 sync exception: reduced-motion (or no WAAPI) means instant by design, so there is no invisible window to yield in; the rebuild stays in this task rather than painting stale prices. */
   if(reduce||!grid||!grid.animate){applyFilters(false,true);return}
   const token=++curGridToken,y=scrollY;
   const visible=()=>[grid,rail&&!rail.hidden?rail:null].filter(Boolean);
@@ -843,10 +844,16 @@ function animateCurrencyGrid(){
     el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.99)'}],
       {duration:110,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
   }
-  setTimeout(()=>{
+  setTimeout(async()=>{
     if(token!==curGridToken)return;
     if(state.view!=='catalog'){catalogStale=true;cancelCurrencyGrid();return} /* v567 A-01: rebuild on return; never scroll/filter the other view */
-    applyFilters(true,true); /* keepScroll: no jump to top mid-switch */
+    /* v695 P2-02: the grid is faded out, so paint allows yielding:
+       rebuild in slices while invisible, fade back only once the
+       chunked run lands. A superseding filter/language/view change
+       cancels the fade (cancelCurrencyGrid) and this run returns
+       false, so no stale fade-in follows it. */
+    const landed=await applyFiltersChunked(true,true); /* keepScroll: no jump to top mid-switch */
+    if(!landed||token!==curGridToken||state.view!=='catalog')return;
     const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
     if(Math.abs(scrollY-Math.min(y,maxY))>1)scrollTo(0,Math.min(y,maxY));
     for(const el of visible()){
@@ -1177,8 +1184,10 @@ let filterGen=0,filterDebTimer=0,filterDebArgs=null,filterActive=false;
    cancellable. Scheduling bumps filterGen immediately (state already
    changed), so an in-flight run abandons at its next slice instead
    of rendering a mixed old/new state; only the latest run lands.
-   Sync applyFilters stays for same-task paths (currency fade,
-   language, view return, See all, hash) and cancels pending work. */
+   Sync applyFilters stays only where paint does not allow a yield
+   (v695 P2-02: reduced-motion currency, view return before first
+   paint, See all, hash) and cancels pending work; the currency
+   fade and language switch route through applyFiltersChunked. */
 function setFilterBusy(on){const g=$('#grid');if(g)g.setAttribute('aria-busy',String(!!on))}
 function cancelApplyFilters(){
   const had=!!filterDebTimer||filterActive;

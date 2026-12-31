@@ -16,7 +16,7 @@ class V535Tests(unittest.TestCase):
   self.assertIn("if(gen!==filterGen)return false; /* superseded: the newer run owns the grid */",js)
   # sync drive remains for same-task paths and cancels pending work
   self.assertIn("function applyFilters(keepScroll,fromCurrency){cancelApplyFilters();",js)
-  self.assertIn("applyFilters(true,true); /* keepScroll: no jump to top mid-switch */",js)
+  self.assertIn("await applyFiltersChunked(true,true); /* keepScroll: no jump to top mid-switch */",js)  # v695
   # sliced scan / price keys / facet counts, order kept
   self.assertIn("const run=function*(allowSub){",js)
   self.assertIn("out=yield* run(false);if(q&&out.length<10){allowSub=true;out=yield* run(true)}",js)

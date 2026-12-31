@@ -471,6 +471,7 @@ function switchView(v,fromHistory){
       else loadProfile().then(ok=>{if(token!==viewRenderToken||state.view!==v)return;if(ok)openProfile();else showProfileLoadError()});
     }
     else if(v==='events')renderEvents();
+    /* v695 P2-02 sync exception: view return renders in the tap task before first paint (v264 ghost root above); yielding here would paint the stale catalog, then pop the rebuilt one in. */
     else if(catalogStale&&DATA){buildFilters();applyFilters(true)}
     window.scrollTo({top:viewScroll[v]||0,behavior:'auto'});
     /* Settle header/compact state in the same task, before paint:

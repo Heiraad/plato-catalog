@@ -32,7 +32,7 @@ class V430RefreshGhostAndAuditTests(unittest.TestCase):
         self.assertNotIn("document.body.classList.add('data-ready'); dbg('data loaded'", views)
         # Filters complete before first paint (v526: boot defers to the
         # chunked slices in init, still before .data-ready).
-        self.assertIn("else if(!deferCatalog){buildFilters();scheduleFilters();applyFilters(true)}", read("app.js"))
+        self.assertIn("else if(!deferCatalog){scheduleFilters();", read("app.js"))  # v695: language rebuild chunked
         self.assertIn("await applyFiltersChunked(true)", views)
 
     def test_scroll_lock_p0(self):

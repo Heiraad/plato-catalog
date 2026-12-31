@@ -77,7 +77,7 @@ class UiFixSourceTests(unittest.TestCase):
     def test_currency_fade_cancelled_by_filter(self):
         self.assertIn("if(!fromCurrency", self.app)
         self.assertIn("cancelCurrencyGrid()", self.app)
-        self.assertIn("applyFilters(true,true)", self.app)
+        self.assertIn("applyFiltersChunked(true,true)", self.app)  # v695 chunked fade rebuild
 
     def test_saver_and_reduce_never_download_animation(self):
         self.assertIn("if(animStill())", self.app) # v685 pause joins saver/reduced
