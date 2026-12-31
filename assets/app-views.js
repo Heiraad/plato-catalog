@@ -1459,7 +1459,7 @@ function ensureDetails(it){
     promise=(async()=>{
       let det=null,fromShard=false;
       try{const j=await fetchJsonTimeout('data/details/'+shard+'.json');
-        if(detailsShapeOk(j)&&!(detailComplete()&&!(it[0] in j))){det=j;fromShard=true}}catch(e){}
+        if(detailsShapeOk(j)){det=j;fromShard=true} /* v700: shape only here; absent-id check is per waiter below, first waiter must not reject shard for others */}catch(e){}
       if(!det){ /* deploy-transition fallback: whole file, shared
                    across concurrent shard failures; every waiting
                    item extracts its own id and nothing of the
@@ -1480,7 +1480,8 @@ function ensureDetails(it){
     detailShardPromises.set(shard,promise);
   }
   return promise.then(det=>{
-    if(det&&!(detailComplete()&&!(it[0] in det)))applyDetail(it,det[it[0]]); /* absent in complete data: retry on reopen, never cache empty */
+    if(det&&detailComplete()&&!(it[0] in det))detailShardCache.delete(shard); /* stale shard for this waiter: evict, retry on reopen */
+    else if(det)applyDetail(it,det[it[0]]); /* absent in complete data: retry on reopen, never cache empty */
     paintDetail(it);
   }).catch(()=>{});
 }

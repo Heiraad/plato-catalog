@@ -9,6 +9,7 @@
 // Writes quality-report/soak.json. CI wiring: docs/QUALITY.md.
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { evidenceStamp } from './evidence.mjs';
 const budget = JSON.parse(readFileSync(new URL('./soak-budget.json', import.meta.url), 'utf8'));
 let server = null;
 let url = process.argv[2] || process.env.BASE_URL;
@@ -102,22 +103,50 @@ for (let i = 0; i < 10; i++) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
+/* Real-use cycles (audit v698 P2): profile/events/cart/search/language
+   x3, so growth budgets cover the whole app, not only drawer+scroll.
+   Interaction latency = click -> next painted frame (lab proxy,
+   explicitly NOT field INP). */
+const latencies = [];
+const timed = async (label, fn, settle = 400) => { const t0 = Date.now(); await fn();
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  latencies.push({ label, ms: Date.now() - t0 }); await page.waitForTimeout(settle); };
+let afterWarm = null;
+for (let i = 0; i < 3; i++) {
+  await timed('profile', async () => { await page.click('#tab-profile'); }, 600);
+  await timed('events', async () => { await page.click('#tab-events'); });
+  await timed('catalog', async () => { await page.click('#tab-catalog'); });
+  await timed('search', async () => { await page.fill('#search', 'gold'); }, 500);
+  await page.fill('#search', ''); await page.waitForTimeout(500);
+  await timed('cart', async () => { await page.click('#cartBtn'); });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.evaluate(lang => { const sel = document.querySelector('#langSel');
+    if (sel) { sel.value = lang; sel.dispatchEvent(new Event('change', { bubbles: true })); } }, i % 2 ? 'en' : 'fa');
+  await page.waitForTimeout(600);
+  if (i === 0) afterWarm = await metrics(); /* lazy profile/events first load is legitimate growth; leak = growth after warm */
+}
+await page.evaluate(() => { const sel = document.querySelector('#langSel');
+  if (sel) { sel.value = 'en'; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
+await page.waitForTimeout(800);
+const interactionMaxMs = latencies.length ? Math.max(...latencies.map(l => l.ms)) : 0;
 const afterDrawer = await metrics();
 await browser.close();
 if (server) server.kill();
 const fail = [];
 if (afterScroll.listeners > base.listeners + budget.listenerGrowth) fail.push(`scroll listener growth ${base.listeners} -> ${afterScroll.listeners}`);
-if (afterDrawer.listeners > afterScroll.listeners + budget.listenerGrowth)
-  fail.push(`listener growth ${afterScroll.listeners} -> ${afterDrawer.listeners}`);
+if (afterWarm && afterDrawer.listeners > afterWarm.listeners + budget.listenerGrowth)
+  fail.push(`listener growth after warm ${afterWarm.listeners} -> ${afterDrawer.listeners}`);
 if (afterDrawer.detached > afterScroll.detached + budget.detachedGrowth)
   fail.push(`detached growth ${afterScroll.detached} -> ${afterDrawer.detached}`);
-if (afterDrawer.domElements > afterScroll.domElements + budget.nodeGrowth)
-  fail.push(`DOM element growth ${afterScroll.domElements} -> ${afterDrawer.domElements}`);
+if (afterWarm && afterDrawer.domElements > afterWarm.domElements + budget.nodeGrowth)
+  fail.push(`DOM element growth after warm ${afterWarm.domElements} -> ${afterDrawer.domElements}`);
 if (afterDrawer.heapMB > budget.heapMB)
   fail.push(`heap ${afterDrawer.heapMB}MB > ${budget.heapMB}MB budget`);
+if (budget.interactionMaxMs && interactionMaxMs > budget.interactionMaxMs)
+  fail.push(`interaction latency ${interactionMaxMs}ms > ${budget.interactionMaxMs}ms budget (lab proxy, not INP)`);
 if (budget.longTaskMaxMs && afterDrawer.longTaskMaxMs > budget.longTaskMaxMs)
   fail.push(`long task max ${afterDrawer.longTaskMaxMs}ms > ${budget.longTaskMaxMs}ms budget`);
-const report = { generatedAt: new Date().toISOString(), url, budget, base, afterScroll, afterDrawer, pass: fail.length === 0, failed: fail };
+const report = { evidence: evidenceStamp(), generatedAt: new Date().toISOString(), url, budget, base, afterScroll, afterWarm, afterDrawer, latencies, interactionMaxMs, interactionNote: 'click-to-paint lab proxy, not field INP (UNVERIFIED)', pass: fail.length === 0, failed: fail };
 mkdirSync(new URL('../quality-report', import.meta.url), { recursive: true });
 writeFileSync(new URL('../quality-report/soak.json', import.meta.url), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));

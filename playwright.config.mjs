@@ -22,6 +22,7 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['json', { outputFile: 'quality-report/playwright.json' }],
+    ['./tools/playwright_evidence.mjs'],
     ['html', { outputFolder: 'quality-report/playwright-html', open: 'never' }],
   ],
   use: {

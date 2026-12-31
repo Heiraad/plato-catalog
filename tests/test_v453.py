@@ -19,7 +19,14 @@ class V453DocsA11yTests(unittest.TestCase):
         html=read("index.html")
         for tab in ("identity","banner","frame","bubble","badge","set"):
             self.assertIn(f'id="pb-tab-{tab}"', html)
+        for tab in ("identity","set"):  # panels exist pre-lazy
             self.assertIn(f'aria-controls="pb-panel-{tab}"', html)
+        for tab in ("banner","frame","bubble","badge"):
+            # v700: picker panels are lazy; no dangling aria-controls
+            # pre-load, roving tabindex, syncPbTabs wires aria-controls
+            self.assertNotIn(f'aria-controls="pb-panel-{tab}"', html)
+            self.assertIn(f'id="pb-tab-{tab}" data-pb-tab="{tab}" aria-selected="false" tabindex="-1"', html)
+        self.assertIn("b.setAttribute('aria-controls',panel.id)", read("assets/app-views.js"))
         self.assertIn('id="pb-panel-identity" role="tabpanel" aria-labelledby="pb-tab-identity"', html)
         self.assertIn('id="pb-panel-set" role="tabpanel" aria-labelledby="pb-tab-set"', html)
         self.assertIn('id="pb-panel-${slot}" role="tabpanel" aria-labelledby="pb-tab-${slot}"', read("assets/app-views.js"))

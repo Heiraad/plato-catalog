@@ -8,6 +8,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeF
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { evidenceStamp } from './evidence.mjs';
 
 const budget = JSON.parse(readFileSync(new URL('../budget.json', import.meta.url), 'utf8'))[0];
 let server = null;
@@ -54,8 +55,14 @@ try {
   process.exit(2);
 }
 
+let chromePath = process.env.CHROME_BIN || undefined;
+if (!chromePath) { try { const { chromium } = await import('@playwright/test'); chromePath = chromium.executablePath();
+  if (!existsSync(chromePath)) { /* headless-shell install layout */
+    const alt = chromePath.replace(/chromium-(\d+)\/chrome-linux64\/chrome$/,
+      'chromium_headless_shell-$1/chrome-headless-shell-linux64/chrome-headless-shell');
+    chromePath = existsSync(alt) ? alt : undefined; } } catch {} }
 const chrome = await launch({
-  chromePath: process.env.CHROME_BIN || undefined,
+  chromePath,
   chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'],
 });
 
@@ -107,7 +114,20 @@ async function run(formFactor, warmOnly = false) {
       status: kb === null ? 'UNVERIFIED (audit missing)' : (kb <= r.budget ? 'pass' : 'FAIL'),
     });
   }
-  return { formFactor, scores, checks };
+  /* First-party vs third-party split (audit v698 P1): CDN image
+     weather must not loosen the budget for bytes we control. */
+  const reqs = lhr.audits['network-requests']?.details?.items || [];
+  const origin = new URL(url).origin;
+  const split = { firstPartyKB: 0, thirdPartyKB: 0, thirdPartyHosts: {} };
+  for (const r of reqs) { const kb = (r.transferSize || 0) / 1024;
+    try { const u = new URL(r.url); if (u.origin === origin) split.firstPartyKB += kb;
+      else { split.thirdPartyKB += kb; split.thirdPartyHosts[u.host] = +(((split.thirdPartyHosts[u.host]||0) + kb).toFixed(1)); } }
+    catch { split.thirdPartyKB += kb; } }
+  split.firstPartyKB = +split.firstPartyKB.toFixed(1); split.thirdPartyKB = +split.thirdPartyKB.toFixed(1);
+  if (budget.firstPartyTotalKB) checks.push({ kind: 'resource', metric: 'resource:first-party-total',
+    budget: budget.firstPartyTotalKB, actual: split.firstPartyKB,
+    status: split.firstPartyKB <= budget.firstPartyTotalKB ? 'pass' : 'FAIL' });
+  return { formFactor, scores, checks, split };
 }
 
 try {
@@ -121,7 +141,7 @@ try {
     .filter(c => c.status === 'FAIL' && (r === cold ? c.kind === 'resource' : c.kind === 'timing'))
     .map(c => `${r.formFactor} ${c.metric} ${c.actual} > budget ${c.budget}`));
   const report = {
-    generatedAt: new Date().toISOString(), url, budget,
+    evidence: evidenceStamp(), generatedAt: new Date().toISOString(), url, budget,
     runs, pass: failed.length === 0, failed,
   };
   mkdirSync(new URL('../quality-report', import.meta.url), { recursive: true });
@@ -132,7 +152,8 @@ try {
     for (const c of r.checks) console.log(`  ${c.metric}: ${c.actual} vs budget ${c.budget} — ${c.status}`);
   }
   if (failed.length) { console.error('FAIL:', failed.join('; ')); process.exitCode = 1; }
-  else console.log('OK: all measured Lighthouse budgets pass (INP UNVERIFIED in lab)');
+  else console.log('cold timings are reported, not gated (repeat-visit budget); resource budgets gate on cold.');
+  if (!failed.length) console.log('OK: all measured Lighthouse budgets pass (INP UNVERIFIED in lab)');
 } finally {
   await chrome.kill();
   if (server) server.close();

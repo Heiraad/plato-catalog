@@ -5,7 +5,7 @@ class V631(unittest.TestCase):
   b=json.loads((R/'tools/soak-budget.json').read_text())
   self.assertEqual(b['heapMB'],15);self.assertIn('detachedGrowth',b)
   s=(R/'tools/perf_soak.mjs').read_text()
-  for k in ['soak-budget.json','takeHeapSnapshot',"startsWith('Detached ')","afterScroll.listeners + budget.listenerGrowth","afterScroll.detached + budget.detachedGrowth"]:
+  for k in ['soak-budget.json','takeHeapSnapshot',"startsWith('Detached ')","afterWarm.listeners + budget.listenerGrowth","afterScroll.detached + budget.detachedGrowth"]:
    self.assertIn(k,s)
   self.assertNotIn('> 15',s)
 if __name__=='__main__':unittest.main()

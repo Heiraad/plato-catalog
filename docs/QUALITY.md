@@ -9,8 +9,8 @@ dependencies; everything here is dev-only tooling (`package.json`).
 |---|---|---|
 | Playwright E2E | `npm run test:e2e` | Catalog boot/search/drawer, desktop hide-show + mobile filter sheet, Profile Builder (incl. hotspot current-value labels), Events, cart add/remove, shop shell, RTL (fa) — desktop 1280, mobile 390, rtl-desktop projects |
 | axe a11y | `npm run test:a11y` | No critical/serious WCAG 2 A/AA violations on catalog/profile/events; moderate/minor findings attached to the report, never dropped |
-| Lighthouse budgets | `npm run test:lighthouse` | `budget.json` timings/resource sizes against a local server; exits non-zero on any budget breach |
-| CDP soak | `npm run test:soak` | Heap/listener/detached/node growth + long tasks over scroll + drawer cycles vs `tools/soak-budget.json` |
+| Lighthouse budgets | `npm run test:lighthouse` | `budget.json` timings/resource sizes (incl. first-party total split from third-party CDN bytes; cold timings reported, repeat-visit timings gated) against a local server, Chromium auto-detected from the Playwright install when CHROME_BIN is unset; exits non-zero on any budget breach |
+| CDP soak | `npm run test:soak` | Heap/listener/detached/node growth + long tasks over scroll, drawer, profile/events/cart/search/language cycles (growth vs after-warm baseline; click-to-paint interaction latency is a lab proxy, not field INP) vs `tools/soak-budget.json` |
 | Report | `npm run quality:report` | Aggregates `quality-report/` into `quality-report/QUALITY-REPORT.md` (+ JSON), UNVERIFIED for any gate that did not run |
 
 `npm run quality` runs all of it. External hosts are blocked in E2E

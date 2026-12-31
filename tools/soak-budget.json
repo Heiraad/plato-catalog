@@ -3,6 +3,7 @@
   "listenerGrowth": 5,
   "detachedGrowth": 100,
   "nodeGrowth": 500,
-  "note": "Soak-specific limits (budget.json is Lighthouse format and has no heap/listener fields). Measured 2026-12-31 local headless shell: heap 7.33MB, detached 0, listener growth +4, longTaskMax 254ms. Ceilings are regression guards ~2x measured; ratchet down after CI runs.",
-  "longTaskMaxMs": 500
+  "note": "Measured 2026-12-31 headless, external blocked: heap ~8.4MB after profile/events/cart/search/language cycles, detached 0, longTaskMax 925ms (language/profile rebuild), interaction click-to-paint max measured in soak.json. Ceilings are regression guards just above measured; ratchet down, never up without evidence.",
+  "longTaskMaxMs": 1000,
+  "interactionMaxMs": 1500
 }

@@ -39,6 +39,21 @@ class QualityEngine(unittest.TestCase):
         self.assertIn('UNVERIFIED', rep)
         self.assertIn('QUALITY-REPORT.md', rep)
 
+    def test_evidence_stamp_and_stale_rejection(self):
+        ev = (R / 'tools/evidence.mjs').read_text()
+        for needle in ('GITHUB_SHA', 'budgetHash', 'stampFresh', 'stale'):
+            self.assertIn(needle, ev)
+        rep = (R / 'tools/quality_report.mjs').read_text()
+        self.assertIn('STALE', rep); self.assertIn('previous', rep)
+        self.assertIn('playwright_evidence', (R / 'playwright.config.mjs').read_text())
+        for f in ('tools/lighthouse.mjs', 'tools/perf_soak.mjs'):
+            self.assertIn('evidenceStamp()', (R / f).read_text(), f)
+        lh = (R / 'tools/lighthouse.mjs').read_text()
+        self.assertIn('firstPartyKB', lh); self.assertIn('chromium_headless_shell', lh)
+        soak = (R / 'tools/perf_soak.mjs').read_text()
+        for needle in ('afterWarm', 'interactionMaxMs', 'not field INP'):
+            self.assertIn(needle, soak)
+
     def test_workflow_patch_for_owner(self):
         wf = (R / 'docs/github-workflow-quality.yml').read_text()
         for needle in ('actions/upload-artifact', 'quality-report/', 'npm ci',
