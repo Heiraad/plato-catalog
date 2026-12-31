@@ -115,10 +115,10 @@ async function scenarioConfigRace() {
   const s = makeShop({ config: () => d.promise });
   await flush(); // catalog in, config still pending
   ok(s.els.get('checkout').disabled === true, 'checkout disabled while config pending');
-  ok(s.els.get('checkout').textContent.includes('Loading prices'), 'checkout shows config-loading text');
+  ok(s.els.get('checkout').textContent.includes('Checking latest prices'), 'checkout shows config-loading text');
   s.els.get('checkout').onclick();
   ok(s.calls.links.length === 0, 'checkout handler blocked before config settles');
-  ok(s.els.get('toast').textContent.includes('Loading prices'), 'blocked checkout explains why');
+  ok(s.els.get('toast').textContent.includes('Checking latest prices'), 'blocked checkout explains why');
   s.run("selectPack(packData().find(p => p.cat === 'pips' && p.amount === 10))");
   ok(s.run('selPack.price') === 200000, 'pack snapshot starts at query price');
   ok(s.els.get('packBuy').disabled === true, 'packBuy disabled while config pending');
@@ -153,7 +153,7 @@ async function scenarioConfigFailure() {
   await flush();
   ok(s.run('configState') === 'failed', 'config failure settles as failed');
   ok(s.els.get('checkout').disabled === false, 'checkout enabled on query fallback after config failure');
-  ok(s.els.get('rates').innerHTML.includes('Final price in bot'),
+  ok(s.els.get('rates').innerHTML.includes('Latest prices could not load'),
      'config failure warning is visible in rates');
   s.els.get('checkout').onclick();
   ok(s.calls.links.length === 1, 'checkout proceeds on fallback after failed config');
@@ -165,7 +165,7 @@ async function scenarioHandlerRechecks() {
   s.run("selectPack(packData().find(p => p.cat === 'pips' && p.amount === 10))");
   s.run('shopOpen = false'); // closed after the sheet rendered; button state is stale
   s.els.get('packBuy').onclick();
-  ok(s.calls.links.length === 0 && s.els.get('toast').textContent.includes('Closed'),
+  ok(s.calls.links.length === 0 && s.els.get('toast').textContent.includes('closed'),
      'packBuy rechecks shopOpen in-handler');
   s.els.get('checkout').onclick();
   ok(s.calls.links.length === 0, 'checkout rechecks shopOpen in-handler');
@@ -191,7 +191,7 @@ async function scenarioFriendOverflow() {
   ok(!s.els.get('friendHint').classList.contains('warn'), 'short friend link fits, no warning');
   s.els.get('friendLink').value = longLink;
   s.run('calcCheckout()');
-  ok(s.els.get('friendHint').textContent.includes('Bot will ask for link'), 'cart friend-overflow warning shown');
+  ok(s.els.get('friendHint').textContent.includes("won't fit"), 'cart friend-overflow warning shown');
   ok(s.els.get('friendHint').classList.contains('warn'), 'friend-overflow hint is styled as warning');
   ok(s.els.get('checkout').disabled === false, 'friend overflow warns but does not block the order');
   s.els.get('checkout').onclick();
@@ -201,7 +201,7 @@ async function scenarioFriendOverflow() {
   s.run("selectPack(packData().find(p => p.cat === 'pips' && p.amount === 10))");
   s.els.get('packFriendLink').value = longLink;
   s.run('calcPack()');
-  ok(s.els.get('packFriendHint').textContent.includes('Bot will ask for link'), 'pack friend-overflow warning shown');
+  ok(s.els.get('packFriendHint').textContent.includes("won't fit"), 'pack friend-overflow warning shown');
   ok(s.els.get('packBuy').disabled === false, 'pack friend overflow warns but does not block');
   s.els.get('packBuy').onclick();
   ok(startOf(s.calls.links[1]).length <= 64, 'pack overflow order within 64 chars');
@@ -219,9 +219,9 @@ async function scenarioMaxCartSplit() {
      'max cart bare deep link exceeds 64 chars (fixture sanity)');
   deep.run('calcCheckout()');
   ok(deep.els.get('checkout').disabled === true, 'unorderable deep-link cart disables checkout up front');
-  ok(deep.els.get('checkout').textContent.includes('Remove or split it'), 'split capacity stated on the button');
+  ok(deep.els.get('checkout').textContent.includes('Order too large'), 'split capacity stated on the button');
   deep.els.get('checkout').onclick();
-  ok(deep.calls.links.length === 0 && deep.els.get('toast').textContent.includes('Remove or split it'),
+  ok(deep.calls.links.length === 0 && deep.els.get('toast').textContent.includes('Order too large'),
      'split toast still guards the handler');
   const send = makeShop({ storage, tg: 'send', search: BASE_Q + '&src=kb', config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
   await flush();
@@ -238,7 +238,7 @@ async function scenarioStaleRate() {
     config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
   await flush();
   ok(stale.run('R.rts') === now - 3600, 'rts parsed with timestamp cap, not zeroed by rate cap');
-  ok(stale.els.get('rates').innerHTML.includes('Old rates; refresh'), 'stale-rate warning fires');
+  ok(stale.els.get('rates').innerHTML.includes('Rates may be old'), 'stale-rate warning fires');
   const repro = makeShop({ search: BASE_Q + '&mode=auto&rts=1790000000',
     config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
   await flush();
@@ -246,7 +246,7 @@ async function scenarioStaleRate() {
   const fresh = makeShop({ search: BASE_Q + '&mode=auto&rts=' + (now - 60),
     config: () => Promise.resolve(jsonRes(SIMPLE_CFG)) });
   await flush();
-  ok(!fresh.els.get('rates').innerHTML.includes('Old rates; refresh'), 'fresh rates show no stale warning');
+  ok(!fresh.els.get('rates').innerHTML.includes('Rates may be old'), 'fresh rates show no stale warning');
 }
 
 async function scenarioConfigValidation() {
@@ -286,7 +286,7 @@ async function scenarioConfigValidation() {
     'invalid price/cat dropped, missing price from sell rates');
   s.run('selectPack(configPacks[0])');
   ok(s.els.get('packBuy').disabled === true &&
-     s.els.get('packBuy').textContent.includes('No price'),
+     s.els.get('packBuy').textContent.includes('Price not set'),
      'explicit zero-price pack is not buyable at a recomputed price');
 }
 
