@@ -221,12 +221,18 @@ let lang=['fa','en','ar'].includes(Q.get('lang'))?Q.get('lang'):(store.get('lang
 if(!I18N[lang])lang='fa';
 const FRIEND_HOSTS=new Set(['platoapp.com','www.platoapp.com','platoapp.page.link','plato.page.link']);
 function normalizeFriendLink(v){const raw=String(v||'').trim();if(!raw)return'';if(raw.length>2000)return null;const m=raw.match(/https?:\/\/[^\s<>"']+/);if(!m)return null;try{const u=new URL(m[0].replace(/[).,،؛]+$/,''));if(!FRIEND_HOSTS.has(u.hostname.toLowerCase())||u.username||u.password||(u.port&&u.port!=='80'&&u.port!=='443')||!u.pathname||u.pathname==='/')return null;const out='https://'+u.hostname.toLowerCase()+u.pathname+u.search;return out.length<=500?out:null}catch(e){return null}}
-function friendSuffix(link){if(!link)return'.n';const raw=link.replace(/^https:\/\//,'');return'.f'+btoa(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-const b64url=s=>btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-/* Deep-link format is the bot's parser contract: never change it here.
-   bare = order without any friend suffix; full = bare + suffix. */
-function cartStart(entries,pid,flink){const specs=entries.map(({item,qty,currency})=>(+item[0]).toString(36)+'.'+clampQty(qty).toString(36)+'.'+(currency==='pips'?'p':'c')).join('-');const bare=`c_${lang}_${specs}_${b64url(pid)}`;return{bare,full:bare+friendSuffix(flink)}}
-function packStart(p,qty,pid,flink){const bare=`p_${lang}_${p.cat}_${p.amount}_${qty}_${b64url(pid)}`;return{bare,full:bare+friendSuffix(flink)}}
+/* Telegram start parameters allow ONLY A-Za-z0-9_- (max 64). The old
+   payload used '.' separators, so Telegram silently dropped it on the
+   phone: app closed, no /start, no order (2026-12-31). v2 payloads use
+   '-' inside specs and base62 tokens (no '-'/'_' inside) for Plato ID
+   and friend link, so every character is legal. */
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function b62encode(big){if(big===0n)return'0';let out='';while(big>0n){out=B62[Number(big%62n)]+out;big/=62n}return out}
+const PID_CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_';
+function pidToken(pid){let v=0n;for(const ch of pid)v=v*63n+BigInt(PID_CHARS.indexOf(ch));return String(pid.length).padStart(2,'0')+b62encode(v)}
+function friendSuffix(link){if(!link)return'_n';const raw=link.replace(/^https:\/\//,'');let v=0n;for(let i=0;i<raw.length;i++)v=v*256n+BigInt(raw.charCodeAt(i));return'_f'+String(raw.length).padStart(3,'0')+b62encode(v)}
+function cartStart(entries,pid,flink){const specs=entries.map(({item,qty,currency})=>(+item[0]).toString(36)+'-'+clampQty(qty).toString(36)+'-'+(currency==='pips'?'p':'c')).join('-');const bare=`c2_${lang}_${specs}_${pidToken(pid)}`;return{bare,full:bare+friendSuffix(flink)}}
+function packStart(p,qty,pid,flink){const bare=`p2_${lang}_${p.cat}_${p.amount}_${qty}_${pidToken(pid)}`;return{bare,full:bare+friendSuffix(flink)}}
 /* sendData only works from a reply-keyboard launch; menu-button, inline,
    main-app and old cached buttons have no query_id either, so query_id
    cannot tell them apart and sendData silently closed the app with no
@@ -263,7 +269,7 @@ function finishSubmit(start,payload,clearCartAfter){
   try{closeSheets()}catch(e){}sending=true;try{updateCartBar()}catch(e){}
   if(deepLinkMode()){
     tg.openTelegramLink(`https://t.me/PLATO_eXQ_Bot?start=${start}`);
-    setTimeout(()=>{try{tg.close()}catch(e){}},450);
+    setTimeout(()=>{try{tg.close()}catch(e){}},900);
     armSendingReset();return;
   }
   tg.sendData(JSON.stringify(payload));armSendingReset();
@@ -587,7 +593,7 @@ $('checkout').onclick=()=>{
   if(deepLinkMode()){
     const link=cartStart(entries,pid,flink);
     const start=link.full.length<=64?link.full:link.bare; // overflow: bot asks for the link (warned in calcCheckout)
-    if(start.length>64){toast(t().splitOrder);calcCheckout();return}
+    if(start.length>64||!/^[A-Za-z0-9_-]+$/.test(start)){toast(t().splitOrder);calcCheckout();return}
     finishSubmit(start,payload,true);return;
   }
   if(tg&&tg.sendData){finishSubmit('',payload,true);return}
