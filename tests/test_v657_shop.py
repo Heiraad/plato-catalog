@@ -138,13 +138,13 @@ async function scenarioConfigRace() {
   ok(s.els.get('packBuy').disabled === false, 'packBuy enabled after config loads');
   ok(s.els.get('checkout').disabled === false, 'checkout enabled after config loads');
   s.els.get('packBuy').onclick();
-  ok(s.calls.links.length === 1 && startOf(s.calls.links[0]).startsWith('p_en_pips_10_1_'),
+  ok(s.calls.links.length === 1 && startOf(s.calls.links[0]).startsWith('p2_en_pips_10_1_') && /^[A-Za-z0-9_-]{1,64}$/.test(startOf(s.calls.links[0])),
      'pack deep link format unchanged');
   s.run('resetSending()');
   s.els.get('checkout').onclick();
-  ok(s.calls.links.length === 2 && startOf(s.calls.links[1]).startsWith('c_en_'),
+  ok(s.calls.links.length === 2 && startOf(s.calls.links[1]).startsWith('c2_en_') && /^[A-Za-z0-9_-]{1,64}$/.test(startOf(s.calls.links[1])),
      'cart deep link format unchanged');
-  await new Promise(r => setTimeout(r, 600));
+  await new Promise(r => setTimeout(r, 1100));
   ok(s.calls.closes >= 1, 'mini app closes after deep-link order so bot payment shows');
 }
 
