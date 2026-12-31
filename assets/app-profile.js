@@ -261,7 +261,7 @@ function renderPbBubble(){
   txt.textContent=profile.bio||sampleBio();
   const a=bubble?pbAsset('bubble',bubble[0]):null;
   const mini=$('#pbMiniBubble'), miniSrc=a?cdn(a[1]||a[0]):'';
-  if(mini&&mini.dataset.src!==miniSrc){mini.classList.remove('pb-reserve');mini.dataset.src=miniSrc;mini.innerHTML=a?`<img class="pb2-mini-bubble" fetchpriority="high" src="${esc(miniSrc)}" alt="" title="${esc(bubble[1])}">`:''}
+  if(mini&&mini.dataset.src!==miniSrc){mini.classList.remove('pb-reserve');mini.dataset.src=miniSrc;mini.innerHTML=a?`<img class="pb2-mini-bubble" decoding="async" fetchpriority="high" src="${esc(miniSrc)}" alt="" title="${esc(bubble[1])}">`:''}
   box.classList.toggle('has-art',!!a);
   txt.style.color=a?(a[2]||'#ffffff'):'';
   if(!a){cv.width=0;cv.height=0;pbBubbleSrc='';pbBubbleImg=null;pbBubbleCanvas=null;pbBubbleCanvasSrc='';pbBubblePaintedSrc='';return}
@@ -1672,7 +1672,7 @@ function renderProfile(){
     const bannerUrl=banner?(bannerAsset?cdn(bannerAsset[0]):imgUrl(banner)):'';
     const bannerPoster=banner&&banner[8]?(weservStatic(bannerUrl)||(animStill()?'':bannerUrl)):bannerUrl; /* v567 F-01: saver/reduced + proxy down = no animated original as poster */
     pbSwapArt($('#pbBanner'),banner
-      ?`<img ${banner[8]?`class="anim${bannerPoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}"${bannerPoster?` src="${esc(bannerPoster)}"`:``}`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
+      ?`<img decoding="async" ${banner[8]?`class="anim${bannerPoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(bannerUrl)}"${bannerPoster?` src="${esc(bannerPoster)}"`:``}`:`fetchpriority="high" src="${esc(bannerUrl)}"`} alt="">`
       :`<span>${t('banner')}</span>`,banner?[bannerUrl]:[]);
   }
   const frameAsset=frame?pbAsset('frame',frame[0]):null;
@@ -1680,8 +1680,8 @@ function renderProfile(){
   const frameSig=(frame?frame[0]+'|'+(frameAsset?cdn(frameAsset[0]):imgUrl(frame))+'|'+layer:'none')+'|avatar:'+(pbSharedView?'shared-default':pbAvatarVer)+(pbEffectiveAvatar()?'|motion:'+(animStill()?'still':'anim'):''); /* v658 freeze follows reduced-motion/saver */
   if(frameSig!==lastFrameSig){
     lastFrameSig=frameSig;
-    const avatarHtml=`<img class="pb2-avatarImg" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
-    const frameHtml=frame?`<img class="pb2-frameImg" fetchpriority="high" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="">`:'';
+    const avatarHtml=`<img class="pb2-avatarImg" decoding="async" src="${esc(pbEffectiveAvatar()||PB_DEFAULT_AVATAR)}" alt="">`;
+    const frameHtml=frame?`<img class="pb2-frameImg" decoding="async" fetchpriority="high" src="${esc(frameAsset?cdn(frameAsset[0]):imgUrl(frame))}" alt="">`:'';
     pbSwapArt($('#pbFrame'),layer==='under'?frameHtml+avatarHtml:avatarHtml+frameHtml,
       [frame?(frameAsset?cdn(frameAsset[0]):imgUrl(frame)):'',pbEffectiveAvatar()||PB_DEFAULT_AVATAR]);
   }
@@ -1692,7 +1692,7 @@ function renderProfile(){
     const badgeUrl=badge?(badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)):'';
     const badgePoster=badge&&badge[8]?(weservStatic(badgeUrl)||(animStill()?'':badgeUrl)):badgeUrl;
     pbSwapArt($('#pbBadgeArt'),badge
-      ?(badge[8]?`<img class="pb2-badgeImg anim${badgePoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeUrl)}"${badgePoster?` src="${esc(badgePoster)}"`:''} alt="" title="${esc(badge[1])}">`:`<img class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeUrl)}" alt="" title="${esc(badge[1])}">`):'',
+      ?(badge[8]?`<img decoding="async" class="pb2-badgeImg anim${badgePoster?'':' anim-paused'}" data-prio="1" data-poster="1" fetchpriority="high" data-anim-src="${esc(badgeUrl)}"${badgePoster?` src="${esc(badgePoster)}"`:''} alt="" title="${esc(badge[1])}">`:`<img decoding="async" class="pb2-badgeImg" fetchpriority="high" src="${esc(badgeUrl)}" alt="" title="${esc(badge[1])}">`):'',
       badge?[badgeAsset?cdn(badgeAsset[0]):imgUrl(badge)]:[]);
   }
   /* v250: remember exact preview art so the boot script can preload

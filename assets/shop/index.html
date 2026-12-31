@@ -46,8 +46,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 .loadMore{display:none;margin:2px 16px 18px;width:calc(100% - 32px);min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--txt);font-weight:800}.loadMore.show{display:block}
 .cartBar{position:fixed;z-index:25;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:54px;border:0;border-radius:17px;background:linear-gradient(135deg,var(--acc2),#00a8ff);color:#03251d;padding:10px 16px;display:none;align-items:center;justify-content:space-between;gap:12px;font-weight:900;box-shadow:0 12px 32px rgba(0,0,0,.38)}.cartBar.show{display:flex}
 .backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.58);opacity:0;pointer-events:none;transition:opacity .22s}.backdrop.show{opacity:1;pointer-events:auto}
-.sheet{position:fixed;inset-inline:0;bottom:0;z-index:31;max-height:min(88dvh,760px);overflow-y:auto;background:var(--card2);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s;box-shadow:0 -18px 50px rgba(0,0,0,.4)}
-.sheet.open{transform:none}.sheet h2{margin:0 42px 12px 0;font-size:17px}[dir=ltr] .sheet h2{margin:0 0 12px 42px}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:31;max-height:min(88dvh,760px);overflow-y:auto;background:var(--card2);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility 0s .25s;box-shadow:0 -18px 50px rgba(0,0,0,.4)}
+.sheet.open{transform:none;visibility:visible;transition:transform .25s,visibility 0s}.sheet h2{margin:0 42px 12px 0;font-size:17px}[dir=ltr] .sheet h2{margin:0 0 12px 42px}
 .close{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:19px;display:grid;place-items:center}
 .row{display:flex;gap:12px;align-items:center}.sheet .hero{width:72px;height:72px;object-fit:contain;background:var(--card);border-radius:16px;padding:7px;flex:0 0 auto}
 .sheet .name{font-weight:800;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.sheet .mut{color:var(--mut);font-size:12px;line-height:1.6;margin-top:3px}
@@ -99,9 +99,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
 <button class="cartBar" id="cartBar"><span id="cartBarText"></span><span id="cartBarTotal" dir="ltr"></span></button>
 <div class="backdrop" id="backdrop"></div>
 
-<section class="sheet" id="itemSheet" role="dialog" aria-modal="true" aria-labelledby="sName">
+<section class="sheet" id="itemSheet" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="sName">
   <button class="close" data-close aria-label="Close">×</button>
-  <div class="row"><img class="hero" id="sImg" alt=""><div><div class="name" id="sName"></div><div class="mut" id="sMeta"></div></div></div>
+  <div class="row"><img class="hero" id="sImg" decoding="async" alt=""><div><div class="name" id="sName"></div><div class="mut" id="sMeta"></div></div></div>
   <div class="payChoice" id="payChoice" hidden><label id="lPayWith"></label><div class="payOptions" id="payOptions"></div></div>
   <div class="calc">
     <div><label id="lQty" for="qty"></label><div class="stepper" id="qtyStepper"><button id="qtyMinus" type="button">−</button><input id="qty" type="number" min="1" max="999" value="1" inputmode="numeric"><button id="qtyPlus" type="button">+</button></div><div class="fixedQty" id="qtyFixed" dir="ltr" hidden>× 1</div></div>
@@ -115,7 +115,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   <div class="note" id="itemNote"></div>
 </section>
 
-<section class="sheet" id="packSheet" role="dialog" aria-modal="true" aria-labelledby="packName">
+<section class="sheet" id="packSheet" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="packName">
   <button class="close" data-close aria-label="Close">×</button>
   <div class="name" id="packName" style="font-size:19px"></div><div class="mut" id="packMeta"></div>
   <div class="calc">
@@ -133,7 +133,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,14,26,.92);backdrop-f
   <div class="note" id="packNote"></div>
 </section>
 
-<section class="sheet" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+<section class="sheet" id="cartSheet" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="cartTitle">
   <button class="close" data-close aria-label="Close">×</button>
   <h2 id="cartTitle"></h2>
   <div class="cartList" id="cartList"></div>
@@ -390,8 +390,14 @@ function updateCartBar(){
   $('cartBarText').textContent=`🛒 ${t().viewCart} · ${fmt(count)}`;
   $('cartBarTotal').textContent=x.priced?(isForeignLang()?fmtUsdt(x.usdt)+' USDT':fmt(x.toman)+' '+t().toman):'—';
 }
-function openSheet(id){document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('open',s.id===id));$('backdrop').classList.add('show');const c=$(id).querySelector('.close');if(c)c.focus({preventScroll:true})}
-function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));$('backdrop').classList.remove('show')}
+let sheetOpener=null; /* v699: closed sheets were keyboard-reachable (transform only); inert+visibility+aria-hidden now agree, focus traps inside the open sheet and returns to the opener */
+function openSheet(id){const ae=document.activeElement;if(ae&&!ae.closest('.sheet'))sheetOpener=ae;
+  document.querySelectorAll('.sheet').forEach(s=>{const on=s.id===id;s.classList.toggle('open',on);s.inert=!on;s.setAttribute('aria-hidden',String(!on))});
+  $('backdrop').classList.add('show');const c=$(id).querySelector('.close');if(c)c.focus({preventScroll:true})}
+function closeSheets(){const wasOpen=document.querySelector('.sheet.open');
+  document.querySelectorAll('.sheet').forEach(s=>{s.classList.remove('open');s.inert=true;s.setAttribute('aria-hidden','true')});
+  $('backdrop').classList.remove('show');
+  if(wasOpen&&sheetOpener&&sheetOpener.isConnected)sheetOpener.focus({preventScroll:true});sheetOpener=null}
 function renderPayChoice(){
   if(!sel){$('payChoice').hidden=true;return}
   const options=priceOptions(sel);$('payChoice').hidden=options.length<2;$('lPayWith').textContent=t().payWith;
@@ -429,7 +435,7 @@ function renderCart(){
   const entries=activeEntries(),x=totals(entries);
   $('cartTitle').textContent=`🛒 ${t().cart}`;
   $('cartList').innerHTML=entries.length?entries.map(({item,qty,currency})=>`<div class="cartRow" data-id="${item[0]}" data-key="${cartKey(item,currency)}" data-currency="${currency}">
-    <img src="${IMG}${esc(item[6])}" alt="" onerror="this.style.opacity=.15">
+    <img loading="lazy" decoding="async" width="52" height="52" src="${IMG}${esc(item[6])}" alt="" onerror="this.style.opacity=.15">
     <div><div class="cn">${esc(item[1])}</div><div class="cp">${esc(categoryLabel(item))} · <span dir="ltr">${priceLabel(item,currency)} · ${tomanLabel(item,currency)}</span></div></div>
     ${allowsMultiple(item)?`<div class="miniStep"><button data-act="minus" aria-label="-">−</button><span dir="ltr">${qty}</span><button data-act="plus" aria-label="+">+</button></div>`:`<div class="qtyBadge" dir="ltr" title="${esc(t().oneOnly)}">× 1</div>`}
     ${checkoutEntries?'':`<button class="remove" data-act="remove">${t().remove}</button>`}</div>`).join('')
@@ -485,7 +491,15 @@ $('platoId').addEventListener('input',calcCheckout);
 $('friendLink').addEventListener('input',()=>{syncFriend($('friendLink').value);calcCheckout()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('backdrop').onclick=closeSheets;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeSheets();return}
+  if(e.key!=='Tab')return;const sheet=document.querySelector('.sheet.open');if(!sheet)return;
+  const f=[...sheet.querySelectorAll('button,input,select,[tabindex]')].filter(el=>!el.disabled&&el.offsetParent!==null&&el.tabIndex>=0);
+  if(!f.length)return;const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  else if(!sheet.contains(document.activeElement)){e.preventDefault();first.focus()}
+});
 $('packQty').addEventListener('input',calcPack);$('packQty').addEventListener('change',()=>{$('packQty').value=clampQty($('packQty').value);calcPack()});
 $('packMinus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)-1);calcPack()};
 $('packPlus').onclick=()=>{$('packQty').value=clampQty(clampQty($('packQty').value)+1);calcPack()};

@@ -1427,3 +1427,11 @@ html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #view-
 .error-card .primary{min-height:44px;padding:10px 24px}
 
 .pb2-skin-pop .pb2-starskin-btn{position:relative}.pb2-skin-pop .pb2-starskin-btn::after{content:"";position:absolute;inset:-2px 0}
+
+/* v699 animated smoothness: fixed-size thumbs get the same paint
+   containment card/picker thumbs already had, so an animated frame
+   repaint cannot escape its box; GPU layer only while granted
+   (anim-paused removed) on preview/summary art that lacked it.
+   Geometry unchanged: transforms do not affect layout. */
+.cart-thumb,.pb2-summary-thumb{contain:size layout paint}
+#pbBanner img.anim:not(.anim-paused),.pb2-badgeImg.anim:not(.anim-paused),.pb2-summary-thumb img.anim:not(.anim-paused){transform:translateZ(0);backface-visibility:hidden}

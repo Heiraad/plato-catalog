@@ -55,7 +55,7 @@ function loadProfilePart(kind,retry){
     if(!profileJsFlight){
       profileJsFlight=new Promise(res=>{
         const el=document.createElement('script');
-        el.src='assets/app-profile.js?h=2a67bf51bf4308cb';
+        el.src='assets/app-profile.js?h=8406ab8db8b63e1b';
         el.onload=()=>{profileJsOk=true;recoverProfileLateArrival();res(true)}; /* v697 late arrival */
         el.onerror=()=>{el.remove();profileJsFlight=null;res(false)}; /* definitive failure: reinsertion safe */
         document.head.appendChild(el);

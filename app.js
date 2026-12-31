@@ -1492,10 +1492,35 @@ try{localStorage.removeItem('plato-light-anim');localStorage.removeItem('plato-s
 const animNear=new Set(), animGranted=new Set();
 const animPreloads=new WeakMap(); /* v450: cancellable animated preload handles; v528 F4: img -> shared entry {im,key,waiters} */
 const animPreloadByKey=new Map(); /* v528 F4: one preload per animated URL+CORS mode; rail+grid copies of one card used to fetch the same animation up to 4x (preload no-cors vs card crossorigin=anonymous = separate cache entries, plus one preload per DOM copy) */
-function cancelAnimPreload(img){const entry=animPreloads.get(img);if(!entry)return;animPreloads.delete(img);if(img.dataset.animLoading)delete img.dataset.animLoading;
+/* v699 decode stagger: granting 6-12 thumbs at once used to start
+   6-12 animated fetch+decode jobs in the same frame (measured peak
+   10 concurrent animated requests scrolling the animated filter),
+   and their decode completions landed together as a frame spike.
+   Posters already paint, so non-priority animation starts are
+   released one per 90ms in grant order (nearest centre first);
+   priority art (profile/drawer/first row) bypasses. Same URLs,
+   same bytes, only start timing changes; a hung preload cannot
+   starve the queue because release is time-based, not slot-based,
+   and thumbs scrolled past while queued are dropped by
+   cancelAnimPreload before they ever fetch. */
+const animPreloadQueue=[];let animQueueTimer=0,animForceImg=null,animLastStart=0;
+function pumpAnimPreloads(){
+  if(animQueueTimer||!animPreloadQueue.length)return;
+  const wait=Math.max(0,90-(Date.now()-animLastStart));
+  animQueueTimer=setTimeout(()=>{animQueueTimer=0;
+    while(animPreloadQueue.length){
+      const img=animPreloadQueue.shift();
+      if(!img.isConnected||img.dataset.frozen||!animGranted.has(img)||img.getAttribute('src')===img.dataset.animSrc||img.dataset.animLoading)continue;
+      animLastStart=Date.now();animForceImg=img;applyAnimState(img);animForceImg=null;break;
+    }
+    pumpAnimPreloads();
+  },wait);
+}
+function cancelAnimPreload(img){const qi=animPreloadQueue.indexOf(img);if(qi>=0)animPreloadQueue.splice(qi,1);
+  const entry=animPreloads.get(img);if(!entry){pumpAnimPreloads();return}animPreloads.delete(img);if(img.dataset.animLoading)delete img.dataset.animLoading;
   entry.waiters.delete(img);if(entry.waiters.size)return; /* other copies still need this preload */
   if(animPreloadByKey.get(entry.key)===entry)animPreloadByKey.delete(entry.key);
-  entry.im.onload=entry.im.onerror=null;entry.im.removeAttribute('src')}
+  entry.im.onload=entry.im.onerror=null;entry.im.removeAttribute('src');pumpAnimPreloads()}
 let animSchedTick=false,animSchedTimer=0;const animDetachedAt=new WeakMap();
 function animPoster(img){
   const wasPoster=img.dataset.poster==='1';
@@ -1533,13 +1558,17 @@ function applyAnimState(img){
        in one frame only if still granted. */
     animPoster(img);
     if(img.dataset.animLoading!==target&&!(img.dataset.animFailedSrc===target&&Date.now()<Number(img.dataset.animRetryAt))){
-      img.dataset.animLoading=target;
       const key=target+'|'+(img.crossOrigin||'');
       let entry=animPreloadByKey.get(key);
+      if(!entry&&!img.dataset.prio&&img!==animForceImg){
+        if(!animPreloadQueue.includes(img))animPreloadQueue.push(img); /* v699: poster stays painted until its staggered start */
+        pumpAnimPreloads();return;
+      }
+      img.dataset.animLoading=target;
       if(entry){entry.waiters.add(img);animPreloads.set(img,entry);if(img.dataset.prio)entry.im.fetchPriority='high'}
       else{
-        const im=new Image(); if(img.crossOrigin)im.crossOrigin=img.crossOrigin; /* v528 F4: match the card img CORS mode so preload and swap share one cache entry */
-        if(img.dataset.prio)im.fetchPriority='high';
+        const im=new Image(); im.decoding='async'; if(img.crossOrigin)im.crossOrigin=img.crossOrigin; /* v528 F4: match the card img CORS mode so preload and swap share one cache entry */
+        im.fetchPriority=img.dataset.prio?'high':'low'; /* v699: animation is an enhancement over the painted poster; never outrank static thumbs/posters */
         entry={im,key,waiters:new Set([img])}; animPreloadByKey.set(key,entry); animPreloads.set(img,entry);
         const done=ok=>{const cur=animPreloads.get(img);if(!cur||(cur!==im&&cur.im!==im))return; /* stale callback for a superseded preload */
           const entry=cur.waiters?cur:Object.assign({waiters:new Set([img])});
@@ -1547,7 +1576,8 @@ function applyAnimState(img){
           for(const w of [...entry.waiters]){const stored=animPreloads.get(w);if(stored===entry||stored===im)animPreloads.delete(w);if(w.dataset.animLoading===target)delete w.dataset.animLoading;
             if(!ok){w.dataset.animFailedSrc=target;w.dataset.animRetryAt=String(Date.now()+10000);continue}
             delete w.dataset.animFailedSrc;delete w.dataset.animRetryAt;w.dataset.animReady=target;
-            if(w.isConnected&&animGranted.has(w)&&w.dataset.animSrc===target)applyAnimState(w)}};
+            if(w.isConnected&&animGranted.has(w)&&w.dataset.animSrc===target)applyAnimState(w)}
+          pumpAnimPreloads()}; /* v699: keep the stagger queue draining */
         im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>done(true))};
         im.onerror=()=>done(false); /* failed full load: keep poster, retry after bounded cooldown */
         im.src=target;
