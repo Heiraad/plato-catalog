@@ -7,10 +7,10 @@ import { gotoCatalog, gotoProfile } from './helpers.mjs';
 // so the baseline is visible and can be ratcheted down.
 async function axeGate(page, testInfo, name) {
   const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa'])
+    .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'])
     .analyze();
   await testInfo.attach(`axe-${name}.json`, {
-    body: JSON.stringify(results.violations, null, 2),
+    body: JSON.stringify({violations:results.violations,incomplete:results.incomplete}, null, 2),
     contentType: 'application/json',
   });
   // Known axe false positive, verified by screenshot + the rendered

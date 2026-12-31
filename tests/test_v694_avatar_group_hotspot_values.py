@@ -11,7 +11,7 @@ class V694(unittest.TestCase):
     def test_hotspot_labels_include_current_value(self):
         for needle in ("set('#pbBanner','banner',itemName(profile.banner));",
                        "set('#pbFrame','frame',itemName(profile.frame));",
-                       "set('#pbBubble','chatBubble',itemName(profile.bubble));",
+                       "set('#pbBubble','chatBubble',itemName(profile.bubble)+'. '+($('#pbBioText')?.textContent||''));",
                        "set('#pbBadgeArt','badge',itemName(profile.badge));",
                        "set('#pbName','username',pbUser||PB_DEFAULT_USER);",
                        "set('#pbStars','stars',fmt(stars));",

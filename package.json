@@ -14,7 +14,9 @@
     "test:a11y": "playwright test --grep @a11y",
     "test:e2e": "playwright test",
     "test:lighthouse": "node tools/lighthouse.mjs",
-    "test:soak": "node tools/perf_soak.mjs"
+    "test:soak": "node tools/perf_soak.mjs",
+    "lighthouse": "node tools/lighthouse.mjs",
+    "cdp": "node tools/perf_soak.mjs"
   },
   "type": "module",
   "version": "1.0.0"

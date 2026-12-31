@@ -12,7 +12,7 @@ test('shop shell renders and search accepts input', async ({ page }) => {
 
 test('RTL (fa) catalog: dir, lang and cards', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'rtl-desktop', 'rtl project only');
-  await page.addInitScript(() => localStorage.setItem('plato-lang', 'fa'));
+  await page.addInitScript(() => localStorage.setItem('plato-lang', JSON.stringify('fa')));
   await gotoCatalog(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');

@@ -29,7 +29,7 @@ class AutofillBarTests(unittest.TestCase):
         self.assertIn(
             '<textarea rows="1" enterkeyhint="done" id="pbUsername" '
             'name="plato-display-name" '
-            'autocomplete="plato-display-name" autocapitalize="off" '
+            'autocomplete="off" autocapitalize="off" '
             'autocorrect="off" spellcheck="false" data-1p-ignore '
             'data-lpignore="true" data-form-type="other" '
             'placeholder="Username"', self.index)
@@ -38,7 +38,7 @@ class AutofillBarTests(unittest.TestCase):
         self.assertIn(
             '<textarea rows="1" enterkeyhint="done" id="pbBio" '
             'name="plato-profile-bio" '
-            'autocomplete="plato-profile-bio" autocorrect="off" '
+            'autocomplete="off" autocorrect="off" '
             'spellcheck="false" data-1p-ignore data-lpignore="true" '
             'data-form-type="other"', self.index)
         bio = self.index[self.index.index('id="pbBio"'):]

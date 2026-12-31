@@ -17,7 +17,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
+  retries: 0, // flaky policy: a retry-pass is not a pass; fix or quarantine explicitly
   outputDir: 'quality-report/test-results',
   reporter: [
     ['list'],

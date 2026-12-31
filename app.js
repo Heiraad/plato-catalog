@@ -566,7 +566,7 @@ function syncPreviewHotspotLabels(){
   const set=(sel,key,value)=>{const el=$(sel);if(el)el.setAttribute('aria-label',t('editSlot',{name:t(key)})+': '+value)};
   set('#pbBanner','banner',itemName(profile.banner));
   set('#pbFrame','frame',itemName(profile.frame));
-  set('#pbBubble','chatBubble',itemName(profile.bubble));
+  set('#pbBubble','chatBubble',itemName(profile.bubble)+'. '+($('#pbBioText')?.textContent||'')); /* label-in-name: visible bio text must be in the accessible name (WCAG 2.5.3) */
   set('#pbBadgeArt','badge',itemName(profile.badge));
   set('#pbName','username',pbUser||PB_DEFAULT_USER);
   const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,Math.round(+profile.stars))):0;
