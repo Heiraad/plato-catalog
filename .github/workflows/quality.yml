@@ -1,0 +1,57 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Syntax checks for build scripts
+        run: |
+          node --check scripts/build-catalog.mjs
+          node --check scripts/build-pages.mjs
+          node --check scripts/validate-catalog.mjs
+          node --check scripts/check-links.mjs
+
+      - name: Catalog integrity
+        run: |
+          node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('public/data/catalog.json','utf8')); if(!Array.isArray(d.items)||d.items.length===0) throw new Error('catalog empty'); console.log('catalog items:', d.items.length);"
+
+      - name: Build for GitHub Pages
+        env:
+          VITE_BASE_PATH: /plato-catalog/
+        run: npm run build
+
+      - name: Diff check
+        run: git diff --check
