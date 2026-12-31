@@ -1,0 +1,19 @@
+{
+  "description": "PlatoDex Quality Engine: Playwright E2E, axe a11y, Lighthouse budgets, CDP soak. Tooling only; the site itself ships zero dependencies.",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  },
+  "name": "platodex-quality-engine",
+  "private": true,
+  "scripts": {
+    "quality": "npm run test:e2e && npm run test:lighthouse && npm run test:soak && npm run quality:report",
+    "quality:report": "node tools/quality_report.mjs",
+    "test:a11y": "playwright test --grep @a11y",
+    "test:e2e": "playwright test",
+    "test:lighthouse": "node tools/lighthouse.mjs",
+    "test:soak": "node tools/perf_soak.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

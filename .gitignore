@@ -16,3 +16,8 @@ htmlcov/
 node_modules/
 *.log
 !.env.example
+
+# Quality Engine outputs (report artifact, never committed)
+quality-report/
+test-results/
+playwright-report/
