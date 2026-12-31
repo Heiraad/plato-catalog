@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class V568(unittest.TestCase):
  def test_audit_stage2(self):
   app=(R/'app.js').read_text(encoding='utf-8')
-  for s in ["editSlot:'Edit {name}'","editSlot:'ویرایش {name}'","['#pbBubble','chatBubble']","t('editSlot',{name:t(key)})"]:
+  for s in ["editSlot:'Edit {name}'","editSlot:'ویرایش {name}'","set('#pbBubble','chatBubble'","t('editSlot',{name:t(key)})"]:  # v694 P2-09 helper supersedes v568 loop
    self.assertIn(s,app)
   views=(R/'assets/styles-views.css').read_text(encoding='utf-8')
   self.assertIn('rgba(238,238,244,.96)',views)

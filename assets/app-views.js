@@ -41,7 +41,7 @@ function loadProfilePart(kind,retry){
     if(!profileJsFlight){
       profileJsFlight=new Promise(res=>{
         const el=document.createElement('script');
-        el.src='assets/app-profile.js?h=2d351d1eb7d1df31';
+        el.src='assets/app-profile.js?h=5deb3dd2c6e24f3e';
         el.onload=()=>{profileJsOk=true;res(true)};
         el.onerror=()=>{el.remove();profileJsFlight=null;res(false)}; /* definitive failure: reinsertion safe */
         document.head.appendChild(el);

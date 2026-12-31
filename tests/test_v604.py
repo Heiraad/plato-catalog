@@ -12,7 +12,7 @@ class V604(unittest.TestCase):
   self.assertIn("t('editSlot',{name:t('username')})+': '+(pbUser||PB_DEFAULT_USER)",p)
   self.assertIn("t('editSlot',{name:t('username')})+': '+(pbUser||PB_DEFAULT_USER)",v)
   self.assertNotIn("stars+' '+t('stars')",p)
-  self.assertIn("['#pbStars','stars']",a)
+  self.assertIn("set('#pbStars','stars',fmt(stars))",a)  # v694 P2-09 helper supersedes v568 loop
  def test_hit_area(self):
   c=read('assets/styles-profile.css');self.assertIn('inset:-5px 0 -3px',c);self.assertGreaterEqual(36+5+3,44);self.assertGreaterEqual(32+3+9,44);self.assertLessEqual(3+3,6)
  def test_version(self):

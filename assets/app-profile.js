@@ -1720,6 +1720,7 @@ function renderProfile(){
   $$('#pbSummary .pb2-summary-go').forEach(b=>b.onclick=e=>{e.stopPropagation();setPbTab(b.closest('[data-summary-slot]').dataset.summarySlot)});
   renderSharedBar();
   if(!pbSharedView){const okSave=store.set('plato-profile',profile);if(okSave){renderProfile._warned=false;store.set('plato-profile-local-sig',pbParams())}else if(!renderProfile._warned){renderProfile._warned=true;toast(t('saveFailed'))}} /* v532 audit P3: warn again after a later failure, sig only on success */
+  syncPreviewHotspotLabels(); /* v694 P2-09: labels carry current values */
   pbSyncHash();
 }
 let pbPreviewRO=null;

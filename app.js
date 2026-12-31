@@ -554,6 +554,24 @@ Object.assign(I18N.fr,{avatarAnimatedDownloaded:'Avatar animé téléchargé'});
 Object.assign(I18N.ar,{avatarAnimatedDownloaded:'تم تنزيل الصورة المتحركة'});Object.assign(I18N.fa,{tryFailed:'این آیتم روی پروفایلت اعمال نشد'});Object.assign(I18N.es,{tryFailed:'No se pudo aplicar este objeto a tu perfil'});Object.assign(I18N.fr,{tryFailed:'Impossible d’appliquer cet objet à votre profil'});Object.assign(I18N.ar,{tryFailed:'تعذّر تطبيق هذا العنصر على ملفك'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
+/* v694 audit P2-09: preview hotspots announced only their edit
+   purpose ("Edit Banner"), never the current value, so a screen
+   reader user could not tell what was selected without opening
+   each picker. Labels now carry the item name (or None), the
+   username and the star count, in the current language. Called
+   from applyLang and every renderProfile, so language switches,
+   picks, shuffle, undo and Clear all stay current. */
+function syncPreviewHotspotLabels(){
+  const itemName=id=>{const it=id&&byId.get(id);return it?it[1]:t('none')};
+  const set=(sel,key,value)=>{const el=$(sel);if(el)el.setAttribute('aria-label',t('editSlot',{name:t(key)})+': '+value)};
+  set('#pbBanner','banner',itemName(profile.banner));
+  set('#pbFrame','frame',itemName(profile.frame));
+  set('#pbBubble','chatBubble',itemName(profile.bubble));
+  set('#pbBadgeArt','badge',itemName(profile.badge));
+  set('#pbName','username',pbUser||PB_DEFAULT_USER);
+  const stars=Number.isFinite(+profile.stars)&&profile.stars!==null&&profile.stars!==''?Math.max(0,Math.min(5,Math.round(+profile.stars))):0;
+  set('#pbStars','stars',fmt(stars));
+}
 function applyLang(saveChoice,deferCatalog){
   document.title='PlatoDex — '+t('catalog')+', '+t('profile')+' & '+t('events'); /* v664 localized title */
   document.documentElement.lang=lang;
@@ -571,7 +589,7 @@ function applyLang(saveChoice,deferCatalog){
   const fb2=$('#filterBtn'); if(fb2)fb2.setAttribute('aria-label',t('filtersBtn'));
   const cs=$('#closeSidebar'); if(cs)cs.setAttribute('aria-label',t('close'));
   const un=$('#pbUsername'); if(un)un.setAttribute('aria-label',t('username'));
-  for(const [sel,key] of [['#pbBanner','banner'],['#pbFrame','frame'],['#pbBubble','chatBubble'],['#pbBadgeArt','badge'],['#pbName','username'],['#pbStars','stars']]){const el=$(sel);if(el)el.setAttribute('aria-label',t('editSlot',{name:t(key)}))} /* v568 D1 */
+  syncPreviewHotspotLabels(); /* v568 D1 + v694 P2-09 current value */
   const bi=$('#pbBio'); if(bi)bi.setAttribute('aria-label',t('bioLabel'));
   const retry=$('#loadRetry'); if(retry)retry.textContent=t('retry');
   syncOfflineBar(); if(typeof syncDesktopFilterToggle==='function')syncDesktopFilterToggle(); syncSortNote(); renderDataSync(); renderSharedBar(); syncAdaptiveLayout();
