@@ -169,6 +169,26 @@ const foreignMarkupParam=()=>{const raw=Q.get('foreign_markup');if(raw===null||!
 const R = {usd:rate('usd'),usdt:rate('usdt'),coin1000:rate('coin1000'),pip:rate('pip'),foreign_markup:foreignMarkupParam(),
   pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),shop_tier_markup:rate('shop_tier_markup'),rare_tier_markup:rate('rare_tier_markup'),coin_round:rate('coin_round')||1000,
   source:Q.get('source')||'',rtime:Q.get('rtime')||'',mode:Q.get('mode')||'',rts:epoch('rts')};
+/* Every visible date/time is Jalali (Shamsi) in Asia/Tehran. */
+function jalaliDateTime(ms){
+  if(!Number.isFinite(ms)||ms<=0)return '';
+  try{
+    const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));
+    const v={};for(const x of parts)v[x.type]=x.value;
+    return `${v.year}/${v.month}/${v.day} ${v.hour}:${v.minute}`;
+  }catch(e){return ''}
+}
+function jalaliFromTehranWall(raw){
+  const m=String(raw||'').match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return '';
+  /* Treat the wall-clock fields as UTC only for calendar conversion, so
+     the displayed Tehran clock time stays exactly as the source sent it. */
+  const ms=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+  try{
+    const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));
+    const v={};for(const x of parts)v[x.type]=x.value;
+    return `${v.year}/${v.month}/${v.day} ${v.hour}:${v.minute}`;
+  }catch(e){return ''}
+}
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG='https://profile.platocdn.com/';
 const PAGE=60, MAX_CART_KINDS=6;
@@ -285,12 +305,12 @@ function optionLabel(o){return `${fmt(o.price)} ${o.currency==='pips'?'💎':'�
 function priceLabel(it,currency){const options=priceOptions(it);if(currency)return optionLabel(priceOption(it,currency));return options.map(optionLabel).join(' / ')}
 function tomanLabel(it,currency){const options=currency?[priceOption(it,currency)]:priceOptions(it);return options.map(o=>{const x=totals([{item:it,qty:1,currency:o.currency}]);return x.priced?(isForeignLang()?fmtUsdt(x.usdt)+' USDT':fmt(x.toman)+' '+t().toman):''}).filter(Boolean).join('<br>')}
 function renderRates(){
-  const stale=R.mode==='auto'&&R.rts&&Date.now()/1000-R.rts>600;
+  const stale=R.mode==='auto'&&R.rts&&Date.now()/1000-R.rts>600;const shownRateTime=(R.rts?jalaliDateTime(R.rts*1000):'')||R.rtime;
   const cfgWarn=configState==='failed'?`<div class="src warn">⚠️ ${t().configFailed}</div>`:'';
   $('rates').innerHTML=(R.usd||R.usdt)
    ?`<div class="rate">💵 ${t().usd}<br><b dir="ltr">${R.usd?fmt(R.usd):'—'}</b> ${t().toman}</div>
      <div class="rate">🟢 ${t().usdt}<br><b dir="ltr">${R.usdt?fmt(R.usdt):'—'}</b> ${t().toman}</div>
-     <div class="src"><span dir="ltr">${esc(R.source||'—')}${R.rtime?' · '+esc(R.rtime):''}</span>${stale?`<br><span class="warn">⚠️ ${t().stale}</span>`:''}</div>${cfgWarn}`
+     <div class="src"><span dir="ltr">${esc(R.source||'—')}${shownRateTime?' · '+esc(shownRateTime):''}</span>${stale?`<br><span class="warn">⚠️ ${t().stale}</span>`:''}</div>${cfgWarn}`
    :`<div class="rate">💱 ${t().rate}: —</div><div class="rate">💎 ${t().pips}<br><b dir="ltr">${R.pip_sell?fmt(R.pip_sell):'—'}</b> ${t().toman}</div>${cfgWarn}`;
 }
 const PACK_FALLBACK={pips:[10,50,100,250,500,1000],coins:[1000,5500,12500,35000,85000,200000]};
@@ -679,7 +699,7 @@ async function loadPublicRates(){
     const names=[];for(const x of [u.source,t2.source]){const n=String(x||'').trim();if(n&&!names.includes(n))names.push(n[0].toUpperCase()+n.slice(1))}
     if(names.length)R.source=names.join(' · ');
     const ts=String(t2.timestamp_tehran||u.timestamp_tehran||'');
-    const m=ts.match(/T(\d{2}:\d{2})/);if(m)R.rtime=m[1];
+    const jt=jalaliFromTehranWall(ts);if(jt)R.rtime=jt;
     const parsed=Date.parse(t2.timestamp||u.timestamp||'');if(Number.isFinite(parsed))R.rts=Math.floor(parsed/1000);
     R.mode='auto';
     renderRates();renderPacks();render();updateCartBar();if(sel)calcItem();renderCart();if(selPack)calcPack();
