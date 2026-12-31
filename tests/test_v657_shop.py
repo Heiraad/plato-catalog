@@ -257,7 +257,7 @@ async function scenarioConfigValidation() {
              shop_item_pip: 2000000000, rare_item_pip: '222', coin1000: true, pip: -5 },
     packs: [
       { cat: 'pips', amount: 10.5, price: 100, stock: true },
-      { cat: 'pips', amount: 10, price: 0, stock: true },
+      { cat: 'pips', amount: 10, price: 0, price_usdt: 0, stock: true },
       { cat: 'pips', amount: 10, price: 999, stock: true },
       { cat: 'coins', amount: 1000, price: -5, stock: true },
       { cat: 'coins', amount: 2000, stock: true },
@@ -278,9 +278,9 @@ async function scenarioConfigValidation() {
   ok(s.run('R.usd') === 50000 && s.run('R.usdt') === 50000, 'config zero usd/usdt do not overwrite');
   const packs = JSON.parse(s.run('JSON.stringify(configPacks)'));
   assert.deepStrictEqual(packs, [
-    { cat: 'pips', amount: 10, price: 0, stock: true },
-    { cat: 'coins', amount: 2000, price: 247000, stock: true },
-    { cat: 'coins', amount: 3000, price: 123, stock: true },
+    { cat: 'pips', amount: 10, price: 0, price_usdt: 0, stock: true },
+    { cat: 'coins', amount: 2000, price: 247000, price_usdt: 0, stock: true },
+    { cat: 'coins', amount: 3000, price: 123, price_usdt: 0, stock: true },
   ]);
   passed++; console.log('ok - packs: integer amounts, dedupe first-wins, explicit 0 honoured, ' +
     'invalid price/cat dropped, missing price from sell rates');

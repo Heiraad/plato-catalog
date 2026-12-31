@@ -23,7 +23,7 @@ class V697Tests(unittest.TestCase):
         self.assertNotIn('alert(JSON.stringify(payload))', self.shop)
         self.assertNotIn('alert(', self.shop)
         self.assertEqual(self.shop.count('toast(t().openInBot)'), 4)
-        for frag in ('برای ثبت سفارش، فروشگاه رو از داخل ربات تلگرام باز کن',
+        for frag in ('از داخل ربات تلگرام بازش کن',
                      'Open the shop from inside the Telegram bot',
                      'افتح المتجر من داخل بوت تيليجرام'):
             self.assertIn(frag, self.shop)
