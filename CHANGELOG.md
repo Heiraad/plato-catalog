@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v696: audit v688 P2-07: category pages localize their template strings (lede, CTA, stats, top heading, tags, prices, all-categories, footer, breadcrumb) in all five languages from the stored app language or browser language, RTL for fa/ar; SEO title, meta/OG description, h1 and JSON-LD stay English verbatim. All 33 pages regenerated.
 - v695: audit v688 P2-02: currency fade and language switch rebuild the catalog through the chunked scheduler (grid invisible during the fade; new labels/dir paint first on language switch, aria-busy while slices land); reduced-motion currency and view return stay synchronous where paint does not allow a yield, commented at both sites. No design, geometry or animation change.
 - v694: audit v688 stage 2 (P2-08/P2-09): avatar editor stage is role=group; profile preview hotspot labels announce the current value (item name or None, username, star count) in all five languages, refreshed on language switch and every profile render.
 - v693: audit v688 stage 2 (P2-06): focus is rescued to the desktop Hide/Show filters toggle before the sidebar becomes inert (resize from the mobile sheet / Hide with focus inside), and sheet-only close/apply focus moves to the toggle on resize to desktop; no geometry or animation change.

@@ -218,6 +218,222 @@ def fa_name(type_name):
             if fa else "")
 
 
+# v696 audit P2-07: category pages were English-only template text
+# (lede, CTA, stats, tags, prices, footer) for fa/es/fr/ar visitors
+# landing from search. The static HTML stays English -- SEO title,
+# meta/OG description, h1 and JSON-LD are preserved verbatim -- and
+# a small inline script swaps the template strings to the visitor's
+# stored plato-lang (same key the app uses) or browser language.
+# Category names keep the v685 English + Persian pairing; the
+# Persian name is hidden for es/fr/ar where it is just noise.
+CAT_LANGS = ("en", "fa", "es", "fr", "ar")
+CAT_I18N = {
+    "en": {
+        "breadcrumb": "Breadcrumb", "cta": "Open in the catalog",
+        "statItems": "items", "statCoins": "priced in Coins",
+        "statPips": "priced in Pips", "statNfs": "not for sale",
+        "statAnimated": "animated", "statRare": "rare",
+        "statDual": "dual-currency", "allCategories": "All categories",
+        "tagNew": "New", "tagRare": "Rare", "tagAnimated": "Animated",
+        "coin": "Coin", "coins": "Coins", "pip": "Pip", "pips": "Pips",
+        "notForSale": "Not for sale",
+        "bundleExclusive": "Bundle exclusive",
+        "priceUnavailable": "Price unavailable",
+        "footer": ("PlatoDex is an independent, fan-made project, not "
+                   "affiliated with Plato or Platopedia. Item data via "
+                   "Platopedia; images from Plato's CDN. Prices can "
+                   "change in game."),
+    },
+    "fa": {
+        "breadcrumb": "مسیر راهنما", "cta": "باز کردن در کاتالوگ",
+        "statItems": "آیتم", "statCoins": "با قیمت کوین",
+        "statPips": "با قیمت پیپ", "statNfs": "فروشی نیست",
+        "statAnimated": "متحرک", "statRare": "کمیاب",
+        "statDual": "دو ارزی", "allCategories": "همه دسته‌ها",
+        "tagNew": "جدید", "tagRare": "کمیاب", "tagAnimated": "متحرک",
+        "coin": "کوین", "coins": "کوین", "pip": "پیپ", "pips": "پیپ",
+        "notForSale": "فروشی نیست",
+        "bundleExclusive": "اختصاصی باندل",
+        "priceUnavailable": "قیمت نامشخص",
+        "footer": ("PlatoDex پروژه‌ای مستقل و هواداری است و وابسته به "
+                   "Plato یا Platopedia نیست. داده‌های آیتم از Platopedia "
+                   "و تصاویر از CDN پلاتو است. قیمت‌ها ممکن است در بازی "
+                   "تغییر کنند."),
+    },
+    "es": {
+        "breadcrumb": "Ruta de navegación", "cta": "Abrir en el catálogo",
+        "statItems": "objetos", "statCoins": "con precio en monedas",
+        "statPips": "con precio en Pips", "statNfs": "no está a la venta",
+        "statAnimated": "animados", "statRare": "raros",
+        "statDual": "doble moneda", "allCategories": "Todas las categorías",
+        "tagNew": "Nuevo", "tagRare": "Raro", "tagAnimated": "Animado",
+        "coin": "Moneda", "coins": "Monedas", "pip": "Pip", "pips": "Pips",
+        "notForSale": "No está a la venta",
+        "bundleExclusive": "Exclusivo del paquete",
+        "priceUnavailable": "Precio no disponible",
+        "footer": ("PlatoDex es un proyecto independiente hecho por fans, "
+                   "sin afiliación con Plato ni Platopedia. Datos de "
+                   "objetos vía Platopedia; imágenes del CDN de Plato. "
+                   "Los precios pueden cambiar en el juego."),
+    },
+    "fr": {
+        "breadcrumb": "Fil d'Ariane", "cta": "Ouvrir dans le catalogue",
+        "statItems": "objets", "statCoins": "prix en pièces",
+        "statPips": "prix en Pips", "statNfs": "non vendus",
+        "statAnimated": "animés", "statRare": "rares",
+        "statDual": "double monnaie", "allCategories": "Toutes les catégories",
+        "tagNew": "Nouveau", "tagRare": "Rare", "tagAnimated": "Animé",
+        "coin": "Pièce", "coins": "Pièces", "pip": "Pip", "pips": "Pips",
+        "notForSale": "Non vendu",
+        "bundleExclusive": "Exclusif au pack",
+        "priceUnavailable": "Prix indisponible",
+        "footer": ("PlatoDex est un projet indépendant fait par des fans, "
+                   "non affilié à Plato ou Platopedia. Données des objets "
+                   "via Platopedia ; images du CDN de Plato. Les prix "
+                   "peuvent changer dans le jeu."),
+    },
+    "ar": {
+        "breadcrumb": "مسار التنقل", "cta": "فتح في الكتالوج",
+        "statItems": "عنصرًا", "statCoins": "مسعّرة بالعملات",
+        "statPips": "مسعّرة بالنقاط", "statNfs": "غير معروض للبيع",
+        "statAnimated": "متحرك", "statRare": "نادر",
+        "statDual": "عملتان", "allCategories": "كل الفئات",
+        "tagNew": "جديد", "tagRare": "نادر", "tagAnimated": "متحرك",
+        "coin": "عملة", "coins": "عملات", "pip": "نقطة", "pips": "نقاط",
+        "notForSale": "غير معروض للبيع",
+        "bundleExclusive": "حصري للحزمة",
+        "priceUnavailable": "السعر غير متاح",
+        "footer": ("PlatoDex مشروع مستقل من صنع المعجبين، غير تابع لـ "
+                   "Plato أو Platopedia. بيانات العناصر عبر Platopedia "
+                   "والصور من CDN الخاص بـ Plato. قد تتغير الأسعار داخل "
+                   "اللعبة."),
+    },
+}
+
+
+def _price_bits(lang, stats):
+    """Localized 'lo-hi Coins; lo-hi Pips' summary for the lede."""
+    t = CAT_I18N[lang]
+    bits = []
+    if stats["min_coins"] is not None:
+        lo, hi = stats["min_coins"], stats["max_coins"]
+        bits.append(f"{lo:,} {t['coins']}" if lo == hi
+                    else f"{lo:,}-{hi:,} {t['coins']}")
+    if stats["min_pips"] is not None:
+        lo, hi = stats["min_pips"], stats["max_pips"]
+        bits.append(f"{lo:,} {t['pips']}" if lo == hi
+                    else f"{lo:,}-{hi:,} {t['pips']}")
+    return bits
+
+
+def _lede(lang, disp, stats, total_count, profile_type):
+    """Visible lede in one language. English is byte-identical to the
+    pre-v696 text (it is also the meta description); the other four
+    mirror it. The English type name is bidi-isolated in fa/ar."""
+    count, total = f"{stats['count']:,}", f"{total_count:,}"
+    bits = _price_bits(lang, stats)
+    bit = f" ({'; '.join(bits)})" if bits else ""
+    anim = bool(stats["animated"])
+    if lang == "en":
+        return (f"Browse all {count} Plato {disp} items with prices{bit}"
+                + (", colors and animated previews. " if anim
+                   else ", colors and details. ")
+                + f"Part of the fan-made PlatoDex catalog of {total} items. "
+                + "Search, filter by color and price, and save items to "
+                  "a cart"
+                + (", or try them in the profile builder"
+                   if profile_type else "") + ".")
+    if lang == "fa":
+        return (f"همهٔ {count} آیتم \u2068{disp}\u2069 پلاتو با قیمت‌ها{bit}، "
+                f"رنگ‌ها و {'پیش‌نمایش متحرک' if anim else 'جزئیات'}. "
+                f"بخشی از کاتالوگ هواداری PlatoDex با {total} آیتم. "
+                "جستجو کنید، بر اساس رنگ و قیمت فیلتر کنید و آیتم‌ها را "
+                "در سبد ذخیره کنید"
+                + ("، یا آن‌ها را در ساخت پروفایل امتحان کنید"
+                   if profile_type else "") + ".")
+    if lang == "es":
+        return (f"Explora los {count} objetos {disp} de Plato con "
+                f"precios{bit}, colores y "
+                f"{'vistas previas animadas' if anim else 'detalles'}. "
+                f"Parte del catálogo de fans PlatoDex con {total} objetos. "
+                "Busca, filtra por color y precio y guarda objetos en un "
+                "carrito"
+                + (", o pruébalos en el creador de perfil"
+                   if profile_type else "") + ".")
+    if lang == "fr":
+        return (f"Parcourez les {count} objets {disp} de Plato avec "
+                f"prix{bit}, couleurs et "
+                f"{'aperçus animés' if anim else 'détails'}. "
+                f"Une partie du catalogue de fans PlatoDex de {total} "
+                "objets. Recherchez, filtrez par couleur et par prix, et "
+                "enregistrez des objets dans un panier"
+                + (", ou essayez-les dans le créateur de profil"
+                   if profile_type else "") + ".")
+    return (f"تصفح كل عناصر \u2068{disp}\u2069 في Plato وعددها {count} "
+            f"مع الأسعار{bit} والألوان و"
+            f"{'معاينات متحركة' if anim else 'التفاصيل'}. "
+            f"جزء من كتالوج PlatoDex من صنع المعجبين ويضم {total} عنصرًا. "
+            "ابحث وصفِّ حسب اللون والسعر واحفظ العناصر في سلة"
+            + ("، أو جرّبها في منشئ الملف" if profile_type else "") + ".")
+
+
+def _top_heading(lang, disp):
+    if lang == "fa":
+        return f"آیتم‌های برتر \u2068{disp}\u2069"
+    if lang == "es":
+        return f"Objetos {disp} destacados"
+    if lang == "fr":
+        return f"Objets {disp} en vedette"
+    if lang == "ar":
+        return f"أبرز عناصر \u2068{disp}\u2069"
+    return f"Top {disp} items"
+
+
+def _cat_dict(disp, stats, total_count, profile_type):
+    """Per-page string table embedded in the swap script: the static
+    template strings plus the page-specific lede/top heading, x5."""
+    out = {}
+    for lang in CAT_LANGS:
+        entry = dict(CAT_I18N[lang])
+        entry["lede"] = _lede(lang, disp, stats, total_count, profile_type)
+        entry["top"] = _top_heading(lang, disp)
+        out[lang] = entry
+    return out
+
+
+# Swap script appended to the page's existing inline script (its CSP
+# hash is computed per page in render_category). English visitors and
+# no-JS keep the static text untouched.
+_CAT_I18N_JS = (
+    "(()=>{const D=__CAT_DICT__;let lang='en';"
+    "try{const v=JSON.parse(localStorage.getItem('plato-lang'));"
+    "if(D[v])lang=v;else{const ns=navigator.languages&&"
+    "navigator.languages.length?navigator.languages:[navigator.language];"
+    "for(const n of ns){const c=String(n||'').toLowerCase().split('-')[0];"
+    "if(D[c]){lang=c;break}}}}catch(e){}"
+    "if(lang==='en')return;const d=D[lang];"
+    "document.documentElement.lang=lang;"
+    "document.documentElement.dir=(lang==='fa'||lang==='ar')?'rtl':'ltr';"
+    "const apply=()=>{"
+    "document.querySelectorAll('[data-cat]').forEach(el=>{"
+    "const v=d[el.dataset.cat];if(v)el.textContent=v});"
+    "document.querySelectorAll('[data-cat-aria]').forEach(el=>{"
+    "const v=d[el.dataset.catAria];if(v)el.setAttribute('aria-label',v)});"
+    "document.querySelectorAll('[data-price]').forEach(el=>{"
+    "el.textContent=el.dataset.price.split(',').map(p=>{"
+    "const a=p.split(':');return (+a[0]).toLocaleString('en-US')+' '+"
+    "(+a[0]===1?(a[1]==='1'?d.pip:d.coin):(a[1]==='1'?d.pips:d.coins))"
+    "}).join(' / ')});"
+    "document.querySelectorAll('[data-price-status]').forEach(el=>{"
+    "const v=d[el.dataset.priceStatus];if(v)el.textContent=v});"
+    "if(lang==='es'||lang==='fr'||lang==='ar')"
+    "document.querySelectorAll('.fa-name').forEach(el=>el.hidden=true);"
+    "const h=document.querySelector('.cat-all-fa');if(h)h.hidden=true};"
+    "if(document.readyState==='loading')"
+    "document.addEventListener('DOMContentLoaded',apply,{once:true});"
+    "else apply()})();\n")
+
+
 # Category-page image script. The <img> src in the HTML is always the
 # STILL weserv URL (no &n=-1, so weserv flattens to one frame): no-JS,
 # reduced-motion and Save-Data visitors never download every animated
@@ -367,10 +583,12 @@ def render_category(type_name, items, all_types, image_base, total_count,
     }
     cards = []
     for pos, i in enumerate(top):
-        tags = "".join(f'<span class="tag">{t}</span> '
-                       for t, bit in (("New", 1), ("Rare", 4),
-                                      ("Animated", None))
-                       if (i[8] if bit is None else i[5] & bit))
+        tags = "".join(
+            f'<span class="tag" data-cat="{key}">{label}</span> '
+            for label, key, bit in (("New", "tagNew", 1),
+                                    ("Rare", "tagRare", 4),
+                                    ("Animated", "tagAnimated", None))
+            if (i[8] if bit is None else i[5] & bit))
         prio = ' fetchpriority="high"' if pos == 0 else ''
         lazy = '' if pos < 4 else ' loading="lazy"'
         orig_src = hype_icon(i, type_name) or (image_base + i[6] if i[6] else "../assets/logo-icon-192.png")
@@ -389,6 +607,16 @@ def render_category(type_name, items, all_types, image_base, total_count,
                 if i[8] and i[6] else '')
         orig = (f' data-orig="{html.escape(orig_src, quote=True)}"'
                 if i[6] else '')
+        prices = _valid_prices(i)
+        if prices:
+            price_attr = ' data-price="' + ",".join(
+                f"{price}:{cur}" for price, cur in prices) + '"'
+        else:
+            status = ("bundleExclusive" if bundle_ids
+                      and i[0] in bundle_ids else "priceUnavailable") \
+                if (i[4] == 1 and i[3] == 999) or \
+                (len(i) > 9 and i[9] == 999) else "notForSale"
+            price_attr = f' data-price-status="{status}"'
         cards.append(
             f'<a class="card" href="../#item='
             f'{urllib.parse.quote(str(i[0]), safe="")}">'
@@ -396,29 +624,38 @@ def render_category(type_name, items, all_types, image_base, total_count,
             f'alt="{html.escape(i[1], quote=True)}" '
             f'src="{html.escape(img_src, quote=True)}">'
             f'<span class="name"><bdi>{html.escape(i[1])}</bdi></span>'
-            f'<span class="price{" pips" if _valid_prices(i) and all(cur == 1 for _p, cur in _valid_prices(i)) else ""}">{html.escape(price_label(i, bundle_ids))}</span>'
+            f'<span class="price{" pips" if prices and all(cur == 1 for _p, cur in prices) else ""}"{price_attr}>{html.escape(price_label(i, bundle_ids))}</span>'
             f'{tags}</a>')
     nav = "".join(
         f'<a href="{slugify(t)}.html"'
         + (' aria-current="page"' if t == type_name else '')
         + f'>{html.escape(display_type(t))}{fa_name(t)}</a>' for t in all_types)
-    stat_cells = [(f"{stats['count']:,}", "items")]
-    for key, label in (("coins", "priced in Coins"),
-                       ("pips", "priced in Pips"),
-                       ("not_for_sale", "not for sale"),
-                       ("animated", "animated"), ("rare", "rare"),
-                       ("dual", "dual-currency")):
+    stat_cells = [(f"{stats['count']:,}", "items", "statItems")]
+    for key, label, cat_key in (
+            ("coins", "priced in Coins", "statCoins"),
+            ("pips", "priced in Pips", "statPips"),
+            ("not_for_sale", "not for sale", "statNfs"),
+            ("animated", "animated", "statAnimated"),
+            ("rare", "rare", "statRare"),
+            ("dual", "dual-currency", "statDual")):
         if stats.get(key):
-            stat_cells.append((f"{stats[key]:,}", label))
+            stat_cells.append((f"{stats[key]:,}", label, cat_key))
     stats_html = "".join(
-        f'<div class="stat"><b>{v}</b><span>{label}</span></div>'
-        for v, label in stat_cells)
+        f'<div class="stat"><b>{v}</b>'
+        f'<span data-cat="{cat_key}">{label}</span></div>'
+        for v, label, cat_key in stat_cells)
     # Pages whose top items include no animated card (29 of 33 today)
     # ship only the tiny fallback script, not the animation observer;
     # the CSP hash must match whichever script the page carries.
     has_anim = any(i[8] and i[6] for i in top)
-    script = ANIM_SCRIPT if has_anim else FALLBACK_SCRIPT
-    script_hash = ANIM_SCRIPT_HASH if has_anim else FALLBACK_SCRIPT_HASH
+    # v696 P2-07: the i18n swap script carries this page's string
+    # table, so the CSP hash is per page now.
+    script = (ANIM_SCRIPT if has_anim else FALLBACK_SCRIPT) + \
+        _CAT_I18N_JS.replace(
+            "__CAT_DICT__",
+            _json_ld(_cat_dict(disp, stats, total_count,
+                               type_name in PROFILE_TYPES)))
+    script_hash = _script_hash(script)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -454,21 +691,20 @@ def render_category(type_name, items, all_types, image_base, total_count,
 </head>
 <body>
 <div class="wrap">
-<header><nav aria-label="Breadcrumb"><a href="../">PlatoDex</a> / {html.escape(disp)}{fa_name(type_name)}</nav></header>
+<header><nav aria-label="Breadcrumb" data-cat-aria="breadcrumb"><a href="../">PlatoDex</a> / {html.escape(disp)}{fa_name(type_name)}</nav></header>
 <main>
 <h1>Plato {html.escape(disp)} items{fa_name(type_name)}</h1>
-<p class="lede">{html.escape(description)} Search, filter by color and
-price, and save items to a cart{", or try them in the profile builder" if type_name in PROFILE_TYPES else ""}.</p>
-<a class="cta" href="../#type={slug}">Open in the catalog</a>
+<p class="lede" data-cat="lede">{html.escape(_lede("en", disp, stats, total_count, type_name in PROFILE_TYPES))}</p>
+<a class="cta" href="../#type={slug}" data-cat="cta">Open in the catalog</a>
 <div class="stats">{stats_html}</div>
-<h2>Top {html.escape(disp)} items</h2>
+<h2 data-cat="top">Top {html.escape(disp)} items</h2>
 <div class="grid{" wide" if type_name == "Banner" else ""}">
 {''.join(cards)}
 </div>
-<h2>All categories <span class="fa-name" lang="fa" dir="rtl">دسته‌ها</span></h2>
-<nav class="cats" aria-label="All categories">{nav}</nav>
+<h2><span data-cat="allCategories">All categories</span> <span class="fa-name cat-all-fa" lang="fa" dir="rtl">دسته‌ها</span></h2>
+<nav class="cats" aria-label="All categories" data-cat-aria="allCategories">{nav}</nav>
 </main>
-<footer>PlatoDex is an independent, fan-made project, not affiliated
+<footer data-cat="footer">PlatoDex is an independent, fan-made project, not affiliated
 with Plato or Platopedia. Item data via Platopedia; images from Plato's
 CDN. Prices can change in game.</footer>
 </div>
