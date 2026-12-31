@@ -867,6 +867,11 @@ function bindTabsAndFilters(){
        on Show and at mobile widths so the bottom sheet is untouched. */
     const layout=side.parentElement;
     if(hideNow){
+      /* v693 audit P2-06: inerting a subtree that holds focus drops
+         focus to <body> (resize from the mobile sheet, or Hide with
+         keyboard focus inside). Rescue to the desktop toggle first;
+         it is the control that brings the column back. */
+      if(side.contains(document.activeElement))btn?.focus({preventScroll:true});
       side.setAttribute('inert','');side.setAttribute('aria-hidden','true');
       side.style.opacity='0';side.style.pointerEvents='none';
       side.style.transform=document.documentElement.dir==='rtl'?'translateX(22px)':'translateX(-22px)';
@@ -944,7 +949,7 @@ function bindTabsAndFilters(){
   $('#closeSidebar').addEventListener('click',()=>setSide(false));
   const af=$('#applyBtn'); if(af)af.addEventListener('click',()=>setSide(false));
   scrim.addEventListener('click',()=>setSide(false));
-  addEventListener('resize',()=>{syncDesktopFilterToggle();if(innerWidth>860){side.removeAttribute('role');side.removeAttribute('aria-modal');if(side.classList.contains('open')){setSide(false,true);if(history.state&&history.state.filter)history.replaceState({view:state.view},'',location.pathname+location.search+location.hash)}syncDialogInert()}else if(side.classList.contains('open')){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true');document.body.style.overflow='hidden';syncDialogInert()}},{passive:true});
+  addEventListener('resize',()=>{syncDesktopFilterToggle();if(innerWidth>860){side.removeAttribute('role');side.removeAttribute('aria-modal');if(side.classList.contains('open')){const ae=document.activeElement;if(ae&&side.contains(ae)&&ae.classList.contains('mobile-only'))$('#desktopFilterToggle')?.focus({preventScroll:true}); /* v693 P2-06: sheet close/apply are display:none on desktop; focus there would drop to body */setSide(false,true);if(history.state&&history.state.filter)history.replaceState({view:state.view},'',location.pathname+location.search+location.hash)}syncDialogInert()}else if(side.classList.contains('open')){side.setAttribute('role','dialog');side.setAttribute('aria-modal','true');document.body.style.overflow='hidden';syncDialogInert()}},{passive:true});
   /* Filter-sheet history state stays encapsulated with the sheet.
      Returns true only when popstate is fully handled by re-pushing
      the reopened sheet; otherwise bind()'s normal state sync runs. */

@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v693: audit v688 stage 2 (P2-06): focus is rescued to the desktop Hide/Show filters toggle before the sidebar becomes inert (resize from the mobile sheet / Hide with focus inside), and sheet-only close/apply focus moves to the toggle on resize to desktop; no geometry or animation change.
 - v692: audit v688 stage 2 (P2-01): an open tab no longer keeps a stale catalog forever; on visibility return after 1h it refetches data/items.json network-first, compares meta.catalog_fingerprint, and re-applies chunked (norm cache, filters, grid) only when changed, preserving scroll, filter selection (remapped by name) and focus.
 - v691: Raw (Source) sort note replaced in five languages; English text is the owner wording verbatim.
 - v690: Raw (Source) sort puts the not-for-sale block first in descending order (last in ascending), so sellable Hype packs no longer sit above ranked not-for-sale items; sellable relative order unchanged.
