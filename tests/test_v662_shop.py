@@ -5,7 +5,7 @@ class Shop(unittest.TestCase):
   s=(R/'assets/shop/index.html').read_text();sw=(R/'sw.js').read_text()
   self.assertIn("configPacks=sortPacks(packs); /* v662",s)
   self.assertNotIn("if(packs.length)configPacks",s)
-  self.assertIn("v>0||k.includes('markup')",s)
+  self.assertIn("v>0&&v<=cap",s)
   self.assertIn("fetchWithTimeout('https://raw.githubusercontent.com/iran-market",s)
   self.assertIn("gen!==ratesGen",s)
   self.assertIn("loadShopConfig().then(()=>loadPublicRates())",s)
