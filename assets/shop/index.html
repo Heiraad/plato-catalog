@@ -167,7 +167,7 @@ const rate = k => { const raw=Q.get(k); if(raw===null||!/^\d+(\.\d+)?$/.test(raw
 const epoch = k => { const raw=Q.get(k); if(raw===null||!/^\d+$/.test(raw.trim()))return 0; const v=+raw; return Number.isFinite(v)&&v>0&&v<=4102444800?v:0; }; /* <= 2100-01-01 */
 const foreignMarkupParam=()=>{const raw=Q.get('foreign_markup');if(raw===null||!/^\d+(\.\d+)?$/.test(raw.trim()))return 10;const v=+raw;return Number.isFinite(v)&&v>=0&&v<=1000?v:10};
 const R = {usd:rate('usd'),usdt:rate('usdt'),coin1000:rate('coin1000'),pip:rate('pip'),foreign_markup:foreignMarkupParam(),
-  pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),shop_tier_markup:rate('shop_tier_markup'),rare_tier_markup:rate('rare_tier_markup'),
+  pip_sell:rate('pip_sell'),coin1000_sell:rate('coin1000_sell'),shop_item_coin1000:rate('shop_item_coin1000'),shop_item_pip:rate('shop_item_pip'),shop_item_markup:rate('shop_item_markup'),rare_item_coin1000:rate('rare_item_coin1000'),rare_item_pip:rate('rare_item_pip'),rare_item_markup:rate('rare_item_markup'),shop_tier_markup:rate('shop_tier_markup'),rare_tier_markup:rate('rare_tier_markup'),coin_round:rate('coin_round')||1000,
   source:Q.get('source')||'',rtime:Q.get('rtime')||'',mode:Q.get('mode')||'',rts:epoch('rts')};
 const CATALOG = 'https://heiraad.github.io/plato-catalog/data/items.json';
 const IMG='https://profile.platocdn.com/';
@@ -272,7 +272,7 @@ function totals(entries){
       toman+=Math.round(base*(1+markup/100));}
     else{const rate=R[cat+'_item_coin1000']||R.coin1000_sell;
       if(rate)base=units/1000*rate;else if(R.coin1000&&R.usd){const u=units/1000*R.coin1000;rawUsd+=u;base=u*R.usd}else priced=false;
-      toman+=Math.ceil((base*(1+markup/100))/1000)*1000;}}
+      const step=Math.max(1,+R.coin_round||1000);toman+=Math.round((base*(1+markup/100))/step)*step;}}
   if(priced&&(!Number.isFinite(toman)||toman<=0))priced=false;
   const baseToman=priced?toman:0,foreign=foreignPrice(baseToman);
   if(priced&&!foreign.priced)priced=false;
@@ -294,7 +294,7 @@ function renderRates(){
    :`<div class="rate">💱 ${t().rate}: —</div><div class="rate">💎 ${t().pips}<br><b dir="ltr">${R.pip_sell?fmt(R.pip_sell):'—'}</b> ${t().toman}</div>${cfgWarn}`;
 }
 const PACK_FALLBACK={pips:[10,50,100,250,500,1000],coins:[1000,5500,12500,35000,85000,200000]};
-function packPrice(cat,amount){return cat==='pips'?(R.pip_sell?amount*R.pip_sell:0):(R.coin1000_sell?Math.round(amount/1000*R.coin1000_sell/1000)*1000:0)}
+function packPrice(cat,amount){return cat==='pips'?(R.pip_sell?amount*R.pip_sell:0):(R.coin1000_sell?Math.round(amount/1000*R.coin1000_sell/Math.max(1,+R.coin_round||1000))*Math.max(1,+R.coin_round||1000):0)}
 const sortPacks=packs=>[...packs].sort((a,b)=>(a.cat===b.cat?a.amount-b.amount:(a.cat==='pips'?-1:1)));
 function packData(){
   if(configPacks&&configPacks.length)return sortPacks(configPacks);
@@ -351,10 +351,7 @@ function renderFilters(){
   $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{typeFilter=+b.dataset.v;visible=PAGE;renderFilters();render()});
 }
 function sortPrice(it){
-  const cat=pricingCategory(it),markup=1+(R[cat+'_item_markup']||0)/100,values=priceOptions(it).map(o=>{
-    if(o.currency==='pips'){const rate=R[cat+'_item_pip']||R.pip_sell;if(rate)return o.price*rate*markup;return R.pip&&R.usd?o.price*R.pip*R.usd*markup:null}
-    const rate=R[cat+'_item_coin1000']||R.coin1000_sell;if(rate)return o.price/1000*rate*markup;
-    return R.coin1000&&R.usd?o.price/1000*R.coin1000*R.usd*markup:null}).filter(v=>v!==null&&Number.isFinite(v));
+  const values=priceOptions(it).map(o=>{const x=totals([{item:it,qty:1,currency:o.currency}]);return x.priced?x.baseToman:null}).filter(v=>v!==null&&Number.isFinite(v));
   return values.length?Math.min(...values):null;
 }
 const byName=(a,b)=>a[1].localeCompare(b[1],'en',{numeric:true,sensitivity:'base'})||(+a[0])-(+b[0]);
@@ -605,9 +602,9 @@ async function loadShopConfig(){
       if(typeof v==='string'&&/^\d+(\.\d+)?$/.test(v.trim())){const n=+v;return n<=cap?n:null}
       return null};
     if(cfg.rates&&typeof cfg.rates==='object'&&!Array.isArray(cfg.rates)){
-      for(const k of ['coin1000','pip','pip_sell','coin1000_sell','shop_item_coin1000','shop_item_pip','shop_item_markup','rare_item_coin1000','rare_item_pip','rare_item_markup','shop_tier_markup','rare_tier_markup','foreign_markup']){
+      for(const k of ['coin1000','pip','pip_sell','coin1000_sell','shop_item_coin1000','shop_item_pip','shop_item_markup','rare_item_coin1000','rare_item_pip','rare_item_markup','shop_tier_markup','rare_tier_markup','foreign_markup','coin_round']){
         const v=cfgNum(cfg.rates[k],k.includes('markup')?1000:1e9);
-        if(v!==null&&(v>0||k.includes('markup')))R[k]=v; /* v662: zero markup is a real admin setting, zero rates mean unset */
+        if(v!==null)R[k]=v; /* config authoritative: zero sell/item rate is real admin state */
       }
       // Manual USD/USDT are admin settings and sync; auto rates stay from
       // the fresh button URL because they change every minute.
