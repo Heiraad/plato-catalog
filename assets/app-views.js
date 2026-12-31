@@ -837,8 +837,20 @@ function bindTabsAndFilters(){
      and the choice is remembered on this device. Mobile keeps the
      bottom sheet. */
   let desktopFiltersHidden=store.get('plato-desktop-filters-hidden',false)===true;
-  let filterAnimTimer=0;
+  let filterAnimTimer=0,filterFlipAnim=null;
   window.syncDesktopFilterToggle=(animate)=>{
+    /* v688 FLIP: the old grid-track transition re-laid-out the whole
+       catalog (every card resized/repainted) on every animation
+       frame, which is exactly the jank the owner felt. Now the final
+       layout lands in one reflow and only a compositor transform on
+       #mainContent moves: measure the visual left edge before, apply
+       the final geometry, then animate from the delta back to rest.
+       Rapid re-toggles measure the in-flight visual position first,
+       so motion stays continuous instead of snapping. */
+    const mainEl=$('#mainContent');
+    const canFlip=!!animate&&innerWidth>860&&state.view==='catalog'&&!reduceMotion.matches&&!!mainEl&&typeof mainEl.animate==='function';
+    const flipFrom=canFlip?mainEl.getBoundingClientRect().left:0;
+    if(filterFlipAnim){filterFlipAnim.cancel();filterFlipAnim=null}
     document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);
     const btn=$('#desktopFilterToggle');
     if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('.desktop-filter-label');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters');const n=+btn.dataset.active||0;btn.setAttribute('aria-label',t(desktopFiltersHidden?'showFilters':'hideFilters')+(n?' ('+fmt(n)+')':''))}
@@ -847,9 +859,9 @@ function bindTabsAndFilters(){
        transition alone. Opera could keep the column painted after
        Hide filters even though the class and label had flipped.
        Inline final geometry collapses it in every engine; the CSS
-       transition still animates opacity/transform/grid, and every
-       inline value is cleared on Show and at mobile widths so the
-       bottom sheet is untouched. */
+       transition animates the sidebar opacity/transform, the FLIP
+       above animates the catalog, and every inline value is cleared
+       on Show and at mobile widths so the bottom sheet is untouched. */
     const layout=side.parentElement;
     if(hideNow){
       side.setAttribute('inert','');side.setAttribute('aria-hidden','true');
@@ -862,7 +874,15 @@ function bindTabsAndFilters(){
       side.style.removeProperty('transform');
       if(layout){layout.style.removeProperty('grid-template-columns');layout.style.removeProperty('gap')}
     }
-    if(animate&&innerWidth>860&&!reduceMotion.matches){document.body.classList.add('filters-animating');clearTimeout(filterAnimTimer);filterAnimTimer=setTimeout(()=>document.body.classList.remove('filters-animating'),460)}
+    if(canFlip){
+      const dx=flipFrom-mainEl.getBoundingClientRect().left;
+      if(Math.abs(dx)>1){
+        document.body.classList.add('filters-animating');
+        filterFlipAnim=mainEl.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0px)'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+        clearTimeout(filterAnimTimer);
+        filterAnimTimer=setTimeout(()=>{document.body.classList.remove('filters-animating');filterFlipAnim=null},430);
+      }
+    }
   };
   $('#desktopFilterToggle')?.addEventListener('click',()=>{
     desktopFiltersHidden=!desktopFiltersHidden;

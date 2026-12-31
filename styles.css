@@ -1357,8 +1357,8 @@ html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #view-
 
 /* Desktop filter column hide/show (added v427, finalized v435): the
    result-bar toggle also shows the column again; filter state and
-   the mobile bottom sheet are untouched. Transform/opacity/visibility
-   only on the sidebar, grid track animates so cards take the space. */
+   the mobile bottom sheet are untouched. Sidebar fades/slides,
+   catalog FLIPs by transform so cards take the space smoothly. */
 .desktop-filter-toggle{display:none}
 @media(min-width:861px){
  .desktop-filter-toggle{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:36px;padding:6px 12px;position:relative}
@@ -1369,8 +1369,10 @@ html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #view-
     red bar over the button with the number erased. */
  .desktop-filter-count{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--red,#c8102e);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;pointer-events:none}
  .desktop-filter-count[hidden]{display:none}
- body[data-view="catalog"] .layout{transition:grid-template-columns .42s cubic-bezier(.22,1,.36,1),gap .42s cubic-bezier(.22,1,.36,1)}
- body[data-view="catalog"] #sidebar{width:272px;transition:opacity .3s ease,transform .42s cubic-bezier(.22,1,.36,1),visibility 0s,border-color .3s ease}
+ /* v688: no grid-track transition (it re-laid-out every card per
+    frame); app-views FLIPs #mainContent with a transform instead,
+    one reflow total. The sidebar still fades/slides on its own. */
+ body[data-view="catalog"] #sidebar{width:272px;transition:opacity .28s ease,transform .38s cubic-bezier(.22,1,.36,1),visibility 0s,border-color .28s ease}
  /* v429 refresh ghost: the toggle is static HTML, so it used to
     paint alone on the blank loading page (count and cards not in
     yet) and the remembered hidden state only landed with the
@@ -1391,9 +1393,10 @@ html[data-boot-view="events"] body[data-view="events"]:not(.events-ready) #view-
  body:not(.data-ready):has(#loadError:not([hidden])) .desktop-filter-toggle{visibility:visible}
  body:not(.data-ready)[data-view="catalog"] .layout,body:not(.data-ready)[data-view="catalog"] #sidebar{transition:none}
  body[data-view="catalog"].desktop-filters-hidden .layout{grid-template-columns:0px minmax(0,1fr);gap:0px}
- body[data-view="catalog"].desktop-filters-hidden #sidebar{opacity:0;transform:translateX(-22px);visibility:hidden;pointer-events:none;border-color:transparent;transition:opacity .3s ease,transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s,border-color .3s ease}
+ body[data-view="catalog"].desktop-filters-hidden #sidebar{opacity:0;transform:translateX(-22px);visibility:hidden;pointer-events:none;border-color:transparent;transition:opacity .28s ease,transform .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s,border-color .28s ease}
  [dir="rtl"] body[data-view="catalog"].desktop-filters-hidden #sidebar{transform:translateX(22px)}
  body.filters-animating #sidebar{will-change:transform,opacity;backface-visibility:hidden}
+ body.filters-animating #mainContent{will-change:transform;backface-visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){
  body[data-view="catalog"] .layout,body[data-view="catalog"] #sidebar{transition:none!important}

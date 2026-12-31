@@ -14,7 +14,7 @@ class V686(unittest.TestCase):
    self.assertNotIn('plato-anim-paused',p.read_text(),p.name)
  def test_hide_filters_smooth(self):
   css=read('styles.css');views=read('assets/app-views.js')
-  self.assertIn('grid-template-columns .42s cubic-bezier(.22,1,.36,1)',css)
+  self.assertNotIn('transition:grid-template-columns',css) # v688 FLIP replaced it
   self.assertIn('body.filters-animating #sidebar{will-change:transform,opacity',css)
   self.assertIn('syncDesktopFilterToggle(true)',views)
  def test_drawer_image_fixed_box_no_zoom_swap(self):
