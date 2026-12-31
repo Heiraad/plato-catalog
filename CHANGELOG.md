@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v689: Hide/Show filters FLIP now slides in RTL too (FA/AR measure the right edge, where the sidebar column sits; v688 measured left and never animated there).
 - v688: Hide/Show filters is smooth now: the grid-track transition that re-laid-out every card per frame is gone; the final layout lands in one reflow and the catalog FLIPs into place with a compositor transform (380ms, same easing, rapid re-toggles stay continuous, reduced-motion untouched).
 - v687: Raw (Source) sort orders not-for-sale ranked items newest season first, then Elite, Gold, Silver, Bronze (catalog and Profile Builder picker); sellable raw order unchanged; sort note updated in five languages.
 - v686: compact Chat bubble root fix (min-width/min-height guard, same as v486 Monster fix, whole bubble shows); pause button removed entirely (button, labels, stored state cleared; system reduced-motion/data-saver still respected); smoother Hide/Show filters animation; banner detail image fixed box so poster-to-full swap no longer zooms out then in.

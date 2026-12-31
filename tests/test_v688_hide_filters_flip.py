@@ -8,8 +8,9 @@ class V688(unittest.TestCase):
   self.assertIn('body.filters-animating #mainContent{will-change:transform',css)
  def test_flip_transform_animation(self):
   v=read('assets/app-views.js')
-  self.assertIn("const flipFrom=canFlip?mainEl.getBoundingClientRect().left:0",v)
-  self.assertIn("const dx=flipFrom-mainEl.getBoundingClientRect().left",v)
+  self.assertIn("const flipEdge=document.documentElement.dir==='rtl'?'right':'left'",v)
+  self.assertIn("const flipFrom=canFlip?mainEl.getBoundingClientRect()[flipEdge]:0",v)
+  self.assertIn("const dx=flipFrom-mainEl.getBoundingClientRect()[flipEdge]",v)
   self.assertIn("mainEl.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0px)'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})",v)
  def test_rapid_retoggle_and_reduced_motion(self):
   v=read('assets/app-views.js')

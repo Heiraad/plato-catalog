@@ -849,8 +849,11 @@ function bindTabsAndFilters(){
        so motion stays continuous instead of snapping. */
     const mainEl=$('#mainContent');
     const canFlip=!!animate&&innerWidth>860&&state.view==='catalog'&&!reduceMotion.matches&&!!mainEl&&typeof mainEl.animate==='function';
-    const flipFrom=canFlip?mainEl.getBoundingClientRect().left:0;
-    if(filterFlipAnim){filterFlipAnim.cancel();filterFlipAnim=null}
+    /* RTL: the sidebar column sits on the right, so the moving edge
+       is the right one; measuring left there gives dx=0 and no slide. */
+    const flipEdge=document.documentElement.dir==='rtl'?'right':'left';
+    const flipFrom=canFlip?mainEl.getBoundingClientRect()[flipEdge]:0;
+    if(filterFlipAnim){filterFlipAnim.cancel();filterFlipAnim=null;if(!canFlip){clearTimeout(filterAnimTimer);document.body.classList.remove('filters-animating')}}
     document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);
     const btn=$('#desktopFilterToggle');
     if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('.desktop-filter-label');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters');const n=+btn.dataset.active||0;btn.setAttribute('aria-label',t(desktopFiltersHidden?'showFilters':'hideFilters')+(n?' ('+fmt(n)+')':''))}
@@ -875,7 +878,7 @@ function bindTabsAndFilters(){
       if(layout){layout.style.removeProperty('grid-template-columns');layout.style.removeProperty('gap')}
     }
     if(canFlip){
-      const dx=flipFrom-mainEl.getBoundingClientRect().left;
+      const dx=flipFrom-mainEl.getBoundingClientRect()[flipEdge];
       if(Math.abs(dx)>1){
         document.body.classList.add('filters-animating');
         filterFlipAnim=mainEl.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0px)'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
