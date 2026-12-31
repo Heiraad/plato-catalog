@@ -837,7 +837,8 @@ function bindTabsAndFilters(){
      and the choice is remembered on this device. Mobile keeps the
      bottom sheet. */
   let desktopFiltersHidden=store.get('plato-desktop-filters-hidden',false)===true;
-  window.syncDesktopFilterToggle=()=>{
+  let filterAnimTimer=0;
+  window.syncDesktopFilterToggle=(animate)=>{
     document.body.classList.toggle('desktop-filters-hidden',desktopFiltersHidden);
     const btn=$('#desktopFilterToggle');
     if(btn){btn.setAttribute('aria-expanded',String(!desktopFiltersHidden));const label=btn.querySelector('.desktop-filter-label');if(label)label.textContent=t(desktopFiltersHidden?'showFilters':'hideFilters');const n=+btn.dataset.active||0;btn.setAttribute('aria-label',t(desktopFiltersHidden?'showFilters':'hideFilters')+(n?' ('+fmt(n)+')':''))}
@@ -853,7 +854,7 @@ function bindTabsAndFilters(){
     if(hideNow){
       side.setAttribute('inert','');side.setAttribute('aria-hidden','true');
       side.style.opacity='0';side.style.pointerEvents='none';
-      side.style.transform=document.documentElement.dir==='rtl'?'translateX(14px)':'translateX(-14px)';
+      side.style.transform=document.documentElement.dir==='rtl'?'translateX(22px)':'translateX(-22px)';
       if(layout){layout.style.gridTemplateColumns='0px minmax(0,1fr)';layout.style.gap='0px'}
     }else{
       side.removeAttribute('inert');side.removeAttribute('aria-hidden');
@@ -861,11 +862,12 @@ function bindTabsAndFilters(){
       side.style.removeProperty('transform');
       if(layout){layout.style.removeProperty('grid-template-columns');layout.style.removeProperty('gap')}
     }
+    if(animate&&innerWidth>860&&!reduceMotion.matches){document.body.classList.add('filters-animating');clearTimeout(filterAnimTimer);filterAnimTimer=setTimeout(()=>document.body.classList.remove('filters-animating'),460)}
   };
   $('#desktopFilterToggle')?.addEventListener('click',()=>{
     desktopFiltersHidden=!desktopFiltersHidden;
     store.set('plato-desktop-filters-hidden',desktopFiltersHidden);
-    syncDesktopFilterToggle();
+    syncDesktopFilterToggle(true);
     if(!desktopFiltersHidden&&DATA&&!filtersBuilt)buildFilters();
   });
   syncDesktopFilterToggle();

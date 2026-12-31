@@ -2,16 +2,12 @@ import json,pathlib,unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 def read(p):return (R/p).read_text()
 class V685(unittest.TestCase):
- def test_pause_toggle_persisted_and_wired(self):
+ def test_pause_button_removed_v686(self):
   app=read('app.js');idx=read('index.html')
-  self.assertEqual(idx.count('anim-pause-btn'),2)
-  self.assertIn("store.get('plato-anim-paused',false)===true",app)
-  self.assertIn("store.set('plato-anim-paused',animPaused)",app)
-  self.assertIn("const cap=animPaused?0:",app)
-  self.assertIn("const animStill=()=>animPaused||saveData()||reduceMotion.matches",app)
-  self.assertIn("plato-anim-paused",idx) # boot banner respects pause
-  for lang in ('pauseAnimations','playAnimations'):
-   self.assertEqual(app.count(lang+':'),5,lang)
+  self.assertNotIn('anim-pause-btn',idx);self.assertNotIn('animPaused',app)
+  self.assertNotIn('pauseAnimations',app)
+  self.assertIn("localStorage.removeItem('plato-anim-paused')",app) # clear stuck state
+  self.assertIn('const animStill=()=>saveData()||reduceMotion.matches',app)
  def test_animated_avatar_download_original(self):
   prof=read('assets/app-profile.js')
   self.assertIn("if(e.animated&&$('#avatarKeepGif').checked)",prof)
@@ -29,12 +25,12 @@ class V685(unittest.TestCase):
   banner=read('categories/banner.html')
   self.assertIn('lang="fa" dir="rtl">بنر</span>',banner)
   self.assertIn('دسته‌ها',banner)
-  self.assertIn('plato-anim-paused',banner)
+  self.assertNotIn('plato-anim-paused',banner)
   for p in (R/'categories').glob('*.html'):
    self.assertIn('class="fa-name"',p.read_text(),p.name)
  def test_compact_chat_bubble_cover_bottom(self):
   css=read('assets/styles-views.css')
-  self.assertIn('.new-week.is-compact .card.type-chat .thumb img{object-fit:cover;object-position:center bottom}',css)
+  self.assertIn('.new-week.is-compact .card.type-chat .thumb img{object-fit:cover;object-position:center bottom;min-width:0;min-height:0}',css)
  def test_profile_new_raw_items_sink_not_removed(self):
   prof=read('assets/app-profile.js')
   self.assertIn("(isNotForSale(a[1])-isNotForSale(b[1]))",prof)

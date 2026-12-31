@@ -870,9 +870,13 @@ html.dm-touch #sidebar,html.dm-touch #sidebar *{touch-action:pan-x pan-y pinch-z
    so align-self alone changed nothing and contain shrank the whole
    preview until the bubble was a thin unreadable sliver at the
    bottom. Cover + bottom position crops the avatar circle instead
-   and shows the whole bubble at full card width. Classic and grid
-   cards are untouched. */
-.new-week.is-compact .card.type-chat .thumb img{object-fit:cover;object-position:center bottom}
+   and shows the whole bubble at full card width. v686: cover alone
+   still clipped on the phone, same root as the v486 Monster fix:
+   the rail img flex item could not shrink below its intrinsic
+   height (min-height:auto), so the box overflowed the 54px thumb
+   and the bubble fell below the crop. min-width/min-height:0 lets
+   the box actually fit the thumb. Classic/grid untouched. */
+.new-week.is-compact .card.type-chat .thumb img{object-fit:cover;object-position:center bottom;min-width:0;min-height:0}
 /* v282 owner screenshot: the white line was still there in desktop
    mode. Measured on his crop, the plate top sat about 64px into
    the 72px compact thumb, so top alignment alone left an 8px
@@ -1811,12 +1815,3 @@ html[data-saver="on"] :is(.back-top,.sort-menu,.lang-menu,.install-prompt){-webk
    be letter-spaced; earlier per-component resets stay as-is. */
 [dir="rtl"] :is(.badge,.topbar .tab,.ev-kicker,.new-week-head h2){letter-spacing:0}
 
-/* v685 animated-art pause toggle: one 40px circle in catalog/profile
-   result bars, pause bars swap to play triangle while paused. */
-.anim-pause-btn{margin-inline-start:auto;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center}
-.anim-pause-btn svg{display:block}
-.anim-pause-btn .anim-play-icon{display:none}
-.anim-pause-btn.is-paused .anim-pause-icon{display:none}
-.anim-pause-btn.is-paused .anim-play-icon{display:block}
-.anim-pause-btn.is-paused{border-color:var(--gold2);color:var(--gold2)}
-.anim-pause-btn:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}

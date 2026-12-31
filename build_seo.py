@@ -239,7 +239,6 @@ _FALLBACK_JS = (
     # modes never fall back to it; the still weserv frame failing
     # leaves the alt text instead of a multi-MB download.
     "if(im.dataset.anim&&((navigator.connection&&navigator.connection.saveData)"
-    "||(()=>{try{return JSON.parse(localStorage.getItem('plato-anim-paused'))===true}catch(e){return false}})()"
     "||matchMedia('(prefers-reduced-motion: reduce)').matches"
     "||matchMedia('(prefers-reduced-data: reduce)').matches))return;"
     "im.dataset.fb='1';im.onload=null;im.removeAttribute('crossorigin');"
@@ -254,7 +253,7 @@ ANIM_SCRIPT = (
       "const rm=matchMedia('(prefers-reduced-motion: reduce)');"
       "const rd=matchMedia('(prefers-reduced-data: reduce)');"
       "const sd=!!(navigator.connection&&navigator.connection.saveData)"
-      "||(()=>{try{return JSON.parse(localStorage.getItem('plato-anim-paused'))===true}catch(e){return false}})();"
+      "||false;"
       "let vis=!document.hidden;"
       "const cap=innerWidth<=700?4:8;"
       "const apply=()=>{let used=0;for(const im of imgs){"

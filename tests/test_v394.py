@@ -11,7 +11,7 @@ class V394(unittest.TestCase):
   self.assertNotIn('id="semanticBadges"',html);self.assertNotIn('id="lightAnim"',html)
   self.assertIn('class="semantic-badges"',html)
   self.assertIn("document.body.classList.add('semantic-badges')",views)
-  self.assertIn('const cap=animPaused?0:(innerWidth<=700?6:12)',app) # v685 owner pause
+  self.assertIn('const cap=innerWidth<=700?6:12',app) # v685 owner pause
  def test_version(self):
   self.assertRegex((R/'index.html').read_text(encoding='utf-8'),r'\?h=[0-9a-f]{16}')
   self.assertRegex((R/'sw.js').read_text(encoding='utf-8'),r"VERSION='v\d+'")

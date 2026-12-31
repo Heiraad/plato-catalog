@@ -536,18 +536,18 @@ Object.assign(I18N.es,{editSlot:'Editar {name}'});
 Object.assign(I18N.fr,{editSlot:'Modifier {name}'});
 Object.assign(I18N.ar,{editSlot:'تحرير {name}'});
 Object.assign(I18N.en,{tryFailed:'Could not apply this item to your profile'});
-Object.assign(I18N.en,{pauseAnimations:'Pause animations',playAnimations:'Play animations',avatarAnimatedDownloaded:'Animated avatar downloaded'});
-Object.assign(I18N.fa,{pauseAnimations:'توقف انیمیشن‌ها',playAnimations:'پخش انیمیشن‌ها',avatarAnimatedDownloaded:'آواتار متحرک دانلود شد'});
-Object.assign(I18N.es,{pauseAnimations:'Pausar animaciones',playAnimations:'Reproducir animaciones',avatarAnimatedDownloaded:'Avatar animado descargado'});
-Object.assign(I18N.fr,{pauseAnimations:'Pause des animations',playAnimations:'Reprendre les animations',avatarAnimatedDownloaded:'Avatar animé téléchargé'});
-Object.assign(I18N.ar,{pauseAnimations:'إيقاف الحركة',playAnimations:'تشغيل الحركة',avatarAnimatedDownloaded:'تم تنزيل الصورة المتحركة'});Object.assign(I18N.fa,{tryFailed:'این آیتم روی پروفایلت اعمال نشد'});Object.assign(I18N.es,{tryFailed:'No se pudo aplicar este objeto a tu perfil'});Object.assign(I18N.fr,{tryFailed:'Impossible d’appliquer cet objet à votre profil'});Object.assign(I18N.ar,{tryFailed:'تعذّر تطبيق هذا العنصر على ملفك'});
+Object.assign(I18N.en,{avatarAnimatedDownloaded:'Animated avatar downloaded'});
+Object.assign(I18N.fa,{avatarAnimatedDownloaded:'آواتار متحرک دانلود شد'});
+Object.assign(I18N.es,{avatarAnimatedDownloaded:'Avatar animado descargado'});
+Object.assign(I18N.fr,{avatarAnimatedDownloaded:'Avatar animé téléchargé'});
+Object.assign(I18N.ar,{avatarAnimatedDownloaded:'تم تنزيل الصورة المتحركة'});Object.assign(I18N.fa,{tryFailed:'این آیتم روی پروفایلت اعمال نشد'});Object.assign(I18N.es,{tryFailed:'No se pudo aplicar este objeto a tu perfil'});Object.assign(I18N.fr,{tryFailed:'Impossible d’appliquer cet objet à votre profil'});Object.assign(I18N.ar,{tryFailed:'تعذّر تطبيق هذا العنصر على ملفك'});
 const tp=(k,n,vars)=>{const key=n===1&&I18N[lang]&&I18N[lang][k+'One']?k+'One':k;return t(key,vars)};
 const itemWord=n=>n===1?t('item'):t('items');
 function applyLang(saveChoice,deferCatalog){
   document.title='PlatoDex — '+t('catalog')+', '+t('profile')+' & '+t('events'); /* v664 localized title */
   document.documentElement.lang=lang;
   document.documentElement.dir=LANGS[lang].dir;
-  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); syncAnimPauseBtns(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
+  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n)); $$('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria))); renderFooter(); $$('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh)); $('#filterBtn').textContent=t('filtersBtn');
   {const sr=$('#search');sr.placeholder=t('search',{n:fmt(DATA?DATA.meta.count:Number(sr.dataset.count)||0)});}
   $$('button[data-close],button[data-cart-close]').forEach(el=>el.setAttribute('aria-label',t('close'))); const db=$('#dBack'); if(db)db.setAttribute('aria-label',t('back'));
   const rb=$('#reverseSort'); if(rb){rb.setAttribute('aria-label',t('reverseSort'));rb.title=t('reverseSort')}
@@ -732,7 +732,6 @@ function closeReportCenter(){
 }
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('button,a,[role="tab"]');if(!el)return;
-  if(el.classList&&el.classList.contains('anim-pause-btn')){setAnimPaused(!animPaused);return}
   if(el.id==='reportOpen'){openReportCenter();return}
   if(el.id==='reportClose'){closeReportCenter();return}
   const card=el.closest('.card[data-id]');
@@ -1430,20 +1429,8 @@ document.addEventListener('error',e=>{const im=e.target;
 },true);
 const reducedDataMq=matchMedia('(prefers-reduced-data: reduce)');
 const saveData=()=>!!((navigator.connection&&navigator.connection.saveData)||reducedDataMq.matches);
-let animPaused=store.get('plato-anim-paused',false)===true; /* v685 owner pause toggle, persisted */
-const animStill=()=>animPaused||saveData()||reduceMotion.matches;
-function syncAnimPauseBtns(){$$('.anim-pause-btn').forEach(b=>{b.setAttribute('aria-pressed',String(animPaused));b.setAttribute('aria-label',t(animPaused?'playAnimations':'pauseAnimations'));b.title=t(animPaused?'playAnimations':'pauseAnimations');b.classList.toggle('is-paused',animPaused)})}
-function setAnimPaused(on){
-  animPaused=!!on;store.set('plato-anim-paused',animPaused);syncAnimPauseBtns();
-  for(const im of $$('img[data-anim-src]')){
-    cancelAnimPreload(im);animGranted.delete(im);
-    if(im.dataset.frozen==='pause'){delete im.dataset.frozen;delete im.dataset.poster;if(im.getAttribute('src')?.startsWith('data:'))im.removeAttribute('src')}
-    if(animIO){animIO.unobserve(im);animIO.observe(im)}else{animNear.add(im);applyAnimState(im)}
-  }
-  scheduleAnim();
-  if(current&&!$('#drawer').hidden)openDrawer(current,true,true);
-  if(state.view==='profile'&&typeof renderProfile==='function')renderProfile();
-}
+try{localStorage.removeItem('plato-anim-paused')}catch(e){} /* v686 owner: pause button removed, clear old stuck state */
+const animStill=()=>saveData()||reduceMotion.matches;
 function freezeAnim(img){
   if(img.dataset.frozen||!img.naturalWidth)return;
   try{
@@ -1485,10 +1472,10 @@ function applyAnimState(img){
   if(animStill()){
     cancelAnimPreload(img);animGranted.delete(img);
     const st=weservStatic(img.dataset.animSrc);
-    if(st){if(animPaused&&!reduceMotion.matches&&!saveData()){delete img.dataset.frozen;delete img.dataset.saverStatic;img.dataset.poster='1'}else{img.dataset.frozen=saveData()?'saver':'reduce';img.dataset.saverStatic='1';delete img.dataset.poster}
+    if(st){img.dataset.frozen=saveData()?'saver':'reduce';img.dataset.saverStatic='1';delete img.dataset.poster;
       if(img.getAttribute('src')!==st)img.src=st;img.classList.remove('anim-paused');return}
-    if(!saveData()){ /* proxy down: freeze first frame via canvas (pause/reduced) */
-      const freeze=()=>{if(!img.isConnected||!animStill())return;const wasFrozen=img.dataset.frozen;delete img.dataset.frozen;freezeAnim(img);if(img.dataset.frozen)img.dataset.frozen=animPaused&&!reduceMotion.matches?'pause':wasFrozen||img.dataset.frozen};
+    if(!saveData()){ /* proxy down: freeze first frame via canvas (reduced motion) */
+      const freeze=()=>{if(!img.isConnected||!animStill())return;const wasFrozen=img.dataset.frozen;delete img.dataset.frozen;freezeAnim(img);if(img.dataset.frozen)img.dataset.frozen=wasFrozen||img.dataset.frozen};
       if(img.complete&&img.naturalWidth&&img.getAttribute('src')===img.dataset.animSrc)freeze();
       else if(img.getAttribute('src')!==img.dataset.animSrc){img.crossOrigin='anonymous';img.onload=()=>{img.onload=null;freeze()};img.src=img.dataset.animSrc}
       return;
@@ -1538,7 +1525,7 @@ function scheduleAnim(){
     if(document.hidden){animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;return}
     if(performance.now()<gridFastUntil){clearTimeout(animSchedTimer);animSchedTimer=setTimeout(run,90);return} /* v438: cap scan waits out the fling */
     animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;
-    const cap=animPaused?0:(innerWidth<=700?6:12); /* v685 pause grants none */
+    const cap=innerWidth<=700?6:12;
     const vh=innerHeight, scored=[];
     /* Mobile profile preview covers the upper viewport. Picker art
        hidden behind that opaque sticky card should keep its poster,
@@ -1595,7 +1582,7 @@ addEventListener('scroll',()=>{if(animNear.size)scheduleAnim()},{passive:true});
 function watchAnim(root){
   const roots=Array.isArray(root)?root:[root];
   const imgs=roots.flatMap(r=>r?(r.matches&&r.matches('img[data-anim-src]')?[r]:[...(r.querySelectorAll?r.querySelectorAll('img[data-anim-src]'):[])]):[]);
-  if(!animIO){imgs.forEach(i=>{animNear.add(i);if(!animPaused)animGranted.add(i);applyAnimState(i)});return}
+  if(!animIO){imgs.forEach(i=>{animNear.add(i);animGranted.add(i);applyAnimState(i)});return}
   imgs.forEach(i=>animIO.observe(i));
 }
 /* Cache-served thumbs can be complete before the load listener sees
@@ -1620,7 +1607,7 @@ document.addEventListener('visibilitychange',()=>{
   const imgs=$$('img[data-anim-src]');
   if(document.hidden){animSchedTick=false;clearTimeout(animSchedTimer);animSchedTimer=0;animGranted.clear();for(const im of imgs)cancelAnimPreload(im);for(const im of imgs)if(!im.dataset.frozen&&im.getAttribute('src')){im.removeAttribute('src');delete im.dataset.poster;im.classList.add('anim-paused')}}
   else if(animIO){for(const im of imgs)if(!im.dataset.frozen){animIO.unobserve(im);animIO.observe(im)}scheduleAnim()} /* re-observe: IO may not re-fire for still-intersecting imgs */
-  else{for(const im of imgs)if(!im.dataset.frozen){animNear.add(im);if(!animPaused)animGranted.add(im);applyAnimState(im)}}
+  else{for(const im of imgs)if(!im.dataset.frozen){animNear.add(im);animGranted.add(im);applyAnimState(im)}}
 });
 reduceMotion.addEventListener?.('change',()=>{
   $$('img[data-anim-src]').forEach(i=>{
@@ -2196,7 +2183,7 @@ function openDrawer(it,keepFocus,fromHistory,opener){
   const saverStatic=it[8]&&animStill();
   dImg.dataset.orig=imgUrl(it);
   dImg.fetchPriority='high'; const dSrc=saverStatic?weservStatic(imgUrl(it)):imgUrl(it);
-  const needFreeze=it[8]&&(animPaused||reduceMotion.matches)&&!saveData()&&dSrc===imgUrl(it); /* static weserv frame needs no canvas freeze */
+  const needFreeze=it[8]&&reduceMotion.matches&&!saveData()&&dSrc===imgUrl(it); /* static weserv frame needs no canvas freeze */
   if(needFreeze){dImg.crossOrigin='anonymous';const myId=it[0];dImg.onload=()=>{dImg.onload=null;if(current&&current[0]===myId)freezeAnim(dImg)}}else dImg.removeAttribute('crossorigin');
   const poster=opener?.querySelector?.('img')?.currentSrc||opener?.querySelector?.('img')?.src||'';
   delete dImg.dataset.poster;

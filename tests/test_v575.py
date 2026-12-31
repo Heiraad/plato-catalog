@@ -11,7 +11,7 @@ class V575(unittest.TestCase):
                   "tab.addEventListener('click'",
                   "tab.addEventListener('keydown'",
                   "const side=$('#sidebar'), scrim=$('#scrim')",
-                  "window.syncDesktopFilterToggle=()=>{",
+                  "window.syncDesktopFilterToggle=(animate)=>{",
                   "let filterBackPending=false,filterReopened=false;",
                   "const setSide=(open,fromHistory)=>{",
                   "$('#filterBtn').addEventListener('click'",

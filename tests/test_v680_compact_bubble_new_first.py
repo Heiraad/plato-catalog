@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parents[1]
 class CompactBubbleNewFirst(unittest.TestCase):
  def test_compact_chat_bubble_bottom_aligned(self):
   css=(R/'assets/styles-views.css').read_text()
-  self.assertIn('.new-week.is-compact .card.type-chat .thumb img{object-fit:cover;object-position:center bottom}',css)
+  self.assertIn('.new-week.is-compact .card.type-chat .thumb img{object-fit:cover;object-position:center bottom;min-width:0;min-height:0}',css)
   self.assertNotIn('.new-week.is-compact .card.type-chat .thumb img,\n',css)
  def test_new_drop_first_in_full_catalog(self):
   app=(R/'app.js').read_text()
