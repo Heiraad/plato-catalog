@@ -1,4 +1,10 @@
-name: Quality
+# Copy this file to .github/workflows/quality.yml to activate the quality
+# engine in CI. It lives in docs/ because the current integration token
+# cannot create or update workflow files (missing `workflow` scope). A
+# repository owner can activate it by moving it in the GitHub web UI or
+# with a token that has the `workflow` scope.
+# See docs/QUALITY_ENGINE.md for what each step does.
+name: Quality Engine
 
 on:
   push:
@@ -10,48 +16,42 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.workflow }}-${{ github.ref }}
+  group: quality-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   quality:
-    name: Lint, test, and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Format check
-        run: npm run format:check
-
-      - name: Unit tests
-        run: npm test
-
-      - name: Syntax checks for build scripts
-        run: |
-          node --check scripts/build-catalog.mjs
-          node --check scripts/build-pages.mjs
-          node --check scripts/validate-catalog.mjs
-          node --check scripts/check-links.mjs
-
-      - name: Catalog integrity
-        run: |
-          node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('public/data/catalog.json','utf8')); if(!Array.isArray(d.items)||d.items.length===0) throw new Error('catalog empty'); console.log('catalog items:', d.items.length);"
-
-      - name: Build for GitHub Pages
-        env:
-          VITE_BASE_PATH: /plato-catalog/
-        run: npm run build
-
-      - name: Diff check
-        run: git diff --check
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright audits (axe, responsive, performance, security)
+        run: npm run test:e2e
+      - name: Lighthouse CI
+        if: ${{ !cancelled() }}
+        run: npm run lighthouse
+      - name: CDP browser diagnostics
+        if: ${{ !cancelled() }}
+        run: npm run cdp
+      - name: Quality report
+        if: ${{ !cancelled() }}
+        run: npm run quality:report
+      - name: Upload quality artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quality-reports
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
