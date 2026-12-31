@@ -7,6 +7,7 @@ Entries v618-v656 were backfilled on 2026-12-31 from the git log
 (grouped summaries; shop-only commits between versions are not
 listed separately).
 
+- v691: Raw (Source) sort note replaced in five languages; English text is the owner wording verbatim.
 - v690: Raw (Source) sort puts the not-for-sale block first in descending order (last in ascending), so sellable Hype packs no longer sit above ranked not-for-sale items; sellable relative order unchanged.
 - v689: Hide/Show filters FLIP now slides in RTL too (FA/AR measure the right edge, where the sidebar column sits; v688 measured left and never animated there).
 - v688: Hide/Show filters is smooth now: the grid-track transition that re-laid-out every card per frame is gone; the final layout lands in one reflow and the catalog FLIPs into place with a compositor transform (380ms, same easing, rapid re-toggles stay continuous, reduced-motion untouched).

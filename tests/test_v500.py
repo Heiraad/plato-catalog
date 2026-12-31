@@ -8,11 +8,11 @@ class V500Tests(unittest.TestCase):
  def test_source_sort_note_wording(self):
   app=read('app.js');html=read('index.html')
   self.assertRegex(html,r'\?h=[0-9a-f]{16}');self.assertRegex(read('sw.js'),r"VERSION='v\d+'");self.assertIn('platodex-version',app)
-  self.assertIn('"sourceSortNote":"Sort by prices listed on Platopedia, including items not for sale. Coin and Pip amounts are compared by their listed numbers, without currency conversion. Price and currency filters only include valid prices. Not-for-sale items come first in descending order (last in ascending), ahead of sellable items such as Hype, and ranked ones are ordered by newest season first, then Elite, Gold, Silver and Bronze."',app)
+  self.assertIn('"sourceSortNote":"Sort by Platopedia prices, including off-sale items. Coin/Pip values are compared without conversion. Filters use valid prices only. Off-sale ranked items: newest season first, then Elite → Gold → Silver → Bronze."',app)
   self.assertEqual(app.count('"sourceSortNote"'),5)
-  for phrase in ('حتی برای آیتم‌های غیرقابل فروش','بدون تبدیل واحد به یکدیگر','فیلترهای قیمت و نوع ارز فقط قیمت‌های معتبر را در نظر میگیرند',
-                 'incluidos los artículos no disponibles para la venta','sin conversión de moneda','filtros de precio y moneda solo incluyen precios válidos',
-                 'y compris les articles non vendus','sans conversion de devise',"filtres de prix et de devise n'incluent que les prix valides",
-                 'بما في ذلك العناصر غير المعروضة للبيع','دون تحويل العملة','فلاتر السعر والعملة الأسعار الصالحة فقط'):
+  for phrase in ('مرتب‌سازی بر اساس قیمت‌های پلاتوپدیا، با آیتم‌های فروشی‌نیست','مقدار سکه/پیپ بدون تبدیل مقایسه میشود','فیلترها فقط قیمت معتبر را در نظر میگیرند',
+                 'Ordena por precios de Platopedia, incluidos artículos no vendibles','se comparan sin conversión','Los filtros usan solo precios válidos',
+                 'Tri par prix Platopedia, articles non vendus inclus','sont comparées sans conversion','Les filtres utilisent uniquement les prix valides',
+                 'الترتيب حسب أسعار Platopedia، بما في ذلك العناصر غير المعروضة للبيع','تُقارن قيم Coins/Pips دون تحويل','تستخدم الفلاتر الأسعار الصالحة فقط'):
    self.assertIn(phrase,app)
 if __name__=='__main__':unittest.main()
